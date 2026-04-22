@@ -25,11 +25,15 @@ build/
 
 # AR-DermX — model weights (no Git LFS; use download_weights.sh)
 backend/models/
+backend/dataset/
 backend/models/*.h5
 *.h5
 
 # AR-DermX — large local datasets
 backend/data/
+
+# AR-DermX — training logs (pickle history files; keep .gitkeep to track the folder)
+backend/logs/*.pkl
 
 # OS
 .DS_Store

@@ -1,0 +1,278 @@
+import pickle
+from pathlib import Path
+from typing import Any, cast
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import seaborn as sns
+from matplotlib.backends.backend_pdf import PdfPages
+from sklearn.manifold import TSNE  # type: ignore[reportMissingImports]
+from sklearn.metrics import (
+    auc,
+    average_precision_score,
+    classification_report,
+    confusion_matrix,
+    precision_recall_curve,
+    roc_curve,
+)
+from sklearn.preprocessing import label_binarize
+from tensorflow.keras import layers, models  # type: ignore[reportMissingImports]
+from tensorflow.keras.applications.efficientnet import preprocess_input  # type: ignore[reportMissingImports]
+from tensorflow.keras.preprocessing.image import ImageDataGenerator  # type: ignore[reportMissingImports]
+
+from config import (
+    BATCH_SIZE,
+    BEST_LR,
+    HISTORY_PATH,
+    IMG_SHAPE,
+    LOGS_DIR,
+    VAL_DIR,
+    WEIGHTS_FILE,
+    WEIGHTS_PATH,
+)
+from model_builder import ModelBuilder
+
+
+def get_unique_path(base_path: Path) -> Path:
+    if not base_path.exists():
+        return base_path
+    counter = 1
+    while True:
+        candidate = base_path.parent / f"{base_path.stem}({counter}){base_path.suffix}"
+        if not candidate.exists():
+            return candidate
+        counter += 1
+
+
+def plot_learning_curves(pdf):
+    if not HISTORY_PATH.exists():
+        print(f"(!) Warning: History file not found at {HISTORY_PATH}. Skipping Learning Curves.")
+        return
+
+    with open(HISTORY_PATH, "rb") as f:
+        history = pickle.load(f)
+
+    plt.figure(figsize=(12, 5))
+
+    plt.subplot(1, 2, 1)
+    plt.plot(history.get("accuracy", []), label="Train Acc", linewidth=2)
+    plt.plot(history.get("val_accuracy", []), label="Val Acc", linewidth=2, linestyle="--")
+    plt.title("Learning Curve: Accuracy")
+    plt.xlabel("Epochs")
+    plt.ylabel("Accuracy")
+    plt.legend(loc="lower right")
+    plt.grid(True, alpha=0.3)
+
+    plt.subplot(1, 2, 2)
+    plt.plot(history.get("loss", []), label="Train Loss", linewidth=2)
+    plt.plot(history.get("val_loss", []), label="Val Loss", linewidth=2, linestyle="--")
+    plt.title("Learning Curve: Loss")
+    plt.xlabel("Epochs")
+    plt.ylabel("Loss")
+    plt.legend(loc="upper right")
+    plt.grid(True, alpha=0.3)
+
+    plt.tight_layout()
+    pdf.savefig()
+    plt.close()
+
+
+def plot_multiclass_roc(pdf, y_true, y_pred_probs, class_names):
+    n_classes = len(class_names)
+    y_true_bin = label_binarize(y_true, classes=range(n_classes))
+    plt.figure(figsize=(10, 8))
+    for i in range(n_classes):
+        fpr, tpr, _ = roc_curve(y_true_bin[:, i], y_pred_probs[:, i])
+        roc_auc = auc(fpr, tpr)
+        plt.plot(fpr, tpr, lw=2, label=f"{class_names[i]} (AUC = {roc_auc:.2f})")
+    plt.plot([0, 1], [0, 1], "k--", lw=2, alpha=0.5)
+    plt.xlim([0.0, 1.0])
+    plt.ylim([0.0, 1.05])
+    plt.xlabel("False Positive Rate")
+    plt.ylabel("True Positive Rate")
+    plt.title("ROC Curve")
+    plt.legend(loc="lower right")
+    plt.grid(True, alpha=0.3)
+    plt.tight_layout()
+    pdf.savefig()
+    plt.close()
+
+
+def plot_precision_recall_curve(pdf, y_true, y_pred_probs, class_names):
+    n_classes = len(class_names)
+    y_true_bin = label_binarize(y_true, classes=range(n_classes))
+    plt.figure(figsize=(10, 8))
+    for i in range(n_classes):
+        precision, recall, _ = precision_recall_curve(y_true_bin[:, i], y_pred_probs[:, i])
+        avg_prec = average_precision_score(y_true_bin[:, i], y_pred_probs[:, i])
+        plt.plot(recall, precision, lw=2, label=f"{class_names[i]} (AP = {avg_prec:.2f})")
+    plt.xlabel("Recall")
+    plt.ylabel("Precision")
+    plt.title("Precision-Recall Curve")
+    plt.legend(loc="lower left")
+    plt.grid(True, alpha=0.3)
+    plt.tight_layout()
+    pdf.savefig()
+    plt.close()
+
+
+def plot_tsne_scatterplot(pdf, model, val_gen, class_names):
+    print("Generating t-SNE Scatter Plot (This might take a moment)...")
+    try:
+        feature_extractor = models.Model(
+            inputs=model.input,
+            outputs=model.get_layer(ModelBuilder.FEATURE_LAYER_NAME).output,
+        )
+    except ValueError:
+        print("Feature layer not found; falling back to shape-based lookup...")
+        target_layer = None
+        for layer in model.layers:
+            if isinstance(layer, layers.Dense) and layer.output_shape[-1] == 256:
+                target_layer = layer
+                break
+        if target_layer is None:
+            print("Error: Could not extract features for t-SNE. Skipping.")
+            return
+        feature_extractor = models.Model(inputs=model.input, outputs=target_layer.output)
+
+    val_gen.reset()
+    features = feature_extractor.predict(val_gen, verbose=1)
+    tsne = TSNE(n_components=2, random_state=42, perplexity=30, max_iter=1000)
+    tsne_results = tsne.fit_transform(features)
+
+    df = pd.DataFrame(
+        {
+            "x": tsne_results[:, 0],
+            "y": tsne_results[:, 1],
+            "Disease": [class_names[i] for i in val_gen.classes],
+        }
+    )
+
+    plt.figure(figsize=(12, 10))
+    sns.scatterplot(
+        x="x",
+        y="y",
+        hue="Disease",
+        palette=sns.color_palette("bright", len(class_names)),
+        data=df,
+        legend="full",
+        s=70,
+        alpha=0.7,
+    )
+    plt.title("t-SNE Scatter Plot: Disease Class Clusters", fontsize=16)
+    plt.xlabel("t-SNE Component 1")
+    plt.ylabel("t-SNE Component 2")
+    plt.legend(bbox_to_anchor=(1.02, 1), loc=2, borderaxespad=0.0)
+    plt.grid(True, alpha=0.1)
+    plt.tight_layout()
+    pdf.savefig()
+    plt.close()
+
+
+def main() -> bool:
+    if not WEIGHTS_PATH.exists():
+        print(f"ERROR: Weights file not found at: {WEIGHTS_PATH}")
+        return False
+    if not VAL_DIR.exists():
+        print(f"Error: Validation directory not found at {VAL_DIR}")
+        return False
+
+    print(f"--- EVALUATING MODEL: {WEIGHTS_FILE} ---")
+
+    val_gen = ImageDataGenerator(preprocessing_function=preprocess_input).flow_from_directory(
+        VAL_DIR,
+        target_size=IMG_SHAPE[:2],
+        batch_size=BATCH_SIZE,
+        class_mode="categorical",
+        shuffle=False,
+    )
+    class_names = list(val_gen.class_indices.keys())
+    y_true = val_gen.classes
+
+    print("Reconstructing model & loading weights...")
+    try:
+        model = ModelBuilder.create_model(BEST_LR, trainable=False)
+        model.load_weights(str(WEIGHTS_PATH))
+        print("Weights loaded successfully.")
+    except Exception as exc:
+        print(f"Error loading model: {exc}")
+        return False
+
+    print("Running predictions...")
+    val_gen.reset()
+    y_pred_probs = model.predict(val_gen, verbose=1)
+    y_pred = np.argmax(y_pred_probs, axis=1)
+
+    report_name = "Evaluation_Report_b0.pdf"
+    LOGS_DIR.mkdir(exist_ok=True, parents=True)
+    base_pdf_path = LOGS_DIR / report_name
+    final_pdf_path = get_unique_path(base_pdf_path)
+    print(f"Generating PDF Report at: {final_pdf_path}")
+
+    with PdfPages(final_pdf_path) as pdf:
+        report = cast(
+            dict[str, Any],
+            classification_report(
+            y_true, y_pred, target_names=class_names, output_dict=True, zero_division="warn"
+            ),
+        )
+        acc = cast(float, report["accuracy"])
+        macro = cast(dict[str, float], report["macro avg"])
+        weighted = cast(dict[str, float], report["weighted avg"])
+
+        summary_data = [
+            ["Metric", "Precision", "Recall", "F1-Score", "Support"],
+            ["Total Accuracy", "-", "-", f"{acc:.4f}", f"{macro['support']}"],
+            [
+                "Macro Avg",
+                f"{macro['precision']:.4f}",
+                f"{macro['recall']:.4f}",
+                f"{macro['f1-score']:.4f}",
+                f"{macro['support']}",
+            ],
+            [
+                "Weighted Avg",
+                f"{weighted['precision']:.4f}",
+                f"{weighted['recall']:.4f}",
+                f"{weighted['f1-score']:.4f}",
+                f"{weighted['support']}",
+            ],
+        ]
+
+        plt.figure(figsize=(10, 4))
+        plt.axis("tight")
+        plt.axis("off")
+        plt.title(f"Performance Summary: {WEIGHTS_FILE}", fontsize=14, weight="bold", pad=20)
+        table = plt.table(cellText=summary_data, loc="center", cellLoc="center")
+        table.auto_set_font_size(False)
+        table.set_fontsize(11)
+        table.scale(1, 2)
+        plt.tight_layout()
+        pdf.savefig()
+        plt.close()
+
+        cm = confusion_matrix(y_true, y_pred)
+        plt.figure(figsize=(10, 8))
+        sns.heatmap(
+            cm, annot=True, fmt="d", cmap="Blues",
+            xticklabels=class_names, yticklabels=class_names,
+        )
+        plt.title(f"Confusion Matrix - {WEIGHTS_FILE}")
+        plt.ylabel("True Label")
+        plt.xlabel("Predicted Label")
+        plt.tight_layout()
+        pdf.savefig()
+        plt.close()
+
+        plot_multiclass_roc(pdf, y_true, y_pred_probs, class_names)
+        plot_precision_recall_curve(pdf, y_true, y_pred_probs, class_names)
+        plot_tsne_scatterplot(pdf, model, val_gen, class_names)
+        plot_learning_curves(pdf)
+
+    print(f"\nReport saved: {final_pdf_path}")
+    return True
+
+
+if __name__ == "__main__":
+    main()
