@@ -1,0 +1,6 @@
+{
+  "name": "ar-dermx-admin",
+  "private": true,
+  "version": "0.1.0",
+  "description": "AR-DermX React admin (scaffold — add Vite/CRA or your bundler when ready)"
+}

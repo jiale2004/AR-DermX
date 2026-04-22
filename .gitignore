@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.env
+.env.*.local
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-error.log*
+dist/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# AR-DermX — model weights (no Git LFS; use download_weights.sh)
+backend/models/
+backend/models/*.h5
+*.h5
+
+# AR-DermX — large local datasets
+backend/data/
+
+# OS
+.DS_Store
+Thumbs.db
