@@ -1,0 +1,139 @@
+# Testing Instruction (Postman Desktop)
+
+This guide gives copy-paste test scripts for your AR-DermX health checks and the exact setup flow in Postman Desktop.
+
+## 1) Prerequisites
+
+- Backend API running at `http://localhost:8000`
+- Endpoints available:
+  - `GET /api/v1/health`
+  - `GET /api/v1/health/db`
+- MySQL running (for DB health to pass)
+
+## 2) Create a Postman Environment
+
+1. Open Postman Desktop.
+2. Go to **Environments** -> **Create Environment**.
+3. Name it: `AR-DermX Local`.
+4. Add variables:
+   - `baseUrl` = `http://localhost:8000`
+   - `expectedAppName` = `AR-DermX API`
+   - `expectedVersion` = `0.1.0`
+5. Save environment.
+6. Select `AR-DermX Local` from the top-right environment dropdown.
+
+## 3) Create Collection and Requests
+
+1. Create a new collection: `AR-DermX API`.
+2. Add request #1:
+   - Name: `Liveness Check`
+   - Method: `GET`
+   - URL: `{{baseUrl}}/api/v1/health`
+3. Add request #2:
+   - Name: `Database Connectivity Check`
+   - Method: `GET`
+   - URL: `{{baseUrl}}/api/v1/health/db`
+
+## 4) Test Script for Liveness Check
+
+In request `Liveness Check`, open the **Tests** tab and paste:
+
+```javascript
+pm.test("HTTP status is 200", function () {
+  pm.response.to.have.status(200);
+});
+
+pm.test("Response is JSON", function () {
+  pm.response.to.be.json;
+});
+
+const body = pm.response.json();
+
+pm.test("status is ok", function () {
+  pm.expect(body.status).to.eql("ok");
+});
+
+pm.test("app name is correct", function () {
+  pm.expect(body.app).to.eql(pm.environment.get("expectedAppName"));
+});
+
+pm.test("version is correct", function () {
+  pm.expect(body.version).to.eql(pm.environment.get("expectedVersion"));
+});
+
+// Optional: keep a value for chained tests
+pm.environment.set("lastHealthStatus", body.status);
+```
+
+## 5) Test Script for Database Connectivity Check
+
+In request `Database Connectivity Check`, open the **Tests** tab and paste:
+
+```javascript
+pm.test("HTTP status is 200", function () {
+  pm.response.to.have.status(200);
+});
+
+pm.test("Response is JSON", function () {
+  pm.response.to.be.json;
+});
+
+const body = pm.response.json();
+
+pm.test("status is ok", function () {
+  pm.expect(body.status).to.eql("ok");
+});
+
+pm.test("database is reachable", function () {
+  pm.expect(body.database).to.eql("reachable");
+});
+```
+
+## 6) Optional Negative Test (DB Down Scenario)
+
+Use this version only when you intentionally stop DB to verify failure behavior.
+
+```javascript
+pm.test("HTTP status is 503 when DB is down", function () {
+  pm.response.to.have.status(503);
+});
+
+pm.test("Error response has detail.status=error", function () {
+  pm.response.to.be.json;
+  const body = pm.response.json();
+  pm.expect(body.detail.status).to.eql("error");
+});
+```
+
+## 7) Run the Tests
+
+1. Open the collection `AR-DermX API`.
+2. Click **Run collection**.
+3. Run in this order:
+   - `Liveness Check`
+   - `Database Connectivity Check`
+4. Confirm all tests pass.
+
+## 8) Common Failures and Fixes
+
+- `ECONNREFUSED` or timeout:
+  - API not running or wrong `baseUrl`.
+- `Database Connectivity Check` returns `503`:
+  - MySQL not running or incorrect `DATABASE_URL`.
+- `app/version assertion failed`:
+  - Environment expected values differ from backend config.
+
+## 9) Quick Backend Startup Reminder
+
+From project root:
+
+```bash
+docker compose up -d
+```
+
+Then verify:
+
+```bash
+curl http://localhost:8000/api/v1/health
+curl http://localhost:8000/api/v1/health/db
+```

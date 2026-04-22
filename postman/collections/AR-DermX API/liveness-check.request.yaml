@@ -1,0 +1,6 @@
+$kind: http-request
+name: 'Liveness Check'
+description: 'Returns API status, app name, and version.'
+method: GET
+url: '{{baseUrl}}/api/v1/health'
+order: 1000

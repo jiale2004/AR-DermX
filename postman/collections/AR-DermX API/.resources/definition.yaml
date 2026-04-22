@@ -1,0 +1,6 @@
+$kind: collection
+name: 'AR-DermX API'
+description: 'Postman collection for AR-DermX backend health endpoints.'
+variables:
+  - key: baseUrl
+    value: 'http://localhost:8000'

@@ -1,0 +1,6 @@
+$kind: http-request
+name: 'Database Connectivity Check'
+description: 'Verifies database reachability by executing SELECT 1. Returns 503 when the database is unreachable.'
+method: GET
+url: '{{baseUrl}}/api/v1/health/db'
+order: 2000
