@@ -38,3 +38,33 @@ backend/logs/*.pkl
 # OS
 .DS_Store
 Thumbs.db
+
+# Unity — mobile-ios/UnityProject (track Assets, Packages, ProjectSettings; ignore caches)
+# See https://github.com/github/gitignore/blob/main/Unity.gitignore
+mobile-ios/UnityProject/[Ll]ibrary/
+mobile-ios/UnityProject/[Tt]emp/
+mobile-ios/UnityProject/[Oo]bj/
+mobile-ios/UnityProject/[Bb]uild/
+mobile-ios/UnityProject/[Bb]uilds/
+mobile-ios/UnityProject/[Ll]ogs/
+mobile-ios/UnityProject/[Uu]ser[Ss]ettings/
+mobile-ios/UnityProject/[Mm]emoryCaptures/
+mobile-ios/UnityProject/Recordings/
+mobile-ios/UnityProject/.plastic/
+mobile-ios/UnityProject/ExportedObj/
+mobile-ios/UnityProject/*.csproj
+mobile-ios/UnityProject/*.unityproj
+mobile-ios/UnityProject/*.sln
+mobile-ios/UnityProject/*.suo
+mobile-ios/UnityProject/*.user
+mobile-ios/UnityProject/*.userprefs
+mobile-ios/UnityProject/sysinfo.txt
+mobile-ios/UnityProject/*.pidb
+mobile-ios/UnityProject/*.pdb
+mobile-ios/UnityProject/*.mdb
+mobile-ios/UnityProject/*.opendb
+mobile-ios/UnityProject/*.VC.db
+mobile-ios/UnityProject/*.VC.VC.opendb
+mobile-ios/UnityProject/*.log
+mobile-ios/UnityProject/DerivedData/
+mobile-ios/UnityProject/plasticsync.log

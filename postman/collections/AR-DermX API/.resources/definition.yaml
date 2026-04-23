@@ -1,6 +1,12 @@
 $kind: collection
 name: 'AR-DermX API'
-description: 'Postman collection for AR-DermX backend health endpoints.'
+description: 'Postman collection for AR-DermX backend health, auth, and admin endpoints.'
 variables:
   - key: baseUrl
     value: 'http://localhost:8000'
+  - key: sysadminUserId
+    value: 'sysadmin'
+  - key: sysadminPassword
+    value: '123'
+  - key: authToken
+    value: ''

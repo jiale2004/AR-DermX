@@ -1,0 +1,22 @@
+$kind: http-request
+name: 'Auth — Current User (/auth/me)'
+description: |
+  Verifies the bearer token captured by the login request resolves to the
+  sysadmin user.
+method: GET
+url: '{{baseUrl}}/api/v1/auth/me'
+headers:
+  - key: Authorization
+    value: 'Bearer {{authToken}}'
+tests: |
+  pm.test("status is 200", function () {
+    pm.response.to.have.status(200);
+  });
+  const data = pm.response.json();
+  pm.test("is_sysadmin is true", function () {
+    pm.expect(data.is_sysadmin).to.eql(true);
+  });
+  pm.test("email matches sysadmin seed", function () {
+    pm.expect(data.email).to.eql("example@email.com");
+  });
+order: 3100

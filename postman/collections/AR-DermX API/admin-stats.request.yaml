@@ -1,0 +1,25 @@
+$kind: http-request
+name: 'Admin — Dashboard Stats'
+description: |
+  Requires a valid sysadmin JWT in `authToken`. Returns overview totals plus
+  scans-per-disease used by the frontend dashboard chart.
+method: GET
+url: '{{baseUrl}}/api/v1/admin/stats'
+headers:
+  - key: Authorization
+    value: 'Bearer {{authToken}}'
+tests: |
+  pm.test("status is 200", function () {
+    pm.response.to.have.status(200);
+  });
+  const data = pm.response.json();
+  pm.test("overview totals are non-negative integers", function () {
+    pm.expect(data.overview.total_users).to.be.a("number").and.at.least(0);
+    pm.expect(data.overview.total_sysadmins).to.be.at.least(1);
+    pm.expect(data.overview.total_scans).to.be.a("number").and.at.least(0);
+    pm.expect(data.overview.total_diseases).to.be.a("number").and.at.least(0);
+  });
+  pm.test("scans_per_disease is an array", function () {
+    pm.expect(data.scans_per_disease).to.be.an("array");
+  });
+order: 4000

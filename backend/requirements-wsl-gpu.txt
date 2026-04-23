@@ -1,0 +1,5 @@
+-r requirements.txt
+
+# WSL2 GPU training stack (Windows host + Ubuntu guest).
+# Install this file inside WSL2 to pull CUDA-enabled TensorFlow extras.
+tensorflow[and-cuda]==2.21.0

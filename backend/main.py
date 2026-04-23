@@ -13,11 +13,12 @@ from starlette.middleware.cors import CORSMiddleware
 
 from app.api.v1 import router as v1_router
 from app.core.config import get_settings
+from app.db.init_db import run_startup_db_init
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
-    # Startup: DB pools, model loads, etc.
+    run_startup_db_init()
     yield
     # Shutdown: close resources
 

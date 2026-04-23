@@ -1,0 +1,22 @@
+$kind: http-request
+name: 'Auth — Login (unknown user_id) should 401'
+description: |
+  Negative test: a user_id that does not exist must be rejected with HTTP 401
+  (same response shape as wrong password — avoid leaking which one failed).
+method: POST
+url: '{{baseUrl}}/api/v1/auth/login'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  mode: raw
+  raw: |
+    {
+      "user_id": "nonexistent-user-{{$timestamp}}",
+      "password": "{{sysadminPassword}}"
+    }
+tests: |
+  pm.test("status is 401", function () {
+    pm.response.to.have.status(401);
+  });
+order: 3300

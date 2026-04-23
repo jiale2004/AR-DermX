@@ -7,7 +7,7 @@ class UserCreate(BaseModel):
 
 
 class UserOut(BaseModel):
-    id: int
+    id: str
     email: str
 
     model_config = {"from_attributes": True}

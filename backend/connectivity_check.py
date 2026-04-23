@@ -29,11 +29,15 @@ class ConnectivityChecker:
     def __init__(self, base_url: str) -> None:
         self._base_url = base_url.rstrip("/")
 
-    def run(self) -> int:
-        results = [
+    def collect_results(self) -> list[EndpointResult]:
+        """Run all HTTP checks without printing."""
+        return [
             self._check_liveness(),
             self._check_database_health(),
         ]
+
+    def run(self) -> int:
+        results = self.collect_results()
         self._print_report(results)
         return 0 if all(result.ok for result in results) else 1
 

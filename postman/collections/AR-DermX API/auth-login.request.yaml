@@ -1,0 +1,47 @@
+$kind: http-request
+name: 'Auth — Login (sysadmin, by user_id)'
+description: |
+  Password login by user_id. On success, the test script:
+   - validates status 200,
+   - asserts the password is verified (access_token issued),
+   - asserts user_id in the response matches the one sent,
+   - asserts is_sysadmin is true,
+   - stores the JWT into the collection variable `authToken` for downstream calls.
+method: POST
+url: '{{baseUrl}}/api/v1/auth/login'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  mode: raw
+  raw: |
+    {
+      "user_id": "{{sysadminUserId}}",
+      "password": "{{sysadminPassword}}"
+    }
+tests: |
+  pm.test("status is 200", function () {
+    pm.response.to.have.status(200);
+  });
+
+  let data;
+  pm.test("response is valid JSON", function () {
+    data = pm.response.json();
+    pm.expect(data).to.be.an("object");
+  });
+
+  pm.test("password verified (access_token issued)", function () {
+    pm.expect(data.access_token, "access_token must be non-empty").to.be.a("string").and.not.empty;
+  });
+
+  pm.test("user_id echoed matches request", function () {
+    const requested = pm.collectionVariables.get("sysadminUserId");
+    pm.expect(data.user_id).to.eql(requested);
+  });
+
+  pm.test("is_sysadmin is true", function () {
+    pm.expect(data.is_sysadmin).to.eql(true);
+  });
+
+  pm.collectionVariables.set("authToken", data.access_token);
+order: 3000
