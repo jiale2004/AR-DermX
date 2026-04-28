@@ -34,7 +34,7 @@ class Settings(BaseSettings):
     ]
 
     models_dir: str = "models"
-    h5_weights_file: str = "best_weights_b0.h5"
+    h5_weights_file: str = "best_weights_b0.weights.h5"
 
     @field_validator("cors_origins", mode="before")
     @classmethod

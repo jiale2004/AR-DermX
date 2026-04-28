@@ -8,7 +8,8 @@ FINAL_DIR = BASE_DIR / "dataset" / "final_split"
 TRAIN_DIR = FINAL_DIR / "train"
 VAL_DIR = FINAL_DIR / "val"
 MODELS_DIR = BASE_DIR / "models"
-WEIGHTS_FILE = "best_weights_b0.h5"
+# Keras 3 ModelCheckpoint(save_weights_only=True) requires "*.weights.h5"
+WEIGHTS_FILE = "best_weights_b0.weights.h5"
 WEIGHTS_PATH = MODELS_DIR / WEIGHTS_FILE
 
 # Training history lives in its own directory, separate from model weights

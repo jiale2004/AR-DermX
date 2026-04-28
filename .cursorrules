@@ -30,7 +30,7 @@ You are assisting with "AR-DermX," a machine learning-driven skin disease diagno
 - Performance: Avoid calling GetComponent or FindObjectOfType inside Update() loops.
 
 ## Machine Learning & Inference Rules
-- Classification Model: The system strictly utilizes an EfficientNet-B0 architecture (best_weights_b0.h5). Do not suggest heavier variants.
+- Classification Model: The system strictly utilizes an EfficientNet-B0 architecture (best_weights_b0.weights.h5). Do not suggest heavier variants.
 - Segmentation Model: Utilize U-Net.
 - Explainability: All inference pipelines must include logic to generate and return a Grad-CAM heatmap based on the final convolutional layer of the model.
 - Preprocessing: Always resize incoming images to 224x224 and apply appropriate normalization before inference.
