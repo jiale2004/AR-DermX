@@ -11,6 +11,7 @@ MODELS_DIR = BASE_DIR / "models"
 # Keras 3 ModelCheckpoint(save_weights_only=True) requires "*.weights.h5"
 WEIGHTS_FILE = "best_weights_b0.weights.h5"
 WEIGHTS_PATH = MODELS_DIR / WEIGHTS_FILE
+OPTUNA_BEST_HPARAMS_PATH = MODELS_DIR / "optuna_best_hparams.json"
 
 # Training history lives in its own directory, separate from model weights
 LOGS_DIR = BASE_DIR / "logs"

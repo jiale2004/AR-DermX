@@ -1,0 +1,132 @@
+"""
+Hyperparameter search with Optuna (shortened epochs per trial).
+
+Writes best hyperparameters to models/optuna_best_hparams.json when trials succeed.
+Imported only when start_process runs with --optuna-trials > 0.
+"""
+
+from __future__ import annotations
+
+import gc
+import logging
+
+import optuna
+import tensorflow as tf
+
+from config import MODELS_DIR, NUM_CLASSES, OPTUNA_BEST_HPARAMS_PATH
+from training_hparams import TrainingHyperparams
+from training_runner import run_training
+
+logger = logging.getLogger(__name__)
+
+
+def objective(trial: optuna.Trial) -> float:
+    trial_weights = MODELS_DIR / f"_optuna_trial_{trial.number}.weights.h5"
+    try:
+        tf.keras.backend.clear_session()
+        gc.collect()
+
+        base = TrainingHyperparams.defaults()
+        budget = TrainingHyperparams.tuning_budget(base)
+
+        hparams = TrainingHyperparams(
+            best_lr=trial.suggest_float("best_lr", 1e-5, 5e-4, log=True),
+            fine_tune_lr=trial.suggest_float("fine_tune_lr", 1e-7, 5e-5, log=True),
+            phase2_epochs=budget.phase2_epochs,
+            phase3_epochs=budget.phase3_epochs,
+            unfreeze_top_n=trial.suggest_int("unfreeze_top_n", 20, 80),
+            dropout_after_gap=trial.suggest_float("dropout_after_gap", 0.2, 0.55),
+            dropout_before_softmax=trial.suggest_float("dropout_before_softmax", 0.15, 0.45),
+            dense_units=trial.suggest_categorical("dense_units", [128, 256, 384]),
+            l2_reg=trial.suggest_float("l2_reg", 1e-5, 5e-3, log=True),
+            label_smoothing=trial.suggest_float("label_smoothing", 0.05, 0.15),
+            early_stopping_patience=budget.early_stopping_patience,
+            reduce_lr_patience_phase2=base.reduce_lr_patience_phase2,
+            reduce_lr_patience_phase3=base.reduce_lr_patience_phase3,
+        )
+
+        ok, best_acc, _ = run_training(
+            hparams,
+            trial_weights,
+            history_path=None,
+            save_history=False,
+            tensorflow_verbose=0,
+        )
+        return best_acc if ok else 0.0
+    except Exception as exc:
+        logger.warning("Trial %s failed: %s", trial.number, exc)
+        return 0.0
+    finally:
+        tf.keras.backend.clear_session()
+        gc.collect()
+        if trial_weights.exists():
+            try:
+                trial_weights.unlink()
+            except OSError:
+                logger.warning("Could not delete trial weights file (may still be locked): %s", trial_weights)
+
+
+def save_best_as_full_training(study: optuna.Study) -> TrainingHyperparams:
+    base = TrainingHyperparams.defaults()
+    p = study.best_trial.params
+    final_hp = TrainingHyperparams(
+        best_lr=p["best_lr"],
+        fine_tune_lr=p["fine_tune_lr"],
+        phase2_epochs=base.phase2_epochs,
+        phase3_epochs=base.phase3_epochs,
+        unfreeze_top_n=p["unfreeze_top_n"],
+        dropout_after_gap=p["dropout_after_gap"],
+        dropout_before_softmax=p["dropout_before_softmax"],
+        dense_units=p["dense_units"],
+        l2_reg=p["l2_reg"],
+        label_smoothing=p["label_smoothing"],
+        early_stopping_patience=base.early_stopping_patience,
+        reduce_lr_patience_phase2=base.reduce_lr_patience_phase2,
+        reduce_lr_patience_phase3=base.reduce_lr_patience_phase3,
+    )
+    final_hp.save_json(OPTUNA_BEST_HPARAMS_PATH)
+    logger.info("Saved best hyperparameters (full schedule) to %s", OPTUNA_BEST_HPARAMS_PATH)
+    return final_hp
+
+
+def run_hyperparameter_search(
+    n_trials: int,
+    *,
+    storage: str | None = None,
+    study_name: str = "ar_dermx_classifier",
+) -> bool:
+    """Run Optuna study; returns True if best hparams were saved to OPTUNA_BEST_HPARAMS_PATH."""
+    if n_trials <= 0:
+        return True
+
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
+
+    if storage:
+        study = optuna.create_study(
+            study_name=study_name,
+            storage=storage,
+            direction="maximize",
+            load_if_exists=True,
+        )
+    else:
+        study = optuna.create_study(direction="maximize")
+
+    logger.info("Starting Optuna study (%s trials)...", n_trials)
+    study.optimize(objective, n_trials=n_trials, show_progress_bar=False)
+
+    best_val = study.best_value
+    logger.info("Best trial: value=%s params=%s", best_val, study.best_trial.params)
+
+    random_floor = (1.0 / NUM_CLASSES) * 0.5
+    if best_val is None or best_val < random_floor:
+        logger.error(
+            "Best validation accuracy (%s) is below %.4f (guess threshold). "
+            "Not saving %s — inspect trial logs.",
+            best_val,
+            random_floor,
+            OPTUNA_BEST_HPARAMS_PATH,
+        )
+        return False
+
+    save_best_as_full_training(study)
+    return True

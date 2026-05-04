@@ -1,39 +1,40 @@
 #!/usr/bin/env python3
 """
-AR-DermX Master Pipeline Trigger
-=================================
-Smart entry point with 4-state progression:
+AR-DermX training & evaluation pipeline — single entry point.
 
-  State 1 — History exists
-            > Directly generate evaluation report (skip everything else).
+Run from ``backend/training_scripts``::
 
-  State 2 — Weights exist, no history
-            > Re-run training (Phase 3 fine-tune resumes from weights)
-                then generate report.
-
-  State 3 — Data ready, no weights
-            > Run full training pipeline then generate report.
-
-  State 4 — Nothing ready
-            > Filter raw data → split → train → generate report.
-
-Run from the training_scripts directory:
     python start_process.py
+
+Smart progression:
+
+1. **History + weights** — skip training; generate evaluation PDF only.
+2. **History without weights** — stale state; retrain if data splits exist (history overwritten).
+3. **Weights without history** — retrain to regenerate history, then PDF.
+4. **Data splits ready, no weights** — train, then PDF.
+5. **Nothing ready** — filter raw data → split → train → PDF.
+
+See ``python start_process.py --help`` for flags.
 """
 
+from __future__ import annotations
+
+import argparse
 import logging
 import sys
 from pathlib import Path
 
-sys.path.append(str(Path(__file__).parent))
+_SCRIPT_DIR = Path(__file__).resolve().parent
+if str(_SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPT_DIR))
 
 try:
     from config import HISTORY_PATH, LOGS_DIR, TRAIN_DIR, WEIGHTS_PATH
-    from filter_data import filter_raw_data, split_dataset
-    from train import main as train_main
+    from dataset_manager import DatasetManager
+    from training_job import run_training_job
     from visualize import main as visualize_main
 except ImportError as exc:
-    print(f"CRITICAL ERROR: Could not import required scripts. Details: {exc}")
+    print(f"CRITICAL ERROR: Could not import required modules. Details: {exc}")
     sys.exit(1)
 
 logging.basicConfig(
@@ -43,6 +44,58 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 DIVIDER = "=" * 50
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="AR-DermX pipeline: prepare data, train (optional Optuna), evaluate.",
+    )
+    parser.add_argument(
+        "--fresh",
+        action="store_true",
+        help="Delete saved weights before training so Phase 2 runs from scratch.",
+    )
+    parser.add_argument(
+        "--drop-history",
+        action="store_true",
+        help="Delete training_history.pkl so the pipeline does not skip straight to report-only mode.",
+    )
+    parser.add_argument(
+        "--hparams",
+        type=Path,
+        default=None,
+        help="JSON hyperparameters; default uses models/optuna_best_hparams.json if present.",
+    )
+    parser.add_argument(
+        "--optuna-trials",
+        type=int,
+        default=0,
+        metavar="N",
+        help="If N > 0, run Optuna search before training (writes models/optuna_best_hparams.json on success).",
+    )
+    parser.add_argument(
+        "--optuna-storage",
+        type=str,
+        default=None,
+        help="Optional Optuna RDB URL (e.g. sqlite:///optuna_ar_dermx.db).",
+    )
+    parser.add_argument(
+        "--optuna-study-name",
+        type=str,
+        default="ar_dermx_classifier",
+        help="Study name when --optuna-storage is set.",
+    )
+    parser.add_argument(
+        "--report-only",
+        action="store_true",
+        help="Only generate the evaluation PDF (no data prep or training).",
+    )
+    parser.add_argument(
+        "--prepare-data-only",
+        action="store_true",
+        help="Only filter raw data and split train/val/test; exit.",
+    )
+    return parser.parse_args(argv)
 
 
 def check_history_exists() -> bool:
@@ -59,26 +112,52 @@ def check_data_ready() -> bool:
 
 def run_data_preparation() -> bool:
     logger.info("\n[STEP 1] Data preparation starting...")
-    if filter_raw_data():
-        split_dataset()
+    if DatasetManager.filter_raw_data():
+        DatasetManager.split_dataset()
         logger.info(">> Step 1 complete: data filtered and split.")
         return True
-    logger.error(">> Step 1 FAILED. Stopping pipeline.")
+    logger.error(">> Step 1 FAILED: filtering produced no usable data.")
     return False
 
 
-def run_training() -> bool:
+def maybe_run_optuna(args: argparse.Namespace) -> None:
+    if args.optuna_trials <= 0:
+        return
+    try:
+        from tune_optuna import run_hyperparameter_search
+    except ImportError as exc:
+        logger.error(
+            "Optuna is not installed but --optuna-trials was set. "
+            "Install with: pip install 'optuna>=3.6.0' or pip install -r backend/requirements.txt — (%s)",
+            exc,
+        )
+        sys.exit(1)
+    logger.info("\n[OPTUNA] Hyperparameter search starting...")
+    ok = run_hyperparameter_search(
+        args.optuna_trials,
+        storage=args.optuna_storage,
+        study_name=args.optuna_study_name,
+    )
+    if ok:
+        logger.info(">> Optuna finished; best hparams saved.")
+    else:
+        logger.warning(
+            ">> Optuna did not save best hparams; continuing with defaults or existing JSON."
+        )
+
+
+def run_training_step(args: argparse.Namespace) -> bool:
     logger.info("\n[STEP 2] Training starting...")
     try:
-        LOGS_DIR.mkdir(exist_ok=True, parents=True)
-        ok = train_main()
+        LOGS_DIR.mkdir(parents=True, exist_ok=True)
+        ok = run_training_job(fresh=args.fresh, hparams_path=args.hparams)
         if ok:
             logger.info(">> Step 2 complete: model trained and history saved.")
             return True
-        logger.error(">> Step 2 FAILED: training pipeline returned unsuccessful status.")
+        logger.error(">> Step 2 FAILED: training returned unsuccessful status.")
         return False
     except Exception as exc:
-        logger.error(f">> Step 2 FAILED: {exc}")
+        logger.error(">> Step 2 FAILED: %s", exc)
         return False
 
 
@@ -92,54 +171,90 @@ def run_visualization() -> bool:
         logger.error(">> Step 3 FAILED: report generation returned unsuccessful status.")
         return False
     except Exception as exc:
-        logger.warning(f">> Step 3 warning: could not generate report. Error: {exc}")
+        logger.warning(">> Step 3 warning: could not generate report. Error: %s", exc)
         return False
 
 
-def main():
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+
+    if args.drop_history and HISTORY_PATH.exists():
+        HISTORY_PATH.unlink()
+        logger.info("Removed training history: %s", HISTORY_PATH)
+
+    if args.report_only:
+        logger.info(DIVIDER + "\n   REPORT ONLY\n" + DIVIDER)
+        run_visualization()
+        return 0
+
+    if args.prepare_data_only:
+        logger.info(DIVIDER + "\n   PREPARE DATA ONLY\n" + DIVIDER)
+        return 0 if run_data_preparation() else 1
+
     logger.info(DIVIDER)
-    logger.info("   AR-DermX MASTER PIPELINE")
+    logger.info("   AR-DermX PIPELINE")
     logger.info(DIVIDER)
 
-    # ── State 1: history already saved ──────────────────────────────────────
-    if check_history_exists():
+    # ── State 1: history + weights → report only ─────────────────────────────
+    if check_history_exists() and check_model_trained():
         logger.info(
-            f"\n>> Training history found at: {HISTORY_PATH}\n"
+            "\n>> Training history and weights found.\n"
             ">> Skipping data preparation and training.\n"
             ">> Jumping directly to report generation."
         )
         run_visualization()
 
-    # ── State 2: weights exist but no history ───────────────────────────────
+    # ── Stale history without weights ────────────────────────────────────────
+    elif check_history_exists() and not check_model_trained():
+        logger.warning(
+            "\n>> %s exists but weights are missing at %s.\n"
+            ">> Re-running training (history will be replaced when training completes).",
+            HISTORY_PATH.name,
+            WEIGHTS_PATH,
+        )
+        if check_data_ready():
+            maybe_run_optuna(args)
+            if run_training_step(args):
+                run_visualization()
+        else:
+            logger.error(
+                ">> Cannot train: prepared splits not found. Run data preparation first, "
+                "or delete the stale history file: %s",
+                HISTORY_PATH,
+            )
+
+    # ── State 2: weights exist, no history ─────────────────────────────────
     elif check_model_trained():
         logger.info(
-            f"\n>> Weights found at: {WEIGHTS_PATH}\n"
+            "\n>> Weights found at: %s\n"
             ">> No training history found.\n"
-            ">> Re-running training to regenerate history, then report."
+            ">> Re-running training to regenerate history, then report.",
+            WEIGHTS_PATH,
         )
-        if run_training():
+        maybe_run_optuna(args)
+        if run_training_step(args):
             run_visualization()
 
-    # ── State 3: data ready but no weights ──────────────────────────────────
+    # ── State 3: data ready, no weights ───────────────────────────────────
     elif check_data_ready():
-        logger.info(
-            "\n>> Data is ready but no weights found.\n"
-            ">> Starting training from scratch."
-        )
-        if run_training():
+        logger.info("\n>> Data is ready but no weights found.\n>> Starting training.")
+        maybe_run_optuna(args)
+        if run_training_step(args):
             run_visualization()
 
-    # ── State 4: nothing ready — full pipeline ───────────────────────────────
+    # ── State 4: nothing ready ─────────────────────────────────────────────
     else:
         logger.info("\n>> Nothing ready. Running full pipeline from scratch.")
         if run_data_preparation():
-            if run_training():
+            maybe_run_optuna(args)
+            if run_training_step(args):
                 run_visualization()
 
     logger.info("\n" + DIVIDER)
     logger.info("   PIPELINE FINISHED")
     logger.info(DIVIDER)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

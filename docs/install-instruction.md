@@ -109,12 +109,6 @@ python -c "import tensorflow as tf; print('TF:', tf.__version__); print('GPUs:',
 
 If the GPU list is non-empty, training can use GPU.
 
-### Step 6: Run the project GPU check script
-
-```bash
-python backend/training_scripts/testgpu.py
-```
-
 ## 4) Common Problems and Fixes
 
 - `GPU not detected` in WSL2:

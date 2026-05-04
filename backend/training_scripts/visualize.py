@@ -23,7 +23,6 @@ from tensorflow.keras.preprocessing.image import ImageDataGenerator  # type: ign
 
 from config import (
     BATCH_SIZE,
-    BEST_LR,
     HISTORY_PATH,
     IMG_SHAPE,
     LOGS_DIR,
@@ -32,6 +31,7 @@ from config import (
     WEIGHTS_PATH,
 )
 from model_builder import ModelBuilder
+from training_hparams import TrainingHyperparams
 
 
 def get_unique_path(base_path: Path) -> Path:
@@ -127,8 +127,9 @@ def plot_tsne_scatterplot(pdf, model, val_gen, class_names):
     except ValueError:
         print("Feature layer not found; falling back to shape-based lookup...")
         target_layer = None
+        dense_units = TrainingHyperparams.load_for_training().dense_units
         for layer in model.layers:
-            if isinstance(layer, layers.Dense) and layer.output_shape[-1] == 256:
+            if isinstance(layer, layers.Dense) and layer.output_shape[-1] == dense_units:
                 target_layer = layer
                 break
         if target_layer is None:
@@ -191,8 +192,18 @@ def main() -> bool:
     y_true = val_gen.classes
 
     print("Reconstructing model & loading weights...")
+    hp = TrainingHyperparams.load_for_training()
     try:
-        model = ModelBuilder.create_model(BEST_LR, trainable=False)
+        model = ModelBuilder.create_model(
+            hp.best_lr,
+            trainable=False,
+            dropout_after_gap=hp.dropout_after_gap,
+            dropout_before_softmax=hp.dropout_before_softmax,
+            dense_units=hp.dense_units,
+            l2_reg=hp.l2_reg,
+            label_smoothing=hp.label_smoothing,
+            unfreeze_top_n=hp.unfreeze_top_n,
+        )
         model.load_weights(str(WEIGHTS_PATH))
         print("Weights loaded successfully.")
     except Exception as exc:
@@ -273,6 +284,3 @@ def main() -> bool:
     print(f"\nReport saved: {final_pdf_path}")
     return True
 
-
-if __name__ == "__main__":
-    main()

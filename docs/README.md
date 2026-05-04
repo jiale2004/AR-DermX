@@ -3,6 +3,7 @@
 Use these guides for local setup and verification:
 
 - Installation (macOS + Windows WSL2 GPU): `docs/install-instruction.md`
+- Model training (WSL2 Ubuntu): `docs/training-instructions.md`
 - API testing with Postman Desktop: `docs/testing-instruction.md`
 
 ## Quick Start
