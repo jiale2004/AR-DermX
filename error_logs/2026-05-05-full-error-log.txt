@@ -128,3 +128,11 @@
   "detail": "Not authenticated"
 }
 --------------------------------------------------------------------------------
+[2026-05-05 16:23:07] HTTPException 401 at GET /api/v1/auth/me: Not authenticated
+{
+  "status_code": 401,
+  "method": "GET",
+  "path": "/api/v1/auth/me",
+  "detail": "Not authenticated"
+}
+--------------------------------------------------------------------------------

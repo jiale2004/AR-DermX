@@ -12,3 +12,4 @@
 [2026-05-05 15:24:49] HTTPException 400 at POST /api/v1/scans/verify: Upload must be an image file.
 [2026-05-05 15:29:19] HTTPException 401 at GET /api/v1/auth/me: Not authenticated
 [2026-05-05 15:29:19] HTTPException 401 at GET /api/v1/auth/me: Not authenticated
+[2026-05-05 16:23:07] HTTPException 401 at GET /api/v1/auth/me: Not authenticated
