@@ -19,7 +19,6 @@ dist/
 build/
 
 # IDE / Cursor
-.error_logs
 .cursorrules
 .idea/
 .vscode/
@@ -34,6 +33,9 @@ backend/models/*.h5
 
 # AR-DermX — large local datasets
 backend/data/
+
+# Runtime error logs
+error_logs/
 
 # AR-DermX — training logs (pickle history files; keep .gitkeep to track the folder)
 backend/logs/*.pkl
