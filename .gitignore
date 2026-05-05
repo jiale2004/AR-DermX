@@ -19,6 +19,7 @@ dist/
 build/
 
 # IDE / Cursor
+.error_logs
 .cursorrules
 .idea/
 .vscode/
