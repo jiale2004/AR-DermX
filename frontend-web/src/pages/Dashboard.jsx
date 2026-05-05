@@ -14,10 +14,55 @@ import { useAuth } from "../lib/auth.jsx";
 
 const NAV_ITEMS = [
   { id: "overview", label: "Overview" },
+  { id: "model-report", label: "Model report" },
   { id: "scans", label: "Scan Records" },
   { id: "users", label: "Users" },
   { id: "diseases", label: "Disease Info" },
 ];
+
+/** Static path under Vite `public/docs/` (latest EfficientNet-B0 evaluation PDF). */
+const MODEL_EVALUATION_PDF_PATH = "/docs/efficientnet-b0-evaluation-report.pdf";
+
+function ModelEvaluationReportSection() {
+  return (
+    <section
+      aria-labelledby="model-report-heading"
+      className="mt-6 card overflow-hidden"
+    >
+      <div
+        className="flex flex-col gap-3 border-b border-secondary-100 bg-primary-50 px-4 py-4
+          sm:flex-row sm:items-center sm:justify-between md:px-6"
+      >
+        <div>
+          <h3
+            id="model-report-heading"
+            className="text-lg md:text-xl text-secondary-900"
+          >
+            EfficientNet-B0 evaluation report
+          </h3>
+          <p className="mt-1 font-body text-sm text-secondary-500">
+            Generated from the latest training run (metrics, confusion matrix, and
+            class-wise performance).
+          </p>
+        </div>
+        <a
+          href={MODEL_EVALUATION_PDF_PATH}
+          download="efficientnet-b0-evaluation-report.pdf"
+          className="inline-flex shrink-0 items-center justify-center rounded-md border
+            border-accent bg-accent px-4 py-2 font-body text-sm font-medium text-secondary-900
+            transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-accent-500"
+        >
+          Download PDF
+        </a>
+      </div>
+      <iframe
+        title="EfficientNet-B0 evaluation report PDF"
+        src={`${MODEL_EVALUATION_PDF_PATH}#view=FitH`}
+        className="h-[min(75vh,900px)] w-full border-0 bg-secondary-50"
+      />
+    </section>
+  );
+}
 
 function StatCard({ label, value, hint }) {
   return (
@@ -143,10 +188,20 @@ export default function Dashboard() {
               {NAV_ITEMS.find((item) => item.id === activeSection)?.label}
             </h2>
             <p className="mt-1 font-body text-secondary-500">
-              System-wide counts refreshed from the backend on every sign-in.
+              {activeSection === "overview"
+                ? "System-wide counts refreshed from the backend on every sign-in."
+                : activeSection === "model-report"
+                  ? "Embedded copy of the current EfficientNet-B0 training evaluation artifact."
+                  : "These sections will list scan records, user accounts, and disease metadata."}
             </p>
           </section>
 
+          {activeSection === "model-report" ? (
+            <ModelEvaluationReportSection />
+          ) : null}
+
+          {activeSection === "overview" ? (
+            <>
           <section
             aria-labelledby="metrics-heading"
             className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
@@ -190,7 +245,7 @@ export default function Dashboard() {
           >
             <h3
               id="chart-heading"
-              className="font-heading text-lg md:text-xl text-secondary-900"
+              className="text-lg md:text-xl text-secondary-900"
             >
               Scans per disease
             </h3>
@@ -222,7 +277,8 @@ export default function Dashboard() {
                       contentStyle={{
                         borderRadius: 6,
                         border: "1px solid #E5E7EB",
-                        fontFamily: "Source Sans Pro, system-ui, sans-serif",
+                        fontFamily:
+                          "Inter, Poppins, system-ui, sans-serif",
                       }}
                     />
                     <Bar dataKey="scans" fill="#B08545" radius={[4, 4, 0, 0]} />
@@ -251,6 +307,8 @@ export default function Dashboard() {
               )}
             </div>
           </section>
+            </>
+          ) : null}
         </main>
       </div>
     </div>

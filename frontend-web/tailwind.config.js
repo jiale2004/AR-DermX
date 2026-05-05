@@ -4,8 +4,19 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        heading: ['"Playfair Display"', "serif"],
-        body: ['"Source Sans Pro"', "system-ui", "sans-serif"],
+        /** Bold display serif — page titles and key display lines */
+        heading: ['"Playfair Display"', "Georgia", "serif"],
+        /** Readable serif — section / card titles */
+        subheading: ["Lora", "Georgia", "serif"],
+        /** UI body — Inter primary, Poppins second for geometric alternates */
+        body: [
+          "Inter",
+          "Poppins",
+          "Roboto",
+          "system-ui",
+          "-apple-system",
+          "sans-serif",
+        ],
       },
       fontWeight: {
         regular: "400",
