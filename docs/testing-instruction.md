@@ -2,6 +2,11 @@
 
 This guide gives copy-paste test scripts for your AR-DermX health checks and the exact setup flow in Postman Desktop.
 
+## Related guide
+
+- For image upload verification (`POST /api/v1/scans/verify`) using files in `assets/sample_scans/`, follow:
+  - `docs/image-verification-instruction.md`
+
 ## 1) Prerequisites
 
 - Backend API running at `http://localhost:8000`

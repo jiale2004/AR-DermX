@@ -1,0 +1,20 @@
+"""Scan verification endpoint: upload an image and receive inference output."""
+
+from fastapi import APIRouter, File, UploadFile
+
+from app.schemas.scan import ScanVerifyResponse
+from app.services.scan_verification_service import ScanVerificationService
+
+router = APIRouter(prefix="/scans", tags=["scans"])
+
+_scan_service = ScanVerificationService()
+
+
+@router.post(
+    "/verify",
+    response_model=ScanVerifyResponse,
+    summary="Verify an uploaded skin scan image and return prediction metadata",
+)
+async def verify_scan(image: UploadFile = File(...)) -> ScanVerifyResponse:
+    return await _scan_service.verify_scan(image)
+
