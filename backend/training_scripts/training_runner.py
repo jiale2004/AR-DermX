@@ -7,8 +7,11 @@ import pickle
 from datetime import datetime
 from pathlib import Path
 
+import numpy as np
 import tensorflow as tf  # type: ignore[reportMissingImports]
-from tensorflow.keras import callbacks, losses, optimizers  # type: ignore[reportMissingImports]
+from sklearn.metrics import average_precision_score, classification_report
+from sklearn.preprocessing import label_binarize
+from tensorflow.keras import callbacks  # type: ignore[reportMissingImports]
 
 from dataset_manager import DatasetManager
 from model_builder import ModelBuilder
@@ -17,6 +20,8 @@ from training_hparams import TrainingHyperparams
 logger = logging.getLogger(__name__)
 
 _gpu_memory_growth_configured = False
+
+_WEAK_CLASSES = {"Eczema", "Fungal Infections", "Psoriasis"}
 
 
 def configure_training_device() -> None:
@@ -70,6 +75,114 @@ def best_val_accuracy(history: dict[str, list]) -> float:
     return float(max(acc)) if acc else 0.0
 
 
+def boost_weak_class_weights(
+    class_weights: dict[int, float],
+    class_indices: dict[str, int],
+    multiplier: float,
+) -> dict[int, float]:
+    if multiplier <= 1.0:
+        return class_weights
+    adjusted = dict(class_weights)
+    for class_name, class_idx in class_indices.items():
+        if class_name in _WEAK_CLASSES and class_idx in adjusted:
+            adjusted[class_idx] = adjusted[class_idx] * multiplier
+    return adjusted
+
+
+class PerClassValidationMetrics(callbacks.Callback):
+    """Logs validation AP/F1 for the overlapping inflammatory classes."""
+
+    def __init__(self, val_gen, *, frequency: int = 5) -> None:
+        super().__init__()
+        self._val_gen = val_gen
+        self._frequency = max(1, int(frequency))
+        self._class_names = list(val_gen.class_indices.keys())
+        self._class_indices = {
+            name: idx
+            for name, idx in val_gen.class_indices.items()
+            if name in _WEAK_CLASSES
+        }
+
+    def on_epoch_end(self, epoch: int, logs=None) -> None:
+        if (epoch + 1) % self._frequency != 0:
+            return
+        if not self._class_indices:
+            return
+
+        self._val_gen.reset()
+        y_true = self._val_gen.classes
+        y_prob = self.model.predict(self._val_gen, verbose=0)
+        y_pred = np.argmax(y_prob, axis=1)
+        report = classification_report(
+            y_true,
+            y_pred,
+            target_names=self._class_names,
+            output_dict=True,
+            zero_division=0,
+        )
+        y_true_bin = label_binarize(y_true, classes=range(len(self._class_names)))
+        for class_name, class_idx in self._class_indices.items():
+            ap = average_precision_score(y_true_bin[:, class_idx], y_prob[:, class_idx])
+            class_metrics = report[class_name]
+            logger.info(
+                "Validation weak-class metric epoch=%s class=%s AP=%.4f F1=%.4f recall=%.4f precision=%.4f",
+                epoch + 1,
+                class_name,
+                ap,
+                class_metrics["f1-score"],
+                class_metrics["recall"],
+                class_metrics["precision"],
+            )
+
+
+def make_callbacks(
+    *,
+    weights_path: Path,
+    hparams: TrainingHyperparams,
+    phase: str,
+    val_gen,
+) -> list[callbacks.Callback]:
+    callback_list: list[callbacks.Callback] = [
+        callbacks.ModelCheckpoint(
+            str(weights_path),
+            monitor="val_accuracy",
+            save_best_only=True,
+            save_weights_only=True,
+        ),
+    ]
+    if hparams.validation_metric_frequency > 0:
+        callback_list.append(
+            PerClassValidationMetrics(
+                val_gen,
+                frequency=hparams.validation_metric_frequency,
+            )
+        )
+    if phase == "phase3":
+        callback_list.append(
+            callbacks.EarlyStopping(
+                monitor="val_loss",
+                patience=hparams.early_stopping_patience,
+                restore_best_weights=True,
+                verbose=1,
+            )
+        )
+    if hparams.lr_schedule != "cosine_decay":
+        callback_list.append(
+            callbacks.ReduceLROnPlateau(
+                monitor="val_loss",
+                patience=(
+                    hparams.reduce_lr_patience_phase2
+                    if phase == "phase2"
+                    else hparams.reduce_lr_patience_phase3
+                ),
+                factor=0.5 if phase == "phase2" else 0.2,
+                min_lr=1e-7 if phase == "phase3" else 0.0,
+                verbose=1,
+            )
+        )
+    return callback_list
+
+
 def run_training(
     hparams: TrainingHyperparams,
     weights_path: Path,
@@ -83,7 +196,19 @@ def run_training(
     weights_path.parent.mkdir(exist_ok=True, parents=True)
 
     train_gen, val_gen = DatasetManager.get_data_generators()
-    class_weights = DatasetManager.get_class_weights(train_gen)
+    class_weights = boost_weak_class_weights(
+        DatasetManager.get_class_weights(train_gen),
+        train_gen.class_indices,
+        hparams.weak_class_weight_multiplier,
+    )
+    logger.info(
+        "Training strategy: lr_schedule=%s focal_loss=%s gamma=%s alpha=%s weak_class_weight_multiplier=%s",
+        hparams.lr_schedule,
+        hparams.focal_loss_enabled,
+        hparams.focal_gamma,
+        hparams.focal_alpha,
+        hparams.weak_class_weight_multiplier,
+    )
 
     kw = dict(
         dropout_after_gap=hparams.dropout_after_gap,
@@ -92,6 +217,11 @@ def run_training(
         l2_reg=hparams.l2_reg,
         label_smoothing=hparams.label_smoothing,
         unfreeze_top_n=hparams.unfreeze_top_n,
+        lr_schedule=hparams.lr_schedule,
+        steps_per_epoch=len(train_gen),
+        focal_loss_enabled=hparams.focal_loss_enabled,
+        focal_gamma=hparams.focal_gamma,
+        focal_alpha=hparams.focal_alpha,
     )
 
     history_phase2 = None
@@ -109,31 +239,33 @@ def run_training(
 
     if run_phase2:
         logger.info("PHASE 2: Training classification head (frozen base)")
-        model = ModelBuilder.create_model(hparams.best_lr, trainable=False, **kw)
+        model = ModelBuilder.create_model(
+            hparams.best_lr,
+            trainable=False,
+            epochs=hparams.phase2_epochs,
+            **kw,
+        )
         history_phase2 = model.fit(
             train_gen,
             validation_data=val_gen,
             epochs=hparams.phase2_epochs,
             class_weight=class_weights,
             verbose=tensorflow_verbose,
-            callbacks=[
-                callbacks.ModelCheckpoint(
-                    str(weights_path),
-                    monitor="val_accuracy",
-                    save_best_only=True,
-                    save_weights_only=True,
-                ),
-                callbacks.ReduceLROnPlateau(
-                    monitor="val_loss",
-                    patience=hparams.reduce_lr_patience_phase2,
-                    factor=0.5,
-                    verbose=1,
-                ),
-            ],
+            callbacks=make_callbacks(
+                weights_path=weights_path,
+                hparams=hparams,
+                phase="phase2",
+                val_gen=val_gen,
+            ),
         ).history
 
     logger.info("PHASE 3: Fine-tuning (unfreeze top base layers)")
-    model = ModelBuilder.create_model(hparams.best_lr, trainable=False, **kw)
+    model = ModelBuilder.create_model(
+        hparams.best_lr,
+        trainable=False,
+        epochs=hparams.phase2_epochs,
+        **kw,
+    )
     try:
         model.load_weights(str(weights_path))
         logger.info("Weights loaded successfully.")
@@ -144,8 +276,18 @@ def run_training(
     apply_partial_unfreeze(model, hparams.unfreeze_top_n)
 
     model.compile(
-        optimizer=optimizers.Adam(hparams.fine_tune_lr),
-        loss=losses.CategoricalCrossentropy(label_smoothing=hparams.label_smoothing),
+        optimizer=ModelBuilder.build_optimizer(
+            hparams.fine_tune_lr,
+            lr_schedule=hparams.lr_schedule,
+            steps_per_epoch=len(train_gen),
+            epochs=hparams.phase3_epochs,
+        ),
+        loss=ModelBuilder.build_loss(
+            label_smoothing=hparams.label_smoothing,
+            focal_loss_enabled=hparams.focal_loss_enabled,
+            focal_gamma=hparams.focal_gamma,
+            focal_alpha=hparams.focal_alpha,
+        ),
         metrics=["accuracy"],
     )
 
@@ -155,27 +297,12 @@ def run_training(
         epochs=hparams.phase3_epochs,
         class_weight=class_weights,
         verbose=tensorflow_verbose,
-        callbacks=[
-            callbacks.ModelCheckpoint(
-                str(weights_path),
-                monitor="val_accuracy",
-                save_best_only=True,
-                save_weights_only=True,
-            ),
-            callbacks.EarlyStopping(
-                monitor="val_loss",
-                patience=hparams.early_stopping_patience,
-                restore_best_weights=True,
-                verbose=1,
-            ),
-            callbacks.ReduceLROnPlateau(
-                monitor="val_loss",
-                patience=hparams.reduce_lr_patience_phase3,
-                factor=0.2,
-                min_lr=1e-7,
-                verbose=1,
-            ),
-        ],
+        callbacks=make_callbacks(
+            weights_path=weights_path,
+            hparams=hparams,
+            phase="phase3",
+            val_gen=val_gen,
+        ),
     ).history
 
     merged = merge_histories(history_phase2, history_phase3)

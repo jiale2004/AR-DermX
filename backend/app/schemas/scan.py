@@ -1,6 +1,6 @@
 """Schemas for image verification / scan inference responses."""
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class HeatmapSummary(BaseModel):
@@ -14,6 +14,8 @@ class HeatmapSummary(BaseModel):
 
 
 class ScanVerifyResponse(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
+
     status: str = Field(..., description="Request status; 'ok' on success.")
     filename: str = Field(..., description="Original uploaded filename.")
     predicted_label: str = Field(..., description="Top predicted disease label/code.")

@@ -1,6 +1,13 @@
-# Training Instructions (WSL2 Ubuntu)
+# Training Instructions (Windows WSL2 Ubuntu)
 
-Run the pipeline inside **WSL2 Ubuntu**, not in Windows PowerShell. Native Windows does not install TensorFlow CUDA wheels for current releases; install dependencies inside Linux (see **`docs/install-instruction.md`**).
+Run the machine-learning pipeline on the **Windows machine inside WSL2 Ubuntu**, not on the current macOS development environment and not in Windows PowerShell.
+
+Current project workflow:
+
+- **macOS now**: frontend, FastAPI backend, docs, API validation, and general app development.
+- **Windows later**: EfficientNet-B0 training, Optuna tuning, evaluation PDF generation, and final `best_weights_b0.weights.h5` creation.
+
+Native Windows TensorFlow CUDA GPU support is not officially supported after TF `2.10`; install training dependencies inside Linux (see **`docs/install-instruction.md`**).
 
 ## Start from Windows → WSL → Conda → pipeline
 
@@ -56,9 +63,11 @@ python start_process.py
 
 ## Prerequisites
 
-1. GPU (optional but recommended): inside WSL, `nvidia-smi` works.
+1. GPU (recommended for real training): inside WSL, `nvidia-smi` works.
 2. **Conda**: environment with **`pip install -r backend/requirements.txt`** or **`pip install -r backend/requirements-wsl-gpu.txt`** from the repo root (includes training deps such as **Optuna**). If you omit Optuna, `python start_process.py` still runs; **`--optuna-trials`** requires Optuna (`pip install 'optuna>=3.6.0'`).
 3. Raw dataset under `backend/dataset/raw/` matches `FOLDER_MAPPING` in `backend/training_scripts/config.py`.
+
+Do not treat macOS TensorFlow import issues, especially `tensorflow-metal` plugin errors, as blockers for ML training. Training should be validated on the Windows WSL2 environment.
 
 ## Entry point
 
@@ -148,6 +157,17 @@ python start_process.py --report-only
 | Evaluation PDF | `backend/logs/` (e.g. `Evaluation_Report_b0.pdf`) |
 
 GPU memory growth is configured automatically on the first training step (`training_runner.configure_training_device()`).
+
+## Current EfficientNet-B0 Training Strategy
+
+The default hyperparameters are tuned for the latest model analysis:
+
+- Smooth learning-rate descent with `lr_schedule="cosine_decay"` instead of relying on abrupt schedule changes.
+- Focal loss enabled by default (`focal_loss_enabled=true`, `focal_gamma=2.0`) so easy classes contribute less to the gradient.
+- Slightly reduced regularization (`dropout_after_gap=0.3`, `dropout_before_softmax=0.2`, `label_smoothing=0.05`) to narrow the train/validation gap.
+- Mild global image augmentation to avoid over-penalizing training accuracy.
+- Weak-class emphasis for `Eczema`, `Fungal Infections`, and `Psoriasis` via `weak_class_weight_multiplier=1.15`.
+- Validation AP/F1 logging for the weak classes every `validation_metric_frequency` epochs.
 
 ---
 

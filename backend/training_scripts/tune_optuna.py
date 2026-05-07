@@ -43,6 +43,16 @@ def objective(trial: optuna.Trial) -> float:
             early_stopping_patience=budget.early_stopping_patience,
             reduce_lr_patience_phase2=base.reduce_lr_patience_phase2,
             reduce_lr_patience_phase3=base.reduce_lr_patience_phase3,
+            lr_schedule=base.lr_schedule,
+            focal_loss_enabled=trial.suggest_categorical("focal_loss_enabled", [True, False]),
+            focal_gamma=trial.suggest_float("focal_gamma", 1.5, 3.0),
+            focal_alpha=trial.suggest_float("focal_alpha", 0.2, 0.5),
+            validation_metric_frequency=0,
+            weak_class_weight_multiplier=trial.suggest_float(
+                "weak_class_weight_multiplier",
+                1.0,
+                1.35,
+            ),
         )
 
         ok, best_acc, _ = run_training(
@@ -83,6 +93,15 @@ def save_best_as_full_training(study: optuna.Study) -> TrainingHyperparams:
         early_stopping_patience=base.early_stopping_patience,
         reduce_lr_patience_phase2=base.reduce_lr_patience_phase2,
         reduce_lr_patience_phase3=base.reduce_lr_patience_phase3,
+        lr_schedule=base.lr_schedule,
+        focal_loss_enabled=p.get("focal_loss_enabled", base.focal_loss_enabled),
+        focal_gamma=p.get("focal_gamma", base.focal_gamma),
+        focal_alpha=p.get("focal_alpha", base.focal_alpha),
+        validation_metric_frequency=base.validation_metric_frequency,
+        weak_class_weight_multiplier=p.get(
+            "weak_class_weight_multiplier",
+            base.weak_class_weight_multiplier,
+        ),
     )
     final_hp.save_json(OPTUNA_BEST_HPARAMS_PATH)
     logger.info("Saved best hyperparameters (full schedule) to %s", OPTUNA_BEST_HPARAMS_PATH)

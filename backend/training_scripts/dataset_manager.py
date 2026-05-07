@@ -86,13 +86,13 @@ class DatasetManager:
 
         train_datagen = ImageDataGenerator(
             preprocessing_function=preprocess_input,
-            rotation_range=30,
-            width_shift_range=0.2,
-            height_shift_range=0.2,
-            shear_range=0.2,
-            zoom_range=0.2,
+            rotation_range=20,
+            width_shift_range=0.12,
+            height_shift_range=0.12,
+            shear_range=0.1,
+            zoom_range=0.15,
             horizontal_flip=True,
-            brightness_range=[0.8, 1.2],
+            brightness_range=[0.9, 1.1],
             fill_mode="nearest",
         )
         val_datagen = ImageDataGenerator(preprocessing_function=preprocess_input)

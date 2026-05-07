@@ -151,7 +151,7 @@ def forgot_password(
             )
         )
         db.commit()
-        if settings.expose_password_reset_token:
+        if settings.can_expose_password_reset_token:
             debug_token = raw
     return ForgotPasswordResponse(message=message, debug_reset_token=debug_token)
 

@@ -8,6 +8,8 @@ Use these guides for local setup and verification:
 
 ## Quick Start
 
+Use **macOS** for current application development (frontend, backend, docs, API checks). Use **Windows + WSL2** when you are ready to continue machine-learning training.
+
 ### macOS (development)
 
 ```bash

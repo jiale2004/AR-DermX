@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     app_name: str = "AR-DermX API"
     app_version: str = "0.1.0"
     api_v1_prefix: str = "/api/v1"
+    environment: str = "development"
 
     secret_key: str = "change-me"
     access_token_expire_minutes: int = 60
@@ -39,6 +40,14 @@ class Settings(BaseSettings):
     #: When True, `POST /auth/forgot-password` includes `debug_reset_token` in the JSON
     #: response so local frontends can complete reset without SMTP. Never enable in production.
     expose_password_reset_token: bool = False
+
+    @property
+    def can_expose_password_reset_token(self) -> bool:
+        """Allow raw reset tokens only in explicit local/development contexts."""
+        return (
+            self.expose_password_reset_token
+            and self.environment.strip().lower() in {"local", "development", "dev"}
+        )
 
     @field_validator("cors_origins", mode="before")
     @classmethod

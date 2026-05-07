@@ -15,6 +15,32 @@ export function storeToken(token) {
   }
 }
 
+function parseResponseBody(text) {
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+}
+
+function formatApiMessage(data, fallback) {
+  if (!data) return fallback;
+  if (typeof data === "string") return data;
+  const detail = data.detail || data.message;
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail) && detail.length > 0) {
+    return detail
+      .map((item) => {
+        if (typeof item === "string") return item;
+        const path = Array.isArray(item.loc) ? item.loc.join(".") : item.loc;
+        return [path, item.msg].filter(Boolean).join(": ");
+      })
+      .join("; ");
+  }
+  return fallback;
+}
+
 async function request(path, { method = "GET", body, token } = {}) {
   const headers = { "Content-Type": "application/json" };
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -26,15 +52,14 @@ async function request(path, { method = "GET", body, token } = {}) {
   });
 
   const text = await response.text();
-  const data = text ? JSON.parse(text) : null;
+  const data = parseResponseBody(text);
 
   if (!response.ok) {
-    const message =
-      (data && (data.detail || data.message)) ||
-      `Request failed with status ${response.status}`;
-    const error = new Error(
-      typeof message === "string" ? message : JSON.stringify(message),
+    const message = formatApiMessage(
+      data,
+      `Request failed with status ${response.status}`,
     );
+    const error = new Error(message);
     error.status = response.status;
     throw error;
   }

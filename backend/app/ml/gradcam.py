@@ -19,8 +19,11 @@ class GradCamGenerator:
         self, image: np.ndarray, class_index: int
     ) -> np.ndarray:
         """
-        Return a 2D saliency map (H, W) aligned to the model input, or a stub.
+        Return a 2D saliency map (H, W) aligned to the model input.
+
+        Until the EfficientNet-B0 Grad-CAM layer is wired, keep the endpoint
+        stable by returning an all-zero placeholder instead of raising at
+        runtime when model loading is enabled.
         """
-        if not self._service.is_ready():
-            return np.zeros((image.shape[0], image.shape[1]), dtype=np.float32)
-        raise NotImplementedError("Implement Grad-CAM for your backbone layer.")
+        _ = class_index
+        return np.zeros((image.shape[0], image.shape[1]), dtype=np.float32)

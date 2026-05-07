@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, NamedTuple
 
 import cv2
 import numpy as np
@@ -20,6 +20,12 @@ _TARGET_IMAGE_SIZE = (224, 224)
 class _PreprocessResult:
     original_image: np.ndarray
     model_input_batch: np.ndarray
+
+
+class _TopPrediction(NamedTuple):
+    label: str
+    confidence: float
+    class_index: int
 
 
 class ScanVerificationService:
@@ -57,11 +63,11 @@ class ScanVerificationService:
         predictions = self._inference_service.predict(
             preprocessing_result.model_input_batch
         )
-        predicted_label, confidence = self._resolve_top_prediction(predictions)
+        top_prediction = self._resolve_top_prediction(predictions)
 
         heatmap = self._gradcam_generator.heatmap(
             preprocessing_result.original_image,
-            class_index=0,
+            class_index=top_prediction.class_index,
         )
         heatmap_summary = HeatmapSummary(
             shape=[int(d) for d in heatmap.shape],
@@ -73,8 +79,8 @@ class ScanVerificationService:
         return ScanVerifyResponse(
             status="ok",
             filename=image_file.filename or "uploaded-image",
-            predicted_label=predicted_label,
-            confidence=confidence,
+            predicted_label=top_prediction.label,
+            confidence=top_prediction.confidence,
             model_ready=self._inference_service.is_ready(),
             preprocessing="BGR decode -> RGB -> resize 224x224 -> float32 normalize [0,1]",
             heatmap_summary=heatmap_summary,
@@ -102,16 +108,23 @@ class ScanVerificationService:
         return image_bgr is not None
 
     @staticmethod
-    def _resolve_top_prediction(predictions: list[tuple[str, float]]) -> tuple[str, float]:
+    def _resolve_top_prediction(predictions: list[tuple[str, float]]) -> _TopPrediction:
         if not predictions:
-            return "unknown", 0.0
+            return _TopPrediction(label="unknown", confidence=0.0, class_index=0)
 
-        first_prediction: Any = predictions[0]
-        if (
-            isinstance(first_prediction, tuple)
-            and len(first_prediction) == 2
-            and isinstance(first_prediction[0], str)
-        ):
-            return first_prediction[0], float(first_prediction[1])
-        return "unknown", 0.0
+        best_index = 0
+        best_prediction: Any = predictions[0]
+        if all(isinstance(item, tuple) and len(item) == 2 for item in predictions):
+            best_index, best_prediction = max(
+                enumerate(predictions),
+                key=lambda item: float(item[1][1]),
+            )
+
+        if isinstance(best_prediction, tuple) and isinstance(best_prediction[0], str):
+            return _TopPrediction(
+                label=best_prediction[0],
+                confidence=float(best_prediction[1]),
+                class_index=best_index,
+            )
+        return _TopPrediction(label="unknown", confidence=0.0, class_index=0)
 

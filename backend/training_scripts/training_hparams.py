@@ -23,6 +23,12 @@ class TrainingHyperparams:
     early_stopping_patience: int
     reduce_lr_patience_phase2: int
     reduce_lr_patience_phase3: int
+    lr_schedule: str
+    focal_loss_enabled: bool
+    focal_gamma: float
+    focal_alpha: float
+    validation_metric_frequency: int
+    weak_class_weight_multiplier: float
 
     @classmethod
     def defaults(cls) -> TrainingHyperparams:
@@ -34,14 +40,20 @@ class TrainingHyperparams:
             phase2_epochs=15,
             phase3_epochs=20,
             unfreeze_top_n=30,
-            dropout_after_gap=0.4,
-            dropout_before_softmax=0.3,
+            dropout_after_gap=0.3,
+            dropout_before_softmax=0.2,
             dense_units=256,
-            l2_reg=0.001,
-            label_smoothing=0.1,
+            l2_reg=0.0005,
+            label_smoothing=0.05,
             early_stopping_patience=6,
             reduce_lr_patience_phase2=3,
             reduce_lr_patience_phase3=2,
+            lr_schedule="cosine_decay",
+            focal_loss_enabled=True,
+            focal_gamma=2.0,
+            focal_alpha=0.25,
+            validation_metric_frequency=5,
+            weak_class_weight_multiplier=1.15,
         )
 
     @classmethod
@@ -67,6 +79,9 @@ class TrainingHyperparams:
     @classmethod
     def load_json(cls, path: Path) -> TrainingHyperparams:
         data = json.loads(path.read_text(encoding="utf-8"))
+        defaults = cls.defaults().to_dict()
+        defaults.update(data)
+        data = defaults
         return cls(**data)
 
     @classmethod

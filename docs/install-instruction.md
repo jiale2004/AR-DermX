@@ -1,10 +1,12 @@
-# Installation Instruction (macOS + Windows GPU)
+# Installation Instruction (macOS Development + Windows GPU Training)
 
 This guide sets up AR-DermX for:
-- macOS development
-- Windows training with NVIDIA RTX 5060 Ti (GPU) via WSL2
+- **macOS development now**: backend API, frontend web, docs, and general validation.
+- **Windows training later**: EfficientNet-B0 machine-learning training with NVIDIA GPU via WSL2.
 
-The recommended TensorFlow baseline is `2.21.x` for both environments to keep behavior consistent.
+Current workflow: use macOS for day-to-day application work. Use the Windows machine only when you are ready to run or tune the ML training pipeline.
+
+The recommended TensorFlow baseline is `2.21.x`. On macOS, keep TensorFlow CPU-safe unless you intentionally test Apple Metal. For actual training, use Windows + WSL2.
 
 ## 1) Version Baseline
 
@@ -14,7 +16,14 @@ The recommended TensorFlow baseline is `2.21.x` for both environments to keep be
 
 ## 2) macOS Development Setup
 
-Use this on macOS for local development and validation.
+Use this on macOS for local development and validation:
+
+- FastAPI backend
+- React/Vite frontend
+- API smoke checks
+- Documentation and UI iteration
+
+Do **not** use this macOS environment for final model training. The training path is documented under **Windows GPU Training Setup** below.
 
 ### Step 1: Install Python 3.12
 
@@ -39,19 +48,20 @@ python -m pip install --upgrade pip setuptools wheel
 pip install -r backend/requirements.txt
 ```
 
-### Step 4: Verify TensorFlow install
+### Step 4: Optional TensorFlow import check
 
 ```bash
 python -c "import tensorflow as tf; print('TF:', tf.__version__); print('GPUs:', tf.config.list_physical_devices('GPU'))"
 ```
 
 Expected:
-- Apple Silicon baseline setup is CPU-safe and stable.
+- Apple Silicon baseline setup is CPU-safe and stable for import checks.
 - Intel macOS is typically CPU-only.
+- It is acceptable to skip this check during frontend/backend work if your local TensorFlow/Metal stack is noisy.
 
 ### Optional Step: Apple Silicon Metal acceleration
 
-Only do this if you specifically want local GPU acceleration on macOS:
+Only do this if you specifically want local GPU acceleration on macOS for experiments. It is **not** the recommended ML training path for this project:
 
 ```bash
 pip install -r backend/requirements-macos-metal.txt
@@ -67,6 +77,8 @@ pip uninstall -y tensorflow-metal
 ## 3) Windows GPU Training Setup (RTX 5060 Ti)
 
 Use WSL2 Ubuntu for TensorFlow GPU training. Native Windows TensorFlow CUDA GPU support is not officially supported after TF `2.10`.
+
+This is the authoritative setup for running `backend/training_scripts/start_process.py`, Optuna tuning, and generating the final EfficientNet-B0 weights.
 
 ### Step 1: Install prerequisites on Windows (PowerShell as Administrator)
 

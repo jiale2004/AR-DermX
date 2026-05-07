@@ -1,5 +1,6 @@
 import logging
 
+import tensorflow as tf  # type: ignore[reportMissingImports]
 from tensorflow.keras import layers, losses, models, optimizers, regularizers  # type: ignore[reportMissingImports]
 from tensorflow.keras.applications import EfficientNetB0  # type: ignore[reportMissingImports]
 
@@ -18,6 +19,60 @@ class ModelBuilder:
     FEATURE_LAYER_NAME = "dense_features"
 
     @staticmethod
+    def build_optimizer(
+        lr,
+        *,
+        lr_schedule="constant",
+        steps_per_epoch=None,
+        epochs=None,
+    ):
+        if lr_schedule == "cosine_decay" and steps_per_epoch and epochs:
+            schedule = optimizers.schedules.CosineDecay(
+                initial_learning_rate=lr,
+                decay_steps=max(1, int(steps_per_epoch) * int(epochs)),
+                alpha=0.1,
+            )
+            return optimizers.Adam(learning_rate=schedule)
+        return optimizers.Adam(lr)
+
+    @staticmethod
+    def build_loss(
+        *,
+        label_smoothing=0.1,
+        focal_loss_enabled=False,
+        focal_gamma=2.0,
+        focal_alpha=0.25,
+    ):
+        if focal_loss_enabled:
+            try:
+                return losses.CategoricalFocalCrossentropy(
+                    alpha=focal_alpha,
+                    gamma=focal_gamma,
+                    label_smoothing=label_smoothing,
+                )
+            except (AttributeError, TypeError):
+                logger.warning(
+                    "CategoricalFocalCrossentropy unavailable/incompatible; using local focal loss."
+                )
+                base_ce = losses.CategoricalCrossentropy(
+                    label_smoothing=label_smoothing,
+                    reduction="none",
+                )
+
+                def focal_loss(y_true, y_pred):
+                    y_pred = tf.clip_by_value(
+                        y_pred,
+                        tf.keras.backend.epsilon(),
+                        1.0 - tf.keras.backend.epsilon(),
+                    )
+                    ce = base_ce(y_true, y_pred)
+                    p_t = tf.reduce_sum(y_true * y_pred, axis=-1)
+                    return focal_alpha * tf.pow(1.0 - p_t, focal_gamma) * ce
+
+                return focal_loss
+        return losses.CategoricalCrossentropy(label_smoothing=label_smoothing)
+
+    @staticmethod
     def create_model(
         lr,
         trainable=False,
@@ -27,6 +82,12 @@ class ModelBuilder:
         dense_units=256,
         l2_reg=0.001,
         unfreeze_top_n=30,
+        lr_schedule="constant",
+        steps_per_epoch=None,
+        epochs=None,
+        focal_loss_enabled=False,
+        focal_gamma=2.0,
+        focal_alpha=0.25,
     ):
         try:
             base_model = EfficientNetB0(
@@ -66,8 +127,18 @@ class ModelBuilder:
 
         model = models.Model(inputs, outputs)
         model.compile(
-            optimizer=optimizers.Adam(lr),
-            loss=losses.CategoricalCrossentropy(label_smoothing=label_smoothing),
+            optimizer=ModelBuilder.build_optimizer(
+                lr,
+                lr_schedule=lr_schedule,
+                steps_per_epoch=steps_per_epoch,
+                epochs=epochs,
+            ),
+            loss=ModelBuilder.build_loss(
+                label_smoothing=label_smoothing,
+                focal_loss_enabled=focal_loss_enabled,
+                focal_gamma=focal_gamma,
+                focal_alpha=focal_alpha,
+            ),
             metrics=["accuracy"],
         )
         return model

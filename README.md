@@ -10,6 +10,11 @@ AR-DermX is a machine learning-driven skin disease diagnostic tool with AR-assis
 
 ## Environment Setup
 
+Current machine split:
+
+- **macOS**: use for web/frontend work, FastAPI backend work, API validation, docs, and general development.
+- **Windows + WSL2**: use for machine-learning training, Optuna tuning, evaluation PDF generation, and final EfficientNet-B0 weights.
+
 ### macOS (development)
 
 ```bash
@@ -18,7 +23,7 @@ source .venv/bin/activate
 pip install -r backend/requirements.txt
 ```
 
-Optional Apple Silicon GPU acceleration:
+Optional Apple Silicon GPU acceleration for local experiments only; final ML training should still be done on Windows + WSL2:
 
 ```bash
 pip install -r backend/requirements-macos-metal.txt
