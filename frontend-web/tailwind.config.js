@@ -8,11 +8,9 @@ export default {
         heading: ['"Playfair Display"', "Georgia", "serif"],
         /** Readable serif — section / card titles */
         subheading: ["Lora", "Georgia", "serif"],
-        /** UI body — Inter primary, Poppins second for geometric alternates */
+        /** UI body — Source Sans Pro (Google Fonts: weights 400 / 600 / 700) */
         body: [
-          "Inter",
-          "Poppins",
-          "Roboto",
+          '"Source Sans Pro"',
           "system-ui",
           "-apple-system",
           "sans-serif",
@@ -20,7 +18,9 @@ export default {
       },
       fontWeight: {
         regular: "400",
-        medium: "500",
+        /** No 500 from Google-hosted Source Sans Pro; semibold matches UI “medium” */
+        medium: "600",
+        semibold: "600",
         bold: "700",
       },
       colors: {

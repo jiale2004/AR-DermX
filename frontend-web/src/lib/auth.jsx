@@ -4,6 +4,11 @@ import { api, getStoredToken, storeToken } from "./api.js";
 
 const AuthContext = createContext(null);
 
+/**
+ * @param {{ identifier: string; password: string }} credentials
+ *   Use an email address or a user id (e.g. `sysadmin`). If the identifier
+ *   contains `@`, it is sent as email; otherwise as `user_id`.
+ */
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => getStoredToken());
   const [user, setUser] = useState(null);
@@ -35,8 +40,15 @@ export function AuthProvider({ children }) {
     };
   }, [token]);
 
-  const login = useCallback(async (userId, password) => {
-    const result = await api.login(userId, password);
+  const login = useCallback(async (credentials) => {
+    const raw = credentials.identifier?.trim() ?? "";
+    if (!raw) {
+      throw new Error("Email or user ID is required.");
+    }
+    const body = raw.includes("@")
+      ? { email: raw.toLowerCase(), password: credentials.password }
+      : { user_id: raw, password: credentials.password };
+    const result = await api.login(body);
     storeToken(result.access_token);
     setToken(result.access_token);
     try {
@@ -53,6 +65,24 @@ export function AuthProvider({ children }) {
     return result;
   }, []);
 
+  const registerAndSignIn = useCallback(async (email, password) => {
+    const result = await api.register(email.trim(), password);
+    storeToken(result.access_token);
+    setToken(result.access_token);
+    try {
+      const me = await api.me(result.access_token);
+      setUser(me);
+    } catch {
+      setUser({
+        id: result.user_id,
+        email: email.trim(),
+        is_sysadmin: false,
+      });
+    }
+    setStatus("authenticated");
+    return result;
+  }, []);
+
   const logout = useCallback(() => {
     storeToken(null);
     setToken(null);
@@ -61,8 +91,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ token, user, status, login, logout }),
-    [token, user, status, login, logout],
+    () => ({ token, user, status, login, registerAndSignIn, logout }),
+    [token, user, status, login, registerAndSignIn, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -1,29 +1,45 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 
+import AdminRoute from "./components/AdminRoute.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
-import Login from "./pages/Login.jsx";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage.jsx";
+import HomePage from "./pages/HomePage.jsx";
+import RegisterPage from "./pages/RegisterPage.jsx";
+import ResetPasswordPage from "./pages/ResetPasswordPage.jsx";
+import UserAccountPage from "./pages/UserAccountPage.jsx";
+import UserLogin from "./pages/UserLogin.jsx";
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/login" element={<Login />} />
+      <Route path="/" element={<HomePage />} />
+      <Route path="/login" element={<UserLogin />} />
       <Route
-        path="/"
+        path="/admin/login"
+        element={<Navigate to="/login" replace />}
+      />
+      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route
+        path="/account"
         element={
           <ProtectedRoute>
-            <Dashboard />
+            <UserAccountPage />
           </ProtectedRoute>
         }
       />
+
       <Route
-        path="/dashboard"
+        path="/admin"
         element={
-          <ProtectedRoute>
+          <AdminRoute>
             <Dashboard />
-          </ProtectedRoute>
+          </AdminRoute>
         }
       />
+
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

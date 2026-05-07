@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     models_dir: str = "models"
     h5_weights_file: str = "best_weights_b0.weights.h5"
 
+    #: When True, `POST /auth/forgot-password` includes `debug_reset_token` in the JSON
+    #: response so local frontends can complete reset without SMTP. Never enable in production.
+    expose_password_reset_token: bool = False
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def parse_cors(cls, v: str | List[str]) -> List[str]:

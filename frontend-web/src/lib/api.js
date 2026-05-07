@@ -32,7 +32,9 @@ async function request(path, { method = "GET", body, token } = {}) {
     const message =
       (data && (data.detail || data.message)) ||
       `Request failed with status ${response.status}`;
-    const error = new Error(message);
+    const error = new Error(
+      typeof message === "string" ? message : JSON.stringify(message),
+    );
     error.status = response.status;
     throw error;
   }
@@ -40,11 +42,27 @@ async function request(path, { method = "GET", body, token } = {}) {
 }
 
 export const api = {
-  login: (userId, password) =>
+  login: (loginBody) =>
     request("/auth/login", {
       method: "POST",
-      body: { user_id: userId, password },
+      body: loginBody,
+    }),
+  register: (email, password) =>
+    request("/auth/register", {
+      method: "POST",
+      body: { email, password },
+    }),
+  forgotPassword: (email) =>
+    request("/auth/forgot-password", {
+      method: "POST",
+      body: { email },
+    }),
+  resetPassword: (token, newPassword) =>
+    request("/auth/reset-password", {
+      method: "POST",
+      body: { token, new_password: newPassword },
     }),
   me: (token) => request("/auth/me", { token }),
+  getMyScans: (token) => request("/me/scans", { token }),
   getAdminStats: (token) => request("/admin/stats", { token }),
 };

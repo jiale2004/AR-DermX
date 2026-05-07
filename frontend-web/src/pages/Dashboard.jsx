@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Bar,
   BarChart,
@@ -125,6 +126,12 @@ export default function Dashboard() {
             <h1 className="font-heading text-xl md:text-2xl">Admin Console</h1>
           </div>
           <div className="flex items-center gap-3 md:gap-4">
+            <Link
+              to="/"
+              className="hidden font-body text-sm text-secondary-100/80 underline-offset-2 hover:underline sm:inline"
+            >
+              Site home
+            </Link>
             <span
               className="hidden md:inline font-body text-sm text-secondary-100/80"
               aria-label="Signed in user"
@@ -278,7 +285,7 @@ export default function Dashboard() {
                         borderRadius: 6,
                         border: "1px solid #E5E7EB",
                         fontFamily:
-                          "Inter, Poppins, system-ui, sans-serif",
+                          '"Source Sans Pro", system-ui, sans-serif',
                       }}
                     />
                     <Bar dataKey="scans" fill="#B08545" radius={[4, 4, 0, 0]} />

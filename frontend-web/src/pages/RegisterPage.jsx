@@ -1,25 +1,22 @@
 import { useEffect, useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../lib/auth.jsx";
 
-export default function Login() {
-  const { login, status } = useAuth();
+export default function RegisterPage() {
+  const { registerAndSignIn, status } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
-  const redirectTo = location.state?.from?.pathname || "/dashboard";
-
-  const [userId, setUserId] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
-    document.title = "AR-DermX Admin — Sign in";
+    document.title = "AR-DermX — Create account";
   }, []);
 
   if (status === "authenticated") {
-    return <Navigate to={redirectTo} replace />;
+    return <Navigate to="/account" replace />;
   }
 
   async function handleSubmit(event) {
@@ -27,10 +24,10 @@ export default function Login() {
     setErrorMessage("");
     setSubmitting(true);
     try {
-      await login(userId.trim(), password);
-      navigate(redirectTo, { replace: true });
+      await registerAndSignIn(email, password);
+      navigate("/account", { replace: true });
     } catch (error) {
-      setErrorMessage(error.message || "Unable to sign in.");
+      setErrorMessage(error.message || "Unable to create account.");
     } finally {
       setSubmitting(false);
     }
@@ -39,70 +36,74 @@ export default function Login() {
   return (
     <main className="min-h-screen bg-primary flex items-center justify-center px-4 py-12">
       <section
-        aria-labelledby="login-heading"
+        aria-labelledby="register-heading"
         className="w-full max-w-md card p-6 md:p-8"
       >
         <header className="mb-6 text-center">
           <p className="font-body text-sm tracking-widest uppercase text-secondary-500">
-            AR-DermX
+            <Link to="/" className="hover:text-accent-600">
+              AR-DermX
+            </Link>
           </p>
           <h1
-            id="login-heading"
+            id="register-heading"
             className="mt-2 font-heading text-3xl md:text-4xl text-secondary-900"
           >
-            Admin Sign-in
+            Create account
           </h1>
           <p className="mt-2 font-body text-sm text-secondary-500">
-            Authorized personnel only. Use your system administrator credentials.
+            Use this account to review past scan results on the web. The iOS app
+            uses the same backend when wired to your profile.
           </p>
         </header>
 
         <form className="space-y-4" onSubmit={handleSubmit} noValidate>
           <div>
             <label
-              htmlFor="userId"
+              htmlFor="reg-email"
               className="block font-body font-medium text-secondary-700"
             >
-              User ID
+              Email
             </label>
             <input
-              id="userId"
-              name="userId"
-              type="text"
-              inputMode="text"
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck="false"
+              id="reg-email"
+              name="email"
+              type="email"
+              autoComplete="email"
               required
-              value={userId}
-              onChange={(event) => setUserId(event.target.value)}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               className="mt-1 w-full rounded-md border border-secondary-100 bg-primary-surface
                 px-3 py-2 font-body text-secondary-900 placeholder:text-secondary-500
                 focus:outline-none focus:ring-2 focus:ring-accent-500"
-              placeholder="sysadmin"
+              placeholder="you@example.com"
             />
           </div>
 
           <div>
             <label
-              htmlFor="password"
+              htmlFor="reg-password"
               className="block font-body font-medium text-secondary-700"
             >
               Password
             </label>
             <input
-              id="password"
+              id="reg-password"
               name="password"
               type="password"
-              autoComplete="current-password"
+              autoComplete="new-password"
               required
+              minLength={8}
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              onChange={(e) => setPassword(e.target.value)}
               className="mt-1 w-full rounded-md border border-secondary-100 bg-primary-surface
                 px-3 py-2 font-body text-secondary-900 placeholder:text-secondary-500
                 focus:outline-none focus:ring-2 focus:ring-accent-500"
-              placeholder="••••••••"
+              placeholder="At least 8 characters"
             />
+            <p className="mt-1 font-body text-xs text-secondary-500">
+              Minimum 8 characters.
+            </p>
           </div>
 
           {errorMessage ? (
@@ -119,9 +120,16 @@ export default function Login() {
             disabled={submitting}
             className="btn-accent w-full"
           >
-            {submitting ? "Signing in…" : "Sign in"}
+            {submitting ? "Creating…" : "Create account"}
           </button>
         </form>
+
+        <p className="mt-6 text-center font-body text-sm text-secondary-600">
+          Already have an account?{" "}
+          <Link to="/login" className="text-accent-600 font-medium hover:underline">
+            Sign in
+          </Link>
+        </p>
       </section>
     </main>
   );

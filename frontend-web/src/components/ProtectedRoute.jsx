@@ -2,7 +2,7 @@ import { Navigate, useLocation } from "react-router-dom";
 
 import { useAuth } from "../lib/auth.jsx";
 
-export default function ProtectedRoute({ children }) {
+export default function ProtectedRoute({ children, loginPath = "/login" }) {
   const { status } = useAuth();
   const location = useLocation();
 
@@ -19,7 +19,7 @@ export default function ProtectedRoute({ children }) {
   }
 
   if (status !== "authenticated") {
-    return <Navigate to="/login" replace state={{ from: location }} />;
+    return <Navigate to={loginPath} replace state={{ from: location }} />;
   }
 
   return children;
