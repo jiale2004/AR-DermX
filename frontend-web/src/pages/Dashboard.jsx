@@ -21,8 +21,9 @@ const NAV_ITEMS = [
   { id: "diseases", label: "Disease Info" },
 ];
 
-/** Static path under Vite `public/docs/` (latest EfficientNet-B0 evaluation PDF). */
-const MODEL_EVALUATION_PDF_PATH = "/docs/efficientnet-b0-evaluation-report.pdf";
+/** Static asset under Vite ``public/docs/`` — filename must match the file on disk. */
+const MODEL_EVALUATION_FILENAME = "Evaluation_Report_b0(2).pdf";
+const MODEL_EVALUATION_PDF_PATH = `/docs/${encodeURIComponent(MODEL_EVALUATION_FILENAME)}`;
 
 function ModelEvaluationReportSection() {
   return (
@@ -48,7 +49,7 @@ function ModelEvaluationReportSection() {
         </div>
         <a
           href={MODEL_EVALUATION_PDF_PATH}
-          download="efficientnet-b0-evaluation-report.pdf"
+          download={MODEL_EVALUATION_FILENAME}
           className="inline-flex shrink-0 items-center justify-center rounded-md border
             border-accent bg-accent px-4 py-2 font-body text-sm font-medium text-secondary-900
             transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-accent-500"
