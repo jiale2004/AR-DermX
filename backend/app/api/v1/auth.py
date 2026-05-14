@@ -2,7 +2,6 @@
 
 import hashlib
 import secrets
-import uuid
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -86,18 +85,27 @@ def _issue_token(user: User) -> TokenResponse:
     summary="Create an end-user account and return a JWT",
 )
 def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> TokenResponse:
+    username_norm = payload.username.strip().lower()
     email_norm = payload.email.strip().lower()
-    existing = db.scalar(select(User).where(User.email == email_norm))
-    if existing is not None:
+    existing_email = db.scalar(select(User).where(User.email == email_norm))
+    if existing_email is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="An account with this email already exists",
         )
+    existing_username = db.get(User, username_norm)
+    if existing_username is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An account with this username already exists",
+        )
     user = User(
-        id=str(uuid.uuid4()),
+        id=username_norm,
         email=email_norm,
         hashed_password=hash_password(payload.password),
         is_sysadmin=False,
+        register_date=datetime.now(timezone.utc),
+        last_login_date=datetime.now(timezone.utc),
     )
     db.add(user)
     db.commit()
@@ -118,6 +126,9 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse
         user = db.scalar(select(User).where(User.id == payload.user_id.strip()))
     if user is None or not verify_password(payload.password, user.hashed_password):
         raise _INVALID_CREDENTIALS
+    user.last_login_date = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(user)
     return _issue_token(user)
 
 

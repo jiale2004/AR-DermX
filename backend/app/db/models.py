@@ -19,6 +19,14 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
     hashed_password: Mapped[str] = mapped_column(String(255))
     is_sysadmin: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    register_date: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    last_login_date: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
 
     scan_records: Mapped[List["ScanRecord"]] = relationship(
         "ScanRecord",

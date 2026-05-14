@@ -1,0 +1,35 @@
+import { useEffect } from "react";
+
+import AppFooter from "../components/AppFooter.jsx";
+import DiseaseEncyclopedia from "../components/DiseaseEncyclopedia.jsx";
+import UserHeader from "../components/UserHeader.jsx";
+
+export default function UserDiseaseInfoPage() {
+  useEffect(() => {
+    document.title = "AR-DermX — Disease info";
+  }, []);
+
+  return (
+    <div className="flex min-h-screen flex-col bg-primary text-primary-ink">
+      <UserHeader title="Disease info" />
+
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 md:px-8">
+        <section aria-labelledby="disease-info-heading">
+          <h2
+            id="disease-info-heading"
+            className="font-subheading text-xl text-secondary-900"
+          >
+            Supported condition encyclopedia
+          </h2>
+          <p className="mt-1 font-body text-sm text-secondary-600">
+            Learn about the skin condition categories AR-DermX can screen for.
+            This reference is educational and does not replace medical advice.
+          </p>
+          <DiseaseEncyclopedia />
+        </section>
+      </main>
+
+      <AppFooter compact />
+    </div>
+  );
+}

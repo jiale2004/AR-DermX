@@ -6,6 +6,12 @@ from pydantic import BaseModel, EmailStr, Field, model_validator
 
 
 class RegisterRequest(BaseModel):
+    username: str = Field(
+        min_length=3,
+        max_length=64,
+        pattern=r"^[a-zA-Z0-9_-]+$",
+        description="Unique username used as the stable user ID.",
+    )
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
 

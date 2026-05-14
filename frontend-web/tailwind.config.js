@@ -4,10 +4,10 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        /** Bold display serif — page titles and key display lines */
-        heading: ['"Playfair Display"', "Georgia", "serif"],
+        /** Header and display text — Roboto for application chrome and titles */
+        heading: ["Arial", "system-ui", "-apple-system", "sans-serif"],
         /** Readable serif — section / card titles */
-        subheading: ["Lora", "Georgia", "serif"],
+        subheading: ["Arial", "Georgia", "serif"],
         /** UI body — Source Sans Pro (Google Fonts: weights 400 / 600 / 700) */
         body: [
           '"Source Sans Pro"',

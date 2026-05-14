@@ -1,4 +1,12 @@
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+function defaultApiBaseUrl() {
+  const { protocol, hostname } = window.location;
+  if (hostname && hostname !== "localhost" && hostname !== "127.0.0.1") {
+    return `${protocol}//${hostname}:8000`;
+  }
+  return "http://localhost:8000";
+}
+
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || defaultApiBaseUrl();
 const API_PREFIX = "/api/v1";
 
 export const TOKEN_STORAGE_KEY = "ardermx.adminToken";
@@ -72,10 +80,10 @@ export const api = {
       method: "POST",
       body: loginBody,
     }),
-  register: (email, password) =>
+  register: (username, email, password) =>
     request("/auth/register", {
       method: "POST",
-      body: { email, password },
+      body: { username, email, password },
     }),
   forgotPassword: (email) =>
     request("/auth/forgot-password", {
@@ -90,4 +98,5 @@ export const api = {
   me: (token) => request("/auth/me", { token }),
   getMyScans: (token) => request("/me/scans", { token }),
   getAdminStats: (token) => request("/admin/stats", { token }),
+  getAdminUsers: (token) => request("/admin/users", { token }),
 };

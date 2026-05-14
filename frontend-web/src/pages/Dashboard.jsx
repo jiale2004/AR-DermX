@@ -10,6 +10,8 @@ import {
   YAxis,
 } from "recharts";
 
+import AppFooter from "../components/AppFooter.jsx";
+import DiseaseEncyclopedia from "../components/DiseaseEncyclopedia.jsx";
 import { api } from "../lib/api.js";
 import { useAuth } from "../lib/auth.jsx";
 
@@ -66,9 +68,22 @@ function ModelEvaluationReportSection() {
   );
 }
 
-function StatCard({ label, value, hint }) {
-  return (
-    <article className="card p-4">
+function formatDateTime(value) {
+  if (!value) return "—";
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(value));
+}
+
+function formatConfidence(value) {
+  if (typeof value !== "number" || Number.isNaN(value)) return "—";
+  return `${(value * 100).toFixed(1)}%`;
+}
+
+function StatCard({ label, value, hint, onClick }) {
+  const content = (
+    <>
       <p className="font-body text-sm text-secondary-500">{label}</p>
       <p className="mt-2 font-heading text-2xl md:text-3xl text-secondary-900">
         {value}
@@ -76,7 +91,159 @@ function StatCard({ label, value, hint }) {
       {hint ? (
         <p className="mt-1 font-body text-xs text-secondary-500">{hint}</p>
       ) : null}
+    </>
+  );
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className="card p-4 text-left transition hover:border-accent hover:bg-primary-50 focus:outline-none focus:ring-2 focus:ring-accent-500"
+      >
+        {content}
+      </button>
+    );
+  }
+  return (
+    <article className="card p-4">
+      {content}
     </article>
+  );
+}
+
+function AdminUsersSection({ users, status, errorMessage }) {
+  return (
+    <section aria-labelledby="users-heading" className="mt-6 card p-4 md:p-6">
+      <h3 id="users-heading" className="text-lg md:text-xl text-secondary-900">
+        User details
+      </h3>
+      <p className="mt-1 font-body text-sm text-secondary-500">
+        Sysadmin-only user directory with stored password hashes and scan
+        records for audit and debugging.
+      </p>
+
+      {status === "loading" ? (
+        <p className="mt-6 font-body text-sm text-secondary-500">Loading users…</p>
+      ) : null}
+
+      {status === "error" ? (
+        <p
+          role="alert"
+          className="mt-4 rounded-md bg-red-50 px-3 py-2 font-body text-sm text-red-800"
+        >
+          {errorMessage}
+        </p>
+      ) : null}
+
+      {status === "ready" ? (
+        <div className="mt-6 space-y-4">
+          {users.length === 0 ? (
+            <p className="font-body text-sm text-secondary-500">No users found.</p>
+          ) : (
+            users.map((user) => (
+              <article
+                key={user.username}
+                className="rounded-lg border border-secondary-100 bg-primary-surface p-4"
+              >
+                <div className="grid gap-3 md:grid-cols-2">
+                  <div>
+                    <p className="font-body text-xs uppercase tracking-wide text-secondary-500">
+                      Username
+                    </p>
+                    <p className="font-body text-sm font-semibold text-secondary-900">
+                      {user.username}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-body text-xs uppercase tracking-wide text-secondary-500">
+                      Email
+                    </p>
+                    <p className="font-body text-sm text-secondary-800">
+                      {user.email}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-body text-xs uppercase tracking-wide text-secondary-500">
+                      Register date
+                    </p>
+                    <p className="font-body text-sm text-secondary-800">
+                      {formatDateTime(user.register_date)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-body text-xs uppercase tracking-wide text-secondary-500">
+                      Last login date
+                    </p>
+                    <p className="font-body text-sm text-secondary-800">
+                      {formatDateTime(user.last_login_date)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-4">
+                  <p className="font-body text-xs uppercase tracking-wide text-secondary-500">
+                    Encrypted password
+                  </p>
+                  <p className="mt-1 break-all rounded-md bg-secondary-50 px-3 py-2 font-mono text-xs text-secondary-800">
+                    {user.encrypted_password}
+                  </p>
+                </div>
+
+                <div className="mt-4">
+                  <p className="font-body text-sm font-semibold text-secondary-900">
+                    Scan records ({user.scan_records.length})
+                  </p>
+                  {user.scan_records.length === 0 ? (
+                    <p className="mt-1 font-body text-sm text-secondary-500">
+                      No scan records yet.
+                    </p>
+                  ) : (
+                    <div className="mt-2 overflow-x-auto rounded-md border border-secondary-100">
+                      <table className="min-w-full divide-y divide-secondary-100 font-body text-xs">
+                        <thead className="bg-primary-50 text-left text-secondary-600">
+                          <tr>
+                            <th scope="col" className="px-3 py-2 font-medium">
+                              ID
+                            </th>
+                            <th scope="col" className="px-3 py-2 font-medium">
+                              Disease
+                            </th>
+                            <th scope="col" className="px-3 py-2 font-medium">
+                              Confidence
+                            </th>
+                            <th scope="col" className="px-3 py-2 font-medium">
+                              Image path
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-secondary-100 text-secondary-700">
+                          {user.scan_records.map((scan) => (
+                            <tr key={scan.id}>
+                              <td className="px-3 py-2 tabular-nums">
+                                {scan.id}
+                              </td>
+                              <td className="px-3 py-2">
+                                {scan.disease_name || scan.disease_code}
+                              </td>
+                              <td className="px-3 py-2 tabular-nums">
+                                {formatConfidence(scan.confidence_score)}
+                              </td>
+                              <td className="px-3 py-2">
+                                {scan.original_image_path}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              </article>
+            ))
+          )}
+        </div>
+      ) : null}
+    </section>
   );
 }
 
@@ -86,6 +253,9 @@ export default function Dashboard() {
   const [stats, setStats] = useState(null);
   const [statsStatus, setStatsStatus] = useState("loading");
   const [statsError, setStatsError] = useState("");
+  const [users, setUsers] = useState([]);
+  const [usersStatus, setUsersStatus] = useState("idle");
+  const [usersError, setUsersError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -109,6 +279,29 @@ export default function Dashboard() {
       cancelled = true;
     };
   }, [token]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function fetchUsers() {
+      if (!token || activeSection !== "users") return;
+      setUsersStatus("loading");
+      setUsersError("");
+      try {
+        const data = await api.getAdminUsers(token);
+        if (cancelled) return;
+        setUsers(data);
+        setUsersStatus("ready");
+      } catch (error) {
+        if (cancelled) return;
+        setUsersError(error.message || "Unable to load users.");
+        setUsersStatus("error");
+      }
+    }
+    fetchUsers();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeSection, token]);
 
   const overview = stats?.overview;
   const chartData = (stats?.scans_per_disease || []).map((entry) => ({
@@ -200,7 +393,9 @@ export default function Dashboard() {
                 ? "System-wide counts refreshed from the backend on every sign-in."
                 : activeSection === "model-report"
                   ? "Embedded copy of the current EfficientNet-B0 training evaluation artifact."
-                  : "These sections will list scan records, user accounts, and disease metadata."}
+                  : activeSection === "diseases"
+                    ? "Clinical reference notes for the supported classifier categories."
+                    : "These sections will list scan records and user accounts."}
             </p>
           </section>
 
@@ -220,6 +415,7 @@ export default function Dashboard() {
             <StatCard
               label="Total users"
               value={statsStatus === "ready" ? overview.total_users : "—"}
+              onClick={() => setActiveSection("users")}
               hint={
                 statsStatus === "ready"
                   ? `${overview.total_sysadmins} sysadmin${overview.total_sysadmins === 1 ? "" : "s"}`
@@ -317,8 +513,19 @@ export default function Dashboard() {
           </section>
             </>
           ) : null}
+
+          {activeSection === "users" ? (
+            <AdminUsersSection
+              users={users}
+              status={usersStatus}
+              errorMessage={usersError}
+            />
+          ) : null}
+
+          {activeSection === "diseases" ? <DiseaseEncyclopedia /> : null}
         </main>
       </div>
+      <AppFooter compact />
     </div>
   );
 }

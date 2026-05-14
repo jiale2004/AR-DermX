@@ -1,7 +1,7 @@
 """Application settings (environment-driven)."""
 
 from functools import lru_cache
-from typing import List
+from typing import List, Optional
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -33,6 +33,7 @@ class Settings(BaseSettings):
         "http://localhost:5173",
         "http://127.0.0.1:5173",
     ]
+    cors_origin_regex: Optional[str] = None
 
     models_dir: str = "models"
     h5_weights_file: str = "best_weights_b0.weights.h5"
@@ -47,6 +48,22 @@ class Settings(BaseSettings):
         return (
             self.expose_password_reset_token
             and self.environment.strip().lower() in {"local", "development", "dev"}
+        )
+
+    @property
+    def effective_cors_origin_regex(self) -> str | None:
+        """Allow LAN-hosted Vite dev servers without opening production CORS."""
+        if self.cors_origin_regex:
+            return self.cors_origin_regex
+        if self.environment.strip().lower() not in {"local", "development", "dev"}:
+            return None
+        return (
+            r"^http://("
+            r"localhost|127\.0\.0\.1|"
+            r"10\.\d{1,3}\.\d{1,3}\.\d{1,3}|"
+            r"172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}|"
+            r"192\.168\.\d{1,3}\.\d{1,3}"
+            r"):(3000|5173)$"
         )
 
     @field_validator("cors_origins", mode="before")

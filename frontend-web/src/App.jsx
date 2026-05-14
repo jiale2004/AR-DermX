@@ -8,6 +8,7 @@ import HomePage from "./pages/HomePage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import ResetPasswordPage from "./pages/ResetPasswordPage.jsx";
 import UserAccountPage from "./pages/UserAccountPage.jsx";
+import UserDiseaseInfoPage from "./pages/UserDiseaseInfoPage.jsx";
 import UserLogin from "./pages/UserLogin.jsx";
 
 export default function App() {
@@ -27,6 +28,14 @@ export default function App() {
         element={
           <ProtectedRoute>
             <UserAccountPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/disease-info"
+        element={
+          <ProtectedRoute>
+            <UserDiseaseInfoPage />
           </ProtectedRoute>
         }
       />

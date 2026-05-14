@@ -7,7 +7,13 @@ from sqlalchemy.orm import Session
 from app.api.v1.auth import require_sysadmin
 from app.db.models import DiseaseInfo, ScanRecord, User
 from app.db.session import get_db
-from app.schemas.admin import DashboardStatsResponse, DiseaseScanCount, OverviewStats
+from app.schemas.admin import (
+    AdminUserDetail,
+    AdminUserScanRecord,
+    DashboardStatsResponse,
+    DiseaseScanCount,
+    OverviewStats,
+)
 
 router = APIRouter(
     prefix="/admin",
@@ -64,3 +70,42 @@ def get_dashboard_stats(db: Session = Depends(get_db)) -> DashboardStatsResponse
         ),
         scans_per_disease=series,
     )
+
+
+@router.get(
+    "/users",
+    response_model=list[AdminUserDetail],
+    summary="List all user details with scan records for sysadmin review",
+)
+def list_users(db: Session = Depends(get_db)) -> list[AdminUserDetail]:
+    users = db.scalars(select(User).order_by(User.id.asc())).all()
+    scan_rows = db.execute(
+        select(ScanRecord, DiseaseInfo.disease_name)
+        .join(DiseaseInfo, DiseaseInfo.disease_code == ScanRecord.disease_code, isouter=True)
+        .order_by(ScanRecord.id.desc())
+    ).all()
+
+    scans_by_user: dict[str, list[AdminUserScanRecord]] = {}
+    for scan, disease_name in scan_rows:
+        scans_by_user.setdefault(scan.user_id, []).append(
+            AdminUserScanRecord(
+                id=scan.id,
+                disease_code=scan.disease_code,
+                disease_name=disease_name,
+                original_image_path=scan.original_image_path,
+                confidence_score=scan.confidence_score,
+            )
+        )
+
+    return [
+        AdminUserDetail(
+            username=user.id,
+            email=user.email,
+            encrypted_password=user.hashed_password,
+            is_sysadmin=user.is_sysadmin,
+            register_date=user.register_date,
+            last_login_date=user.last_login_date,
+            scan_records=scans_by_user.get(user.id, []),
+        )
+        for user in users
+    ]

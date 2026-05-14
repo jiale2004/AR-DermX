@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 
+import AppFooter from "../components/AppFooter.jsx";
+import UserHeader from "../components/UserHeader.jsx";
 import { api } from "../lib/api.js";
 import { useAuth } from "../lib/auth.jsx";
 
@@ -10,7 +11,7 @@ function formatConfidence(value) {
 }
 
 export default function UserAccountPage() {
-  const { user, logout, token } = useAuth();
+  const { token } = useAuth();
   const [scans, setScans] = useState([]);
   const [status, setStatus] = useState("loading");
   const [errorMessage, setErrorMessage] = useState("");
@@ -45,43 +46,10 @@ export default function UserAccountPage() {
   }, [token]);
 
   return (
-    <div className="min-h-screen bg-primary text-primary-ink">
-      <header className="border-b border-secondary-100 bg-primary-surface">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-4 md:px-8">
-          <div>
-            <p className="font-body text-xs uppercase tracking-widest text-secondary-500">
-              <Link to="/" className="hover:text-accent-600">
-                AR-DermX
-              </Link>
-            </p>
-            <h1 className="font-heading text-xl text-secondary-900 md:text-2xl">
-              My account
-            </h1>
-            <p className="mt-1 font-body text-sm text-secondary-600">
-              {user?.email}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {user?.is_sysadmin ? (
-              <Link
-                to="/admin"
-                className="rounded-md border border-secondary-200 px-3 py-1.5 font-body text-sm text-secondary-800 transition hover:bg-primary-50"
-              >
-                Admin console
-              </Link>
-            ) : null}
-            <button
-              type="button"
-              onClick={logout}
-              className="rounded-md border border-secondary-200 px-3 py-1.5 font-body text-sm text-secondary-800 transition hover:bg-primary-50"
-            >
-              Sign out
-            </button>
-          </div>
-        </div>
-      </header>
+    <div className="flex min-h-screen flex-col bg-primary text-primary-ink">
+      <UserHeader title="My account" />
 
-      <main className="mx-auto max-w-5xl px-4 py-8 md:px-8">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 md:px-8">
         <section aria-labelledby="results-heading">
           <h2
             id="results-heading"
@@ -153,7 +121,9 @@ export default function UserAccountPage() {
             </table>
           </div>
         </section>
+
       </main>
+      <AppFooter compact />
     </div>
   );
 }

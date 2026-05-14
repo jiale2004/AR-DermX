@@ -1,5 +1,8 @@
 """Admin API response schemas."""
 
+from datetime import datetime
+from typing import Optional
+
 from pydantic import BaseModel
 
 
@@ -19,3 +22,21 @@ class DiseaseScanCount(BaseModel):
 class DashboardStatsResponse(BaseModel):
     overview: OverviewStats
     scans_per_disease: list[DiseaseScanCount]
+
+
+class AdminUserScanRecord(BaseModel):
+    id: int
+    disease_code: str
+    disease_name: Optional[str] = None
+    original_image_path: str
+    confidence_score: float
+
+
+class AdminUserDetail(BaseModel):
+    username: str
+    email: str
+    encrypted_password: str
+    is_sysadmin: bool
+    register_date: Optional[datetime] = None
+    last_login_date: Optional[datetime] = None
+    scan_records: list[AdminUserScanRecord]

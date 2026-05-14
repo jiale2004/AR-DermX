@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { useEffect } from "react";
 
+import AppFooter from "../components/AppFooter.jsx";
+
 export default function HomePage() {
   useEffect(() => {
     document.title = "AR-DermX — Skin screening with AR";
@@ -111,14 +113,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <footer className="border-t border-secondary-100 py-8">
-          <div className="mx-auto max-w-6xl px-4 md:px-8">
-            <p className="font-body text-sm text-secondary-500">
-              AR-DermX is a screening aid only—not a diagnosis. Always consult a
-              qualified clinician.
-            </p>
-          </div>
-        </footer>
+        <AppFooter />
       </main>
     </div>
   );

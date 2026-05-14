@@ -6,7 +6,7 @@ const AuthContext = createContext(null);
 
 /**
  * @param {{ identifier: string; password: string }} credentials
- *   Use an email address or a user id (e.g. `sysadmin`). If the identifier
+ *   Use an email address or username (e.g. `sysadmin`). If the identifier
  *   contains `@`, it is sent as email; otherwise as `user_id`.
  */
 export function AuthProvider({ children }) {
@@ -43,7 +43,7 @@ export function AuthProvider({ children }) {
   const login = useCallback(async (credentials) => {
     const raw = credentials.identifier?.trim() ?? "";
     if (!raw) {
-      throw new Error("Email or user ID is required.");
+      throw new Error("Email or username is required.");
     }
     const body = raw.includes("@")
       ? { email: raw.toLowerCase(), password: credentials.password }
@@ -65,8 +65,8 @@ export function AuthProvider({ children }) {
     return result;
   }, []);
 
-  const registerAndSignIn = useCallback(async (email, password) => {
-    const result = await api.register(email.trim(), password);
+  const registerAndSignIn = useCallback(async (username, email, password) => {
+    const result = await api.register(username.trim(), email.trim(), password);
     storeToken(result.access_token);
     setToken(result.access_token);
     try {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
+import AppFooter from "../components/AppFooter.jsx";
 import { api } from "../lib/api.js";
 
 export default function ForgotPasswordPage() {
@@ -32,11 +33,12 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <main className="min-h-screen bg-primary flex items-center justify-center px-4 py-12">
-      <section
-        aria-labelledby="forgot-heading"
-        className="w-full max-w-md card p-6 md:p-8"
-      >
+    <div className="flex min-h-screen flex-col bg-primary">
+      <main className="flex flex-1 items-center justify-center px-4 py-12">
+        <section
+          aria-labelledby="forgot-heading"
+          className="w-full max-w-md card p-6 md:p-8"
+        >
         <header className="mb-6 text-center">
           <p className="font-body text-sm tracking-widest uppercase text-secondary-500">
             <Link to="/" className="hover:text-accent-600">
@@ -118,7 +120,9 @@ export default function ForgotPasswordPage() {
             Back to sign in
           </Link>
         </p>
-      </section>
-    </main>
+        </section>
+      </main>
+      <AppFooter compact />
+    </div>
   );
 }

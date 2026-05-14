@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 
+import AppFooter from "../components/AppFooter.jsx";
 import { useAuth } from "../lib/auth.jsx";
 
 function postLoginPath(result, redirectTo) {
@@ -53,121 +54,124 @@ export default function UserLogin() {
   }
 
   return (
-    <main className="min-h-screen bg-primary flex items-center justify-center px-4 py-12">
-      <section
-        aria-labelledby="login-heading"
-        className="w-full max-w-md card p-6 md:p-8"
-      >
-        <header className="mb-6 text-center">
-          <p className="font-body text-sm tracking-widest uppercase text-secondary-500">
-            <Link to="/" className="hover:text-accent-600">
-              AR-DermX
-            </Link>
-          </p>
-          <h1
-            id="login-heading"
-            className="mt-2 font-heading text-3xl md:text-4xl text-secondary-900"
-          >
-            Sign in
-          </h1>
-          <p className="mt-2 font-body text-sm text-secondary-500">
-            Use the email for your account, or your assigned user ID (for example
-            system administrators may use{" "}
-            <span className="text-secondary-700">sysadmin</span>
-            ).
-          </p>
-        </header>
-
-        <form className="space-y-4" onSubmit={handleSubmit} noValidate>
-          <div>
-            <label
-              htmlFor="identifier"
-              className="block font-body font-medium text-secondary-700"
-            >
-              Email or user ID
-            </label>
-            <input
-              id="identifier"
-              name="identifier"
-              type="text"
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck="false"
-              required
-              value={identifier}
-              onChange={(e) => setIdentifier(e.target.value)}
-              className="mt-1 w-full rounded-md border border-secondary-100 bg-primary-surface
-                px-3 py-2 font-body text-secondary-900 placeholder:text-secondary-500
-                focus:outline-none focus:ring-2 focus:ring-accent-500"
-              placeholder="you@example.com or sysadmin"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="password"
-              className="block font-body font-medium text-secondary-700"
-            >
-              Password
-            </label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-md border border-secondary-100 bg-primary-surface
-                px-3 py-2 font-body text-secondary-900 placeholder:text-secondary-500
-                focus:outline-none focus:ring-2 focus:ring-accent-500"
-              placeholder="••••••••"
-            />
-          </div>
-
-          <div className="text-right">
-            <Link
-              to="/forgot-password"
-              className="font-body text-sm text-accent-600 hover:underline"
-            >
-              Forgot password?
-            </Link>
-          </div>
-
-          {errorMessage ? (
-            <p
-              role="alert"
-              className="rounded-md bg-red-50 px-3 py-2 font-body text-sm text-red-800"
-            >
-              {errorMessage}
+    <div className="flex min-h-screen flex-col bg-primary">
+      <main className="flex flex-1 items-center justify-center px-4 py-12">
+        <section
+          aria-labelledby="login-heading"
+          className="w-full max-w-md card p-6 md:p-8"
+        >
+          <header className="mb-6 text-center">
+            <p className="font-body text-sm tracking-widest uppercase text-secondary-500">
+              <Link to="/" className="hover:text-accent-600">
+                AR-DermX
+              </Link>
             </p>
-          ) : null}
+            <h1
+              id="login-heading"
+              className="mt-2 font-heading text-3xl md:text-4xl text-secondary-900"
+            >
+              Sign in
+            </h1>
+            <p className="mt-2 font-body text-sm text-secondary-500">
+              Use the email or username for your account. System administrators
+              may use{" "}
+              <span className="text-secondary-700">sysadmin</span>
+              ).
+            </p>
+          </header>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="btn-accent w-full"
-          >
-            {submitting ? "Signing in…" : "Sign in"}
-          </button>
-        </form>
+          <form className="space-y-4" onSubmit={handleSubmit} noValidate>
+            <div>
+              <label
+                htmlFor="identifier"
+                className="block font-body font-medium text-secondary-700"
+              >
+                Email or username
+              </label>
+              <input
+                id="identifier"
+                name="identifier"
+                type="text"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck="false"
+                required
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                className="mt-1 w-full rounded-md border border-secondary-100 bg-primary-surface
+                  px-3 py-2 font-body text-secondary-900 placeholder:text-secondary-500
+                  focus:outline-none focus:ring-2 focus:ring-accent-500"
+                placeholder="Email or username"
+              />
+            </div>
 
-        <p className="mt-6 text-center font-body text-sm text-secondary-600">
-          No account?{" "}
-          <Link
-            to="/register"
-            className="text-accent-600 font-medium hover:underline"
-          >
-            Create one
-          </Link>
-        </p>
+            <div>
+              <label
+                htmlFor="password"
+                className="block font-body font-medium text-secondary-700"
+              >
+                Password
+              </label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="mt-1 w-full rounded-md border border-secondary-100 bg-primary-surface
+                  px-3 py-2 font-body text-secondary-900 placeholder:text-secondary-500
+                  focus:outline-none focus:ring-2 focus:ring-accent-500"
+                placeholder="••••••••"
+              />
+            </div>
 
-        <p className="mt-4 text-center font-body text-sm text-secondary-500">
-          <Link to="/" className="hover:text-accent-600">
-            Back to home
-          </Link>
-        </p>
-      </section>
-    </main>
+            <div className="text-right">
+              <Link
+                to="/forgot-password"
+                className="font-body text-sm text-accent-600 hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
+
+            {errorMessage ? (
+              <p
+                role="alert"
+                className="rounded-md bg-red-50 px-3 py-2 font-body text-sm text-red-800"
+              >
+                {errorMessage}
+              </p>
+            ) : null}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="btn-accent w-full"
+            >
+              {submitting ? "Signing in…" : "Sign in"}
+            </button>
+          </form>
+
+          <p className="mt-6 text-center font-body text-sm text-secondary-600">
+            No account?{" "}
+            <Link
+              to="/register"
+              className="text-accent-600 font-medium hover:underline"
+            >
+              Create one
+            </Link>
+          </p>
+
+          <p className="mt-4 text-center font-body text-sm text-secondary-500">
+            <Link to="/" className="hover:text-accent-600">
+              Back to home
+            </Link>
+          </p>
+        </section>
+      </main>
+      <AppFooter compact />
+    </div>
   );
 }
