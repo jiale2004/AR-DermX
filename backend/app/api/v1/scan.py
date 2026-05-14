@@ -13,6 +13,7 @@ _scan_service = ScanVerificationService()
 @router.post(
     "/verify",
     response_model=ScanVerifyResponse,
+    response_model_by_alias=True,
     summary="Verify an uploaded skin scan image and return prediction metadata",
 )
 async def verify_scan(image: UploadFile = File(...)) -> ScanVerifyResponse:

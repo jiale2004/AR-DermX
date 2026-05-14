@@ -80,9 +80,12 @@ class ScanVerificationService:
             status="ok",
             filename=image_file.filename or "uploaded-image",
             predicted_label=top_prediction.label,
-            confidence=top_prediction.confidence,
+            confidence=round(top_prediction.confidence * 100.0, 3),
             model_ready=self._inference_service.is_ready(),
-            preprocessing="BGR decode -> RGB -> resize 224x224 -> float32 normalize [0,1]",
+            preprocessing=(
+                "BGR decode -> RGB -> resize 224x224 -> float32 [0,255] -> "
+                "keras EfficientNet preprocess_input"
+            ),
             heatmap_summary=heatmap_summary,
         )
 
@@ -97,8 +100,12 @@ class ScanVerificationService:
 
         image_rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
         resized_rgb = cv2.resize(image_rgb, _TARGET_IMAGE_SIZE, interpolation=cv2.INTER_AREA)
-        normalized_rgb = resized_rgb.astype(np.float32) / 255.0
-        model_batch = np.expand_dims(normalized_rgb, axis=0)
+        model_batch = np.expand_dims(resized_rgb.astype(np.float32), axis=0)
+        from tensorflow.keras.applications.efficientnet import (  # noqa: PLC0415
+            preprocess_input,
+        )
+
+        model_batch = preprocess_input(model_batch)
         return _PreprocessResult(original_image=resized_rgb, model_input_batch=model_batch)
 
     @staticmethod

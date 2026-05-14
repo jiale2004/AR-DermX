@@ -5,17 +5,34 @@ and DB models for a clear OOP boundary.
 
 from __future__ import annotations
 
+import json
+import logging
 import os
 from typing import Any, List, Optional, Tuple
 
+
 from app.core.config import get_settings
+from app.ml.classifier_constants import (
+    FEATURE_LAYER_NAME,
+    IMG_SHAPE,
+    NUM_CLASSES,
+    SKIN_CLASS_LABELS,
+)
+
+logger = logging.getLogger(__name__)
 
 
 class SkinInferenceService:
     """
     Service object responsible for model lifecycle and forward passes.
-    Replace stubs with Keras `load_model` and preprocessing as your pipeline matures.
+
+    Builds EfficientNet-B0 with the same head layout as ``training_scripts``
+    and loads ``best_weights_b0.weights.h5``. Architecture hyperparameters
+    (dropout widths, dense units, L2) are read from ``optuna_best_hparams.json``
+    beside the weights file when present; otherwise training defaults are used.
     """
+
+    _HPARAM_JSON_NAME = "optuna_best_hparams.json"
 
     def __init__(self) -> None:
         self._settings = get_settings()
@@ -30,26 +47,112 @@ class SkinInferenceService:
         return os.path.join(base, self._settings.h5_weights_file)
 
     def load(self) -> None:
-        """Load Keras/TensorFlow model from disk when weights are available."""
+        """Load weights into an EfficientNet-B0 classifier graph."""
         path = self.weights_path
         if not os.path.isfile(path):
-            # Scaffold: do not import tensorflow until weights exist in dev.
+            logger.warning("Classifier weights not found at %s; inference disabled.", path)
+            self._model = None
+            self._weights_path = None
             return
-        # Example:
-        # from tensorflow import keras
-        # self._model = keras.models.load_model(path)
-        # self._weights_path = path
+
+        try:
+            from tensorflow.keras import layers, models, regularizers  # noqa: PLC0415
+            from tensorflow.keras.applications import EfficientNetB0  # noqa: PLC0415
+        except ImportError as exc:
+            logger.exception("TensorFlow import failed; inference disabled.")
+            raise RuntimeError(
+                "TensorFlow is required for scan inference. Install backend requirements."
+            ) from exc
+
+        hparams = self._architecture_hyperparameters(os.path.dirname(path))
+        try:
+            base_model = EfficientNetB0(
+                weights="imagenet",
+                include_top=False,
+                input_shape=IMG_SHAPE,
+            )
+        except ValueError as exc:
+            logger.warning(
+                "EfficientNet ImageNet weights failed (%s); continuing without them.",
+                exc,
+            )
+            base_model = EfficientNetB0(
+                weights=None,
+                include_top=False,
+                input_shape=IMG_SHAPE,
+            )
+
+        base_model.trainable = False
+        inputs = layers.Input(shape=IMG_SHAPE)
+        x = base_model(inputs, training=False)
+        x = layers.GlobalAveragePooling2D()(x)
+        x = layers.BatchNormalization()(x)
+        x = layers.Dropout(float(hparams["dropout_after_gap"]))(x)
+        x = layers.Dense(
+            int(hparams["dense_units"]),
+            activation="relu",
+            kernel_regularizer=regularizers.l2(float(hparams["l2_reg"])),
+            name=FEATURE_LAYER_NAME,
+        )(x)
+        x = layers.Dropout(float(hparams["dropout_before_softmax"]))(x)
+        outputs = layers.Dense(NUM_CLASSES, activation="softmax")(x)
+        model = models.Model(inputs, outputs)
+
+        try:
+            model.load_weights(path)
+        except Exception:
+            logger.exception("Failed to load weights from %s", path)
+            self._model = None
+            self._weights_path = None
+            return
+
+        self._model = model
         self._weights_path = path
+        logger.info("Loaded skin classifier weights from %s", path)
 
     def predict(self, preprocessed_batch: Any) -> List[Tuple[str, float]]:
         """
         Run classification on a preprocessed input batch.
 
-        Returns list of (label, confidence) pairs (adjust to your head output).
+        ``preprocessed_batch`` must match training: RGB 224x224 after
+        ``tensorflow.keras.applications.efficientnet.preprocess_input``.
         """
         if self._model is None:
             return [("unloaded", 0.0)]
-        raise NotImplementedError("Wire model output tensors to label strings.")
+
+        import numpy as np  # noqa: PLC0415
+
+        probs = self._model.predict(preprocessed_batch, verbose=0)
+        probs = np.asarray(probs, dtype=np.float64)[0]
+        return [(SKIN_CLASS_LABELS[i], float(probs[i])) for i in range(NUM_CLASSES)]
 
     def is_ready(self) -> bool:
         return self._model is not None
+
+    @property
+    def keras_model(self) -> Any:
+        """Expose the loaded Keras model for batch evaluation (or ``None``)."""
+        return self._model
+
+    def _architecture_hyperparameters(self, models_dir: str) -> dict[str, float | int]:
+        """Defaults align with ``TrainingHyperparams.defaults()``."""
+        defaults: dict[str, float | int] = {
+            "dropout_after_gap": 0.3,
+            "dropout_before_softmax": 0.2,
+            "dense_units": 256,
+            "l2_reg": 0.0005,
+        }
+        path = os.path.join(models_dir, self._HPARAM_JSON_NAME)
+        if not os.path.isfile(path):
+            return defaults
+        try:
+            with open(path, encoding="utf-8") as fh:
+                raw = json.load(fh)
+        except (OSError, json.JSONDecodeError) as exc:
+            logger.warning("Could not read %s (%s); using architecture defaults.", path, exc)
+            return defaults
+        out = dict(defaults)
+        for key in defaults:
+            if key in raw:
+                out[key] = raw[key]
+        return out

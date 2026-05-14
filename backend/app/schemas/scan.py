@@ -1,6 +1,6 @@
 """Schemas for image verification / scan inference responses."""
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_serializer
 
 
 class HeatmapSummary(BaseModel):
@@ -19,7 +19,13 @@ class ScanVerifyResponse(BaseModel):
     status: str = Field(..., description="Request status; 'ok' on success.")
     filename: str = Field(..., description="Original uploaded filename.")
     predicted_label: str = Field(..., description="Top predicted disease label/code.")
-    confidence: float = Field(..., ge=0.0, le=1.0)
+    confidence: float = Field(
+        ...,
+        ge=0.0,
+        le=100.0,
+        serialization_alias="confidence (%)",
+        description="Top-class softmax probability as a percentage (0–100), three decimal places.",
+    )
     model_ready: bool = Field(
         ...,
         description="True when the TensorFlow model is loaded and ready.",
@@ -29,3 +35,7 @@ class ScanVerifyResponse(BaseModel):
         description="Applied preprocessing pipeline for reproducibility.",
     )
     heatmap_summary: HeatmapSummary
+
+    @field_serializer("confidence")
+    def serialize_confidence(self, value: float) -> float:
+        return round(value, 3)
