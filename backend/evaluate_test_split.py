@@ -21,11 +21,13 @@ from typing import Any
 
 import numpy as np
 from sklearn.metrics import accuracy_score, classification_report
-from tensorflow.keras.applications.efficientnet import preprocess_input  # noqa: PLC0415
-from tensorflow.keras.preprocessing.image import ImageDataGenerator  # noqa: PLC0415
+from tensorflow.keras.applications import efficientnet  # type: ignore[reportMissingImports]
+from tensorflow.keras.preprocessing.image import ImageDataGenerator  # type: ignore[reportMissingImports]
 
 from app.ml.classifier_constants import IMG_SHAPE, NUM_CLASSES, SKIN_CLASS_LABELS
 from app.ml.inference_service import SkinInferenceService
+
+preprocess_input = efficientnet.preprocess_input
 
 _BACKEND_ROOT = Path(__file__).resolve().parent
 _DEFAULT_TEST_DIR = _BACKEND_ROOT / "dataset" / "final_split" / "test"
@@ -115,7 +117,7 @@ class TestSplitEvaluator:
             y_pred_idx,
             target_names=ordered_names,
             digits=4,
-            zero_division=0,
+            zero_division="warn",
         )
 
         samples: list[dict[str, Any]] = []

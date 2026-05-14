@@ -40,6 +40,9 @@ error_logs/
 # AR-DermX — training logs (pickle history files; keep .gitkeep to track the folder)
 backend/logs/*.pkl
 
+# ML test-split evaluation output (local JSON reports from evaluate_test_split.py)
+backend/eval_test_report.json
+
 # OS
 .DS_Store
 Thumbs.db
