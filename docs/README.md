@@ -2,9 +2,13 @@
 
 Use these guides for local setup and verification:
 
+- Application TODO / roadmap: `docs/application-todo.md`
 - Installation (macOS + Windows WSL2 GPU): `docs/install-instruction.md`
 - Model training (WSL2 Ubuntu): `docs/training-instructions.md`
+- Docker Compose local stack: `docs/docker-instruction.md`
 - API testing with Postman Desktop: `docs/testing-instruction.md`
+- Connectivity and auth testing: `docs/connectivity-testing.md`
+- Image verification testing: `docs/image-verification-instruction.md`
 
 ## Quick Start
 

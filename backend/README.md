@@ -1,0 +1,120 @@
+# AR-DermX Backend
+
+This directory contains the FastAPI backend, SQLAlchemy/MySQL persistence layer, authentication routes, scan verification service, EfficientNet-B0 inference code, and ML training utilities.
+
+Use this README for backend setup and local API work. The root `README.md` explains the application at a product level.
+
+## Runtime Scope
+
+- Python 3.12 is recommended for local development.
+- FastAPI serves the API from `main.py`.
+- MySQL is the application database.
+- SQLAlchemy ORM owns database access.
+- JWT bearer tokens protect authenticated and sysadmin routes.
+- TensorFlow `2.21.0` is the baseline ML runtime.
+- EfficientNet-B0 weights are expected at `backend/models/best_weights_b0.weights.h5`.
+
+## Local Backend Setup
+
+From the repository root:
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip setuptools wheel
+pip install -r backend/requirements.txt
+```
+
+Copy the environment example and update secrets or database settings as needed:
+
+```bash
+cp backend/.env.example backend/.env
+```
+
+For local Docker-based MySQL and API startup, prefer the repository-level Compose file:
+
+```bash
+docker compose up -d --build
+```
+
+Detailed Docker instructions are in `docs/docker-instruction.md`.
+
+## Run The API Without Docker
+
+Start MySQL first, then run the API from this directory so imports and `.env` resolution stay simple:
+
+```bash
+cd backend
+uvicorn main:app --reload
+```
+
+Default local API base URL:
+
+```text
+http://localhost:8000/api/v1
+```
+
+## Verify The Backend
+
+From the repository root:
+
+```bash
+python backend/connectivity_check.py --base-url http://localhost:8000
+```
+
+From `backend`:
+
+```bash
+python bootstrap_smoke_test.py --base-url http://localhost:8000
+python auth_smoke_test.py --base-url http://localhost:8000
+```
+
+Useful health endpoints:
+
+```bash
+curl http://localhost:8000/api/v1/health
+curl http://localhost:8000/api/v1/health/db
+```
+
+## Scan Verification
+
+The scan verification endpoint accepts multipart image uploads:
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/scans/verify" \
+  -F "image=@../assets/sample_scans/sample_scan_01.png"
+```
+
+More detailed Postman and image verification instructions are in:
+
+- `docs/testing-instruction.md`
+- `docs/connectivity-testing.md`
+- `docs/image-verification-instruction.md`
+
+## ML Training Environment
+
+Use Windows + WSL2 Ubuntu for final EfficientNet-B0 training, Optuna tuning, evaluation report generation, and final weights export.
+
+For WSL2 GPU setup:
+
+```bash
+python3.12 -m venv .venv-wsl
+source .venv-wsl/bin/activate
+pip install -r backend/requirements-wsl-gpu.txt
+```
+
+If TensorFlow cannot find CUDA libraries in a conda environment, use the activation hook:
+
+```bash
+source backend/wsl-gpu/conda-activate.d-cuda_tf.sh
+```
+
+Training workflow details are in `docs/training-instructions.md`.
+
+## Important Development Notes
+
+- Keep routers, schemas, models, core helpers, and services separated.
+- Do not store uploaded image binaries in MySQL. Store paths to files or object storage.
+- Keep classification on EfficientNet-B0 and resize inference inputs to 224x224.
+- Grad-CAM output is part of the API contract and should be implemented with the deployed model layer names.
+- Replace default secrets and default sysadmin credentials before shared or production deployment.
