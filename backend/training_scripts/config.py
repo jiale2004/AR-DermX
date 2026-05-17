@@ -29,7 +29,7 @@ FINE_TUNE_LR = 1e-5
 # Processed folder name -> raw dataset folder names (many-to-one merge).
 # Raw names must match disk (case-insensitive); "Ba  Cellulitis" keeps the double space.
 CLASS_RAW_FOLDERS: dict[str, list[str]] = {
-    "01_Healthy": ["Heathy"],
+    "01_Healthy": ["Healthy"],
     "02_Acne_And_Rosacea": ["Acne And Rosacea Photos"],
     "03_Eczema_Atopic_Dermatitis": ["Eczema Photos", "Atopic Dermatitis Photos"],
     "04_Bacterial_Infections": [
