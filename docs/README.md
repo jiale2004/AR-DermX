@@ -2,7 +2,8 @@
 
 Use these guides for local setup and verification:
 
-- Application TODO / roadmap: `docs/application-todo.md`
+- Application TODO / roadmap: `docs/TODO-list.md`
+- Supervisor progress report: `docs/supervisor-progress-report.md`
 - Installation (macOS + Windows WSL2 GPU): `docs/install-instruction.md`
 - Model training (WSL2 Ubuntu): `docs/training-instructions.md`
 - Docker Compose local stack: `docs/docker-instruction.md`

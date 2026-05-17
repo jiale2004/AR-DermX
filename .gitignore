@@ -31,6 +31,10 @@ backend/dataset/
 backend/models/*.h5
 *.h5
 
+# Local planning / meeting notes
+docs/git-commit-messages.md
+docs/supervisor-progress-report.md
+
 # AR-DermX — large local datasets
 backend/data/
 

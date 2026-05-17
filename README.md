@@ -51,7 +51,8 @@ The current diagnostic scope is:
 
 Start here for project planning and implementation context:
 
-- Application TODO and roadmap: `docs/application-todo.md`
+- Application TODO and roadmap: `docs/TODO-list.md`
+- Supervisor progress report: `docs/supervisor-progress-report.md`
 - Full documentation index: `docs/README.md`
 - Backend setup and local API work: `backend/README.md`
 - Docker local stack: `docs/docker-instruction.md`
