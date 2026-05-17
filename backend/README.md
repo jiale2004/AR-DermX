@@ -14,6 +14,12 @@ Use this README for backend setup and local API work. The root `README.md` expla
 - TensorFlow `2.21.0` is the baseline ML runtime.
 - EfficientNet-B0 weights are expected at `backend/models/best_weights_b0.weights.h5`.
 
+## Clients
+
+The React SPA in [`frontend-web/`](../frontend-web/README.md) calls this API (`/api/v1`, JWT bearer). Development CORS accepts localhost and typical LAN origins via `CORSMiddleware` regex in `backend/main.py`; when testing phones on your network, bind Uvicorn to `0.0.0.0` per `docs/connectivity-testing.md`.
+
+**User timestamps:** Registration and login times are stored as UTC-aware instants (`register_date`, `last_login_date`). MySQL ``DATETIME`` columns may surface as naive UTC from the driver; the admin user list endpoint normalizes them to explicit UTC before JSON so clients interpret the instant correctly. The admin dashboard formats those fields in **`Asia/Hong_Kong`** (GMT+8).
+
 ## Local Backend Setup
 
 From the repository root:

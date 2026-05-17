@@ -27,6 +27,8 @@ const NAV_ITEMS = [
 const MODEL_EVALUATION_FILENAME = "Evaluation_Report_b0(2).pdf";
 const MODEL_EVALUATION_PDF_PATH = `/docs/${encodeURIComponent(MODEL_EVALUATION_FILENAME)}`;
 
+const ADMIN_DISPLAY_TIME_ZONE = "Asia/Hong_Kong";
+
 function ModelEvaluationReportSection() {
   return (
     <section
@@ -53,7 +55,7 @@ function ModelEvaluationReportSection() {
           href={MODEL_EVALUATION_PDF_PATH}
           download={MODEL_EVALUATION_FILENAME}
           className="inline-flex shrink-0 items-center justify-center rounded-md border
-            border-accent bg-accent px-4 py-2 font-body text-sm font-medium text-secondary-900
+            border-accent bg-accent px-4 py-2 font-body text-sm font-medium text-accent-ink
             transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-accent-500"
         >
           Download PDF
@@ -73,6 +75,7 @@ function formatDateTime(value) {
   return new Intl.DateTimeFormat(undefined, {
     dateStyle: "medium",
     timeStyle: "short",
+    timeZone: ADMIN_DISPLAY_TIME_ZONE,
   }).format(new Date(value));
 }
 
@@ -464,10 +467,10 @@ export default function Dashboard() {
                     data={chartData}
                     margin={{ top: 8, right: 12, left: 0, bottom: 8 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E8E2DE" />
                     <XAxis
                       dataKey="disease"
-                      tick={{ fontSize: 12, fill: "#4B5563" }}
+                      tick={{ fontSize: 12, fill: "#6E5E54" }}
                       interval={0}
                       angle={-20}
                       textAnchor="end"
@@ -475,17 +478,17 @@ export default function Dashboard() {
                     />
                     <YAxis
                       allowDecimals={false}
-                      tick={{ fontSize: 12, fill: "#4B5563" }}
+                      tick={{ fontSize: 12, fill: "#6E5E54" }}
                     />
                     <Tooltip
                       contentStyle={{
                         borderRadius: 6,
-                        border: "1px solid #E5E7EB",
+                        border: "1px solid #E8E2DE",
                         fontFamily:
                           '"Source Sans Pro", system-ui, sans-serif',
                       }}
                     />
-                    <Bar dataKey="scans" fill="#B08545" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="scans" fill="#AB886D" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (

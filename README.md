@@ -32,7 +32,7 @@ The current diagnostic scope is:
 ## Major Components
 
 - `backend`: FastAPI API, JWT authentication, SQLAlchemy/MySQL models, scan verification, EfficientNet-B0 inference, and ML training scripts.
-- `frontend-web`: React/Vite web portal for public pages, authentication, user account history, and sysadmin dashboard views.
+- `frontend-web`: React/Vite web portal for public marketing pages, animated themed landing/auth shells, JWT sign-in and registration (email or username), password reset, user scan history and disease info (`/disease-info`), shared footer with screening disclaimer, LAN-friendly API host resolution and CORS options for mobile testing, and the sysadmin dashboard (including a user directory backed by `/api/v1/admin/users`). Implementation detail: [`frontend-web/README.md`](frontend-web/README.md), design tokens: [`frontend-web/DESIGN.md`](frontend-web/DESIGN.md).
 - `mobile-ios/UnityProject`: Unity AR Foundation project for the iOS AR capture experience.
 - `docs`: product, setup, testing, Docker, training, and roadmap documentation.
 - `assets`: sample scan assets used for local validation.
@@ -51,7 +51,7 @@ The current diagnostic scope is:
 
 Start here for project planning and implementation context:
 
-- Application TODO and roadmap: `docs/TODO-list.md`
+- Application TODO and roadmap: `docs/TODO-list.md` (includes a short **recent implementation progress** log)
 - Supervisor progress report: `docs/supervisor-progress-report.md`
 - Full documentation index: `docs/README.md`
 - Backend setup and local API work: `backend/README.md`

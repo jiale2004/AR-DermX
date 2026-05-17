@@ -23,38 +23,49 @@ export default {
         semibold: "600",
         bold: "700",
       },
+      maxWidth: {
+        "13xl": "128rem",
+      },
       colors: {
-        // 60-30-10 palette (values are WCAG-AA compatible against their pair)
-        // 60% — dominant primary: page background + broad surfaces
+        /**
+         * Brand palette (exact hex):
+         * 1. #E4E0E1 — dominant surfaces / page wash
+         * 2. #D6C0B3 — secondary panels, borders, warm neutrals
+         * 3. #AB886D — accent / CTAs / focus
+         * 4. #493628 — dark UI chrome + primary body ink on light surfaces
+         */
         primary: {
-          DEFAULT: "#F7F5F1",
-          50: "#FBFAF7",
-          100: "#F7F5F1",
-          200: "#EDE9E2",
-          surface: "#FFFFFF",
-          ink: "#1F2937", // body copy on primary surfaces (contrast ≥ 7:1)
+          DEFAULT: "#E4E0E1",
+          50: "#F2F0F1",
+          100: "#EBE8E9",
+          200: "#DDD8DA",
+          surface: "#FAFAFA",
+          ink: "#493628",
         },
-        // 30% — secondary: cards, nav chrome, side panels
         secondary: {
-          DEFAULT: "#1F2937",
-          50: "#F3F4F6",
-          100: "#E5E7EB",
-          500: "#4B5563",
-          700: "#1F2937",
-          900: "#111827",
-          ink: "#F9FAFB", // text on dark secondary surfaces (contrast ≥ 12:1)
+          DEFAULT: "#493628",
+          50: "#F5F1EE",
+          100: "#E8E2DE",
+          200: "#D6C0B3",
+          300: "#C9B6A9",
+          500: "#8B786C",
+          600: "#6E5E54",
+          700: "#5A4A42",
+          800: "#513F36",
+          900: "#493628",
+          ink: "#F5F2F0",
         },
-        // 10% — accent: CTAs, focus rings, highlights
         accent: {
-          DEFAULT: "#B08545",
-          500: "#B08545",
-          600: "#8E6A34",
-          700: "#6F5326",
+          DEFAULT: "#AB886D",
+          200: "#D4BCAE",
+          500: "#AB886D",
+          600: "#957359",
+          700: "#7F614E",
           ink: "#FFFFFF",
         },
       },
       ringColor: {
-        focus: "#B08545",
+        focus: "#AB886D",
       },
     },
   },

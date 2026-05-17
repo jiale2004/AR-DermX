@@ -2,6 +2,23 @@
 
 This TODO list treats AR-DermX as a full application, not only an ML experiment. It is based on the current repository state: FastAPI + MySQL backend, React/Vite web portal, Unity AR Foundation iOS project, EfficientNet-B0 classifier pipeline, Docker Compose, Postman docs, and project rules.
 
+## Recent implementation progress
+
+Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
+
+### Frontend web (`frontend-web`)
+
+- Tailwind semantic palette plus layered marketing/auth gradients (`home-flow-gradient`, `home-hero-panel`).
+- Landing page: centered hero (`max-w-13xl` marketing shell), `min-h-dvh` flex footer placement, translucent section cards on Home (`home-feature-card` where applicable).
+- Auth shells: `/login` and `/register` share gradient + translucent sign-in/register panels.
+- Product flows: reusable `AppFooter` with screening/legal disclaimer language; authenticated disease encyclopedia at `/disease-info`; API host follows browser hostname when not on localhost (LAN QA).
+- Admin dashboard: richer console surface including sysadmin-visible user roster via `/api/v1/admin/users` (iterate further alongside backend).
+
+### Backend (recent)
+
+- Registration stores **chosen username**, **register_date**, and **last_login_date** updates on successful authentication.
+- CORS middleware supports LAN-friendly regex allowances for local QA (`CORSMiddleware` plus settings-derived pattern).
+
 ## Current Requirements Snapshot
 
 - Public-facing triage and screening app for skin disease detection, with clear non-diagnostic messaging.

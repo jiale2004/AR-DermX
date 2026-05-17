@@ -54,11 +54,11 @@ export default function UserLogin() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-primary">
+    <div className="home-flow-gradient flex min-h-dvh flex-col">
       <main className="flex flex-1 items-center justify-center px-4 py-12">
         <section
           aria-labelledby="login-heading"
-          className="w-full max-w-md card p-6 md:p-8"
+          className="home-hero-panel w-full max-w-md p-6 md:p-8"
         >
           <header className="mb-6 text-center">
             <p className="font-body text-sm tracking-widest uppercase text-secondary-500">

@@ -36,6 +36,51 @@
 }
 
 @layer components {
+  .home-flow-gradient {
+    background:
+      radial-gradient(
+        circle at 12% 18%,
+        rgba(248, 196, 150, 0.82),
+        transparent 27%
+      ),
+      radial-gradient(
+        circle at 85% 10%,
+        rgba(238, 167, 145, 0.62),
+        transparent 30%
+      ),
+      radial-gradient(
+        circle at 78% 80%,
+        rgba(171, 136, 109, 0.58),
+        transparent 32%
+      ),
+      radial-gradient(
+        circle at 25% 92%,
+        rgba(111, 160, 153, 0.34),
+        transparent 30%
+      ),
+      linear-gradient(
+        135deg,
+        #e4e0e1 0%,
+        #fff0d7 24%,
+        #d6c0b3 48%,
+        #f2b79f 72%,
+        #e4e0e1 100%
+      );
+    background-size: 230% 230%;
+    animation: home-gradient-flow 14s ease-in-out infinite alternate;
+  }
+
+  .home-hero-panel {
+    @apply rounded-2xl border border-accent/25 bg-primary-surface/70 shadow-lg
+      shadow-secondary-900/10 backdrop-blur-md;
+  }
+
+  .home-feature-card {
+    @apply rounded-lg border border-accent/20 bg-primary-surface/80 shadow-sm
+      shadow-secondary-900/10 backdrop-blur-sm transition hover:-translate-y-0.5
+      hover:border-accent/40 hover:shadow-md;
+  }
+
   .btn-accent {
     @apply inline-flex items-center justify-center rounded-md bg-accent px-4 py-2
       text-accent-ink font-medium shadow-sm transition
@@ -45,5 +90,25 @@
 
   .card {
     @apply bg-primary-surface border border-secondary-100 rounded-lg shadow-sm;
+  }
+}
+
+@keyframes home-gradient-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 35%;
+  }
+
+  100% {
+    background-position: 40% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-flow-gradient {
+    animation: none;
   }
 }

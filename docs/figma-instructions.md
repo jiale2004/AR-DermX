@@ -35,7 +35,12 @@ Device requirements:
 - Layout must be responsive for iPad auto-resizing behavior (use constraints and auto-layout).
 
 Visual direction:
-- Style: Pastel dermatology.
+- Style: Pastel dermatology — align palette with the responsive web branding (taupe washes `#E4E0E1`, clay neutrals `#D6C0B3`, cocoa ink `#493628`, terracotta accent `#AB886D`, supplementary peach/coral/green washes in hero gradients shown on `/`).
+
+Reference web UX:
+
+- Gradient + glass shells on marketing and auth flows: [`frontend-web/src/index.css`](../frontend-web/src/index.css) and [`frontend-web/DESIGN.md`](../frontend-web/DESIGN.md).
+
 - Tone: clean, calm, clinical, and modern.
 - Suggested slogan: "Your skin, beautifully understood."
 

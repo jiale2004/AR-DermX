@@ -5,6 +5,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.v1.auth import require_sysadmin
+from app.datetime_tz import StoredUtcNormalizer
 from app.db.models import DiseaseInfo, ScanRecord, User
 from app.db.session import get_db
 from app.schemas.admin import (
@@ -103,8 +104,12 @@ def list_users(db: Session = Depends(get_db)) -> list[AdminUserDetail]:
             email=user.email,
             encrypted_password=user.hashed_password,
             is_sysadmin=user.is_sysadmin,
-            register_date=user.register_date,
-            last_login_date=user.last_login_date,
+            register_date=StoredUtcNormalizer.ensure_optional_utc(
+                user.register_date
+            ),
+            last_login_date=StoredUtcNormalizer.ensure_optional_utc(
+                user.last_login_date
+            ),
             scan_records=scans_by_user.get(user.id, []),
         )
         for user in users

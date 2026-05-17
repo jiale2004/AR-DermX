@@ -2,8 +2,10 @@
 
 Use these guides for local setup and verification:
 
-- Application TODO / roadmap: `docs/TODO-list.md`
+- Application TODO / roadmap: `docs/TODO-list.md` (rolling **recent implementation progress** at top)
 - Supervisor progress report: `docs/supervisor-progress-report.md`
+- Web app (routes, auth, UI stack): [`frontend-web/README.md`](../frontend-web/README.md)
+- Web design system (colors, typography, shells): [`frontend-web/DESIGN.md`](../frontend-web/DESIGN.md)
 - Installation (macOS + Windows WSL2 GPU): `docs/install-instruction.md`
 - Model training (WSL2 Ubuntu): `docs/training-instructions.md`
 - Docker Compose local stack: `docs/docker-instruction.md`
