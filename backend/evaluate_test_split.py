@@ -24,7 +24,12 @@ from sklearn.metrics import accuracy_score, classification_report
 from tensorflow.keras.applications import efficientnet  # type: ignore[reportMissingImports]
 from tensorflow.keras.preprocessing.image import ImageDataGenerator  # type: ignore[reportMissingImports]
 
-from app.ml.classifier_constants import IMG_SHAPE, NUM_CLASSES, SKIN_CLASS_LABELS
+from app.ml.classifier_constants import (
+    IMG_SHAPE,
+    NUM_CLASSES,
+    SKIN_CLASS_DIRECTORY_NAMES,
+    SKIN_CLASS_LABELS,
+)
 from app.ml.inference_service import SkinInferenceService
 
 preprocess_input = efficientnet.preprocess_input
@@ -154,11 +159,11 @@ class TestSplitEvaluator:
     @staticmethod
     def _assert_label_order(class_indices: dict[str, int]) -> None:
         ordered = tuple(name for name, _ in sorted(class_indices.items(), key=lambda kv: kv[1]))
-        if ordered != SKIN_CLASS_LABELS:
+        if ordered != SKIN_CLASS_DIRECTORY_NAMES:
             raise RuntimeError(
-                "Test folder class order does not match SKIN_CLASS_LABELS. "
-                f"Expected {SKIN_CLASS_LABELS!r}, got {ordered!r}. "
-                "Align folder names with training_scripts FOLDER_MAPPING keys."
+                "Test folder class order does not match SKIN_CLASS_DIRECTORY_NAMES. "
+                f"Expected {SKIN_CLASS_DIRECTORY_NAMES!r}, got {ordered!r}. "
+                "Align processed class folders with training_scripts CLASS_RAW_FOLDERS keys."
             )
 
 

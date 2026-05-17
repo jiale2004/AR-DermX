@@ -21,7 +21,11 @@ logger = logging.getLogger(__name__)
 
 _gpu_memory_growth_configured = False
 
-_WEAK_CLASSES = {"Eczema", "Fungal Infections", "Psoriasis"}
+_WEAK_CLASSES = {
+    "03_Eczema_Atopic_Dermatitis",
+    "05_Fungal_Infections",
+    "07_Psoriasis_Lichen_Planus",
+}
 
 
 def configure_training_device() -> None:

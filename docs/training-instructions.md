@@ -65,7 +65,7 @@ python start_process.py
 
 1. GPU (recommended for real training): inside WSL, `nvidia-smi` works.
 2. **Conda**: environment with **`pip install -r backend/requirements.txt`** or **`pip install -r backend/requirements-wsl-gpu.txt`** from the repo root (includes training deps such as **Optuna**). If you omit Optuna, `python start_process.py` still runs; **`--optuna-trials`** requires Optuna (`pip install 'optuna>=3.6.0'`).
-3. Raw dataset under `backend/dataset/raw/` matches `FOLDER_MAPPING` in `backend/training_scripts/config.py`.
+3. Raw dataset under `backend/dataset/raw/` matches every folder name listed in `CLASS_RAW_FOLDERS` in `backend/training_scripts/config.py`.
 
 Do not treat macOS TensorFlow import issues, especially `tensorflow-metal` plugin errors, as blockers for ML training. Training should be validated on the Windows WSL2 environment.
 

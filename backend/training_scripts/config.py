@@ -23,18 +23,45 @@ PDF_PATH = Path.home() / "Downloads" / "AR-DermX_Evaluation.pdf"
 # Model and Training Config
 IMG_SHAPE = (224, 224, 3)
 BATCH_SIZE = 32
-NUM_CLASSES = 8
 BEST_LR = 2.8e-4
 FINE_TUNE_LR = 1e-5
 
-# Folder Mapping
-FOLDER_MAPPING = {
-    "Acne": "Acne And Rosacea Photos",
-    "Eczema": "Eczema Photos",
-    "Atopic Dermatitis": "Atopic Dermatitis Photos",
-    "Bacterial Infections": "Cellulitis Impetigo And Other Bacterial Infections",
-    "Fungal Infections": "Tinea Ringworm Candidiasis And Other Fungal Infections",
-    "Human Papillomavirus": "Herpes Hpv And Other Stds Photos",
-    "Psoriasis": "Psoriasis Pictures Lichen Planus And Related Diseases",
-    "Melanoma": "Melanoma Skin Cancer Nevi And Moles",
+# Processed folder name -> raw dataset folder names (many-to-one merge).
+# Raw names must match disk (case-insensitive); "Ba  Cellulitis" keeps the double space.
+CLASS_RAW_FOLDERS: dict[str, list[str]] = {
+    "01_Healthy": ["Heathy"],
+    "02_Acne_And_Rosacea": ["Acne And Rosacea Photos"],
+    "03_Eczema_Atopic_Dermatitis": ["Eczema Photos", "Atopic Dermatitis Photos"],
+    "04_Bacterial_Infections": [
+        "Cellulitis Impetigo And Other Bacterial Infections",
+        "Ba Impetigo",
+        "Ba  Cellulitis",
+    ],
+    "05_Fungal_Infections": [
+        "Tinea Ringworm Candidiasis And Other Fungal Infections",
+        "Fu Athlete Foot",
+        "Fu Nail Fungus",
+        "Fu Ringworm",
+        "Nail Fungus And Other Nail Disease",
+    ],
+    "06_Viral_Infections": [
+        "Herpes Hpv And Other Stds Photos",
+        "Vi Chickenpox",
+        "Vi Shingles",
+        "Warts Molluscum And Other Viral Infections",
+    ],
+    "07_Psoriasis_Lichen_Planus": [
+        "Psoriasis Pictures Lichen Planus And Related Diseases",
+    ],
+    "08_Benign": [
+        "Benign",
+        "Seborrheic Keratoses And Other Benign Tumors",
+    ],
+    "09_Malignant": ["Malignant"],
+    "10_Pigmentation_Disorders": [
+        "Light Diseases And Disorders Of Pigmentation",
+    ],
 }
+
+# Must match len(SKIN_CLASS_LABELS) in app.ml.classifier_constants
+NUM_CLASSES = len(CLASS_RAW_FOLDERS)
