@@ -1,0 +1,105 @@
+import SwiftUI
+
+/// Entry point for the AR scan flow. While Unity is not embedded, this view
+/// shows the planned capture guidance and surfaces a friendly error when the
+/// user taps "Start AR capture".
+struct ScanLauncherView: View {
+
+    @EnvironmentObject private var environment: AppEnvironment
+    @State private var coordinator: ScanCoordinator?
+
+    var body: some View {
+        NavigationView {
+            ZStack {
+                BrandColors.primary.ignoresSafeArea()
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Text("AR skin scan")
+                            .font(.system(size: 26, weight: .bold))
+                            .foregroundColor(BrandColors.primaryInk)
+                        Text("AR-DermX will guide your camera distance and lighting before capturing the image.")
+                            .font(.callout)
+                            .foregroundColor(BrandColors.primaryInk.opacity(0.75))
+
+                        guidanceCard
+
+                        if let coordinator = coordinator {
+                            ScanLauncherContent(coordinator: coordinator)
+                        } else {
+                            ProgressView()
+                        }
+                    }
+                    .padding(20)
+                }
+            }
+            .navigationTitle("Scan")
+            .onAppear { ensureCoordinator() }
+        }
+        .navigationViewStyle(.stack)
+    }
+
+    private var guidanceCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Distance: 12–20 cm", systemImage: "ruler")
+            Label("Lighting: even, no harsh shadows", systemImage: "sun.max")
+            Label("Hold still while the AR guide locks", systemImage: "hand.raised")
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(BrandColors.primarySurface)
+        .foregroundColor(BrandColors.primaryInk)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    private func ensureCoordinator() {
+        guard coordinator == nil else { return }
+        coordinator = ScanCoordinator(
+            unityBridge: environment.unityBridge,
+            apiClient: environment.apiClient
+        )
+    }
+}
+
+private struct ScanLauncherContent: View {
+
+    @ObservedObject var coordinator: ScanCoordinator
+
+    var body: some View {
+        switch coordinator.state {
+        case .idle:
+            startButton
+        case .launchingUnity, .capturing:
+            ProgressView("Opening AR camera…")
+        case .uploading:
+            ProgressView("Uploading…")
+        case .result(let response, let preview):
+            VStack(alignment: .leading, spacing: 12) {
+                ScanResultView(response: response, preview: preview)
+                Button("Scan again") { coordinator.reset() }
+                    .foregroundColor(BrandColors.accent)
+            }
+        case .failure(let message):
+            VStack(alignment: .leading, spacing: 8) {
+                Text(message).foregroundColor(.red).font(.callout)
+                Button("Try again") { coordinator.reset() }
+                    .foregroundColor(BrandColors.accent)
+            }
+        }
+    }
+
+    private var startButton: some View {
+        Button {
+            coordinator.startScan()
+        } label: {
+            HStack {
+                Spacer()
+                Label("Start AR capture", systemImage: "camera.viewfinder").bold()
+                Spacer()
+            }
+            .padding(.vertical, 14)
+            .background(BrandColors.accent)
+            .foregroundColor(BrandColors.accentInk)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+        }
+    }
+}

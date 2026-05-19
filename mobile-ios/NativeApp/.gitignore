@@ -1,0 +1,39 @@
+## Xcode build artifacts
+build/
+DerivedData/
+*.xcuserstate
+*.xcuserdata/
+xcuserdata/
+*.xccheckout
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+## Xcode project user-specific files
+*.xcodeproj/project.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+
+## Swift Package Manager
+.swiftpm/
+.build/
+Packages/
+Package.resolved
+
+## CocoaPods
+Pods/
+Podfile.lock
+
+## fastlane / Carthage / Tuist generated artifacts
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/test_output
+Carthage/Build/
+Derived/
+
+## OS / editor
+.DS_Store
+*.swp
+*.swo

@@ -1,0 +1,39 @@
+# AR-DermX iOS app — CocoaPods configuration.
+#
+# The native Swift target uses no third-party HTTP / auth libraries; only the
+# Unity-as-Library integration requires CocoaPods. Until the Unity iOS export
+# is generated from `mobile-ios/UnityProject`, this Podfile installs no pods.
+
+platform :ios, '15.0'
+use_frameworks!
+inhibit_all_warnings!
+
+workspace 'ARDermX.xcworkspace'
+
+target 'ARDermX' do
+  project 'ARDermX.xcodeproj'
+
+  # ---------------------------------------------------------------------------
+  # Unity-as-Library integration (enable after generating the Unity iOS export).
+  #
+  # Steps:
+  #   1. In Unity: File -> Build Settings -> iOS, build to `mobile-ios/Builds/iOS/`.
+  #   2. Add the generated Unity-iPhone Xcode project to this workspace.
+  #   3. Uncomment the `UnityFramework` dependency below and re-run `pod install`.
+  #
+  # pod 'UnityFramework', :path => '../Builds/iOS'
+  # ---------------------------------------------------------------------------
+
+  target 'ARDermXTests' do
+    inherit! :search_paths
+  end
+end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+      config.build_settings['ENABLE_BITCODE'] = 'NO'
+    end
+  end
+end

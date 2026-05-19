@@ -1,0 +1,42 @@
+Required Info.plist keys
+========================
+
+Add the following entries to the Xcode app target's Info tab (or merge into a
+custom Info.plist). Camera and photo-library entries are needed once the
+Unity-based AR scan module is embedded.
+
+Keys
+----
+
+NSCameraUsageDescription
+    AR-DermX uses the camera to capture skin images for AI-assisted screening.
+
+NSPhotoLibraryAddUsageDescription
+    AR-DermX may save captured scan images to your photo library.
+
+ITSAppUsesNonExemptEncryption (Boolean)
+    NO
+
+UIRequiredDeviceCapabilities (Array of String)
+    - arkit
+    - armv7
+
+UIBackgroundModes (Array of String)
+    - audio          # only if Unity audio is enabled
+    (omit otherwise)
+
+UISupportedInterfaceOrientations (iPhone)
+    - UIInterfaceOrientationPortrait
+    - UIInterfaceOrientationLandscapeLeft
+    - UIInterfaceOrientationLandscapeRight
+
+NSAppTransportSecurity (Dictionary)
+    For production: do not set NSAllowsArbitraryLoads.
+    For local LAN testing only:
+        NSAllowsLocalNetworking = YES
+
+User-Defined Build Settings (Xcode → Build Settings → User-Defined)
+    ARDERMX_API_BASE_URL = https://api.ardermx.example/api/v1
+
+Scheme Environment Variables (Edit Scheme → Run → Arguments)
+    ARDERMX_API_BASE_URL = http://localhost:8000/api/v1
