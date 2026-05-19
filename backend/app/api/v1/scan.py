@@ -10,6 +10,11 @@ router = APIRouter(prefix="/scans", tags=["scans"])
 _scan_service = ScanVerificationService()
 
 
+def preload_scan_model() -> None:
+    """Warm the classifier at application startup (see ``main.lifespan``)."""
+    _scan_service.ensure_model_loaded()
+
+
 @router.post(
     "/verify",
     response_model=ScanVerifyResponse,

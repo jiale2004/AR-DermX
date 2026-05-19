@@ -35,10 +35,22 @@ class ScanVerificationService:
 
     def __init__(self) -> None:
         self._inference_service = SkinInferenceService()
-        self._inference_service.load()
         self._gradcam_generator = GradCamGenerator(self._inference_service)
 
+    def ensure_model_loaded(self) -> None:
+        """
+        Load classifier weights when missing.
+
+        Inference is attempted on each verify call so a server started before
+        weights were deployed (or after a failed first load) can recover without
+        a manual restart once ``best_weights_b0.weights.h5`` is valid.
+        """
+        if not self._inference_service.is_ready():
+            self._inference_service.load()
+
     async def verify_scan(self, image_file: UploadFile) -> ScanVerifyResponse:
+        self.ensure_model_loaded()
+
         image_bytes = await image_file.read()
         if not image_bytes:
             raise HTTPException(

@@ -13,6 +13,7 @@ from fastapi.responses import JSONResponse
 from starlette.middleware.cors import CORSMiddleware
 
 from app.api.v1 import router as v1_router
+from app.api.v1.scan import preload_scan_model
 from app.core.config import get_settings
 from app.core.error_logger import DailyErrorLogger
 from app.db.init_db import run_startup_db_init
@@ -21,6 +22,7 @@ from app.db.init_db import run_startup_db_init
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
     run_startup_db_init()
+    preload_scan_model()
     yield
     # Shutdown: close resources
 

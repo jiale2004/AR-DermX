@@ -53,10 +53,10 @@ Successful response returns HTTP `200` with JSON:
 {
   "status": "ok",
   "filename": "sample_scan_01.png",
-  "predicted_label": "unloaded",
-  "confidence": 0.0,
-  "model_ready": false,
-  "preprocessing": "BGR decode -> RGB -> resize 224x224 -> float32 normalize [0,1]",
+  "predicted_label": "Eczema and Atopic Dermatitis",
+  "confidence (%)": 87.432,
+  "model_ready": true,
+  "preprocessing": "BGR decode -> RGB -> resize 224x224 -> float32 [0,255] -> keras EfficientNet preprocess_input",
   "heatmap_summary": {
     "shape": [224, 224],
     "min_value": 0.0,
@@ -68,8 +68,8 @@ Successful response returns HTTP `200` with JSON:
 
 ### Notes on current model behavior
 
-- `model_ready: false` and `predicted_label: "unloaded"` means weights are not loaded yet in the current runtime.
-- Once the EfficientNet-B0 model is wired and loaded, this response will return real class labels and confidence values.
+- `confidence (%)` is the top softmax probability on a **0–100** scale (not 0–1).
+- `model_ready: false` and `predicted_label: "unloaded"` mean weights failed to load (missing file, or output class count mismatch with `NUM_CLASSES`). Fix weights under `backend/models/` and retry the request; restart Uvicorn only if the process still reports `model_ready: false` after a successful file fix.
 
 ## 5) Postman Test Script (Optional)
 
@@ -94,9 +94,14 @@ pm.test("filename exists", function () {
   pm.expect(body.filename).to.be.a("string").and.not.empty;
 });
 
-pm.test("confidence is between 0 and 1", function () {
-  pm.expect(body.confidence).to.be.at.least(0);
-  pm.expect(body.confidence).to.be.at.most(1);
+pm.test("confidence (%) is between 0 and 100", function () {
+  const confidence = body["confidence (%)"] ?? body.confidence;
+  pm.expect(confidence).to.be.at.least(0);
+  pm.expect(confidence).to.be.at.most(100);
+});
+
+pm.test("model is ready for inference", function () {
+  pm.expect(body.model_ready).to.eql(true);
 });
 
 pm.test("heatmap summary has valid shape", function () {
