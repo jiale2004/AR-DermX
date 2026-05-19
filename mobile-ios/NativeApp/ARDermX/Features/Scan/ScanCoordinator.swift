@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import UIKit
 
 /// Orchestrates: Unity capture -> backend upload -> result display.
 ///

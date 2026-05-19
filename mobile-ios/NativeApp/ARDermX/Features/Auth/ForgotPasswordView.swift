@@ -37,7 +37,8 @@ struct ForgotPasswordView: View {
                         } label: {
                             HStack {
                                 Spacer()
-                                Text(isWorking ? "Sending…" : "Send reset link").bold()
+                                Text(isWorking ? "Sending…" : "Send reset link")
+                                    .font(.system(size: 17, weight: .bold))
                                 Spacer()
                             }
                             .padding(.vertical, 14)

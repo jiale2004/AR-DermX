@@ -16,12 +16,6 @@ struct LoginRequest: Encodable {
     let userId: String?
     let password: String
 
-    enum CodingKeys: String, CodingKey {
-        case email
-        case userId = "user_id"
-        case password
-    }
-
     static func email(_ value: String, password: String) -> LoginRequest {
         LoginRequest(email: value, userId: nil, password: password)
     }

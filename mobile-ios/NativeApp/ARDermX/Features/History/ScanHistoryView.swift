@@ -27,7 +27,8 @@ struct ScanHistoryView: View {
             ProgressView()
         } else if let error = errorMessage {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Couldn't load history.").bold()
+                Text("Couldn't load history.")
+                    .font(.system(size: 17, weight: .bold))
                 Text(error).font(.footnote).foregroundColor(.red)
             }
             .padding()
@@ -39,7 +40,8 @@ struct ScanHistoryView: View {
             List(scans) { scan in
                 HStack {
                     VStack(alignment: .leading) {
-                        Text(scan.diseaseName).bold()
+                        Text(scan.diseaseName)
+                            .font(.system(size: 17, weight: .bold))
                         Text(scan.diseaseCode)
                             .font(.footnote)
                             .foregroundColor(BrandColors.primaryInk.opacity(0.6))

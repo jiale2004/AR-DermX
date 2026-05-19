@@ -104,9 +104,7 @@ final class APIClient {
         body: Data?,
         authenticated: Bool
     ) throws -> URLRequest {
-        guard let url = URL(string: path, relativeTo: baseURL) else {
-            throw APIError.invalidURL
-        }
+        let url = endpointURL(for: path)
         var request = URLRequest(url: url)
         request.httpMethod = method.rawValue
         request.setValue("application/json", forHTTPHeaderField: "Accept")
@@ -118,6 +116,12 @@ final class APIClient {
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
         return request
+    }
+
+    /// Build `…/api/v1/<path>` reliably (avoids `URL(relativeTo:)` edge cases).
+    private func endpointURL(for path: String) -> URL {
+        let trimmed = path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        return baseURL.appendingPathComponent(trimmed)
     }
 
     private func execute<Response: Decodable>(request: URLRequest) async throws -> Response {

@@ -5,6 +5,7 @@ import SwiftUI
 struct LoginView: View {
 
     @EnvironmentObject private var session: AuthSession
+    @EnvironmentObject private var environment: AppEnvironment
 
     @State private var identifier: String = ""
     @State private var password: String = ""
@@ -47,7 +48,7 @@ struct LoginView: View {
             Text("Sign in to continue")
                 .font(.system(size: 28, weight: .bold))
                 .foregroundColor(BrandColors.primaryInk)
-            Text("Use your email or username. Sysadmin accounts use the web portal.")
+            Text("Use your email or username (e.g. sysadmin / example@email.com).")
                 .font(.system(size: 14))
                 .foregroundColor(BrandColors.primaryInk.opacity(0.7))
         }
@@ -85,7 +86,8 @@ struct LoginView: View {
             } label: {
                 HStack {
                     Spacer()
-                    Text(session.isWorking ? "Signing in…" : "Sign in").bold()
+                    Text(session.isWorking ? "Signing in…" : "Sign in")
+                        .font(.system(size: 17, weight: .bold))
                     Spacer()
                 }
                 .padding(.vertical, 14)
@@ -102,13 +104,18 @@ struct LoginView: View {
     }
 
     private var footerLinks: some View {
-        HStack {
-            Button("Forgot password?") { showForgotPassword = true }
-                .foregroundColor(BrandColors.accent)
-            Spacer()
-            Button("Create account") { showRegister = true }
-                .foregroundColor(BrandColors.accent)
+        VStack(alignment: .leading, spacing: 8) {
+            Text("API: \(environment.configuration.baseURL.absoluteString)")
+                .font(.system(size: 11, design: .monospaced))
+                .foregroundColor(BrandColors.primaryInk.opacity(0.55))
+            HStack {
+                Button("Forgot password?") { showForgotPassword = true }
+                    .foregroundColor(BrandColors.accent)
+                Spacer()
+                Button("Create account") { showRegister = true }
+                    .foregroundColor(BrandColors.accent)
+            }
+            .font(.footnote)
         }
-        .font(.footnote)
     }
 }

@@ -41,7 +41,8 @@ struct RegisterView: View {
                         } label: {
                             HStack {
                                 Spacer()
-                                Text(session.isWorking ? "Creating…" : "Create account").bold()
+                                Text(session.isWorking ? "Creating…" : "Create account")
+                                    .font(.system(size: 17, weight: .bold))
                                 Spacer()
                             }
                             .padding(.vertical, 14)

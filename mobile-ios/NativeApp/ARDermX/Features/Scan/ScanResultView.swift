@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Displays the model output for a single completed scan.
 struct ScanResultView: View {

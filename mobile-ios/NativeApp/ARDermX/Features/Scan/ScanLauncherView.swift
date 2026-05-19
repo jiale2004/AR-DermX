@@ -91,11 +91,13 @@ private struct ScanLauncherContent: View {
         Button {
             coordinator.startScan()
         } label: {
-            HStack {
-                Spacer()
-                Label("Start AR capture", systemImage: "camera.viewfinder").bold()
-                Spacer()
-            }
+                HStack(spacing: 8) {
+                    Spacer()
+                    Image(systemName: "camera.viewfinder")
+                    Text("Start AR capture")
+                        .font(.system(size: 17, weight: .bold))
+                    Spacer()
+                }
             .padding(.vertical, 14)
             .background(BrandColors.accent)
             .foregroundColor(BrandColors.accentInk)

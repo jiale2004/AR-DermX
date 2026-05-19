@@ -11,6 +11,12 @@ xcuserdata/
 *.dSYM.zip
 *.dSYM
 
+## XcodeGen — the .xcodeproj is generated locally from project.yml.
+## Uncomment the next line if you want to keep the project file under version
+## control instead of regenerating it on every machine.
+ARDermX.xcodeproj/
+ARDermX.xcworkspace/
+
 ## Xcode project user-specific files
 *.xcodeproj/project.xcworkspace/xcuserdata/
 *.xcodeproj/xcuserdata/
