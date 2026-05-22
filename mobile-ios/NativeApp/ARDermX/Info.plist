@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>ARDERMX_API_BASE_URL</key>
-	<string>$(ARDERMX_API_BASE_URL)</string>
+	<string>http://127.0.0.1:8000/api/v1</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>

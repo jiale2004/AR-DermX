@@ -37,6 +37,8 @@ class Settings(BaseSettings):
 
     models_dir: str = "models"
     h5_weights_file: str = "best_weights_b0.weights.h5"
+    #: Warm TensorFlow weights in a background thread at startup (non-blocking).
+    preload_scan_model_at_startup: bool = True
 
     #: When True, `POST /auth/forgot-password` includes `debug_reset_token` in the JSON
     #: response so local frontends can complete reset without SMTP. Never enable in production.

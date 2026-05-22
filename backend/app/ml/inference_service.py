@@ -58,11 +58,13 @@ class SkinInferenceService:
         try:
             from tensorflow.keras import layers, models, regularizers  # noqa: PLC0415
             from tensorflow.keras.applications import EfficientNetB0  # noqa: PLC0415
-        except ImportError as exc:
-            logger.exception("TensorFlow import failed; inference disabled.")
-            raise RuntimeError(
-                "TensorFlow is required for scan inference. Install backend requirements."
-            ) from exc
+        except Exception as exc:
+            logger.exception(
+                "TensorFlow import failed; scan inference disabled until TensorFlow is fixed."
+            )
+            self._model = None
+            self._weights_path = None
+            return
 
         hparams = self._architecture_hyperparameters(os.path.dirname(path))
         try:

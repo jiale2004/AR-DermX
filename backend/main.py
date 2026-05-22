@@ -3,6 +3,8 @@ FastAPI application entry point. Public OpenAPI UIs (Swagger, ReDoc) are
 disabled; use project documentation or private tooling for contract review.
 """
 
+import logging
+import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import AsyncGenerator
@@ -19,10 +21,21 @@ from app.core.error_logger import DailyErrorLogger
 from app.db.init_db import run_startup_db_init
 
 
+logger = logging.getLogger(__name__)
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
     run_startup_db_init()
-    preload_scan_model()
+    settings = get_settings()
+    if settings.preload_scan_model_at_startup:
+        thread = threading.Thread(
+            target=preload_scan_model,
+            name="scan-model-preload",
+            daemon=True,
+        )
+        thread.start()
+        logger.info("Scan model preload started in background.")
     yield
     # Shutdown: close resources
 

@@ -108,6 +108,13 @@ struct LoginView: View {
             Text("API: \(environment.configuration.baseURL.absoluteString)")
                 .font(.system(size: 11, design: .monospaced))
                 .foregroundColor(BrandColors.primaryInk.opacity(0.55))
+                .lineLimit(3)
+                .fixedSize(horizontal: false, vertical: true)
+            if let warning = environment.configuration.deviceWarning {
+                Text(warning)
+                    .font(.footnote)
+                    .foregroundColor(.orange)
+            }
             HStack {
                 Button("Forgot password?") { showForgotPassword = true }
                     .foregroundColor(BrandColors.accent)
