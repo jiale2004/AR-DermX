@@ -1,4 +1,6 @@
+import hashlib
 import logging
+import random
 import re
 import shutil
 from pathlib import Path
@@ -15,8 +17,10 @@ from config import (
     CLASS_RAW_FOLDERS,
     FINAL_DIR,
     IMG_SHAPE,
+    IMAGES_PER_CLASS,
     INTERMEDIATE_DIR,
     RAW_DIR,
+    SAMPLING_SEED,
     TRAIN_DIR,
     VAL_DIR,
 )
@@ -66,13 +70,40 @@ def _unique_destination_file(dest_dir: Path, prefix: str, source_file: Path) -> 
         n += 1
 
 
-def _copy_tree_images(source: Path, dest_dir: Path, prefix: str) -> int:
+def _collect_image_paths(source: Path) -> list[Path]:
+    paths = [
+        path
+        for path in source.rglob("*")
+        if path.is_file() and path.suffix.lower() in _IMAGE_SUFFIXES
+    ]
+    return sorted(paths)
+
+
+def _allocate_source_quotas(n_sources: int, total: int) -> list[int]:
+    if n_sources <= 0:
+        raise ValueError("n_sources must be positive")
+    base = total // n_sources
+    remainder = total % n_sources
+    return [base + (1 if index < remainder else 0) for index in range(n_sources)]
+
+
+def _rng_for_source(class_name: str, source_index: int, base_seed: int) -> random.Random:
+    digest = hashlib.sha256(f"{base_seed}:{class_name}:{source_index}".encode()).hexdigest()
+    seed = int(digest[:16], 16) % (2**32)
+    return random.Random(seed)
+
+
+def _sample_paths(paths: list[Path], count: int, rng: random.Random) -> list[Path]:
+    if count > len(paths):
+        raise ValueError(f"Requested {count} samples but only {len(paths)} paths available.")
+    if count == len(paths):
+        return list(paths)
+    return rng.sample(paths, count)
+
+
+def _copy_selected_images(selected: list[Path], dest_dir: Path, prefix: str) -> int:
     copied = 0
-    for path in source.rglob("*"):
-        if not path.is_file():
-            continue
-        if path.suffix.lower() not in _IMAGE_SUFFIXES:
-            continue
+    for path in selected:
         target = _unique_destination_file(dest_dir, prefix, path)
         shutil.copy2(path, target)
         copied += 1
@@ -106,7 +137,10 @@ class DatasetManager:
 
     @staticmethod
     def filter_raw_data() -> bool:
-        logger.info("--- Step 1: Filtering Raw Data ---")
+        logger.info(
+            "--- Step 1: Filtering Raw Data (%s images per class) ---",
+            IMAGES_PER_CLASS,
+        )
         if not RAW_DIR.exists():
             logger.error(f"Raw data not found at: {RAW_DIR}")
             return False
@@ -115,37 +149,71 @@ class DatasetManager:
         INTERMEDIATE_DIR.mkdir(parents=True)
 
         total_images = 0
-        classes_with_images = 0
         for target_name, raw_names in CLASS_RAW_FOLDERS.items():
             dest = INTERMEDIATE_DIR / target_name
             dest.mkdir(parents=True, exist_ok=True)
-            class_total = 0
+
+            resolved_sources: list[tuple[str, Path, str]] = []
             for raw_name in raw_names:
                 src = _resolve_raw_folder(RAW_DIR, raw_name)
                 if src is None:
-                    logger.warning(
+                    logger.error(
                         "Raw folder %r not found under %s (class %s).",
                         raw_name,
                         RAW_DIR,
                         target_name,
                     )
-                    continue
-                prefix = _sanitize_prefix(src.name)
-                n = _copy_tree_images(src, dest, prefix)
-                logger.info("Copied %s images from %r -> %s", n, src.name, target_name)
-                class_total += n
-            if class_total > 0:
-                classes_with_images += 1
+                    return False
+                resolved_sources.append((raw_name, src, _sanitize_prefix(src.name)))
+
+            quotas = _allocate_source_quotas(len(resolved_sources), IMAGES_PER_CLASS)
+            class_total = 0
+            for source_index, (raw_name, src, prefix) in enumerate(resolved_sources):
+                quota = quotas[source_index]
+                available_paths = _collect_image_paths(src)
+                available_count = len(available_paths)
+                if available_count < quota:
+                    logger.error(
+                        "Class %s source %r has %s images but requires %s.",
+                        target_name,
+                        raw_name,
+                        available_count,
+                        quota,
+                    )
+                    return False
+
+                rng = _rng_for_source(target_name, source_index, SAMPLING_SEED)
+                selected = _sample_paths(available_paths, quota, rng)
+                copied = _copy_selected_images(selected, dest, prefix)
+                class_total += copied
+                logger.info(
+                    "Class %s: sampled %s/%s from %r (quota %s).",
+                    target_name,
+                    copied,
+                    available_count,
+                    raw_name,
+                    quota,
+                )
+
+            if class_total != IMAGES_PER_CLASS:
+                logger.error(
+                    "Class %s: expected %s images after sampling, got %s.",
+                    target_name,
+                    IMAGES_PER_CLASS,
+                    class_total,
+                )
+                return False
+
             total_images += class_total
             logger.info("Class %s: %s images total.", target_name, class_total)
 
         logger.info(
-            "Step 1 complete: %s images across %s/%s non-empty classes.",
+            "Step 1 complete: %s images across %s classes (%s per class).",
             total_images,
-            classes_with_images,
             len(CLASS_RAW_FOLDERS),
+            IMAGES_PER_CLASS,
         )
-        return total_images > 0
+        return True
 
     @staticmethod
     def split_dataset() -> None:
@@ -157,7 +225,7 @@ class DatasetManager:
         splitfolders.ratio(
             INTERMEDIATE_DIR,
             output=str(FINAL_DIR),
-            seed=1337,
+            seed=SAMPLING_SEED,
             ratio=(0.7, 0.2, 0.1),
             group_prefix=None,
             move=False,

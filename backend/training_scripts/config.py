@@ -26,6 +26,10 @@ BATCH_SIZE = 32
 BEST_LR = 2.8e-4
 FINE_TUNE_LR = 1e-5
 
+# Data preparation: cap each merged class before 70/20/10 split (train/val/test).
+IMAGES_PER_CLASS = 6500
+SAMPLING_SEED = 1337
+
 # Processed folder name -> raw dataset folder names (many-to-one merge).
 # Raw names must match disk (case-insensitive); "Ba  Cellulitis" keeps the double space.
 CLASS_RAW_FOLDERS: dict[str, list[str]] = {
