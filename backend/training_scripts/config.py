@@ -22,9 +22,15 @@ PDF_PATH = Path.home() / "Downloads" / "AR-DermX_Evaluation.pdf"
 
 # Model and Training Config
 IMG_SHAPE = (224, 224, 3)
-BATCH_SIZE = 32
+BATCH_SIZE = 64
 BEST_LR = 2.8e-4
 FINE_TUNE_LR = 1e-5
+
+# ImageDataGenerator prefetch (threads; multiprocessing disabled because train
+# preprocessing uses TensorFlow, which is unsafe to fork in worker processes).
+DATA_LOADER_WORKERS = 8
+DATA_LOADER_USE_MULTIPROCESSING = False
+DATA_LOADER_MAX_QUEUE_SIZE = 32
 
 # Data preparation: cap each merged class before 70/20/10 split (train/val/test).
 IMAGES_PER_CLASS = 6500
