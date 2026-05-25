@@ -95,6 +95,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Only filter raw data and split train/val/test; exit.",
     )
+    parser.add_argument(
+        "--prune-invalid-images",
+        action="store_true",
+        help="Remove corrupt/unreadable images from train/val/test splits, then exit.",
+    )
     return parser.parse_args(argv)
 
 
@@ -150,6 +155,7 @@ def run_training_step(args: argparse.Namespace) -> bool:
     logger.info("\n[STEP 2] Training starting...")
     try:
         LOGS_DIR.mkdir(parents=True, exist_ok=True)
+        DatasetManager.prune_invalid_images_in_splits()
         ok = run_training_job(fresh=args.fresh, hparams_path=args.hparams)
         if ok:
             logger.info(">> Step 2 complete: model trained and history saved.")
@@ -190,6 +196,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.prepare_data_only:
         logger.info(DIVIDER + "\n   PREPARE DATA ONLY\n" + DIVIDER)
         return 0 if run_data_preparation() else 1
+
+    if args.prune_invalid_images:
+        logger.info(DIVIDER + "\n   PRUNE INVALID IMAGES\n" + DIVIDER)
+        removed = DatasetManager.prune_invalid_images_in_splits()
+        logger.info("Removed %s invalid image(s) from splits.", removed)
+        return 0
 
     logger.info(DIVIDER)
     logger.info("   AR-DermX PIPELINE")

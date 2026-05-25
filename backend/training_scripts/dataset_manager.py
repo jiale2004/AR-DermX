@@ -21,6 +21,7 @@ from config import (
     INTERMEDIATE_DIR,
     RAW_DIR,
     SAMPLING_SEED,
+    TEST_DIR,
     TRAIN_DIR,
     VAL_DIR,
 )
@@ -30,6 +31,18 @@ logger = logging.getLogger(__name__)
 preprocess_input = efficientnet.preprocess_input
 
 _IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp"}
+
+
+def _is_valid_image(path: Path) -> bool:
+    """Return True if PIL can decode the file as an image."""
+    try:
+        from PIL import Image
+
+        with Image.open(path) as img:
+            img.load()
+        return True
+    except Exception:
+        return False
 
 
 def _sanitize_prefix(name: str) -> str:
@@ -70,12 +83,22 @@ def _unique_destination_file(dest_dir: Path, prefix: str, source_file: Path) -> 
         n += 1
 
 
-def _collect_image_paths(source: Path) -> list[Path]:
+def _collect_image_paths(source: Path, *, validate: bool = True) -> list[Path]:
     paths = [
         path
         for path in source.rglob("*")
         if path.is_file() and path.suffix.lower() in _IMAGE_SUFFIXES
     ]
+    if validate:
+        valid_paths = [path for path in paths if _is_valid_image(path)]
+        skipped = len(paths) - len(valid_paths)
+        if skipped:
+            logger.warning(
+                "Skipped %s invalid or unreadable images under %s.",
+                skipped,
+                source,
+            )
+        paths = valid_paths
     return sorted(paths)
 
 
@@ -136,6 +159,36 @@ class DatasetManager:
             shutil.rmtree(path)
 
     @staticmethod
+    def prune_invalid_images(root: Path) -> int:
+        """Delete files under root that have image extensions but cannot be decoded."""
+        removed = 0
+        if not root.exists():
+            return removed
+        for path in root.rglob("*"):
+            if not path.is_file() or path.suffix.lower() not in _IMAGE_SUFFIXES:
+                continue
+            if _is_valid_image(path):
+                continue
+            logger.warning("Removing invalid image: %s", path)
+            path.unlink(missing_ok=True)
+            removed += 1
+        return removed
+
+    @staticmethod
+    def prune_invalid_images_in_splits() -> int:
+        """Remove corrupt images from train/val/test splits before training."""
+        removed = 0
+        for split_dir in (TRAIN_DIR, VAL_DIR, TEST_DIR):
+            removed += DatasetManager.prune_invalid_images(split_dir)
+        if removed:
+            logger.warning(
+                "Removed %s invalid image(s) from %s splits.",
+                removed,
+                FINAL_DIR,
+            )
+        return removed
+
+    @staticmethod
     def filter_raw_data() -> bool:
         logger.info(
             "--- Step 1: Filtering Raw Data (%s images per class) ---",
@@ -174,7 +227,7 @@ class DatasetManager:
                 available_count = len(available_paths)
                 if available_count < quota:
                     logger.error(
-                        "Class %s source %r has %s images but requires %s.",
+                        "Class %s source %r has %s valid images but requires %s.",
                         target_name,
                         raw_name,
                         available_count,
