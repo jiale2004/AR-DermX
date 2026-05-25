@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import inspect
 import logging
 import pickle
 from datetime import datetime
@@ -14,11 +13,6 @@ from sklearn.metrics import average_precision_score, classification_report
 from sklearn.preprocessing import label_binarize
 from tensorflow.keras import callbacks  # type: ignore[reportMissingImports]
 
-from config import (
-    DATA_LOADER_MAX_QUEUE_SIZE,
-    DATA_LOADER_USE_MULTIPROCESSING,
-    DATA_LOADER_WORKERS,
-)
 from dataset_manager import DatasetManager
 from model_builder import ModelBuilder
 from training_hparams import TrainingHyperparams
@@ -32,19 +26,6 @@ _WEAK_CLASSES = {
     "05_Fungal_Infections",
     "07_Psoriasis_Lichen_Planus",
 }
-
-
-def _fit_loader_kwargs() -> dict[str, int | bool]:
-    """Pass prefetch kwargs to model.fit when this Keras version supports them."""
-    params = inspect.signature(tf.keras.Model.fit).parameters
-    kwargs: dict[str, int | bool] = {}
-    if "workers" in params:
-        kwargs["workers"] = DATA_LOADER_WORKERS
-    if "use_multiprocessing" in params:
-        kwargs["use_multiprocessing"] = DATA_LOADER_USE_MULTIPROCESSING
-    if "max_queue_size" in params:
-        kwargs["max_queue_size"] = DATA_LOADER_MAX_QUEUE_SIZE
-    return kwargs
 
 
 def configure_training_device() -> None:
@@ -280,7 +261,6 @@ def run_training(
                 phase="phase2",
                 val_gen=val_gen,
             ),
-            **_fit_loader_kwargs(),
         ).history
 
     logger.info("PHASE 3: Fine-tuning (unfreeze top base layers)")
@@ -327,7 +307,6 @@ def run_training(
             phase="phase3",
             val_gen=val_gen,
         ),
-        **_fit_loader_kwargs(),
     ).history
 
     merged = merge_histories(history_phase2, history_phase3)
