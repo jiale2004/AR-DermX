@@ -15,9 +15,6 @@ from tensorflow.keras.preprocessing.image import ImageDataGenerator  # type: ign
 from config import (
     BATCH_SIZE,
     CLASS_RAW_FOLDERS,
-    DATA_LOADER_MAX_QUEUE_SIZE,
-    DATA_LOADER_USE_MULTIPROCESSING,
-    DATA_LOADER_WORKERS,
     FINAL_DIR,
     IMG_SHAPE,
     IMAGES_PER_CLASS,
@@ -314,9 +311,6 @@ class DatasetManager:
             target_size=IMG_SHAPE[:2],
             batch_size=BATCH_SIZE,
             class_mode="categorical",
-            workers=DATA_LOADER_WORKERS,
-            use_multiprocessing=DATA_LOADER_USE_MULTIPROCESSING,
-            max_queue_size=DATA_LOADER_MAX_QUEUE_SIZE,
         )
         val_gen = val_datagen.flow_from_directory(
             VAL_DIR,
@@ -324,9 +318,6 @@ class DatasetManager:
             batch_size=BATCH_SIZE,
             class_mode="categorical",
             shuffle=False,
-            workers=DATA_LOADER_WORKERS,
-            use_multiprocessing=DATA_LOADER_USE_MULTIPROCESSING,
-            max_queue_size=DATA_LOADER_MAX_QUEUE_SIZE,
         )
         return train_gen, val_gen
 

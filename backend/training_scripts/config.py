@@ -26,8 +26,7 @@ BATCH_SIZE = 64
 BEST_LR = 2.8e-4
 FINE_TUNE_LR = 1e-5
 
-# ImageDataGenerator prefetch (threads; multiprocessing disabled because train
-# preprocessing uses TensorFlow, which is unsafe to fork in worker processes).
+# ImageDataGenerator prefetch for model.fit (Keras 3 removed these from flow_from_directory).
 DATA_LOADER_WORKERS = 8
 DATA_LOADER_USE_MULTIPROCESSING = False
 DATA_LOADER_MAX_QUEUE_SIZE = 32
