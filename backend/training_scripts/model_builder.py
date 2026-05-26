@@ -5,6 +5,7 @@ from tensorflow.keras import layers, losses, models, optimizers, regularizers  #
 from tensorflow.keras.applications import EfficientNetB0  # type: ignore[reportMissingImports]
 
 from config import IMG_SHAPE, NUM_CLASSES
+from learning_rate_schedules import WarmUpCosineDecay
 
 logger = logging.getLogger(__name__)
 
@@ -25,13 +26,24 @@ class ModelBuilder:
         lr_schedule="constant",
         steps_per_epoch=None,
         epochs=None,
+        warmup_epochs=0,
     ):
         if lr_schedule == "cosine_decay" and steps_per_epoch and epochs:
-            schedule = optimizers.schedules.CosineDecay(
-                initial_learning_rate=lr,
-                decay_steps=max(1, int(steps_per_epoch) * int(epochs)),
-                alpha=0.1,
-            )
+            decay_steps = max(1, int(steps_per_epoch) * int(epochs))
+            warmup_steps = max(0, int(warmup_epochs) * int(steps_per_epoch))
+            if warmup_steps > 0:
+                schedule = WarmUpCosineDecay(
+                    initial_learning_rate=lr,
+                    warmup_steps=warmup_steps,
+                    decay_steps=decay_steps,
+                    alpha=0.1,
+                )
+            else:
+                schedule = optimizers.schedules.CosineDecay(
+                    initial_learning_rate=lr,
+                    decay_steps=decay_steps,
+                    alpha=0.1,
+                )
             return optimizers.Adam(learning_rate=schedule)
         return optimizers.Adam(lr)
 
@@ -85,6 +97,7 @@ class ModelBuilder:
         lr_schedule="constant",
         steps_per_epoch=None,
         epochs=None,
+        warmup_epochs=0,
         focal_loss_enabled=False,
         focal_gamma=2.0,
         focal_alpha=0.25,
@@ -132,6 +145,7 @@ class ModelBuilder:
                 lr_schedule=lr_schedule,
                 steps_per_epoch=steps_per_epoch,
                 epochs=epochs,
+                warmup_epochs=warmup_epochs,
             ),
             loss=ModelBuilder.build_loss(
                 label_smoothing=label_smoothing,

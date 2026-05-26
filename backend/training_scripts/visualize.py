@@ -22,7 +22,6 @@ from tensorflow.keras.applications.efficientnet import preprocess_input  # type:
 from tensorflow.keras.preprocessing.image import ImageDataGenerator  # type: ignore[reportMissingImports]
 
 from config import (
-    BATCH_SIZE,
     HISTORY_PATH,
     IMG_SHAPE,
     LOGS_DIR,
@@ -181,10 +180,13 @@ def main() -> bool:
 
     print(f"--- EVALUATING MODEL: {WEIGHTS_FILE} ---")
 
+    hp = TrainingHyperparams.load_for_training()
+    eval_batch_size = hp.batch_size
+
     val_gen = ImageDataGenerator(preprocessing_function=preprocess_input).flow_from_directory(
         VAL_DIR,
         target_size=IMG_SHAPE[:2],
-        batch_size=BATCH_SIZE,
+        batch_size=eval_batch_size,
         class_mode="categorical",
         shuffle=False,
     )
@@ -192,7 +194,6 @@ def main() -> bool:
     y_true = val_gen.classes
 
     print("Reconstructing model & loading weights...")
-    hp = TrainingHyperparams.load_for_training()
     try:
         model = ModelBuilder.create_model(
             hp.best_lr,

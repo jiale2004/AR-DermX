@@ -29,10 +29,13 @@ class TrainingHyperparams:
     focal_alpha: float
     validation_metric_frequency: int
     weak_class_weight_multiplier: float
+    batch_size: int
+    mixup_alpha: float
+    warmup_epochs: int
 
     @classmethod
     def defaults(cls) -> TrainingHyperparams:
-        from config import BEST_LR, FINE_TUNE_LR
+        from config import BATCH_SIZE, BEST_LR, FINE_TUNE_LR
 
         return cls(
             best_lr=float(BEST_LR),
@@ -54,6 +57,9 @@ class TrainingHyperparams:
             focal_alpha=0.25,
             validation_metric_frequency=5,
             weak_class_weight_multiplier=1.15,
+            batch_size=int(BATCH_SIZE),
+            mixup_alpha=0.3,
+            warmup_epochs=3,
         )
 
     @classmethod

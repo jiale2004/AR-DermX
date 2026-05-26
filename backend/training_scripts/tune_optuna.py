@@ -19,6 +19,20 @@ from training_runner import run_training
 
 logger = logging.getLogger(__name__)
 
+# Expanded search space (batch size, mixup, warmup) needs sufficient coverage.
+RECOMMENDED_MIN_TRIALS = 100
+
+
+def _suggest_learning_rates(trial: optuna.Trial, batch_size: int) -> tuple[float, float]:
+    """Batch-conditional LR ranges (conservative scaling for fine-tune LR)."""
+    if batch_size <= 64:
+        best_lr = trial.suggest_float("best_lr", 1e-5, 5e-4, log=True)
+        fine_tune_lr = trial.suggest_float("fine_tune_lr", 1e-7, 5e-5, log=True)
+    else:
+        best_lr = trial.suggest_float("best_lr", 2e-4, 8e-4, log=True)
+        fine_tune_lr = trial.suggest_float("fine_tune_lr", 5e-6, 3e-5, log=True)
+    return best_lr, fine_tune_lr
+
 
 def objective(trial: optuna.Trial) -> float:
     trial_weights = MODELS_DIR / f"_optuna_trial_{trial.number}.weights.h5"
@@ -28,10 +42,12 @@ def objective(trial: optuna.Trial) -> float:
 
         base = TrainingHyperparams.defaults()
         budget = TrainingHyperparams.tuning_budget(base)
+        batch_size = trial.suggest_categorical("batch_size", [64, 128])
+        best_lr, fine_tune_lr = _suggest_learning_rates(trial, batch_size)
 
         hparams = TrainingHyperparams(
-            best_lr=trial.suggest_float("best_lr", 1e-5, 5e-4, log=True),
-            fine_tune_lr=trial.suggest_float("fine_tune_lr", 1e-7, 5e-5, log=True),
+            best_lr=best_lr,
+            fine_tune_lr=fine_tune_lr,
             phase2_epochs=budget.phase2_epochs,
             phase3_epochs=budget.phase3_epochs,
             unfreeze_top_n=trial.suggest_int("unfreeze_top_n", 20, 80),
@@ -53,6 +69,9 @@ def objective(trial: optuna.Trial) -> float:
                 1.0,
                 1.35,
             ),
+            batch_size=batch_size,
+            mixup_alpha=trial.suggest_float("mixup_alpha", 0.0, 0.4),
+            warmup_epochs=trial.suggest_int("warmup_epochs", 0, 5),
         )
 
         ok, best_acc, _ = run_training(
@@ -102,6 +121,9 @@ def save_best_as_full_training(study: optuna.Study) -> TrainingHyperparams:
             "weak_class_weight_multiplier",
             base.weak_class_weight_multiplier,
         ),
+        batch_size=int(p.get("batch_size", base.batch_size)),
+        mixup_alpha=float(p.get("mixup_alpha", base.mixup_alpha)),
+        warmup_epochs=int(p.get("warmup_epochs", base.warmup_epochs)),
     )
     final_hp.save_json(OPTUNA_BEST_HPARAMS_PATH)
     logger.info("Saved best hyperparameters (full schedule) to %s", OPTUNA_BEST_HPARAMS_PATH)
@@ -117,6 +139,16 @@ def run_hyperparameter_search(
     """Run Optuna study; returns True if best hparams were saved to OPTUNA_BEST_HPARAMS_PATH."""
     if n_trials <= 0:
         return True
+
+    if n_trials < RECOMMENDED_MIN_TRIALS:
+        logger.warning(
+            "Optuna trial count (%s) is below recommended minimum (%s) for the expanded "
+            "search space (batch_size, mixup_alpha, warmup_epochs, plus existing knobs). "
+            "Consider --optuna-trials %s or higher on HPC.",
+            n_trials,
+            RECOMMENDED_MIN_TRIALS,
+            RECOMMENDED_MIN_TRIALS,
+        )
 
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
 

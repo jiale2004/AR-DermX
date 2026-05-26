@@ -19,8 +19,12 @@ def run_training_job(*, fresh: bool = False, hparams_path: Path | None = None) -
 
     hparams = TrainingHyperparams.load_for_training(hparams_path)
     logger.info(
-        "Training with hyperparameters: best_lr=%s fine_tune_lr=%s phase2_epochs=%s phase3_epochs=%s "
+        "Training with hyperparameters: batch_size=%s mixup_alpha=%s warmup_epochs=%s "
+        "best_lr=%s fine_tune_lr=%s phase2_epochs=%s phase3_epochs=%s "
         "unfreeze_top_n=%s dense_units=%s lr_schedule=%s focal_loss=%s weak_class_weight_multiplier=%s",
+        hparams.batch_size,
+        hparams.mixup_alpha,
+        hparams.warmup_epochs,
         hparams.best_lr,
         hparams.fine_tune_lr,
         hparams.phase2_epochs,

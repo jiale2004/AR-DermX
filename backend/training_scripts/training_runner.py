@@ -14,6 +14,7 @@ from sklearn.preprocessing import label_binarize
 from tensorflow.keras import callbacks  # type: ignore[reportMissingImports]
 
 from dataset_manager import DatasetManager
+from mixup_generator import MixUpGenerator
 from model_builder import ModelBuilder
 from training_hparams import TrainingHyperparams
 
@@ -199,14 +200,20 @@ def run_training(
     configure_training_device()
     weights_path.parent.mkdir(exist_ok=True, parents=True)
 
-    train_gen, val_gen = DatasetManager.get_data_generators()
+    train_gen, val_gen = DatasetManager.get_data_generators(batch_size=hparams.batch_size)
     class_weights = boost_weak_class_weights(
         DatasetManager.get_class_weights(train_gen),
         train_gen.class_indices,
         hparams.weak_class_weight_multiplier,
     )
+    if hparams.mixup_alpha > 0.0:
+        train_gen = MixUpGenerator(train_gen, alpha=hparams.mixup_alpha)
     logger.info(
-        "Training strategy: lr_schedule=%s focal_loss=%s gamma=%s alpha=%s weak_class_weight_multiplier=%s",
+        "Training strategy: batch_size=%s mixup_alpha=%s warmup_epochs=%s lr_schedule=%s "
+        "focal_loss=%s gamma=%s alpha=%s weak_class_weight_multiplier=%s",
+        hparams.batch_size,
+        hparams.mixup_alpha,
+        hparams.warmup_epochs,
         hparams.lr_schedule,
         hparams.focal_loss_enabled,
         hparams.focal_gamma,
@@ -222,6 +229,7 @@ def run_training(
         label_smoothing=hparams.label_smoothing,
         unfreeze_top_n=hparams.unfreeze_top_n,
         lr_schedule=hparams.lr_schedule,
+        warmup_epochs=hparams.warmup_epochs,
         steps_per_epoch=len(train_gen),
         focal_loss_enabled=hparams.focal_loss_enabled,
         focal_gamma=hparams.focal_gamma,
@@ -285,6 +293,7 @@ def run_training(
             lr_schedule=hparams.lr_schedule,
             steps_per_epoch=len(train_gen),
             epochs=hparams.phase3_epochs,
+            warmup_epochs=hparams.warmup_epochs,
         ),
         loss=ModelBuilder.build_loss(
             label_smoothing=hparams.label_smoothing,

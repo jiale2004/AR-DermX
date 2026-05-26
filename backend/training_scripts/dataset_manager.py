@@ -286,11 +286,13 @@ class DatasetManager:
         logger.info(f"Step 2 Complete. Data ready at: {FINAL_DIR}")
 
     @staticmethod
-    def get_data_generators():
+    def get_data_generators(*, batch_size: int | None = None):
         if not TRAIN_DIR.exists():
             raise FileNotFoundError(f"Train directory missing: {TRAIN_DIR}")
         if not VAL_DIR.exists():
             raise FileNotFoundError(f"Val directory missing: {VAL_DIR}")
+
+        effective_batch_size = int(batch_size) if batch_size is not None else BATCH_SIZE
 
         train_datagen = ImageDataGenerator(
             preprocessing_function=DatasetManager._train_preprocessing_function,
@@ -309,13 +311,13 @@ class DatasetManager:
         train_gen = train_datagen.flow_from_directory(
             TRAIN_DIR,
             target_size=IMG_SHAPE[:2],
-            batch_size=BATCH_SIZE,
+            batch_size=effective_batch_size,
             class_mode="categorical",
         )
         val_gen = val_datagen.flow_from_directory(
             VAL_DIR,
             target_size=IMG_SHAPE[:2],
-            batch_size=BATCH_SIZE,
+            batch_size=effective_batch_size,
             class_mode="categorical",
             shuffle=False,
         )
