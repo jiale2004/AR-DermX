@@ -67,22 +67,11 @@ class SkinInferenceService:
             return
 
         hparams = self._architecture_hyperparameters(os.path.dirname(path))
-        try:
-            base_model = EfficientNetB0(
-                weights="imagenet",
-                include_top=False,
-                input_shape=IMG_SHAPE,
-            )
-        except ValueError as exc:
-            logger.warning(
-                "EfficientNet ImageNet weights failed (%s); continuing without them.",
-                exc,
-            )
-            base_model = EfficientNetB0(
-                weights=None,
-                include_top=False,
-                input_shape=IMG_SHAPE,
-            )
+        base_model = EfficientNetB0(
+            weights=None,
+            include_top=False,
+            input_shape=IMG_SHAPE,
+        )
 
         base_model.trainable = False
         inputs = layers.Input(shape=IMG_SHAPE)

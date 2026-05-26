@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+import threading
 from dataclasses import dataclass
 from typing import Any, NamedTuple
 
@@ -36,6 +38,7 @@ class ScanVerificationService:
     def __init__(self) -> None:
         self._inference_service = SkinInferenceService()
         self._gradcam_generator = GradCamGenerator(self._inference_service)
+        self._model_lock = threading.Lock()
 
     def ensure_model_loaded(self) -> None:
         """
@@ -45,25 +48,28 @@ class ScanVerificationService:
         weights were deployed (or after a failed first load) can recover without
         a manual restart once ``best_weights_b0.weights.h5`` is valid.
         """
-        if not self._inference_service.is_ready():
-            self._inference_service.load()
+        with self._model_lock:
+            if not self._inference_service.is_ready():
+                self._inference_service.load()
 
-    async def verify_scan(self, image_file: UploadFile) -> ScanVerifyResponse:
+    def verify_upload(
+        self,
+        image_bytes: bytes,
+        filename: str,
+        content_type: str | None,
+    ) -> ScanVerifyResponse:
+        """Run decode, inference, and Grad-CAM on uploaded bytes (blocking)."""
         self.ensure_model_loaded()
 
-        image_bytes = await image_file.read()
         if not image_bytes:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Uploaded image is empty.",
             )
 
-        # Some clients (including certain Postman setups) may send generic
-        # content types such as application/octet-stream for file parts.
-        # Trust decodable image bytes over MIME header strictness.
         if (
-            image_file.content_type is not None
-            and not image_file.content_type.startswith("image/")
+            content_type is not None
+            and not content_type.startswith("image/")
             and not self._is_decodable_image(image_bytes)
         ):
             raise HTTPException(
@@ -90,7 +96,7 @@ class ScanVerificationService:
 
         return ScanVerifyResponse(
             status="ok",
-            filename=image_file.filename or "uploaded-image",
+            filename=filename,
             predicted_label=top_prediction.label,
             confidence=round(top_prediction.confidence * 100.0, 3),
             model_ready=self._inference_service.is_ready(),
@@ -99,6 +105,15 @@ class ScanVerificationService:
                 "keras EfficientNet preprocess_input"
             ),
             heatmap_summary=heatmap_summary,
+        )
+
+    async def verify_scan(self, image_file: UploadFile) -> ScanVerifyResponse:
+        image_bytes = await image_file.read()
+        return await asyncio.to_thread(
+            self.verify_upload,
+            image_bytes,
+            image_file.filename or "uploaded-image",
+            image_file.content_type,
         )
 
     def _preprocess_image_bytes(self, image_bytes: bytes) -> _PreprocessResult:

@@ -9,8 +9,8 @@ headers:
   - key: Content-Type
     value: application/json
 body:
-  mode: raw
-  raw: |
+  type: json
+  content: |
     {
       "user_id": "nonexistent-user-{{$timestamp}}",
       "password": "{{sysadminPassword}}"

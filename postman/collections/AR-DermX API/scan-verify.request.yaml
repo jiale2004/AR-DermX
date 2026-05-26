@@ -1,0 +1,30 @@
+$kind: http-request
+name: 'Scan Verify (Image Upload)'
+description: |
+  Upload a sample image from assets/sample_scans/ as multipart form field `image`.
+method: POST
+url: '{{baseUrl}}/api/v1/scans/verify'
+body:
+  type: formdata
+  content:
+    - key: image
+      type: file
+      src: ../../../assets/sample_scans/sample_scan_04(AC).png
+      description: Sample scan image from assets/sample_scans/
+tests: |
+  pm.test("HTTP status is 200", function () {
+    pm.response.to.have.status(200);
+  });
+
+  const body = pm.response.json();
+
+  pm.test("status is ok", function () {
+    pm.expect(body.status).to.eql("ok");
+  });
+
+  pm.test("confidence (%) is between 0 and 100", function () {
+    const confidence = body["confidence (%)"] ?? body.confidence;
+    pm.expect(confidence).to.be.at.least(0);
+    pm.expect(confidence).to.be.at.most(100);
+  });
+order: 4000
