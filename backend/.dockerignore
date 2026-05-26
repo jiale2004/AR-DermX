@@ -5,9 +5,16 @@ __pycache__
 .pytest_cache
 .mypy_cache
 data
+dataset
+logs
+*.pkl
+training_scripts
+eval_test_report.json
 models
 .env
 .env.*
 *.md
 .git
 .gitignore
+.DS_Store
+wsl-gpu
