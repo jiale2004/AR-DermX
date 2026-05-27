@@ -286,7 +286,12 @@ class DatasetManager:
         logger.info(f"Step 2 Complete. Data ready at: {FINAL_DIR}")
 
     @staticmethod
-    def get_data_generators(*, batch_size: int | None = None):
+    def get_data_generators(
+        *,
+        batch_size: int | None = None,
+        rotation_range: float = 180.0,
+        vertical_flip: bool = True,
+    ):
         if not TRAIN_DIR.exists():
             raise FileNotFoundError(f"Train directory missing: {TRAIN_DIR}")
         if not VAL_DIR.exists():
@@ -296,13 +301,13 @@ class DatasetManager:
 
         train_datagen = ImageDataGenerator(
             preprocessing_function=DatasetManager._train_preprocessing_function,
-            rotation_range=180,
+            rotation_range=float(rotation_range),
             width_shift_range=0.12,
             height_shift_range=0.12,
             shear_range=0.1,
             zoom_range=DatasetManager._TRAIN_ZOOM_RANGE,
             horizontal_flip=True,
-            vertical_flip=True,
+            vertical_flip=vertical_flip,
             brightness_range=list(DatasetManager._TRAIN_BRIGHTNESS_RANGE),
             fill_mode="nearest",
         )

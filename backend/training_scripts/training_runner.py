@@ -26,6 +26,8 @@ _WEAK_CLASSES = {
     "03_Eczema_Atopic_Dermatitis",
     "05_Fungal_Infections",
     "07_Psoriasis_Lichen_Planus",
+    "08_Benign",
+    "10_Pigmentation_Disorders",
 }
 
 
@@ -200,7 +202,11 @@ def run_training(
     configure_training_device()
     weights_path.parent.mkdir(exist_ok=True, parents=True)
 
-    train_gen, val_gen = DatasetManager.get_data_generators(batch_size=hparams.batch_size)
+    train_gen, val_gen = DatasetManager.get_data_generators(
+        batch_size=hparams.batch_size,
+        rotation_range=hparams.rotation_range,
+        vertical_flip=hparams.vertical_flip,
+    )
     class_weights = boost_weak_class_weights(
         DatasetManager.get_class_weights(train_gen),
         train_gen.class_indices,
@@ -209,11 +215,13 @@ def run_training(
     if hparams.mixup_alpha > 0.0:
         train_gen = MixUpGenerator(train_gen, alpha=hparams.mixup_alpha)
     logger.info(
-        "Training strategy: batch_size=%s mixup_alpha=%s warmup_epochs=%s lr_schedule=%s "
-        "focal_loss=%s gamma=%s alpha=%s weak_class_weight_multiplier=%s",
+        "Training strategy: batch_size=%s mixup_alpha=%s warmup_epochs=%s rotation_range=%s "
+        "vertical_flip=%s lr_schedule=%s focal_loss=%s gamma=%s alpha=%s weak_class_weight_multiplier=%s",
         hparams.batch_size,
         hparams.mixup_alpha,
         hparams.warmup_epochs,
+        hparams.rotation_range,
+        hparams.vertical_flip,
         hparams.lr_schedule,
         hparams.focal_loss_enabled,
         hparams.focal_gamma,

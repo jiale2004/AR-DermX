@@ -32,6 +32,8 @@ class TrainingHyperparams:
     batch_size: int
     mixup_alpha: float
     warmup_epochs: int
+    rotation_range: float
+    vertical_flip: bool
 
     @classmethod
     def defaults(cls) -> TrainingHyperparams:
@@ -60,6 +62,8 @@ class TrainingHyperparams:
             batch_size=int(BATCH_SIZE),
             mixup_alpha=0.3,
             warmup_epochs=3,
+            rotation_range=180.0,
+            vertical_flip=True,
         )
 
     @classmethod
