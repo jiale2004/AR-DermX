@@ -52,6 +52,9 @@ backend/eval_test_report.json
 .DS_Store
 Thumbs.db
 
+# Unity iOS Xcode export (local; regenerate from Unity; can be very large)
+mobile-ios/Builds/
+
 # Unity — mobile-ios/UnityProject (track Assets, Packages, ProjectSettings; ignore caches)
 # See https://github.com/github/gitignore/blob/main/Unity.gitignore
 mobile-ios/UnityProject/[Ll]ibrary/

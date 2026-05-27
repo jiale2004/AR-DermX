@@ -31,8 +31,8 @@ final class AppEnvironment: ObservableObject {
         self.unityBridge = unityBridge
     }
 
-    /// Default production wiring used by `ARDermXApp`. The Unity bridge is
-    /// a no-op until the Unity-as-Library export is embedded.
+    /// Default production wiring used by `ARDermXApp`. Uses the embedded Unity
+    /// bridge when `UnityFramework` is linked in the active Xcode configuration.
     @MainActor
     static func makeDefault() -> AppEnvironment {
         let configuration = APIConfig.resolveFromEnvironment()
@@ -50,7 +50,7 @@ final class AppEnvironment: ObservableObject {
             keychain: keychain,
             authService: authService,
             authSession: authSession,
-            unityBridge: NoOpUnityBridge()
+            unityBridge: UnityBridgeFactory.makeBridge()
         )
     }
 }

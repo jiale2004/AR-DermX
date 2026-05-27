@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from config import HISTORY_PATH, WEIGHTS_PATH
+from config import ACTIVE_TRAINING_HPARAMS_PATH, HISTORY_PATH, WEIGHTS_PATH
 from training_hparams import TrainingHyperparams
 from training_runner import run_training
 
@@ -37,4 +37,7 @@ def run_training_job(*, fresh: bool = False, hparams_path: Path | None = None) -
     )
 
     ok, _, _ = run_training(hparams, WEIGHTS_PATH, history_path=HISTORY_PATH)
+    if ok:
+        hparams.save_json(ACTIVE_TRAINING_HPARAMS_PATH)
+        logger.info("Saved active training hyperparameters to %s", ACTIVE_TRAINING_HPARAMS_PATH)
     return ok

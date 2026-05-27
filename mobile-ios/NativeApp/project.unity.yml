@@ -1,0 +1,68 @@
+# XcodeGen spec for AR-DermX with Unity as a Library embedded.
+#
+# XcodeGen cannot validate Unity's generated subproject targets; after
+# `xcodegen generate --spec project.unity.yml`, add Unity-iPhone.xcodeproj to the
+# workspace manually and embed UnityFramework (see prepare-unity-integration.sh).
+#
+# See docs/mobile-ios-unity-integration.md
+
+name: ARDermX
+
+include:
+  - project.yml
+
+configs:
+  Debug: debug
+  Release: release
+  Debug-Unity: debug
+  Release-Unity: release
+
+targets:
+  ARDermX:
+    sources:
+      - path: ARDermX/UnityBridge/Native
+    settings:
+      base:
+        SWIFT_OBJC_BRIDGING_HEADER: ARDermX/UnityBridge/ARDermX-Bridging-Header.h
+        LD_RUNPATH_SEARCH_PATHS:
+          - $(inherited)
+          - '@executable_path/Frameworks'
+          - '@loader_path/Frameworks'
+      configs:
+        Debug-Unity:
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) UNITY_EMBEDDED
+          OTHER_LDFLAGS:
+            - $(inherited)
+            - -framework UnityFramework
+          FRAMEWORK_SEARCH_PATHS:
+            - $(inherited)
+            - $(PROJECT_DIR)/../Builds/iOS/Build/Products/$(CONFIGURATION)-iphoneos
+        Release-Unity:
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) UNITY_EMBEDDED
+          OTHER_LDFLAGS:
+            - $(inherited)
+            - -framework UnityFramework
+          FRAMEWORK_SEARCH_PATHS:
+            - $(inherited)
+            - $(PROJECT_DIR)/../Builds/iOS/Build/Products/$(CONFIGURATION)-iphoneos
+
+schemes:
+  ARDermX-Unity:
+    build:
+      targets:
+        ARDermX: all
+        ARDermXTests: [test]
+    run:
+      config: Debug-Unity
+      environmentVariables:
+        - variable: ARDERMX_API_BASE_URL
+          value: "http://127.0.0.1:8000/api/v1"
+          isEnabled: true
+    test:
+      config: Debug-Unity
+    profile:
+      config: Release-Unity
+    analyze:
+      config: Debug-Unity
+    archive:
+      config: Release-Unity

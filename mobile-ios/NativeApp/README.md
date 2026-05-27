@@ -135,10 +135,10 @@ sections.
 - **Run**: ⌘R
 - **Tests**: ⌘U
 
-Until Unity is embedded, the **Scan** flow uses `NoOpUnityBridge`, which
-returns a deterministic placeholder image so the rest of the app can be
-developed and tested end-to-end against the real backend at
-`http://localhost:8000/api/v1` (or your LAN IP).
+Until Unity is embedded, the default **ARDermX** scheme uses `NoOpUnityBridge`, which
+returns a deterministic placeholder error on capture. After following
+[`docs/mobile-ios-unity-integration.md`](../../docs/mobile-ios-unity-integration.md),
+build with the **ARDermX-Unity** scheme to load the embedded Unity AR module.
 
 ## Configuring the API Base URL
 

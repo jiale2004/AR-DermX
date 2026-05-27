@@ -96,12 +96,14 @@ class TrainingHyperparams:
 
     @classmethod
     def load_for_training(cls, explicit_path: Path | None = None) -> TrainingHyperparams:
-        from config import OPTUNA_BEST_HPARAMS_PATH
+        from config import ACTIVE_TRAINING_HPARAMS_PATH, OPTUNA_BEST_HPARAMS_PATH
 
         if explicit_path is not None:
             if not explicit_path.exists():
                 raise FileNotFoundError(f"Hyperparameter file not found: {explicit_path}")
             return cls.load_json(explicit_path)
+        if ACTIVE_TRAINING_HPARAMS_PATH.exists():
+            return cls.load_json(ACTIVE_TRAINING_HPARAMS_PATH)
         if OPTUNA_BEST_HPARAMS_PATH.exists():
             return cls.load_json(OPTUNA_BEST_HPARAMS_PATH)
         return cls.defaults()

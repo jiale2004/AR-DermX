@@ -27,6 +27,7 @@ targets:
       - path: ARDermX
         excludes:
           - "Info.plist.snippets"
+          - "UnityBridge/Native/**"
     info:
       path: ARDermX/Info.plist
       properties:

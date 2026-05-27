@@ -32,6 +32,7 @@ class SkinInferenceService:
     beside the weights file when present; otherwise training defaults are used.
     """
 
+    _ACTIVE_HPARAM_JSON_NAME = "active_training_hparams.json"
     _HPARAM_JSON_NAME = "optuna_best_hparams.json"
 
     def __init__(self) -> None:
@@ -133,17 +134,19 @@ class SkinInferenceService:
             "dense_units": 256,
             "l2_reg": 0.0005,
         }
-        path = os.path.join(models_dir, self._HPARAM_JSON_NAME)
-        if not os.path.isfile(path):
-            return defaults
-        try:
-            with open(path, encoding="utf-8") as fh:
-                raw = json.load(fh)
-        except (OSError, json.JSONDecodeError) as exc:
-            logger.warning("Could not read %s (%s); using architecture defaults.", path, exc)
-            return defaults
-        out = dict(defaults)
-        for key in defaults:
-            if key in raw:
-                out[key] = raw[key]
-        return out
+        for name in (self._ACTIVE_HPARAM_JSON_NAME, self._HPARAM_JSON_NAME):
+            path = os.path.join(models_dir, name)
+            if not os.path.isfile(path):
+                continue
+            try:
+                with open(path, encoding="utf-8") as fh:
+                    raw = json.load(fh)
+            except (OSError, json.JSONDecodeError) as exc:
+                logger.warning("Could not read %s (%s); trying next.", path, exc)
+                continue
+            out = dict(defaults)
+            for key in defaults:
+                if key in raw:
+                    out[key] = raw[key]
+            return out
+        return defaults

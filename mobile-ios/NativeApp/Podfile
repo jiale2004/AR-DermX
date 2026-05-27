@@ -13,16 +13,11 @@ workspace 'ARDermX.xcworkspace'
 target 'ARDermX' do
   project 'ARDermX.xcodeproj'
 
-  # ---------------------------------------------------------------------------
-  # Unity-as-Library integration (enable after generating the Unity iOS export).
-  #
-  # Steps:
-  #   1. In Unity: File -> Build Settings -> iOS, build to `mobile-ios/Builds/iOS/`.
-  #   2. Add the generated Unity-iPhone Xcode project to this workspace.
-  #   3. Uncomment the `UnityFramework` dependency below and re-run `pod install`.
-  #
-  # pod 'UnityFramework', :path => '../Builds/iOS'
-  # ---------------------------------------------------------------------------
+  # Unity-as-Library: linked automatically once ../Builds/iOS exists.
+  unity_export = File.expand_path('../Builds/iOS', __dir__)
+  if File.directory?(unity_export)
+    pod 'UnityFramework', :path => '../Builds/iOS'
+  end
 
   target 'ARDermXTests' do
     inherit! :search_paths
