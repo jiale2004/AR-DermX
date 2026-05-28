@@ -12,6 +12,20 @@ env/
 .env
 .env.*.local
 
+.venv-hpc
+bin
+compiler_compat
+conda-meta
+etc
+sbin
+share
+man
+include
+lib
+sslgit p
+.ipynb_checkpoints
+ssl
+
 # Node
 node_modules/
 npm-debug.log*

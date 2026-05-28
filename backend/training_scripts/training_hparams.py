@@ -34,6 +34,7 @@ class TrainingHyperparams:
     warmup_epochs: int
     rotation_range: float
     vertical_flip: bool
+    weak_class_names: tuple[str, ...] | None = None
 
     @classmethod
     def defaults(cls) -> TrainingHyperparams:
@@ -64,6 +65,7 @@ class TrainingHyperparams:
             warmup_epochs=3,
             rotation_range=180.0,
             vertical_flip=True,
+            weak_class_names=None,
         )
 
     @classmethod
@@ -91,8 +93,9 @@ class TrainingHyperparams:
         data = json.loads(path.read_text(encoding="utf-8"))
         defaults = cls.defaults().to_dict()
         defaults.update(data)
-        data = defaults
-        return cls(**data)
+        if defaults.get("weak_class_names") is not None:
+            defaults["weak_class_names"] = tuple(defaults["weak_class_names"])
+        return cls(**defaults)
 
     @classmethod
     def load_for_training(cls, explicit_path: Path | None = None) -> TrainingHyperparams:

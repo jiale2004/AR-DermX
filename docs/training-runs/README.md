@@ -28,4 +28,5 @@ Record **every** full training run (and major Optuna studies) in this folder so 
 | Run | File | Summary | Val accuracy | Status |
 |-----|------|---------|--------------|--------|
 | 001 | [run-001-optuna-mixup-warmup.md](./run-001-optuna-mixup-warmup.md) | 120-trial Optuna; MixUp + warmup; batch 64 | **76.12%** | Complete |
-| 002 | [run-002-focal-mixup-mild-aug.md](./run-002-focal-mixup-mild-aug.md) | Focal on; MixUp 0.3; rotation 60°; weak-class+ | _running_ | Planned |
+| 002 | [run-002-focal-mixup-mild-aug.md](./run-002-focal-mixup-mild-aug.md) | Focal on; MixUp 0.3; rotation 60° | val **81.52%** / test **77.12%** | Complete |
+| 003 | [run-003-polish.md](./run-003-polish.md) | Phase 3 polish; lower MixUp; no Pigmentation boost | _pending_ | Planned |

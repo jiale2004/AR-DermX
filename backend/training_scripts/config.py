@@ -33,7 +33,6 @@ IMAGES_PER_CLASS = 6500
 SAMPLING_SEED = 1337
 
 # Processed folder name -> raw dataset folder names (many-to-one merge).
-# Raw names must match disk (case-insensitive); "Ba  Cellulitis" keeps the double space.
 CLASS_RAW_FOLDERS: dict[str, list[str]] = {
     "01_Healthy": ["Healthy"],
     "02_Acne_And_Rosacea": ["Acne And Rosacea Photos"],

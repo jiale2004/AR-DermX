@@ -22,13 +22,21 @@ logger = logging.getLogger(__name__)
 
 _gpu_memory_growth_configured = False
 
-_WEAK_CLASSES = {
-    "03_Eczema_Atopic_Dermatitis",
-    "05_Fungal_Infections",
-    "07_Psoriasis_Lichen_Planus",
-    "08_Benign",
-    "10_Pigmentation_Disorders",
-}
+_DEFAULT_WEAK_CLASSES = frozenset(
+    {
+        "03_Eczema_Atopic_Dermatitis",
+        "05_Fungal_Infections",
+        "07_Psoriasis_Lichen_Planus",
+        "08_Benign",
+        "10_Pigmentation_Disorders",
+    }
+)
+
+
+def resolve_weak_classes(hparams: TrainingHyperparams) -> frozenset[str]:
+    if hparams.weak_class_names:
+        return frozenset(hparams.weak_class_names)
+    return _DEFAULT_WEAK_CLASSES
 
 
 def configure_training_device() -> None:
@@ -86,20 +94,27 @@ def boost_weak_class_weights(
     class_weights: dict[int, float],
     class_indices: dict[str, int],
     multiplier: float,
+    weak_classes: frozenset[str],
 ) -> dict[int, float]:
     if multiplier <= 1.0:
         return class_weights
     adjusted = dict(class_weights)
     for class_name, class_idx in class_indices.items():
-        if class_name in _WEAK_CLASSES and class_idx in adjusted:
+        if class_name in weak_classes and class_idx in adjusted:
             adjusted[class_idx] = adjusted[class_idx] * multiplier
     return adjusted
 
 
 class PerClassValidationMetrics(callbacks.Callback):
-    """Logs validation AP/F1 for the overlapping inflammatory classes."""
+    """Logs validation AP/F1 for configured weak classes."""
 
-    def __init__(self, val_gen, *, frequency: int = 5) -> None:
+    def __init__(
+        self,
+        val_gen,
+        *,
+        weak_classes: frozenset[str],
+        frequency: int = 5,
+    ) -> None:
         super().__init__()
         self._val_gen = val_gen
         self._frequency = max(1, int(frequency))
@@ -107,7 +122,7 @@ class PerClassValidationMetrics(callbacks.Callback):
         self._class_indices = {
             name: idx
             for name, idx in val_gen.class_indices.items()
-            if name in _WEAK_CLASSES
+            if name in weak_classes
         }
 
     def on_epoch_end(self, epoch: int, logs=None) -> None:
@@ -161,6 +176,7 @@ def make_callbacks(
         callback_list.append(
             PerClassValidationMetrics(
                 val_gen,
+                weak_classes=resolve_weak_classes(hparams),
                 frequency=hparams.validation_metric_frequency,
             )
         )
@@ -207,21 +223,25 @@ def run_training(
         rotation_range=hparams.rotation_range,
         vertical_flip=hparams.vertical_flip,
     )
+    weak_classes = resolve_weak_classes(hparams)
     class_weights = boost_weak_class_weights(
         DatasetManager.get_class_weights(train_gen),
         train_gen.class_indices,
         hparams.weak_class_weight_multiplier,
+        weak_classes,
     )
     if hparams.mixup_alpha > 0.0:
         train_gen = MixUpGenerator(train_gen, alpha=hparams.mixup_alpha)
     logger.info(
         "Training strategy: batch_size=%s mixup_alpha=%s warmup_epochs=%s rotation_range=%s "
-        "vertical_flip=%s lr_schedule=%s focal_loss=%s gamma=%s alpha=%s weak_class_weight_multiplier=%s",
+        "vertical_flip=%s weak_classes=%s lr_schedule=%s focal_loss=%s gamma=%s alpha=%s "
+        "weak_class_weight_multiplier=%s",
         hparams.batch_size,
         hparams.mixup_alpha,
         hparams.warmup_epochs,
         hparams.rotation_range,
         hparams.vertical_flip,
+        sorted(weak_classes),
         hparams.lr_schedule,
         hparams.focal_loss_enabled,
         hparams.focal_gamma,
