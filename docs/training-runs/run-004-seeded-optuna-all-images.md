@@ -30,7 +30,7 @@ Run a reproducible Optuna search and full EfficientNet-B0 training on every conf
 | Filtering | `DatasetManager.filter_raw_data()` validates raw class folders and counts image files only |
 | Split | Directly splits `dataset/raw` into `dataset/final_split` using 70 / 20 / 10 |
 | Raw-to-split transfer | Uses hard links where possible; falls back to `shutil.copy2` only when hard links fail |
-| Validation | Invalid/truncated images are pruned from `final_split` before Optuna and before final training |
+| Validation | Invalid/truncated images are pruned by default; use `--skip-prune-invalid-images` only after a successful prune |
 | Optuna safety | Pipeline stops if Optuna cannot save valid hparams, avoiding stale/default hparams |
 | Seed | Added `TRAINING_SEED = 1337` |
 | Reproducibility | Added `seed_manager.py` to seed Python, NumPy, TensorFlow, and TensorFlow random state |
@@ -128,7 +128,7 @@ source ../.venv-hpc/bin/activate
 python start_process.py --prune-invalid-images
 ```
 
-The normal Run 004 command also prunes invalid split images automatically before Optuna starts.
+The normal Run 004 command also prunes invalid split images automatically before Optuna starts. After a successful prune, add `--skip-prune-invalid-images` to avoid rescanning the full split.
 
 ## Command
 
@@ -144,7 +144,8 @@ python start_process.py \
   --optuna-trials 120 \
   --optuna-storage sqlite:///../models/run004_optuna.db \
   --optuna-study-name run004_seeded_all_classes \
-  --seed 1337
+  --seed 1337 \
+  --skip-prune-invalid-images
 ```
 
 Optional deterministic TensorFlow ops:
@@ -157,6 +158,7 @@ python start_process.py \
   --optuna-storage sqlite:///../models/run004_optuna.db \
   --optuna-study-name run004_seeded_all_classes \
   --seed 1337 \
+  --skip-prune-invalid-images \
   --deterministic-ops
 ```
 

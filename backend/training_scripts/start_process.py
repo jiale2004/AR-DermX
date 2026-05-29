@@ -119,6 +119,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Remove corrupt/unreadable images from train/val/test splits, then exit.",
     )
+    parser.add_argument(
+        "--skip-prune-invalid-images",
+        action="store_true",
+        help="Skip expensive train/val/test image validation before Optuna and training.",
+    )
     return parser.parse_args(argv)
 
 #Check if the history file exists
@@ -156,9 +161,12 @@ def maybe_run_optuna(args: argparse.Namespace) -> None:
             exc,
         )
         sys.exit(1)
-    logger.info("\n[OPTUNA] Pruning invalid images before hyperparameter search...")
-    removed = DatasetManager.prune_invalid_images_in_splits()
-    logger.info(">> Removed %s invalid image(s) before Optuna.", removed)
+    if args.skip_prune_invalid_images:
+        logger.info("\n[OPTUNA] Skipping invalid-image prune before hyperparameter search.")
+    else:
+        logger.info("\n[OPTUNA] Pruning invalid images before hyperparameter search...")
+        removed = DatasetManager.prune_invalid_images_in_splits()
+        logger.info(">> Removed %s invalid image(s) before Optuna.", removed)
     logger.info("\n[OPTUNA] Hyperparameter search starting...")
     ok = run_hyperparameter_search(
         args.optuna_trials,
@@ -182,7 +190,10 @@ def run_training_step(args: argparse.Namespace) -> bool:
     logger.info("\n[STEP 2] Training starting...")
     try:
         LOGS_DIR.mkdir(parents=True, exist_ok=True)
-        DatasetManager.prune_invalid_images_in_splits()
+        if args.skip_prune_invalid_images:
+            logger.info("Skipping invalid-image prune before training.")
+        else:
+            DatasetManager.prune_invalid_images_in_splits()
         ok = run_training_job(fresh=args.fresh, hparams_path=args.hparams)
         if ok:
             logger.info(">> Step 2 complete: model trained and history saved.")
