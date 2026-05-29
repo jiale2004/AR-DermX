@@ -77,6 +77,8 @@ def objective(trial: optuna.Trial, *, seed: int = TRAINING_SEED) -> float:
             batch_size=batch_size,
             mixup_alpha=trial.suggest_float("mixup_alpha", 0.0, 0.4),
             warmup_epochs=trial.suggest_int("warmup_epochs", 0, 5),
+            rotation_range=trial.suggest_categorical("rotation_range", [30.0, 45.0, 60.0, 90.0]),
+            vertical_flip=trial.suggest_categorical("vertical_flip", [False, True]),
         )
 
         ok, best_acc, _ = run_training(
@@ -132,6 +134,8 @@ def save_best_as_full_training(study: optuna.Study) -> TrainingHyperparams:
         batch_size=int(p.get("batch_size", base.batch_size)),
         mixup_alpha=float(p.get("mixup_alpha", base.mixup_alpha)),
         warmup_epochs=int(p.get("warmup_epochs", base.warmup_epochs)),
+        rotation_range=float(p.get("rotation_range", base.rotation_range)),
+        vertical_flip=bool(p.get("vertical_flip", base.vertical_flip)),
     )
     final_hp.save_json(OPTUNA_BEST_HPARAMS_PATH)
     logger.info("Saved best hyperparameters (full schedule) to %s", OPTUNA_BEST_HPARAMS_PATH)
