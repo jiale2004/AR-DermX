@@ -25,6 +25,7 @@ from config import (
     HISTORY_PATH,
     IMG_SHAPE,
     LOGS_DIR,
+    TEST_DIR,
     VAL_DIR,
     WEIGHTS_FILE,
     WEIGHTS_PATH,
@@ -120,6 +121,7 @@ def plot_classification_summary_table(
     pdf,
     report: dict[str, Any],
     *,
+    split_name: str,
     weights_file: str,
 ) -> None:
     acc = cast(float, report["accuracy"])
@@ -148,7 +150,12 @@ def plot_classification_summary_table(
     plt.figure(figsize=(10, 4))
     plt.axis("tight")
     plt.axis("off")
-    plt.title(f"Performance Summary: {weights_file}", fontsize=14, weight="bold", pad=20)
+    plt.title(
+        f"{split_name} Performance Summary: {weights_file}",
+        fontsize=14,
+        weight="bold",
+        pad=20,
+    )
     table = plt.table(cellText=summary_data, loc="center", cellLoc="center")
     table.auto_set_font_size(False)
     table.set_fontsize(11)
@@ -163,6 +170,7 @@ def plot_per_class_classification_report(
     report: dict[str, Any],
     class_names: list[str],
     *,
+    split_name: str,
     weights_file: str,
 ) -> None:
     rows = [["Class", "Precision", "Recall", "F1-Score", "Support"]]
@@ -183,7 +191,7 @@ def plot_per_class_classification_report(
     plt.axis("tight")
     plt.axis("off")
     plt.title(
-        f"Per-Class Classification Report: {weights_file}",
+        f"{split_name} Per-Class Classification Report: {weights_file}",
         fontsize=14,
         weight="bold",
         pad=20,
@@ -203,6 +211,7 @@ def plot_confusion_matrix_counts(
     y_pred,
     class_names: list[str],
     *,
+    split_name: str,
     weights_file: str,
 ) -> None:
     cm = confusion_matrix(y_true, y_pred)
@@ -215,7 +224,7 @@ def plot_confusion_matrix_counts(
         xticklabels=class_names,
         yticklabels=class_names,
     )
-    plt.title(f"Confusion Matrix (Counts) - {weights_file}")
+    plt.title(f"{split_name} Confusion Matrix (Counts) - {weights_file}")
     plt.ylabel("True Label")
     plt.xlabel("Predicted Label")
     plt.tight_layout()
@@ -229,6 +238,7 @@ def plot_confusion_matrix_normalized(
     y_pred,
     class_names: list[str],
     *,
+    split_name: str,
     weights_file: str,
 ) -> None:
     """Row-normalized confusion matrix (each true class row sums to 100%)."""
@@ -249,7 +259,7 @@ def plot_confusion_matrix_normalized(
         yticklabels=class_names,
     )
     plt.title(
-        f"Confusion Matrix (Normalized by True Class) - {weights_file}\n"
+        f"{split_name} Confusion Matrix (Normalized by True Class) - {weights_file}\n"
         f"Mean recall (diagonal): {mean_recall:.1%}",
         fontsize=12,
         weight="bold",
@@ -259,6 +269,64 @@ def plot_confusion_matrix_normalized(
     plt.tight_layout()
     pdf.savefig()
     plt.close()
+
+
+def create_eval_generator(data_dir: Path, batch_size: int, class_names: list[str] | None = None):
+    generator_kwargs: dict[str, Any] = {
+        "directory": data_dir,
+        "target_size": IMG_SHAPE[:2],
+        "batch_size": batch_size,
+        "class_mode": "categorical",
+        "shuffle": False,
+    }
+    if class_names is not None:
+        generator_kwargs["classes"] = class_names
+
+    return ImageDataGenerator(preprocessing_function=preprocess_input).flow_from_directory(
+        **generator_kwargs
+    )
+
+
+def evaluate_generator(model, generator, class_names: list[str], split_name: str):
+    print(f"Running {split_name.lower()} predictions...")
+    generator.reset()
+    y_true = generator.classes
+    y_pred_probs = model.predict(generator, verbose=1)
+    y_pred = np.argmax(y_pred_probs, axis=1)
+    report = cast(
+        dict[str, Any],
+        classification_report(
+            y_true,
+            y_pred,
+            target_names=class_names,
+            output_dict=True,
+            zero_division="warn",
+        ),
+    )
+    return y_true, y_pred_probs, y_pred, report
+
+
+def add_classification_pages(
+    pdf,
+    report: dict[str, Any],
+    y_true,
+    y_pred,
+    class_names: list[str],
+    *,
+    split_name: str,
+) -> None:
+    plot_classification_summary_table(
+        pdf, report, split_name=split_name, weights_file=WEIGHTS_FILE
+    )
+    plot_per_class_classification_report(
+        pdf, report, class_names, split_name=split_name, weights_file=WEIGHTS_FILE
+    )
+    plot_confusion_matrix_counts(
+        pdf, y_true, y_pred, class_names, split_name=split_name, weights_file=WEIGHTS_FILE
+    )
+    plot_confusion_matrix_normalized(
+        pdf, y_true, y_pred, class_names, split_name=split_name, weights_file=WEIGHTS_FILE
+    )
 
 
 def plot_tsne_scatterplot(pdf, model, val_gen, class_names):
@@ -322,21 +390,16 @@ def main() -> bool:
     if not VAL_DIR.exists():
         print(f"Error: Validation directory not found at {VAL_DIR}")
         return False
+    if not TEST_DIR.exists():
+        print(f"(!) Warning: Test directory not found at {TEST_DIR}. Skipping test-set pages.")
 
     print(f"--- EVALUATING MODEL: {WEIGHTS_FILE} ---")
 
     hp = TrainingHyperparams.load_for_training()
     eval_batch_size = hp.batch_size
 
-    val_gen = ImageDataGenerator(preprocessing_function=preprocess_input).flow_from_directory(
-        VAL_DIR,
-        target_size=IMG_SHAPE[:2],
-        batch_size=eval_batch_size,
-        class_mode="categorical",
-        shuffle=False,
-    )
+    val_gen = create_eval_generator(VAL_DIR, eval_batch_size)
     class_names = list(val_gen.class_indices.keys())
-    y_true = val_gen.classes
 
     print("Reconstructing model & loading weights...")
     try:
@@ -356,10 +419,13 @@ def main() -> bool:
         print(f"Error loading model: {exc}")
         return False
 
-    print("Running predictions...")
-    val_gen.reset()
-    y_pred_probs = model.predict(val_gen, verbose=1)
-    y_pred = np.argmax(y_pred_probs, axis=1)
+    val_y_true, val_y_pred_probs, val_y_pred, val_report = evaluate_generator(
+        model, val_gen, class_names, "Validation"
+    )
+    test_results = None
+    if TEST_DIR.exists():
+        test_gen = create_eval_generator(TEST_DIR, eval_batch_size, class_names)
+        test_results = evaluate_generator(model, test_gen, class_names, "Test")
 
     report_name = "Evaluation_Report_b0.pdf"
     LOGS_DIR.mkdir(exist_ok=True, parents=True)
@@ -368,32 +434,35 @@ def main() -> bool:
     print(f"Generating PDF Report at: {final_pdf_path}")
 
     with PdfPages(final_pdf_path) as pdf:
-        report = cast(
-            dict[str, Any],
-            classification_report(
-                y_true,
-                y_pred,
-                target_names=class_names,
-                output_dict=True,
-                zero_division="warn",
-            ),
+        add_classification_pages(
+            pdf,
+            val_report,
+            val_y_true,
+            val_y_pred,
+            class_names,
+            split_name="Validation",
         )
-
-        plot_classification_summary_table(pdf, report, weights_file=WEIGHTS_FILE)
-        plot_per_class_classification_report(
-            pdf, report, class_names, weights_file=WEIGHTS_FILE
+        if test_results is not None:
+            test_y_true, _, test_y_pred, test_report = test_results
+            add_classification_pages(
+                pdf,
+                test_report,
+                test_y_true,
+                test_y_pred,
+                class_names,
+                split_name="Test",
+            )
+        plot_multiclass_roc(pdf, val_y_true, val_y_pred_probs, class_names)
+        plot_precision_recall_curve(
+            pdf, val_y_true, val_y_pred_probs, class_names
         )
-        plot_confusion_matrix_counts(
-            pdf, y_true, y_pred, class_names, weights_file=WEIGHTS_FILE
-        )
-        plot_confusion_matrix_normalized(
-            pdf, y_true, y_pred, class_names, weights_file=WEIGHTS_FILE
-        )
-        plot_multiclass_roc(pdf, y_true, y_pred_probs, class_names)
-        plot_precision_recall_curve(pdf, y_true, y_pred_probs, class_names)
         plot_tsne_scatterplot(pdf, model, val_gen, class_names)
         plot_learning_curves(pdf)
 
     print(f"\nReport saved: {final_pdf_path}")
     return True
+
+
+if __name__ == "__main__":
+    raise SystemExit(0 if main() else 1)
 

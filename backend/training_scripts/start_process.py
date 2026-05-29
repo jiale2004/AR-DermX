@@ -29,8 +29,16 @@ if str(_SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPT_DIR))
 
 try:
-    from config import HISTORY_PATH, LOGS_DIR, TRAIN_DIR, WEIGHTS_PATH
+    from config import (
+        HISTORY_PATH,
+        LOGS_DIR,
+        OPTUNA_BEST_HPARAMS_PATH,
+        TRAIN_DIR,
+        TRAINING_SEED,
+        WEIGHTS_PATH,
+    )
     from dataset_manager import DatasetManager
+    from seed_manager import TrainingSeedManager
     from training_job import run_training_job
     from visualize import main as visualize_main
 except ImportError as exc:
@@ -84,6 +92,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         type=str,
         default="ar_dermx_classifier",
         help="Study name when --optuna-storage is set.",
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=TRAINING_SEED,
+        help="Seed for Python, NumPy, TensorFlow/Keras, generators, and Optuna sampler.",
+    )
+    parser.add_argument(
+        "--deterministic-ops",
+        action="store_true",
+        help="Request deterministic TensorFlow ops where supported. This can reduce training speed.",
     )
     parser.add_argument(
         "--report-only",
@@ -142,9 +161,12 @@ def maybe_run_optuna(args: argparse.Namespace) -> None:
         args.optuna_trials,
         storage=args.optuna_storage,
         study_name=args.optuna_study_name,
+        seed=args.seed,
     )
     if ok:
         logger.info(">> Optuna finished; best hparams saved.")
+        args.hparams = OPTUNA_BEST_HPARAMS_PATH
+        logger.info(">> Training will use Optuna hparams: %s", OPTUNA_BEST_HPARAMS_PATH)
     else:
         logger.warning(
             ">> Optuna did not save best hparams; continuing with defaults or existing JSON."
@@ -183,10 +205,15 @@ def run_visualization() -> bool:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    TrainingSeedManager.set_global_seed(args.seed, deterministic_ops=args.deterministic_ops)
 
     if args.drop_history and HISTORY_PATH.exists():
         HISTORY_PATH.unlink()
         logger.info("Removed training history: %s", HISTORY_PATH)
+
+    if args.fresh and WEIGHTS_PATH.exists():
+        WEIGHTS_PATH.unlink()
+        logger.info("Removed existing weights: %s", WEIGHTS_PATH)
 
     if args.report_only:
         logger.info(DIVIDER + "\n   REPORT ONLY\n" + DIVIDER)

@@ -1,9 +1,8 @@
-import hashlib
 import logging
-import random
 import re
 import shutil
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 import tensorflow as tf
@@ -17,14 +16,15 @@ from config import (
     CLASS_RAW_FOLDERS,
     FINAL_DIR,
     IMG_SHAPE,
-    IMAGES_PER_CLASS,
     INTERMEDIATE_DIR,
     RAW_DIR,
     SAMPLING_SEED,
+    TRAINING_SEED,
     TEST_DIR,
     TRAIN_DIR,
     VAL_DIR,
 )
+from seed_manager import TrainingSeedManager
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
@@ -102,28 +102,6 @@ def _collect_image_paths(source: Path, *, validate: bool = True) -> list[Path]:
     return sorted(paths)
 
 
-def _allocate_source_quotas(n_sources: int, total: int) -> list[int]:
-    if n_sources <= 0:
-        raise ValueError("n_sources must be positive")
-    base = total // n_sources
-    remainder = total % n_sources
-    return [base + (1 if index < remainder else 0) for index in range(n_sources)]
-
-
-def _rng_for_source(class_name: str, source_index: int, base_seed: int) -> random.Random:
-    digest = hashlib.sha256(f"{base_seed}:{class_name}:{source_index}".encode()).hexdigest()
-    seed = int(digest[:16], 16) % (2**32)
-    return random.Random(seed)
-
-
-def _sample_paths(paths: list[Path], count: int, rng: random.Random) -> list[Path]:
-    if count > len(paths):
-        raise ValueError(f"Requested {count} samples but only {len(paths)} paths available.")
-    if count == len(paths):
-        return list(paths)
-    return rng.sample(paths, count)
-
-
 def _copy_selected_images(selected: list[Path], dest_dir: Path, prefix: str) -> int:
     copied = 0
     for path in selected:
@@ -144,12 +122,12 @@ class DatasetManager:
     @staticmethod
     def _train_preprocessing_function(image: np.ndarray) -> np.ndarray:
         """Random contrast on augmented RGB in [0, 255], then EfficientNet preprocess."""
-        x = tf.convert_to_tensor(np.asarray(image, dtype=np.float32))
-        x = tf.clip_by_value(x, 0.0, 255.0)
-        x = x / 255.0
+        x = tf.constant(np.asarray(image, dtype=np.float32), dtype=tf.float32)
+        x = cast(tf.Tensor, tf.clip_by_value(x, 0.0, 255.0))
+        x = tf.divide(x, 255.0)
         lo, hi = DatasetManager._TRAIN_CONTRAST_RANGE
         x = tf.image.random_contrast(x, lower=lo, upper=hi)
-        x = tf.clip_by_value(x, 0.0, 1.0) * 255.0
+        x = tf.multiply(cast(tf.Tensor, tf.clip_by_value(x, 0.0, 1.0)), 255.0)
         return preprocess_input(x.numpy())
 
     @staticmethod
@@ -190,10 +168,7 @@ class DatasetManager:
 
     @staticmethod
     def filter_raw_data() -> bool:
-        logger.info(
-            "--- Step 1: Filtering Raw Data (%s images per class) ---",
-            IMAGES_PER_CLASS,
-        )
+        logger.info("--- Step 1: Filtering Raw Data (all valid images per class) ---")
         if not RAW_DIR.exists():
             logger.error(f"Raw data not found at: {RAW_DIR}")
             return False
@@ -219,41 +194,22 @@ class DatasetManager:
                     return False
                 resolved_sources.append((raw_name, src, _sanitize_prefix(src.name)))
 
-            quotas = _allocate_source_quotas(len(resolved_sources), IMAGES_PER_CLASS)
             class_total = 0
-            for source_index, (raw_name, src, prefix) in enumerate(resolved_sources):
-                quota = quotas[source_index]
+            for raw_name, src, prefix in resolved_sources:
                 available_paths = _collect_image_paths(src)
-                available_count = len(available_paths)
-                if available_count < quota:
-                    logger.error(
-                        "Class %s source %r has %s valid images but requires %s.",
-                        target_name,
-                        raw_name,
-                        available_count,
-                        quota,
-                    )
-                    return False
-
-                rng = _rng_for_source(target_name, source_index, SAMPLING_SEED)
-                selected = _sample_paths(available_paths, quota, rng)
-                copied = _copy_selected_images(selected, dest, prefix)
+                copied = _copy_selected_images(available_paths, dest, prefix)
                 class_total += copied
                 logger.info(
-                    "Class %s: sampled %s/%s from %r (quota %s).",
+                    "Class %s: copied %s valid images from %r.",
                     target_name,
                     copied,
-                    available_count,
                     raw_name,
-                    quota,
                 )
 
-            if class_total != IMAGES_PER_CLASS:
+            if class_total == 0:
                 logger.error(
-                    "Class %s: expected %s images after sampling, got %s.",
+                    "Class %s: no valid images found after filtering.",
                     target_name,
-                    IMAGES_PER_CLASS,
-                    class_total,
                 )
                 return False
 
@@ -261,10 +217,9 @@ class DatasetManager:
             logger.info("Class %s: %s images total.", target_name, class_total)
 
         logger.info(
-            "Step 1 complete: %s images across %s classes (%s per class).",
+            "Step 1 complete: %s images across %s classes.",
             total_images,
             len(CLASS_RAW_FOLDERS),
-            IMAGES_PER_CLASS,
         )
         return True
 
@@ -298,6 +253,7 @@ class DatasetManager:
             raise FileNotFoundError(f"Val directory missing: {VAL_DIR}")
 
         effective_batch_size = int(batch_size) if batch_size is not None else BATCH_SIZE
+        seed = TrainingSeedManager.current_seed(TRAINING_SEED)
 
         train_datagen = ImageDataGenerator(
             preprocessing_function=DatasetManager._train_preprocessing_function,
@@ -318,6 +274,7 @@ class DatasetManager:
             target_size=IMG_SHAPE[:2],
             batch_size=effective_batch_size,
             class_mode="categorical",
+            seed=seed,
         )
         val_gen = val_datagen.flow_from_directory(
             VAL_DIR,
@@ -325,6 +282,7 @@ class DatasetManager:
             batch_size=effective_batch_size,
             class_mode="categorical",
             shuffle=False,
+            seed=seed,
         )
         return train_gen, val_gen
 

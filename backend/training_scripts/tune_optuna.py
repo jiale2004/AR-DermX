@@ -13,7 +13,8 @@ import logging
 import optuna
 import tensorflow as tf
 
-from config import MODELS_DIR, NUM_CLASSES, OPTUNA_BEST_HPARAMS_PATH
+from config import MODELS_DIR, NUM_CLASSES, OPTUNA_BEST_HPARAMS_PATH, TRAINING_SEED
+from seed_manager import TrainingSeedManager
 from training_hparams import TrainingHyperparams
 from training_runner import run_training
 
@@ -34,11 +35,12 @@ def _suggest_learning_rates(trial: optuna.Trial, batch_size: int) -> tuple[float
     return best_lr, fine_tune_lr
 
 
-def objective(trial: optuna.Trial) -> float:
+def objective(trial: optuna.Trial, *, seed: int = TRAINING_SEED) -> float:
     trial_weights = MODELS_DIR / f"_optuna_trial_{trial.number}.weights.h5"
     try:
         tf.keras.backend.clear_session()
         gc.collect()
+        TrainingSeedManager.set_global_seed(seed + trial.number)
 
         base = TrainingHyperparams.defaults()
         budget = TrainingHyperparams.tuning_budget(base)
@@ -135,6 +137,7 @@ def run_hyperparameter_search(
     *,
     storage: str | None = None,
     study_name: str = "ar_dermx_classifier",
+    seed: int = TRAINING_SEED,
 ) -> bool:
     """Run Optuna study; returns True if best hparams were saved to OPTUNA_BEST_HPARAMS_PATH."""
     if n_trials <= 0:
@@ -151,6 +154,7 @@ def run_hyperparameter_search(
         )
 
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    sampler = optuna.samplers.TPESampler(seed=seed)
 
     if storage:
         study = optuna.create_study(
@@ -158,12 +162,17 @@ def run_hyperparameter_search(
             storage=storage,
             direction="maximize",
             load_if_exists=True,
+            sampler=sampler,
         )
     else:
-        study = optuna.create_study(direction="maximize")
+        study = optuna.create_study(direction="maximize", sampler=sampler)
 
-    logger.info("Starting Optuna study (%s trials)...", n_trials)
-    study.optimize(objective, n_trials=n_trials, show_progress_bar=False)
+    logger.info("Starting Optuna study (%s trials, seed=%s)...", n_trials, seed)
+    study.optimize(
+        lambda trial: objective(trial, seed=seed),
+        n_trials=n_trials,
+        show_progress_bar=False,
+    )
 
     best_val = study.best_value
     logger.info("Best trial: value=%s params=%s", best_val, study.best_trial.params)

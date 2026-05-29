@@ -28,9 +28,9 @@ BATCH_SIZE = 64
 BEST_LR = 2.8e-4
 FINE_TUNE_LR = 1e-5
 
-# Data preparation: cap each merged class before 70/20/10 split (train/val/test).
-IMAGES_PER_CLASS = 6500
+# Data preparation keeps all valid source images, then applies a 70/20/10 split.
 SAMPLING_SEED = 1337
+TRAINING_SEED = 1337
 
 # Processed folder name -> raw dataset folder names (many-to-one merge).
 CLASS_RAW_FOLDERS: dict[str, list[str]] = {
