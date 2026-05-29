@@ -168,9 +168,11 @@ def maybe_run_optuna(args: argparse.Namespace) -> None:
         args.hparams = OPTUNA_BEST_HPARAMS_PATH
         logger.info(">> Training will use Optuna hparams: %s", OPTUNA_BEST_HPARAMS_PATH)
     else:
-        logger.warning(
-            ">> Optuna did not save best hparams; continuing with defaults or existing JSON."
+        logger.error(
+            ">> Optuna did not save best hparams. Stopping so this run does not train "
+            "with stale/default hyperparameters."
         )
+        sys.exit(1)
 
 
 def run_training_step(args: argparse.Namespace) -> bool:

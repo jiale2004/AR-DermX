@@ -18,6 +18,7 @@ from config import (
     FINAL_DIR,
     IMG_SHAPE,
     INTERMEDIATE_DIR,
+    NUM_CLASSES,
     RAW_DIR,
     SAMPLING_SEED,
     TRAINING_SEED,
@@ -295,6 +296,21 @@ class DatasetManager:
             shuffle=False,
             seed=seed,
         )
+        expected_classes = tuple(CLASS_RAW_FOLDERS.keys())
+        train_classes = tuple(train_gen.class_indices.keys())
+        val_classes = tuple(val_gen.class_indices.keys())
+        if len(train_classes) != NUM_CLASSES or train_classes != expected_classes:
+            raise RuntimeError(
+                "Train split class layout does not match current config. "
+                f"Expected {NUM_CLASSES} classes {expected_classes!r}, got {len(train_classes)} "
+                f"classes {train_classes!r}. Rebuild processed/final_split after changing classes."
+            )
+        if val_classes != expected_classes:
+            raise RuntimeError(
+                "Validation split class layout does not match current config. "
+                f"Expected {expected_classes!r}, got {val_classes!r}. "
+                "Rebuild processed/final_split after changing classes."
+            )
         return train_gen, val_gen
 
     @staticmethod

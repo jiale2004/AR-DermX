@@ -86,9 +86,12 @@ def objective(trial: optuna.Trial, *, seed: int = TRAINING_SEED) -> float:
             save_history=False,
             tensorflow_verbose=0,
         )
-        return best_acc if ok else 0.0
+        if not ok:
+            logger.warning("Trial %s returned unsuccessful training status.", trial.number)
+            return 0.0
+        return best_acc
     except Exception as exc:
-        logger.warning("Trial %s failed: %s", trial.number, exc)
+        logger.warning("Trial %s failed: %s", trial.number, exc, exc_info=True)
         return 0.0
     finally:
         tf.keras.backend.clear_session()
