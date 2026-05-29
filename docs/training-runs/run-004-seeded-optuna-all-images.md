@@ -27,12 +27,11 @@ Run a reproducible Optuna search and full EfficientNet-B0 training on every conf
 |------|--------|
 | Dataset cap | Removed fixed `IMAGES_PER_CLASS = 6500` cap |
 | Class layout | Replaced 10 merged classes with 35 separate raw-folder classes |
-| Filtering | `DatasetManager.filter_raw_data()` now indexes all image files per configured raw source |
-| Raw-to-processed transfer | Uses hard links where possible; falls back to `shutil.copy2` only when hard links fail |
-| Validation | Expensive PIL validation is deferred until the existing pre-training split prune |
-| Optuna safety | Split pruning now runs before Optuna so corrupt/truncated images do not fail trials |
-| Split | Still uses `splitfolders.ratio(..., ratio=(0.7, 0.2, 0.1))` |
-| Split transfer | Uses `move=True` so `final_split` is built by moving processed hard links instead of copying image bytes again |
+| Filtering | `DatasetManager.filter_raw_data()` validates raw class folders and counts image files only |
+| Split | Directly splits `dataset/raw` into `dataset/final_split` using 70 / 20 / 10 |
+| Raw-to-split transfer | Uses hard links where possible; falls back to `shutil.copy2` only when hard links fail |
+| Validation | Invalid/truncated images are pruned from `final_split` before Optuna and before final training |
+| Optuna safety | Pipeline stops if Optuna cannot save valid hparams, avoiding stale/default hparams |
 | Seed | Added `TRAINING_SEED = 1337` |
 | Reproducibility | Added `seed_manager.py` to seed Python, NumPy, TensorFlow, and TensorFlow random state |
 | Generators | Keras train/val generators receive the active seed |
@@ -97,31 +96,30 @@ If either folder has already been renamed or does not exist, skip that specific 
 
 The next full pipeline run will rebuild:
 
-- `backend/dataset/processed`
 - `backend/dataset/final_split/train`
 - `backend/dataset/final_split/val`
 - `backend/dataset/final_split/test`
 
-For speed, `processed` is now a temporary staging area. It may be emptied by the split step because `splitfolders` moves the staged hard links into `final_split`.
+`backend/dataset/processed` is no longer used for Run 004. The split is created directly from `backend/dataset/raw`.
 
 ## If Data Preparation Is Already Running Slowly
 
-Stop the current process before pulling this update, because the old code copies every file into `processed` and then copies again into `final_split`.
+Stop the current process before pulling this update, because the older Run 004 code used `processed` as a staging folder.
 
 Then clean partial outputs and rerun:
 
 ```bash
 cd ~/AR-DermX/backend/dataset
-rm -rf processed final_split
+rm -rf final_split
 
 cd ~/AR-DermX/backend/training_scripts
 git pull
 source ../.venv-hpc/bin/activate
 ```
 
-After the update, data preparation should be much faster on the same filesystem because hard links avoid duplicating image bytes.
+After the update, data preparation should split raw images directly into `final_split` with hard links on the same filesystem.
 
-If Optuna fails with `OSError: image file is truncated`, pull the latest code and run the built-in prune step before restarting Optuna:
+If Optuna fails with `OSError: image file is truncated`, run the full prune before restarting Optuna:
 
 ```bash
 cd ~/AR-DermX/backend/training_scripts

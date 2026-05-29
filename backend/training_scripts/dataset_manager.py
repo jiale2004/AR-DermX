@@ -1,5 +1,6 @@
 import logging
 import os
+import random
 import re
 import shutil
 from pathlib import Path
@@ -7,7 +8,6 @@ from typing import cast
 
 import numpy as np
 import tensorflow as tf
-import splitfolders  # type: ignore[reportMissingImports]
 from sklearn.utils.class_weight import compute_class_weight
 from tensorflow.keras.applications import efficientnet  # type: ignore[reportMissingImports]
 from tensorflow.keras.preprocessing.image import ImageDataGenerator  # type: ignore[reportMissingImports]
@@ -17,7 +17,6 @@ from config import (
     CLASS_RAW_FOLDERS,
     FINAL_DIR,
     IMG_SHAPE,
-    INTERMEDIATE_DIR,
     NUM_CLASSES,
     RAW_DIR,
     SAMPLING_SEED,
@@ -118,6 +117,15 @@ def _link_or_copy_selected_images(selected: list[Path], dest_dir: Path, prefix: 
     return linked, copied
 
 
+def _partition_paths(paths: list[Path], *, seed: int) -> tuple[list[Path], list[Path], list[Path]]:
+    shuffled = list(paths)
+    random.Random(seed).shuffle(shuffled)
+    total = len(shuffled)
+    train_end = int(total * 0.7)
+    val_end = train_end + int(total * 0.2)
+    return shuffled[:train_end], shuffled[train_end:val_end], shuffled[val_end:]
+
+
 class DatasetManager:
     """Data preparation and Keras generator factory."""
 
@@ -176,21 +184,15 @@ class DatasetManager:
     @staticmethod
     def filter_raw_data() -> bool:
         logger.info(
-            "--- Step 1: Indexing Raw Data (all image files per class; validation deferred) ---"
+            "--- Step 1: Validating Raw Data Layout (all image files per class; validation deferred) ---"
         )
         if not RAW_DIR.exists():
             logger.error(f"Raw data not found at: {RAW_DIR}")
             return False
 
-        DatasetManager.clean_directory(INTERMEDIATE_DIR)
-        INTERMEDIATE_DIR.mkdir(parents=True)
-
         total_images = 0
         for target_name, raw_names in CLASS_RAW_FOLDERS.items():
-            dest = INTERMEDIATE_DIR / target_name
-            dest.mkdir(parents=True, exist_ok=True)
-
-            resolved_sources: list[tuple[str, Path, str]] = []
+            class_total = 0
             for raw_name in raw_names:
                 src = _resolve_raw_folder(RAW_DIR, raw_name)
                 if src is None:
@@ -201,21 +203,13 @@ class DatasetManager:
                         target_name,
                     )
                     return False
-                resolved_sources.append((raw_name, src, _sanitize_prefix(src.name)))
-
-            class_total = 0
-            for raw_name, src, prefix in resolved_sources:
                 available_paths = _collect_image_paths(src, validate=False)
-                linked, copied = _link_or_copy_selected_images(available_paths, dest, prefix)
-                processed = linked + copied
-                class_total += processed
+                class_total += len(available_paths)
                 logger.info(
-                    "Class %s: processed %s image files from %r (%s hard links, %s copies).",
+                    "Class %s: found %s image files in %r.",
                     target_name,
-                    processed,
+                    len(available_paths),
                     raw_name,
-                    linked,
-                    copied,
                 )
 
             if class_total == 0:
@@ -237,18 +231,69 @@ class DatasetManager:
 
     @staticmethod
     def split_dataset() -> None:
-        logger.info("--- Step 2: Splitting Data (70/20/10) ---")
-        if not INTERMEDIATE_DIR.exists():
-            logger.error("Intermediate data missing. Filter step failed.")
+        logger.info("--- Step 2: Direct Raw Split (70/20/10) ---")
+        if not RAW_DIR.exists():
+            logger.error("Raw data missing. Filter step failed.")
             return
         DatasetManager.clean_directory(FINAL_DIR)
-        splitfolders.ratio(
-            INTERMEDIATE_DIR,
-            output=str(FINAL_DIR),
-            seed=SAMPLING_SEED,
-            ratio=(0.7, 0.2, 0.1),
-            group_prefix=None,
-            move=True,
+        totals = {"train": 0, "val": 0, "test": 0}
+
+        for class_index, (target_name, raw_names) in enumerate(CLASS_RAW_FOLDERS.items(), start=1):
+            selected_paths: list[Path] = []
+            prefixes: dict[Path, str] = {}
+            for raw_name in raw_names:
+                src = _resolve_raw_folder(RAW_DIR, raw_name)
+                if src is None:
+                    logger.error(
+                        "Raw folder %r not found under %s (class %s).",
+                        raw_name,
+                        RAW_DIR,
+                        target_name,
+                    )
+                    return
+                source_paths = _collect_image_paths(src, validate=False)
+                selected_paths.extend(source_paths)
+                prefix = _sanitize_prefix(src.name)
+                prefixes.update({path: prefix for path in source_paths})
+
+            train_paths, val_paths, test_paths = _partition_paths(
+                selected_paths,
+                seed=SAMPLING_SEED + class_index,
+            )
+            for split_name, paths in (
+                ("train", train_paths),
+                ("val", val_paths),
+                ("test", test_paths),
+            ):
+                dest = FINAL_DIR / split_name / target_name
+                dest.mkdir(parents=True, exist_ok=True)
+                linked = copied = 0
+                by_prefix: dict[str, list[Path]] = {}
+                for path in paths:
+                    by_prefix.setdefault(prefixes[path], []).append(path)
+                for prefix, prefixed_paths in by_prefix.items():
+                    linked_count, copied_count = _link_or_copy_selected_images(
+                        prefixed_paths,
+                        dest,
+                        prefix,
+                    )
+                    linked += linked_count
+                    copied += copied_count
+                totals[split_name] += len(paths)
+                logger.info(
+                    "Class %s %s: %s files (%s hard links, %s copies).",
+                    target_name,
+                    split_name,
+                    len(paths),
+                    linked,
+                    copied,
+                )
+
+        logger.info(
+            "Split totals: train=%s val=%s test=%s.",
+            totals["train"],
+            totals["val"],
+            totals["test"],
         )
         logger.info(f"Step 2 Complete. Data ready at: {FINAL_DIR}")
 
@@ -303,13 +348,13 @@ class DatasetManager:
             raise RuntimeError(
                 "Train split class layout does not match current config. "
                 f"Expected {NUM_CLASSES} classes {expected_classes!r}, got {len(train_classes)} "
-                f"classes {train_classes!r}. Rebuild processed/final_split after changing classes."
+                f"classes {train_classes!r}. Rebuild final_split after changing classes."
             )
         if val_classes != expected_classes:
             raise RuntimeError(
                 "Validation split class layout does not match current config. "
                 f"Expected {expected_classes!r}, got {val_classes!r}. "
-                "Rebuild processed/final_split after changing classes."
+                "Rebuild final_split after changing classes."
             )
         return train_gen, val_gen
 
