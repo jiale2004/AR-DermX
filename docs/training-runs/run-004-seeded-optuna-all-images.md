@@ -26,8 +26,11 @@ Run a reproducible Optuna search and full EfficientNet-B0 training on the full 1
 | Area | Change |
 |------|--------|
 | Dataset cap | Removed fixed `IMAGES_PER_CLASS = 6500` cap |
-| Filtering | `DatasetManager.filter_raw_data()` now copies all valid images per configured raw source |
+| Filtering | `DatasetManager.filter_raw_data()` now indexes all image files per configured raw source |
+| Raw-to-processed transfer | Uses hard links where possible; falls back to `shutil.copy2` only when hard links fail |
+| Validation | Expensive PIL validation is deferred until the existing pre-training split prune |
 | Split | Still uses `splitfolders.ratio(..., ratio=(0.7, 0.2, 0.1))` |
+| Split transfer | Uses `move=True` so `final_split` is built by moving processed hard links instead of copying image bytes again |
 | Seed | Added `TRAINING_SEED = 1337` |
 | Reproducibility | Added `seed_manager.py` to seed Python, NumPy, TensorFlow, and TensorFlow random state |
 | Generators | Keras train/val generators receive the active seed |
@@ -54,6 +57,25 @@ The next full pipeline run will rebuild:
 - `backend/dataset/final_split/train`
 - `backend/dataset/final_split/val`
 - `backend/dataset/final_split/test`
+
+For speed, `processed` is now a temporary staging area. It may be emptied by the split step because `splitfolders` moves the staged hard links into `final_split`.
+
+## If Data Preparation Is Already Running Slowly
+
+Stop the current process before pulling this update, because the old code copies every file into `processed` and then copies again into `final_split`.
+
+Then clean partial outputs and rerun:
+
+```bash
+cd ~/AR-DermX/backend/dataset
+rm -rf processed final_split
+
+cd ~/AR-DermX/backend/training_scripts
+git pull
+source ../.venv-hpc/bin/activate
+```
+
+After the update, data preparation should be much faster on the same filesystem because hard links avoid duplicating image bytes.
 
 ## Command
 

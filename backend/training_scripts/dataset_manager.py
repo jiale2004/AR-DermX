@@ -1,4 +1,5 @@
 import logging
+import os
 import re
 import shutil
 from pathlib import Path
@@ -102,13 +103,18 @@ def _collect_image_paths(source: Path, *, validate: bool = True) -> list[Path]:
     return sorted(paths)
 
 
-def _copy_selected_images(selected: list[Path], dest_dir: Path, prefix: str) -> int:
+def _link_or_copy_selected_images(selected: list[Path], dest_dir: Path, prefix: str) -> tuple[int, int]:
+    linked = 0
     copied = 0
     for path in selected:
         target = _unique_destination_file(dest_dir, prefix, path)
-        shutil.copy2(path, target)
-        copied += 1
-    return copied
+        try:
+            os.link(path, target)
+            linked += 1
+        except OSError:
+            shutil.copy2(path, target)
+            copied += 1
+    return linked, copied
 
 
 class DatasetManager:
@@ -168,7 +174,9 @@ class DatasetManager:
 
     @staticmethod
     def filter_raw_data() -> bool:
-        logger.info("--- Step 1: Filtering Raw Data (all valid images per class) ---")
+        logger.info(
+            "--- Step 1: Indexing Raw Data (all image files per class; validation deferred) ---"
+        )
         if not RAW_DIR.exists():
             logger.error(f"Raw data not found at: {RAW_DIR}")
             return False
@@ -196,14 +204,17 @@ class DatasetManager:
 
             class_total = 0
             for raw_name, src, prefix in resolved_sources:
-                available_paths = _collect_image_paths(src)
-                copied = _copy_selected_images(available_paths, dest, prefix)
-                class_total += copied
+                available_paths = _collect_image_paths(src, validate=False)
+                linked, copied = _link_or_copy_selected_images(available_paths, dest, prefix)
+                processed = linked + copied
+                class_total += processed
                 logger.info(
-                    "Class %s: copied %s valid images from %r.",
+                    "Class %s: processed %s image files from %r (%s hard links, %s copies).",
                     target_name,
-                    copied,
+                    processed,
                     raw_name,
+                    linked,
+                    copied,
                 )
 
             if class_total == 0:
@@ -236,7 +247,7 @@ class DatasetManager:
             seed=SAMPLING_SEED,
             ratio=(0.7, 0.2, 0.1),
             group_prefix=None,
-            move=False,
+            move=True,
         )
         logger.info(f"Step 2 Complete. Data ready at: {FINAL_DIR}")
 
