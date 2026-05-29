@@ -30,6 +30,7 @@ Run a reproducible Optuna search and full EfficientNet-B0 training on every conf
 | Filtering | `DatasetManager.filter_raw_data()` now indexes all image files per configured raw source |
 | Raw-to-processed transfer | Uses hard links where possible; falls back to `shutil.copy2` only when hard links fail |
 | Validation | Expensive PIL validation is deferred until the existing pre-training split prune |
+| Optuna safety | Split pruning now runs before Optuna so corrupt/truncated images do not fail trials |
 | Split | Still uses `splitfolders.ratio(..., ratio=(0.7, 0.2, 0.1))` |
 | Split transfer | Uses `move=True` so `final_split` is built by moving processed hard links instead of copying image bytes again |
 | Seed | Added `TRAINING_SEED = 1337` |
@@ -119,6 +120,17 @@ source ../.venv-hpc/bin/activate
 ```
 
 After the update, data preparation should be much faster on the same filesystem because hard links avoid duplicating image bytes.
+
+If Optuna fails with `OSError: image file is truncated`, pull the latest code and run the built-in prune step before restarting Optuna:
+
+```bash
+cd ~/AR-DermX/backend/training_scripts
+git pull
+source ../.venv-hpc/bin/activate
+python start_process.py --prune-invalid-images
+```
+
+The normal Run 004 command also prunes invalid split images automatically before Optuna starts.
 
 ## Command
 

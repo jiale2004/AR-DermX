@@ -156,6 +156,9 @@ def maybe_run_optuna(args: argparse.Namespace) -> None:
             exc,
         )
         sys.exit(1)
+    logger.info("\n[OPTUNA] Pruning invalid images before hyperparameter search...")
+    removed = DatasetManager.prune_invalid_images_in_splits()
+    logger.info(">> Removed %s invalid image(s) before Optuna.", removed)
     logger.info("\n[OPTUNA] Hyperparameter search starting...")
     ok = run_hyperparameter_search(
         args.optuna_trials,
