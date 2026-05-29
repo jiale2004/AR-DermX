@@ -25,6 +25,7 @@ lib
 sslgit p
 .ipynb_checkpoints
 ssl
+meeting.md 
 
 # Node
 node_modules/

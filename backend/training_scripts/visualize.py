@@ -116,6 +116,151 @@ def plot_precision_recall_curve(pdf, y_true, y_pred_probs, class_names):
     plt.close()
 
 
+def plot_classification_summary_table(
+    pdf,
+    report: dict[str, Any],
+    *,
+    weights_file: str,
+) -> None:
+    acc = cast(float, report["accuracy"])
+    macro = cast(dict[str, float], report["macro avg"])
+    weighted = cast(dict[str, float], report["weighted avg"])
+
+    summary_data = [
+        ["Metric", "Precision", "Recall", "F1-Score", "Support"],
+        ["Total Accuracy", "-", "-", f"{acc:.4f}", f"{macro['support']}"],
+        [
+            "Macro Avg",
+            f"{macro['precision']:.4f}",
+            f"{macro['recall']:.4f}",
+            f"{macro['f1-score']:.4f}",
+            f"{macro['support']}",
+        ],
+        [
+            "Weighted Avg",
+            f"{weighted['precision']:.4f}",
+            f"{weighted['recall']:.4f}",
+            f"{weighted['f1-score']:.4f}",
+            f"{weighted['support']}",
+        ],
+    ]
+
+    plt.figure(figsize=(10, 4))
+    plt.axis("tight")
+    plt.axis("off")
+    plt.title(f"Performance Summary: {weights_file}", fontsize=14, weight="bold", pad=20)
+    table = plt.table(cellText=summary_data, loc="center", cellLoc="center")
+    table.auto_set_font_size(False)
+    table.set_fontsize(11)
+    table.scale(1, 2)
+    plt.tight_layout()
+    pdf.savefig()
+    plt.close()
+
+
+def plot_per_class_classification_report(
+    pdf,
+    report: dict[str, Any],
+    class_names: list[str],
+    *,
+    weights_file: str,
+) -> None:
+    rows = [["Class", "Precision", "Recall", "F1-Score", "Support"]]
+    for class_name in class_names:
+        metrics = cast(dict[str, float], report[class_name])
+        rows.append(
+            [
+                class_name,
+                f"{metrics['precision']:.4f}",
+                f"{metrics['recall']:.4f}",
+                f"{metrics['f1-score']:.4f}",
+                f"{int(metrics['support'])}",
+            ]
+        )
+
+    fig_height = max(6.0, 0.45 * len(rows) + 1.5)
+    plt.figure(figsize=(12, fig_height))
+    plt.axis("tight")
+    plt.axis("off")
+    plt.title(
+        f"Per-Class Classification Report: {weights_file}",
+        fontsize=14,
+        weight="bold",
+        pad=20,
+    )
+    table = plt.table(cellText=rows, loc="center", cellLoc="center")
+    table.auto_set_font_size(False)
+    table.set_fontsize(10)
+    table.scale(1, 1.8)
+    plt.tight_layout()
+    pdf.savefig()
+    plt.close()
+
+
+def plot_confusion_matrix_counts(
+    pdf,
+    y_true,
+    y_pred,
+    class_names: list[str],
+    *,
+    weights_file: str,
+) -> None:
+    cm = confusion_matrix(y_true, y_pred)
+    plt.figure(figsize=(10, 8))
+    sns.heatmap(
+        cm,
+        annot=True,
+        fmt="d",
+        cmap="Blues",
+        xticklabels=class_names,
+        yticklabels=class_names,
+    )
+    plt.title(f"Confusion Matrix (Counts) - {weights_file}")
+    plt.ylabel("True Label")
+    plt.xlabel("Predicted Label")
+    plt.tight_layout()
+    pdf.savefig()
+    plt.close()
+
+
+def plot_confusion_matrix_normalized(
+    pdf,
+    y_true,
+    y_pred,
+    class_names: list[str],
+    *,
+    weights_file: str,
+) -> None:
+    """Row-normalized confusion matrix (each true class row sums to 100%)."""
+    cm = confusion_matrix(y_true, y_pred).astype(float)
+    row_sums = cm.sum(axis=1, keepdims=True)
+    cm_norm = np.divide(cm, row_sums, out=np.zeros_like(cm), where=row_sums != 0)
+    mean_recall = float(np.mean(np.diag(cm_norm)))
+
+    plt.figure(figsize=(10, 8))
+    sns.heatmap(
+        cm_norm,
+        annot=True,
+        fmt=".1%",
+        cmap="Blues",
+        vmin=0.0,
+        vmax=1.0,
+        xticklabels=class_names,
+        yticklabels=class_names,
+    )
+    plt.title(
+        f"Confusion Matrix (Normalized by True Class) - {weights_file}\n"
+        f"Mean recall (diagonal): {mean_recall:.1%}",
+        fontsize=12,
+        weight="bold",
+    )
+    plt.ylabel("True Label")
+    plt.xlabel("Predicted Label")
+    plt.tight_layout()
+    pdf.savefig()
+    plt.close()
+
+
 def plot_tsne_scatterplot(pdf, model, val_gen, class_names):
     print("Generating t-SNE Scatter Plot (This might take a moment)...")
     try:
@@ -226,57 +371,24 @@ def main() -> bool:
         report = cast(
             dict[str, Any],
             classification_report(
-            y_true, y_pred, target_names=class_names, output_dict=True, zero_division="warn"
+                y_true,
+                y_pred,
+                target_names=class_names,
+                output_dict=True,
+                zero_division="warn",
             ),
         )
-        acc = cast(float, report["accuracy"])
-        macro = cast(dict[str, float], report["macro avg"])
-        weighted = cast(dict[str, float], report["weighted avg"])
 
-        summary_data = [
-            ["Metric", "Precision", "Recall", "F1-Score", "Support"],
-            ["Total Accuracy", "-", "-", f"{acc:.4f}", f"{macro['support']}"],
-            [
-                "Macro Avg",
-                f"{macro['precision']:.4f}",
-                f"{macro['recall']:.4f}",
-                f"{macro['f1-score']:.4f}",
-                f"{macro['support']}",
-            ],
-            [
-                "Weighted Avg",
-                f"{weighted['precision']:.4f}",
-                f"{weighted['recall']:.4f}",
-                f"{weighted['f1-score']:.4f}",
-                f"{weighted['support']}",
-            ],
-        ]
-
-        plt.figure(figsize=(10, 4))
-        plt.axis("tight")
-        plt.axis("off")
-        plt.title(f"Performance Summary: {WEIGHTS_FILE}", fontsize=14, weight="bold", pad=20)
-        table = plt.table(cellText=summary_data, loc="center", cellLoc="center")
-        table.auto_set_font_size(False)
-        table.set_fontsize(11)
-        table.scale(1, 2)
-        plt.tight_layout()
-        pdf.savefig()
-        plt.close()
-
-        cm = confusion_matrix(y_true, y_pred)
-        plt.figure(figsize=(10, 8))
-        sns.heatmap(
-            cm, annot=True, fmt="d", cmap="Blues",
-            xticklabels=class_names, yticklabels=class_names,
+        plot_classification_summary_table(pdf, report, weights_file=WEIGHTS_FILE)
+        plot_per_class_classification_report(
+            pdf, report, class_names, weights_file=WEIGHTS_FILE
         )
-        plt.title(f"Confusion Matrix - {WEIGHTS_FILE}")
-        plt.ylabel("True Label")
-        plt.xlabel("Predicted Label")
-        plt.tight_layout()
-        pdf.savefig()
-        plt.close()
-
+        plot_confusion_matrix_counts(
+            pdf, y_true, y_pred, class_names, weights_file=WEIGHTS_FILE
+        )
+        plot_confusion_matrix_normalized(
+            pdf, y_true, y_pred, class_names, weights_file=WEIGHTS_FILE
+        )
         plot_multiclass_roc(pdf, y_true, y_pred_probs, class_names)
         plot_precision_recall_curve(pdf, y_true, y_pred_probs, class_names)
         plot_tsne_scatterplot(pdf, model, val_gen, class_names)

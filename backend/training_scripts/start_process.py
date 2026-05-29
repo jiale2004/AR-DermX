@@ -102,7 +102,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     return parser.parse_args(argv)
 
-
+#Check if the history file exists
 def check_history_exists() -> bool:
     return HISTORY_PATH.exists()
 
