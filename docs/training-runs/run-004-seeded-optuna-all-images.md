@@ -11,13 +11,13 @@
 
 ## Goal
 
-Run a reproducible Optuna search and full EfficientNet-B0 training on the full 10-class dataset, using all valid images available in each configured class instead of capping each class at 6,500 images.
+Run a reproducible Optuna search and full EfficientNet-B0 training on every configured raw dataset class separately, using all valid images instead of capping each class at 6,500 images.
 
 ## Fixed Direction
 
-- Keep all current 10 target classes from `CLASS_RAW_FOLDERS`.
+- Use one raw dataset folder as one target class.
+- Do not merge related diseases into the previous 10-category layout.
 - Do not remove weak classes such as Psoriasis, Benign, or Pigmentation.
-- Keep the current merged disease categories as separate target labels.
 - Use all valid raw images discovered under the configured source folders.
 - Split the rebuilt dataset with the same 70 / 20 / 10 ratio.
 
@@ -26,6 +26,7 @@ Run a reproducible Optuna search and full EfficientNet-B0 training on the full 1
 | Area | Change |
 |------|--------|
 | Dataset cap | Removed fixed `IMAGES_PER_CLASS = 6500` cap |
+| Class layout | Replaced 10 merged classes with 35 separate raw-folder classes |
 | Filtering | `DatasetManager.filter_raw_data()` now indexes all image files per configured raw source |
 | Raw-to-processed transfer | Uses hard links where possible; falls back to `shutil.copy2` only when hard links fail |
 | Validation | Expensive PIL validation is deferred until the existing pre-training split prune |
@@ -38,6 +39,48 @@ Run a reproducible Optuna search and full EfficientNet-B0 training on the full 1
 | Optuna handoff | New `optuna_best_hparams.json` is explicitly passed to the full training step |
 | Fresh run behavior | `--fresh` removes old weights before pipeline state detection |
 | Report | `visualize.py` now includes validation and test classification sections |
+
+## Class Layout
+
+Run 004 trains 35 output classes:
+
+| Index | Class directory |
+|-------|-----------------|
+| 01 | `01_Acne_And_Rosacea_Photos` |
+| 02 | `02_Actinic_Keratosis_Basal_Cell_Carcinoma_And_Other_Malignant_Lesions` |
+| 03 | `03_Atopic_Dermatitis_Photos` |
+| 04 | `04_Ba_Cellulitis` |
+| 05 | `05_Ba_Impetigo` |
+| 06 | `06_Benign` |
+| 07 | `07_Bullous_Disease_Photos` |
+| 08 | `08_Cellulitis_Impetigo_And_Other_Bacterial_Infections` |
+| 09 | `09_Eczema_Photos` |
+| 10 | `10_Exanthems_And_Drug_Eruptions` |
+| 11 | `11_Fu_Athlete_Foot` |
+| 12 | `12_Fu_Nail_Fungus` |
+| 13 | `13_Fu_Ringworm` |
+| 14 | `14_Hair_Loss_Photos_Alopecia_And_Other_Hair_Diseases` |
+| 15 | `15_Healthy` |
+| 16 | `16_Herpes_Hpv_And_Other_Stds_Photos` |
+| 17 | `17_Light_Diseases_And_Disorders_Of_Pigmentation` |
+| 18 | `18_Lupus_And_Other_Connective_Tissue_Diseases` |
+| 19 | `19_Malignant` |
+| 20 | `20_Melanoma_Skin_Cancer_Nevi_And_Moles` |
+| 21 | `21_Nail_Fungus_And_Other_Nail_Disease` |
+| 22 | `22_Pa_Cutaneous_Larva_Migrans` |
+| 23 | `23_Poison_Ivy_Photos_And_Other_Contact_Dermatitis` |
+| 24 | `24_Psoriasis_Pictures_Lichen_Planus_And_Related_Diseases` |
+| 25 | `25_Rashes` |
+| 26 | `26_Scabies_Lyme_Disease_And_Other_Infestations_And_Bites` |
+| 27 | `27_Seborrheic_Keratoses_And_Other_Benign_Tumors` |
+| 28 | `28_Systemic_Disease` |
+| 29 | `29_Tinea_Ringworm_Candidiasis_And_Other_Fungal_Infections` |
+| 30 | `30_Urticaria_Hives` |
+| 31 | `31_Vascular_Tumors` |
+| 32 | `32_Vasculitis_Photos` |
+| 33 | `33_Vi_Chickenpox` |
+| 34 | `34_Vi_Shingles` |
+| 35 | `35_Warts_Molluscum_And_Other_Viral_Infections` |
 
 ## Data Setup
 
@@ -117,6 +160,7 @@ Use `--deterministic-ops` only if repeatability is more important than speed.
 | Storage | `sqlite:///../models/run004_optuna.db` |
 | Study name | `run004_seeded_all_classes` |
 | Sampler | `TPESampler(seed=1337)` |
+| Batch sizes | Optuna searches `64`, `128`, and `256` |
 | Objective | Validation accuracy from shortened trial training |
 | Output hparams | `backend/models/optuna_best_hparams.json` |
 
@@ -128,10 +172,10 @@ The full training step should use the newly written `optuna_best_hparams.json`, 
 |---------|--------|
 | Model | EfficientNet-B0 (ImageNet) |
 | Input size | 224 x 224 |
-| Classes | 10 |
+| Classes | 35 |
 | Images per class before split | All valid images found, not capped |
 | Split | 70 / 20 / 10 |
-| Batch size | Optuna-selected |
+| Batch size | Optuna-selected from `64`, `128`, `256` |
 | MixUp | Optuna-selected |
 | Warmup epochs | Optuna-selected |
 | Augmentation | Optuna-selected rotation / vertical flip, plus existing train augmentation |
@@ -190,12 +234,14 @@ Track weak-class movement especially:
 
 | Class | Val recall | Test recall | Notes |
 |-------|------------|-------------|-------|
-| 03_Eczema_Atopic_Dermatitis | | | |
-| 05_Fungal_Infections | | | |
-| 07_Psoriasis_Lichen_Planus | | | |
-| 08_Benign | | | |
-| 09_Malignant | | | |
-| 10_Pigmentation_Disorders | | | |
+| 02_Actinic_Keratosis_Basal_Cell_Carcinoma_And_Other_Malignant_Lesions | | | |
+| 03_Atopic_Dermatitis_Photos | | | |
+| 09_Eczema_Photos | | | |
+| 17_Light_Diseases_And_Disorders_Of_Pigmentation | | | |
+| 20_Melanoma_Skin_Cancer_Nevi_And_Moles | | | |
+| 24_Psoriasis_Pictures_Lichen_Planus_And_Related_Diseases | | | |
+| 27_Seborrheic_Keratoses_And_Other_Benign_Tumors | | | |
+| 29_Tinea_Ringworm_Candidiasis_And_Other_Fungal_Infections | | | |
 
 ## Comparison Targets
 

@@ -24,11 +24,18 @@ _gpu_memory_growth_configured = False
 
 _DEFAULT_WEAK_CLASSES = frozenset(
     {
-        "03_Eczema_Atopic_Dermatitis",
-        "05_Fungal_Infections",
-        "07_Psoriasis_Lichen_Planus",
-        "08_Benign",
-        "10_Pigmentation_Disorders",
+        "02_Actinic_Keratosis_Basal_Cell_Carcinoma_And_Other_Malignant_Lesions",
+        "03_Atopic_Dermatitis_Photos",
+        "09_Eczema_Photos",
+        "11_Fu_Athlete_Foot",
+        "12_Fu_Nail_Fungus",
+        "13_Fu_Ringworm",
+        "17_Light_Diseases_And_Disorders_Of_Pigmentation",
+        "20_Melanoma_Skin_Cancer_Nevi_And_Moles",
+        "21_Nail_Fungus_And_Other_Nail_Disease",
+        "24_Psoriasis_Pictures_Lichen_Planus_And_Related_Diseases",
+        "27_Seborrheic_Keratoses_And_Other_Benign_Tumors",
+        "29_Tinea_Ringworm_Candidiasis_And_Other_Fungal_Infections",
     }
 )
 

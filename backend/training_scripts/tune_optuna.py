@@ -29,9 +29,12 @@ def _suggest_learning_rates(trial: optuna.Trial, batch_size: int) -> tuple[float
     if batch_size <= 64:
         best_lr = trial.suggest_float("best_lr", 1e-5, 5e-4, log=True)
         fine_tune_lr = trial.suggest_float("fine_tune_lr", 1e-7, 5e-5, log=True)
-    else:
+    elif batch_size <= 128:
         best_lr = trial.suggest_float("best_lr", 2e-4, 8e-4, log=True)
         fine_tune_lr = trial.suggest_float("fine_tune_lr", 5e-6, 3e-5, log=True)
+    else:
+        best_lr = trial.suggest_float("best_lr", 3e-4, 1e-3, log=True)
+        fine_tune_lr = trial.suggest_float("fine_tune_lr", 8e-6, 4e-5, log=True)
     return best_lr, fine_tune_lr
 
 
@@ -44,7 +47,7 @@ def objective(trial: optuna.Trial, *, seed: int = TRAINING_SEED) -> float:
 
         base = TrainingHyperparams.defaults()
         budget = TrainingHyperparams.tuning_budget(base)
-        batch_size = trial.suggest_categorical("batch_size", [64, 128])
+        batch_size = trial.suggest_categorical("batch_size", [64, 128, 256])
         best_lr, fine_tune_lr = _suggest_learning_rates(trial, batch_size)
 
         hparams = TrainingHyperparams(
