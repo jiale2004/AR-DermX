@@ -47,7 +47,7 @@ def objective(trial: optuna.Trial, *, seed: int = TRAINING_SEED) -> float:
 
         base = TrainingHyperparams.defaults()
         budget = TrainingHyperparams.tuning_budget(base)
-        batch_size = trial.suggest_categorical("batch_size", [64, 128, 256])
+        batch_size = trial.suggest_categorical("batch_size", [32, 64, 128])
         best_lr, fine_tune_lr = _suggest_learning_rates(trial, batch_size)
 
         hparams = TrainingHyperparams(
@@ -181,7 +181,7 @@ def run_hyperparameter_search(
     study.optimize(
         lambda trial: objective(trial, seed=seed),
         n_trials=n_trials,
-        show_progress_bar=False,
+        show_progress_bar=True,
     )
 
     best_val = study.best_value
