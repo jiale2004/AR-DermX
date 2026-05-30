@@ -29,7 +29,7 @@ Run a reproducible Optuna search and full EfficientNet-B0 training on every conf
 | Class layout | Replaced 10 merged classes with 35 separate raw-folder classes |
 | Filtering | `DatasetManager.filter_raw_data()` validates raw class folders and counts image files only |
 | Split | Directly splits `dataset/raw` into `dataset/final_split` using 70 / 20 / 10 |
-| Raw-to-split transfer | Uses hard links where possible; falls back to `shutil.copy2` only when hard links fail |
+| Raw-to-split transfer | Copies files from `raw` into `final_split` with `shutil.copy2` |
 | Validation | Invalid/truncated images are pruned by default; use `--skip-prune-invalid-images` only after a successful prune |
 | Optuna safety | Pipeline stops if Optuna cannot save valid hparams, avoiding stale/default hparams |
 | Seed | Added `TRAINING_SEED = 1337` |
@@ -117,7 +117,7 @@ git pull
 source ../.venv-hpc/bin/activate
 ```
 
-After the update, data preparation should split raw images directly into `final_split` with hard links on the same filesystem.
+After the update, data preparation copies raw images directly into `final_split` (full file copies, not hard links).
 
 If Optuna fails with `OSError: image file is truncated`, run the full prune before restarting Optuna:
 

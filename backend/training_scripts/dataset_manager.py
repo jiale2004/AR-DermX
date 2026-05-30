@@ -1,5 +1,4 @@
 import logging
-import os
 import random
 import re
 import shutil
@@ -103,18 +102,13 @@ def _collect_image_paths(source: Path, *, validate: bool = True) -> list[Path]:
     return sorted(paths)
 
 
-def _link_or_copy_selected_images(selected: list[Path], dest_dir: Path, prefix: str) -> tuple[int, int]:
-    linked = 0
+def _copy_selected_images(selected: list[Path], dest_dir: Path, prefix: str) -> int:
     copied = 0
     for path in selected:
         target = _unique_destination_file(dest_dir, prefix, path)
-        try:
-            os.link(path, target)
-            linked += 1
-        except OSError:
-            shutil.copy2(path, target)
-            copied += 1
-    return linked, copied
+        shutil.copy2(path, target)
+        copied += 1
+    return copied
 
 
 def _partition_paths(paths: list[Path], *, seed: int) -> tuple[list[Path], list[Path], list[Path]]:
@@ -267,25 +261,17 @@ class DatasetManager:
             ):
                 dest = FINAL_DIR / split_name / target_name
                 dest.mkdir(parents=True, exist_ok=True)
-                linked = copied = 0
+                copied = 0
                 by_prefix: dict[str, list[Path]] = {}
                 for path in paths:
                     by_prefix.setdefault(prefixes[path], []).append(path)
                 for prefix, prefixed_paths in by_prefix.items():
-                    linked_count, copied_count = _link_or_copy_selected_images(
-                        prefixed_paths,
-                        dest,
-                        prefix,
-                    )
-                    linked += linked_count
-                    copied += copied_count
+                    copied += _copy_selected_images(prefixed_paths, dest, prefix)
                 totals[split_name] += len(paths)
                 logger.info(
-                    "Class %s %s: %s files (%s hard links, %s copies).",
+                    "Class %s %s: copied %s files.",
                     target_name,
                     split_name,
-                    len(paths),
-                    linked,
                     copied,
                 )
 
