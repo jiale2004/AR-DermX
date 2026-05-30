@@ -30,7 +30,8 @@ Run a reproducible Optuna search and full EfficientNet-B0 training on every conf
 | Filtering | `DatasetManager.filter_raw_data()` validates raw class folders and counts image files only |
 | Split | Directly splits `dataset/raw` into `dataset/final_split` using 70 / 20 / 10 |
 | Raw-to-split transfer | Copies files from `raw` into `final_split` with `shutil.copy2` |
-| Validation | Invalid/truncated images are pruned by default; use `--skip-prune-invalid-images` only after a successful prune |
+| Validation | Split copies only PIL-valid images; prune `final_split` once if you used `--skip-prune-invalid-images` and see `UnidentifiedImageError` |
+| Truncated JPEGs | `PIL.ImageFile.LOAD_TRUNCATED_IMAGES` enabled during training as a secondary safeguard |
 | Optuna safety | Pipeline stops if Optuna cannot save valid hparams, avoiding stale/default hparams |
 | Seed | Added `TRAINING_SEED = 1337` |
 | Reproducibility | Added `seed_manager.py` to seed Python, NumPy, TensorFlow, and TensorFlow random state |
@@ -119,7 +120,7 @@ source ../.venv-hpc/bin/activate
 
 After the update, data preparation copies raw images directly into `final_split` (full file copies, not hard links).
 
-If Optuna fails with `OSError: image file is truncated`, run the full prune before restarting Optuna:
+If Optuna fails with `OSError: image file is truncated` or `PIL.UnidentifiedImageError`, stop Optuna and prune `final_split` before restarting:
 
 ```bash
 cd ~/AR-DermX/backend/training_scripts

@@ -7,6 +7,7 @@ from typing import cast
 
 import numpy as np
 import tensorflow as tf
+from PIL import ImageFile
 from sklearn.utils.class_weight import compute_class_weight
 from tensorflow.keras.applications import efficientnet  # type: ignore[reportMissingImports]
 from tensorflow.keras.preprocessing.image import ImageDataGenerator  # type: ignore[reportMissingImports]
@@ -29,6 +30,8 @@ from seed_manager import TrainingSeedManager
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 preprocess_input = efficientnet.preprocess_input
+# Tolerate slightly truncated JPEGs during training; does not fix non-image files.
+ImageFile.LOAD_TRUNCATED_IMAGES = True
 
 _IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp"}
 
@@ -146,14 +149,21 @@ class DatasetManager:
             shutil.rmtree(path)
 
     @staticmethod
-    def prune_invalid_images(root: Path) -> int:
+    def prune_invalid_images(root: Path, *, progress_every: int = 5000) -> int:
         """Delete files under root that have image extensions but cannot be decoded."""
         removed = 0
         if not root.exists():
             return removed
-        for path in root.rglob("*"):
-            if not path.is_file() or path.suffix.lower() not in _IMAGE_SUFFIXES:
-                continue
+        candidates = [
+            path
+            for path in root.rglob("*")
+            if path.is_file() and path.suffix.lower() in _IMAGE_SUFFIXES
+        ]
+        total = len(candidates)
+        logger.info("Scanning %s candidate image(s) under %s...", total, root)
+        for index, path in enumerate(candidates, start=1):
+            if index % progress_every == 0 or index == total:
+                logger.info("Prune progress %s/%s (%s removed so far).", index, total, removed)
             if _is_valid_image(path):
                 continue
             logger.warning("Removing invalid image: %s", path)
@@ -245,7 +255,7 @@ class DatasetManager:
                         target_name,
                     )
                     return
-                source_paths = _collect_image_paths(src, validate=False)
+                source_paths = _collect_image_paths(src, validate=True)
                 selected_paths.extend(source_paths)
                 prefix = _sanitize_prefix(src.name)
                 prefixes.update({path: prefix for path in source_paths})
