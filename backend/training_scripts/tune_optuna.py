@@ -47,7 +47,7 @@ def objective(trial: optuna.Trial, *, seed: int = TRAINING_SEED) -> float:
 
         base = TrainingHyperparams.defaults()
         budget = TrainingHyperparams.tuning_budget(base)
-        batch_size = trial.suggest_categorical("batch_size", [32, 64, 128])
+        batch_size = trial.suggest_categorical("batch_size", [32, 64])
         best_lr, fine_tune_lr = _suggest_learning_rates(trial, batch_size)
 
         hparams = TrainingHyperparams(

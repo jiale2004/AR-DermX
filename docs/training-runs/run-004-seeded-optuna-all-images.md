@@ -173,7 +173,7 @@ Use `--deterministic-ops` only if repeatability is more important than speed.
 | Storage | `sqlite:///../models/run004_optuna.db` |
 | Study name | `run004_seeded_all_classes` |
 | Sampler | `TPESampler(seed=1337)` |
-| Batch sizes | Optuna searches `64`, `128`, and `256` |
+| Batch sizes | Optuna searches `32` and `64` |
 | Objective | Validation accuracy from shortened trial training |
 | Output hparams | `backend/models/optuna_best_hparams.json` |
 
@@ -188,7 +188,7 @@ The full training step should use the newly written `optuna_best_hparams.json`, 
 | Classes | 35 |
 | Images per class before split | All valid images found, not capped |
 | Split | 70 / 20 / 10 |
-| Batch size | Optuna-selected from `64`, `128`, `256` |
+| Batch size | Optuna-selected from `32`, `64` |
 | MixUp | Optuna-selected |
 | Warmup epochs | Optuna-selected |
 | Augmentation | Optuna-selected rotation / vertical flip, plus existing train augmentation |
