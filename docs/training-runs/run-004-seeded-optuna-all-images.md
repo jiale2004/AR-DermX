@@ -28,7 +28,7 @@ Run a reproducible **120-trial** Optuna search and full EfficientNet-B0 training
 | Dataset cap | No `IMAGES_PER_CLASS` cap |
 | Split | `dataset/raw` → `dataset/final_split` (70 / 20 / 10), `shutil.copy2` |
 | Seed | `TRAINING_SEED = 1337`, `TPESampler(seed=1337)` |
-| Optuna | 120 trials; batch sizes **32** and **64** |
+| Optuna | 120 trials; batch size **64** only (lower RAM on 60 Gi nodes) |
 | Class weights | sklearn **balanced** on all classes + **weak-class** multiplier (Optuna-tuned) |
 | Inference | `classifier_constants.py` aligned with training dir names |
 
@@ -91,7 +91,7 @@ python start_process.py \
 | Storage | `sqlite:///../models/run004_triage_10.db` |
 | Study name | `run004_triage_10` |
 | Sampler | `TPESampler(seed=1337)` |
-| Batch sizes | `32`, `64` |
+| Batch sizes | `64` only |
 | Trial schedule | Phase 2: 8 epochs, Phase 3: 12 epochs |
 | Output hparams | `backend/models/optuna_best_hparams.json` |
 
