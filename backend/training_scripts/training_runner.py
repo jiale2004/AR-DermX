@@ -22,20 +22,15 @@ logger = logging.getLogger(__name__)
 
 _gpu_memory_growth_configured = False
 
+# Run 004 triage: extra loss weight on clinically critical or easily confused classes.
 _DEFAULT_WEAK_CLASSES = frozenset(
     {
-        "02_Actinic_Keratosis_Basal_Cell_Carcinoma_And_Other_Malignant_Lesions",
-        "03_Atopic_Dermatitis_Photos",
-        "09_Eczema_Photos",
-        "11_Fu_Athlete_Foot",
-        "12_Fu_Nail_Fungus",
-        "13_Fu_Ringworm",
-        "17_Light_Diseases_And_Disorders_Of_Pigmentation",
-        "20_Melanoma_Skin_Cancer_Nevi_And_Moles",
-        "21_Nail_Fungus_And_Other_Nail_Disease",
-        "24_Psoriasis_Pictures_Lichen_Planus_And_Related_Diseases",
-        "27_Seborrheic_Keratoses_And_Other_Benign_Tumors",
-        "29_Tinea_Ringworm_Candidiasis_And_Other_Fungal_Infections",
+        "02_Atopic_Dermatitis_Photos",
+        "04_Fu_Ringworm",
+        "05_Ba_Cellulitis",
+        "07_Psoriasis_Pictures_Lichen_Planus_And_Related_Diseases",
+        "08_Scabies_Lyme_Disease_And_Other_Infestations_And_Bites",
+        "10_Melanoma_Skin_Cancer_Nevi_And_Moles",
     }
 )
 

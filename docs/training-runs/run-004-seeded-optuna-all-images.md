@@ -1,4 +1,4 @@
-# Run 004 — Seeded Optuna on all available images
+# Run 004 — Seeded Optuna, 10-class triage layout
 
 | Field | Value |
 |-------|--------|
@@ -7,226 +7,113 @@
 | **Status** | planned |
 | **Host** | Lumiere `gpu-4c-l4-1g` |
 | **Git commit** | Fill with `git rev-parse --short HEAD` on Lumiere |
-| **Entry command** | `python start_process.py --fresh --drop-history --optuna-trials 120 --optuna-storage sqlite:///../models/run004_optuna.db --optuna-study-name run004_seeded_all_classes --seed 1337` |
+| **Entry command** | `python start_process.py --fresh --drop-history --optuna-trials 120 --optuna-storage sqlite:///../models/run004_triage_10.db --optuna-study-name run004_triage_10 --seed 1337 --skip-prune-invalid-images` |
 
 ## Goal
 
-Run a reproducible Optuna search and full EfficientNet-B0 training on every configured raw dataset class separately, using all valid images instead of capping each class at 6,500 images.
+Run a reproducible **120-trial** Optuna search and full EfficientNet-B0 training on **10 triage-aligned DermNet raw folders** (one folder = one class), using **all valid images** per class (no 6,500 cap), with a **70 / 20 / 10** split and seed **1337**.
 
 ## Fixed Direction
 
-- Use one raw dataset folder as one target class.
-- Do not merge related diseases into the previous 10-category layout.
-- Do not remove weak classes such as Psoriasis, Benign, or Pigmentation.
-- Use all valid raw images discovered under the configured source folders.
-- Split the rebuilt dataset with the same 70 / 20 / 10 ratio.
+- **10 classes** chosen for global triage coverage (healthy baseline, inflammatory, fungal, bacterial, viral, autoimmune, parasitic, allergic, malignant).
+- **One raw folder = one softmax class** (not the old merged 10-category Run 001 layout).
+- **All valid images** under each configured raw folder; no per-class cap.
+- **Prepare data on Mac**, upload `final_split` to Lumiere to save prep credits (user-managed rename of old splits).
 
-## Pipeline Changes Before Run
+## Pipeline Changes
 
 | Area | Change |
 |------|--------|
-| Dataset cap | Removed fixed `IMAGES_PER_CLASS = 6500` cap |
-| Class layout | Replaced 10 merged classes with 35 separate raw-folder classes |
-| Filtering | `DatasetManager.filter_raw_data()` validates raw class folders and counts image files only |
-| Split | Directly splits `dataset/raw` into `dataset/final_split` using 70 / 20 / 10 |
-| Raw-to-split transfer | Copies files from `raw` into `final_split` with `shutil.copy2` |
-| Validation | Split copies only PIL-valid images; prune `final_split` once if you used `--skip-prune-invalid-images` and see `UnidentifiedImageError` |
-| Truncated JPEGs | `PIL.ImageFile.LOAD_TRUNCATED_IMAGES` enabled during training as a secondary safeguard |
-| Optuna safety | Pipeline stops if Optuna cannot save valid hparams, avoiding stale/default hparams |
-| Seed | Added `TRAINING_SEED = 1337` |
-| Reproducibility | Added `seed_manager.py` to seed Python, NumPy, TensorFlow, and TensorFlow random state |
-| Generators | Keras train/val generators receive the active seed |
-| Optuna | Uses `optuna.samplers.TPESampler(seed=seed)` |
-| Optuna handoff | New `optuna_best_hparams.json` is explicitly passed to the full training step |
-| Fresh run behavior | `--fresh` removes old weights before pipeline state detection |
-| Report | `visualize.py` now includes validation and test classification sections |
+| Class layout | **10** raw-folder classes (see table below) |
+| Dataset cap | No `IMAGES_PER_CLASS` cap |
+| Split | `dataset/raw` → `dataset/final_split` (70 / 20 / 10), `shutil.copy2` |
+| Seed | `TRAINING_SEED = 1337`, `TPESampler(seed=1337)` |
+| Optuna | 120 trials; batch sizes **32** and **64** |
+| Class weights | sklearn **balanced** on all classes + **weak-class** multiplier (Optuna-tuned) |
+| Inference | `classifier_constants.py` aligned with training dir names |
 
-## Class Layout
+## Class Layout (order fixed)
 
-Run 004 trains 35 output classes:
+| Index | Directory | Raw folder | Triage role |
+|-------|-----------|------------|-------------|
+| 01 | `01_Healthy` | `Healthy` | Control baseline |
+| 02 | `02_Atopic_Dermatitis_Photos` | `Atopic Dermatitis Photos` | Inflammatory |
+| 03 | `03_Acne_And_Rosacea_Photos` | `Acne And Rosacea Photos` | Inflammatory |
+| 04 | `04_Fu_Ringworm` | `Fu Ringworm` | Fungal |
+| 05 | `05_Ba_Cellulitis` | `Ba Cellulitis` | Bacterial |
+| 06 | `06_Herpes_Hpv_And_Other_Stds_Photos` | `Herpes Hpv And Other Stds Photos` | Viral |
+| 07 | `07_Psoriasis_Pictures_Lichen_Planus_And_Related_Diseases` | `Psoriasis Pictures Lichen Planus And Related Diseases` | Autoimmune |
+| 08 | `08_Scabies_Lyme_Disease_And_Other_Infestations_And_Bites` | `Scabies Lyme Disease And Other Infestations And Bites` | Parasitic |
+| 09 | `09_Urticaria_Hives` | `Urticaria Hives` | Allergic |
+| 10 | `10_Melanoma_Skin_Cancer_Nevi_And_Moles` | `Melanoma Skin Cancer Nevi And Moles` | Malignant |
 
-| Index | Class directory |
-|-------|-----------------|
-| 01 | `01_Acne_And_Rosacea_Photos` |
-| 02 | `02_Actinic_Keratosis_Basal_Cell_Carcinoma_And_Other_Malignant_Lesions` |
-| 03 | `03_Atopic_Dermatitis_Photos` |
-| 04 | `04_Ba_Cellulitis` |
-| 05 | `05_Ba_Impetigo` |
-| 06 | `06_Benign` |
-| 07 | `07_Bullous_Disease_Photos` |
-| 08 | `08_Cellulitis_Impetigo_And_Other_Bacterial_Infections` |
-| 09 | `09_Eczema_Photos` |
-| 10 | `10_Exanthems_And_Drug_Eruptions` |
-| 11 | `11_Fu_Athlete_Foot` |
-| 12 | `12_Fu_Nail_Fungus` |
-| 13 | `13_Fu_Ringworm` |
-| 14 | `14_Hair_Loss_Photos_Alopecia_And_Other_Hair_Diseases` |
-| 15 | `15_Healthy` |
-| 16 | `16_Herpes_Hpv_And_Other_Stds_Photos` |
-| 17 | `17_Light_Diseases_And_Disorders_Of_Pigmentation` |
-| 18 | `18_Lupus_And_Other_Connective_Tissue_Diseases` |
-| 19 | `19_Malignant` |
-| 20 | `20_Melanoma_Skin_Cancer_Nevi_And_Moles` |
-| 21 | `21_Nail_Fungus_And_Other_Nail_Disease` |
-| 22 | `22_Pa_Cutaneous_Larva_Migrans` |
-| 23 | `23_Poison_Ivy_Photos_And_Other_Contact_Dermatitis` |
-| 24 | `24_Psoriasis_Pictures_Lichen_Planus_And_Related_Diseases` |
-| 25 | `25_Rashes` |
-| 26 | `26_Scabies_Lyme_Disease_And_Other_Infestations_And_Bites` |
-| 27 | `27_Seborrheic_Keratoses_And_Other_Benign_Tumors` |
-| 28 | `28_Systemic_Disease` |
-| 29 | `29_Tinea_Ringworm_Candidiasis_And_Other_Fungal_Infections` |
-| 30 | `30_Urticaria_Hives` |
-| 31 | `31_Vascular_Tumors` |
-| 32 | `32_Vasculitis_Photos` |
-| 33 | `33_Vi_Chickenpox` |
-| 34 | `34_Vi_Shingles` |
-| 35 | `35_Warts_Molluscum_And_Other_Viral_Infections` |
+Default **weak-class** boost (extra multiplier on top of balanced weights):  
+`02`, `04`, `05`, `07`, `08`, `10` (see `training_runner.py`).
 
-## Data Setup
+## Data Setup (Mac → Lumiere)
 
-Before running on Lumiere, preserve the previous prepared data folders:
+On **Mac** (after `git pull` with this config):
 
 ```bash
-cd ~/AR-DermX/backend/dataset
-mv processed processed_old
-mv final_split final_split_old
+cd backend/training_scripts
+# optional: rename/archive old splits under backend/dataset yourself
+
+python start_process.py --prepare-data-only
+python start_process.py --prune-invalid-images   # once
 ```
 
-If either folder has already been renamed or does not exist, skip that specific `mv`.
+Upload `backend/dataset/final_split/` to Lumiere. Confirm **exactly 10** class folders under `train/`, `val/`, and `test/` matching the table above.
 
-The next full pipeline run will rebuild:
-
-- `backend/dataset/final_split/train`
-- `backend/dataset/final_split/val`
-- `backend/dataset/final_split/test`
-
-`backend/dataset/processed` is no longer used for Run 004. The split is created directly from `backend/dataset/raw`.
-
-## If Data Preparation Is Already Running Slowly
-
-Stop the current process before pulling this update, because the older Run 004 code used `processed` as a staging folder.
-
-Then clean partial outputs and rerun:
-
-```bash
-cd ~/AR-DermX/backend/dataset
-rm -rf final_split
-
-cd ~/AR-DermX/backend/training_scripts
-git pull
-source ../.venv-hpc/bin/activate
-```
-
-After the update, data preparation copies raw images directly into `final_split` (full file copies, not hard links).
-
-If Optuna fails with `OSError: image file is truncated` or `PIL.UnidentifiedImageError`, stop Optuna and prune `final_split` before restarting:
-
-```bash
-cd ~/AR-DermX/backend/training_scripts
-git pull
-source ../.venv-hpc/bin/activate
-python start_process.py --prune-invalid-images
-```
-
-The normal Run 004 command also prunes invalid split images automatically before Optuna starts. After a successful prune, add `--skip-prune-invalid-images` to avoid rescanning the full split.
-
-## Command
-
-Run from `backend/training_scripts`:
+On **Lumiere**, do **not** rebuild if upload is complete:
 
 ```bash
 cd ~/AR-DermX/backend/training_scripts
 source ../.venv-hpc/bin/activate
+rm -f ../models/_optuna_trial_*.weights.h5
 
 python start_process.py \
   --fresh \
   --drop-history \
   --optuna-trials 120 \
-  --optuna-storage sqlite:///../models/run004_optuna.db \
-  --optuna-study-name run004_seeded_all_classes \
+  --optuna-storage sqlite:///../models/run004_triage_10.db \
+  --optuna-study-name run004_triage_10 \
   --seed 1337 \
   --skip-prune-invalid-images
 ```
 
-Optional deterministic TensorFlow ops:
-
-```bash
-python start_process.py \
-  --fresh \
-  --drop-history \
-  --optuna-trials 120 \
-  --optuna-storage sqlite:///../models/run004_optuna.db \
-  --optuna-study-name run004_seeded_all_classes \
-  --seed 1337 \
-  --skip-prune-invalid-images \
-  --deterministic-ops
-```
-
-Use `--deterministic-ops` only if repeatability is more important than speed.
+**Resume** (next 24 h session): drop `--fresh` / `--drop-history`; set `--optuna-trials` to **remaining** trials (120 minus trials already in DB); fix `RUNNING` trials via Python if needed.
 
 ## Optuna
 
 | Field | Value |
 |-------|--------|
-| Trials | 120 |
-| Storage | `sqlite:///../models/run004_optuna.db` |
-| Study name | `run004_seeded_all_classes` |
+| Trials | **120** |
+| Storage | `sqlite:///../models/run004_triage_10.db` |
+| Study name | `run004_triage_10` |
 | Sampler | `TPESampler(seed=1337)` |
-| Batch sizes | Optuna searches `32` and `64` |
-| Objective | Validation accuracy from shortened trial training |
+| Batch sizes | `32`, `64` |
+| Trial schedule | Phase 2: 8 epochs, Phase 3: 12 epochs |
 | Output hparams | `backend/models/optuna_best_hparams.json` |
 
-The full training step should use the newly written `optuna_best_hparams.json`, even if an older `active_training_hparams.json` exists.
-
-## Training Config
+## Training Config (full run after Optuna)
 
 | Setting | Value |
 |---------|--------|
 | Model | EfficientNet-B0 (ImageNet) |
 | Input size | 224 x 224 |
-| Classes | 35 |
-| Images per class before split | All valid images found, not capped |
+| Classes | **10** |
+| Images per class | All valid (uncapped) |
 | Split | 70 / 20 / 10 |
-| Batch size | Optuna-selected from `32`, `64` |
-| MixUp | Optuna-selected |
-| Warmup epochs | Optuna-selected |
-| Augmentation | Optuna-selected rotation / vertical flip, plus existing train augmentation |
-| Class weighting | Balanced class weights plus Optuna-selected weak-class multiplier |
-
-## Pre-Run Checklist
-
-- Run `git pull` on Lumiere after committing/pushing these changes.
-- Confirm old data folders are preserved as `processed_old` and `final_split_old`.
-- Confirm raw data still exists at `backend/dataset/raw`.
-- Confirm `optuna>=3.6.0` is installed through `backend/requirements.txt`.
-- Confirm enough disk space for the full uncapped processed and split datasets.
-- Confirm `backend/models/best_weights_b0.weights.h5` can be replaced by this run.
+| Phase 2 / 3 | 15 / 20 epochs (from defaults + best hparams) |
 
 ## Expected Artifacts
 
 | Artifact | Path |
 |----------|------|
-| Optuna DB | `backend/models/run004_optuna.db` |
+| Optuna DB | `backend/models/run004_triage_10.db` |
 | Best Optuna hparams | `backend/models/optuna_best_hparams.json` |
-| Active hparams after full train | `backend/models/active_training_hparams.json` |
 | Best weights | `backend/models/best_weights_b0.weights.h5` |
-| Training history | `backend/logs/training_history.pkl` |
 | Evaluation PDF | `backend/logs/Evaluation_Report_b0*.pdf` |
-
-## Report Checks
-
-The generated PDF should include:
-
-- Validation performance summary
-- Validation per-class classification report
-- Validation count confusion matrix
-- Validation normalized confusion matrix
-- Test performance summary
-- Test per-class classification report
-- Test count confusion matrix
-- Test normalized confusion matrix
-- Validation ROC / PR / t-SNE / learning curves
 
 ## Results
 
@@ -236,34 +123,26 @@ Fill after completion.
 |--------|--------|
 | Optuna best short-trial val accuracy | |
 | Full train validation accuracy | |
-| Full train validation macro F1 | |
 | Full train test accuracy | |
-| Full train test macro F1 | |
 | Report PDF | |
 
-### Per-Class Notes
-
-Track weak-class movement especially:
+### Per-Class Notes (priority recall)
 
 | Class | Val recall | Test recall | Notes |
 |-------|------------|-------------|-------|
-| 02_Actinic_Keratosis_Basal_Cell_Carcinoma_And_Other_Malignant_Lesions | | | |
-| 03_Atopic_Dermatitis_Photos | | | |
-| 09_Eczema_Photos | | | |
-| 17_Light_Diseases_And_Disorders_Of_Pigmentation | | | |
-| 20_Melanoma_Skin_Cancer_Nevi_And_Moles | | | |
-| 24_Psoriasis_Pictures_Lichen_Planus_And_Related_Diseases | | | |
-| 27_Seborrheic_Keratoses_And_Other_Benign_Tumors | | | |
-| 29_Tinea_Ringworm_Candidiasis_And_Other_Fungal_Infections | | | |
+| 01_Healthy | | | False-positive control |
+| 05_Ba_Cellulitis | | | Bacterial triage |
+| 08_Scabies_Lyme_Disease_And_Other_Infestations_And_Bites | | | Parasitic / NTD |
+| 10_Melanoma_Skin_Cancer_Nevi_And_Moles | | | Do-not-miss malignant |
 
 ## Comparison Targets
 
 | Run | Val acc | Test acc | Notes |
 |-----|---------|----------|-------|
-| 002 | 81.52% | 77.12% | Best production baseline |
-| 003 | 78.15% | 74.03% | Regressed |
-| 004 | | | Seeded Optuna + all available images |
+| 001 | 76.12% | — | 10 merged classes, 6500 cap, 120 Optuna trials |
+| 002 | 81.52% | 77.12% | Production baseline (different 10-class merge) |
+| 004 | | | 10 raw-folder triage classes, uncapped, seeded Optuna |
 
 ## Next Experiment
 
-If Run 004 improves weak-class recall or test macro F1, keep its data split and hparams as the new baseline. If it regresses, inspect whether the uncapped class imbalance hurt minority classes before moving to HSV/CIELAB, patching, or SLIC preprocessing.
+If Run 004 beats Run 002 on test macro F1 and malignant recall, deploy new weights and constants. If Healthy or majority classes dominate errors, revisit per-class caps or sampling before adding more classes.

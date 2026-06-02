@@ -33,43 +33,18 @@ FINE_TUNE_LR = 1e-5
 SAMPLING_SEED = 1337
 TRAINING_SEED = 1337
 
-# One raw dataset folder per training class. Do not merge these for Run 004.
+# Run 004: 10 WHO/triage-aligned raw folders (one folder = one class). Order is fixed for indices 01–10.
 RAW_CLASS_FOLDERS: tuple[str, ...] = (
-    "Acne And Rosacea Photos",
-    "Actinic Keratosis Basal Cell Carcinoma And Other Malignant Lesions",
-    "Atopic Dermatitis Photos",
-    "Ba Cellulitis",
-    "Ba Impetigo",
-    "Benign",
-    "Bullous Disease Photos",
-    "Cellulitis Impetigo And Other Bacterial Infections",
-    "Eczema Photos",
-    "Exanthems And Drug Eruptions",
-    "Fu Athlete Foot",
-    "Fu Nail Fungus",
-    "Fu Ringworm",
-    "Hair Loss Photos Alopecia And Other Hair Diseases",
     "Healthy",
+    "Atopic Dermatitis Photos",
+    "Acne And Rosacea Photos",
+    "Fu Ringworm",
+    "Ba Cellulitis",
     "Herpes Hpv And Other Stds Photos",
-    "Light Diseases And Disorders Of Pigmentation",
-    "Lupus And Other Connective Tissue Diseases",
-    "Malignant",
-    "Melanoma Skin Cancer Nevi And Moles",
-    "Nail Fungus And Other Nail Disease",
-    "Pa Cutaneous Larva Migrans",
-    "Poison Ivy Photos And Other Contact Dermatitis",
     "Psoriasis Pictures Lichen Planus And Related Diseases",
-    "Rashes",
     "Scabies Lyme Disease And Other Infestations And Bites",
-    "Seborrheic Keratoses And Other Benign Tumors",
-    "Systemic Disease",
-    "Tinea Ringworm Candidiasis And Other Fungal Infections",
     "Urticaria Hives",
-    "Vascular Tumors",
-    "Vasculitis Photos",
-    "Vi Chickenpox",
-    "Vi Shingles",
-    "Warts Molluscum And Other Viral Infections",
+    "Melanoma Skin Cancer Nevi And Moles",
 )
 
 
