@@ -10,8 +10,10 @@ TRAIN_DIR = FINAL_DIR / "train"
 VAL_DIR = FINAL_DIR / "val"
 TEST_DIR = FINAL_DIR / "test"
 MODELS_DIR = BASE_DIR / "models"
+# Default training run code (weights: ``{run_id}.weights.h5`` under MODELS_DIR).
+DEFAULT_RUN_ID = "run004"
 # Keras 3 ModelCheckpoint(save_weights_only=True) requires "*.weights.h5"
-WEIGHTS_FILE = "best_weights_b0.weights.h5"
+WEIGHTS_FILE = f"{DEFAULT_RUN_ID}.weights.h5"
 WEIGHTS_PATH = MODELS_DIR / WEIGHTS_FILE
 OPTUNA_BEST_HPARAMS_PATH = MODELS_DIR / "optuna_best_hparams.json"
 # Written after each successful training run; used for eval/inference architecture match.
@@ -21,7 +23,7 @@ TRAINING_MANIFEST_PATH = MODELS_DIR / "training_run_manifest.json"
 
 # Training history lives in its own directory, separate from model weights
 LOGS_DIR = BASE_DIR / "logs"
-HISTORY_PATH = LOGS_DIR / "training_history.pkl"
+HISTORY_PATH = LOGS_DIR / f"{DEFAULT_RUN_ID}_training_history.pkl"
 
 PDF_PATH = Path.home() / "Downloads" / "AR-DermX_Evaluation.pdf"
 

@@ -10,11 +10,14 @@ from pathlib import Path
 
 @dataclass(frozen=True)
 class TrainingRunManifest:
+    run_id: str
     training_seed: int
     sampling_seed: int
     deterministic_ops: bool
     num_classes: int
     hparams_path: str
+    weights_file: str
+    history_file: str
     run_label: str = "run_004_triage10_no_optuna"
 
     def save_json(self, path: Path) -> None:

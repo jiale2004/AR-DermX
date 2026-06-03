@@ -27,6 +27,7 @@ export XLA_FLAGS="--xla_gpu_autotune_level=0"
 python start_process.py \
   --fresh \
   --drop-history \
+  --run-id run004 \
   --hparams hparams/run_004_triage10_hparams.json \
   --seed 1337 \
   --skip-prune-invalid-images
@@ -38,6 +39,7 @@ Optional stricter reproducibility (slower):
 python start_process.py \
   --fresh \
   --drop-history \
+  --run-id run004 \
   --hparams hparams/run_004_triage10_hparams.json \
   --seed 1337 \
   --deterministic-ops \
@@ -53,8 +55,17 @@ python start_process.py \
 
 After a successful train, metadata is written to:
 
-- `backend/models/training_run_manifest.json` (seed, sampling seed, hparams path)
+- `backend/models/training_run_manifest.json` (seed, `run_id`, `weights_file`, hparams path)
 - `backend/models/active_training_hparams.json`
+
+## Run-scoped artifacts (`--run-id`)
+
+| `--run-id` | Weights | History |
+|------------|---------|---------|
+| `run004` (default) | `models/run004.weights.h5` | `logs/run004_training_history.pkl` |
+| `run002` | `models/run002.weights.h5` | `logs/run002_training_history.pkl` |
+
+The API loads weights from `training_run_manifest.json` when present, else `h5_weights_file` in settings (`run004.weights.h5` by default).
 
 ## Hyperparameters
 
@@ -130,8 +141,9 @@ On **Lumiere**, use the **Primary command** above (no Optuna).
 | Artifact | Path |
 |----------|------|
 | Hparams | `backend/training_scripts/hparams/run_004_triage10_hparams.json` |
-| Run manifest (seed) | `backend/models/training_run_manifest.json` |
-| Best weights | `backend/models/best_weights_b0.weights.h5` |
+| Weights | `backend/models/run004.weights.h5` (`--run-id run004`) |
+| History | `backend/logs/run004_training_history.pkl` |
+| Run manifest (seed + paths) | `backend/models/training_run_manifest.json` |
 | Evaluation PDF | `backend/logs/Evaluation_Report_b0*.pdf` |
 
 ## Results

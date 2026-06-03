@@ -21,16 +21,9 @@ from tensorflow.keras import layers, models  # type: ignore[reportMissingImports
 from tensorflow.keras.applications.efficientnet import preprocess_input  # type: ignore[reportMissingImports]
 from tensorflow.keras.preprocessing.image import ImageDataGenerator  # type: ignore[reportMissingImports]
 
-from config import (
-    HISTORY_PATH,
-    IMG_SHAPE,
-    LOGS_DIR,
-    TEST_DIR,
-    VAL_DIR,
-    WEIGHTS_FILE,
-    WEIGHTS_PATH,
-)
+from config import IMG_SHAPE, LOGS_DIR, TEST_DIR, VAL_DIR
 from model_builder import ModelBuilder
+from run_artifacts import RunArtifacts, resolve_run_artifacts
 from training_hparams import TrainingHyperparams
 
 
@@ -45,12 +38,12 @@ def get_unique_path(base_path: Path) -> Path:
         counter += 1
 
 
-def plot_learning_curves(pdf):
-    if not HISTORY_PATH.exists():
-        print(f"(!) Warning: History file not found at {HISTORY_PATH}. Skipping Learning Curves.")
+def plot_learning_curves(pdf, history_path: Path) -> None:
+    if not history_path.exists():
+        print(f"(!) Warning: History file not found at {history_path}. Skipping Learning Curves.")
         return
 
-    with open(HISTORY_PATH, "rb") as f:
+    with open(history_path, "rb") as f:
         history = pickle.load(f)
 
     plt.figure(figsize=(12, 5))
@@ -314,18 +307,19 @@ def add_classification_pages(
     class_names: list[str],
     *,
     split_name: str,
+    weights_file: str,
 ) -> None:
     plot_classification_summary_table(
-        pdf, report, split_name=split_name, weights_file=WEIGHTS_FILE
+        pdf, report, split_name=split_name, weights_file=weights_file
     )
     plot_per_class_classification_report(
-        pdf, report, class_names, split_name=split_name, weights_file=WEIGHTS_FILE
+        pdf, report, class_names, split_name=split_name, weights_file=weights_file
     )
     plot_confusion_matrix_counts(
-        pdf, y_true, y_pred, class_names, split_name=split_name, weights_file=WEIGHTS_FILE
+        pdf, y_true, y_pred, class_names, split_name=split_name, weights_file=weights_file
     )
     plot_confusion_matrix_normalized(
-        pdf, y_true, y_pred, class_names, split_name=split_name, weights_file=WEIGHTS_FILE
+        pdf, y_true, y_pred, class_names, split_name=split_name, weights_file=weights_file
     )
 
 
@@ -383,9 +377,14 @@ def plot_tsne_scatterplot(pdf, model, val_gen, class_names):
     plt.close()
 
 
-def main() -> bool:
-    if not WEIGHTS_PATH.exists():
-        print(f"ERROR: Weights file not found at: {WEIGHTS_PATH}")
+def main(artifacts: RunArtifacts | None = None) -> bool:
+    run = artifacts or resolve_run_artifacts()
+    weights_path = run.weights_path
+    weights_file = run.weights_file
+    history_path = run.history_path
+
+    if not weights_path.exists():
+        print(f"ERROR: Weights file not found at: {weights_path}")
         return False
     if not VAL_DIR.exists():
         print(f"Error: Validation directory not found at {VAL_DIR}")
@@ -393,7 +392,7 @@ def main() -> bool:
     if not TEST_DIR.exists():
         print(f"(!) Warning: Test directory not found at {TEST_DIR}. Skipping test-set pages.")
 
-    print(f"--- EVALUATING MODEL: {WEIGHTS_FILE} ---")
+    print(f"--- EVALUATING MODEL: {weights_file} (run {run.run_id}) ---")
 
     hp = TrainingHyperparams.load_for_training()
     eval_batch_size = hp.batch_size
@@ -413,7 +412,7 @@ def main() -> bool:
             label_smoothing=hp.label_smoothing,
             unfreeze_top_n=hp.unfreeze_top_n,
         )
-        model.load_weights(str(WEIGHTS_PATH))
+        model.load_weights(str(weights_path))
         print("Weights loaded successfully.")
     except Exception as exc:
         print(f"Error loading model: {exc}")
@@ -441,6 +440,7 @@ def main() -> bool:
             val_y_pred,
             class_names,
             split_name="Validation",
+            weights_file=weights_file,
         )
         if test_results is not None:
             test_y_true, _, test_y_pred, test_report = test_results
@@ -451,13 +451,14 @@ def main() -> bool:
                 test_y_pred,
                 class_names,
                 split_name="Test",
+                weights_file=weights_file,
             )
         plot_multiclass_roc(pdf, val_y_true, val_y_pred_probs, class_names)
         plot_precision_recall_curve(
             pdf, val_y_true, val_y_pred_probs, class_names
         )
         plot_tsne_scatterplot(pdf, model, val_gen, class_names)
-        plot_learning_curves(pdf)
+        plot_learning_curves(pdf, history_path)
 
     print(f"\nReport saved: {final_pdf_path}")
     return True

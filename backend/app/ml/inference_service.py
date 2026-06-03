@@ -45,6 +45,18 @@ class SkinInferenceService:
         base = os.path.abspath(
             os.path.join(os.path.dirname(__file__), "..", "..", self._settings.models_dir)
         )
+        manifest_path = os.path.join(base, "training_run_manifest.json")
+        if os.path.isfile(manifest_path):
+            try:
+                with open(manifest_path, encoding="utf-8") as handle:
+                    data = json.load(handle)
+                weights_file = data.get("weights_file")
+                if weights_file:
+                    candidate = os.path.join(base, weights_file)
+                    if os.path.isfile(candidate):
+                        return candidate
+            except (OSError, json.JSONDecodeError, TypeError) as exc:
+                logger.warning("Could not read training_run_manifest.json: %s", exc)
         return os.path.join(base, self._settings.h5_weights_file)
 
     def load(self) -> None:

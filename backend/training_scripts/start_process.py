@@ -30,14 +30,14 @@ if str(_SCRIPT_DIR) not in sys.path:
 
 try:
     from config import (
-        HISTORY_PATH,
+        DEFAULT_RUN_ID,
         LOGS_DIR,
         OPTUNA_BEST_HPARAMS_PATH,
         TRAIN_DIR,
         TRAINING_SEED,
-        WEIGHTS_PATH,
     )
     from dataset_manager import DatasetManager
+    from run_artifacts import RunArtifacts, build_run_artifacts
     from seed_manager import TrainingSeedManager
     from training_job import run_training_job
     from visualize import main as visualize_main
@@ -124,15 +124,21 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Skip expensive train/val/test image validation before Optuna and training.",
     )
+    parser.add_argument(
+        "--run-id",
+        type=str,
+        default=DEFAULT_RUN_ID,
+        help="Run code for weights/history files (e.g. run004 -> models/run004.weights.h5).",
+    )
     return parser.parse_args(argv)
 
-#Check if the history file exists
-def check_history_exists() -> bool:
-    return HISTORY_PATH.exists()
+
+def check_history_exists(artifacts: RunArtifacts) -> bool:
+    return artifacts.history_path.exists()
 
 
-def check_model_trained() -> bool:
-    return WEIGHTS_PATH.exists()
+def check_model_trained(artifacts: RunArtifacts) -> bool:
+    return artifacts.weights_path.exists()
 
 
 def check_data_ready() -> bool:
@@ -186,7 +192,7 @@ def maybe_run_optuna(args: argparse.Namespace) -> None:
         sys.exit(1)
 
 
-def run_training_step(args: argparse.Namespace) -> bool:
+def run_training_step(args: argparse.Namespace, artifacts: RunArtifacts) -> bool:
     logger.info("\n[STEP 2] Training starting...")
     try:
         LOGS_DIR.mkdir(parents=True, exist_ok=True)
@@ -195,6 +201,7 @@ def run_training_step(args: argparse.Namespace) -> bool:
         else:
             DatasetManager.prune_invalid_images_in_splits()
         ok = run_training_job(
+            artifacts,
             fresh=args.fresh,
             hparams_path=args.hparams,
             training_seed=args.seed,
@@ -210,10 +217,10 @@ def run_training_step(args: argparse.Namespace) -> bool:
         return False
 
 
-def run_visualization() -> bool:
+def run_visualization(artifacts: RunArtifacts) -> bool:
     logger.info("\n[STEP 3] Generating evaluation report...")
     try:
-        ok = visualize_main()
+        ok = visualize_main(artifacts)
         if ok:
             logger.info(">> Step 3 complete: evaluation PDF generated.")
             return True
@@ -226,19 +233,21 @@ def run_visualization() -> bool:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    artifacts = build_run_artifacts(args.run_id)
     TrainingSeedManager.set_global_seed(args.seed, deterministic_ops=args.deterministic_ops)
+    logger.info("Run id=%s weights=%s", artifacts.run_id, artifacts.weights_path)
 
-    if args.drop_history and HISTORY_PATH.exists():
-        HISTORY_PATH.unlink()
-        logger.info("Removed training history: %s", HISTORY_PATH)
+    if args.drop_history and artifacts.history_path.exists():
+        artifacts.history_path.unlink()
+        logger.info("Removed training history: %s", artifacts.history_path)
 
-    if args.fresh and WEIGHTS_PATH.exists():
-        WEIGHTS_PATH.unlink()
-        logger.info("Removed existing weights: %s", WEIGHTS_PATH)
+    if args.fresh and artifacts.weights_path.exists():
+        artifacts.weights_path.unlink()
+        logger.info("Removed existing weights: %s", artifacts.weights_path)
 
     if args.report_only:
         logger.info(DIVIDER + "\n   REPORT ONLY\n" + DIVIDER)
-        run_visualization()
+        run_visualization(artifacts)
         return 0
 
     if args.prepare_data_only:
@@ -252,63 +261,63 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     logger.info(DIVIDER)
-    logger.info("   AR-DermX PIPELINE")
+    logger.info("   AR-DermX PIPELINE (run %s)", artifacts.run_id)
     logger.info(DIVIDER)
 
     # ── State 1: history + weights → report only ─────────────────────────────
-    if check_history_exists() and check_model_trained():
+    if check_history_exists(artifacts) and check_model_trained(artifacts):
         logger.info(
             "\n>> Training history and weights found.\n"
             ">> Skipping data preparation and training.\n"
             ">> Jumping directly to report generation."
         )
-        run_visualization()
+        run_visualization(artifacts)
 
     # ── Stale history without weights ────────────────────────────────────────
-    elif check_history_exists() and not check_model_trained():
+    elif check_history_exists(artifacts) and not check_model_trained(artifacts):
         logger.warning(
             "\n>> %s exists but weights are missing at %s.\n"
             ">> Re-running training (history will be replaced when training completes).",
-            HISTORY_PATH.name,
-            WEIGHTS_PATH,
+            artifacts.history_file,
+            artifacts.weights_path,
         )
         if check_data_ready():
             maybe_run_optuna(args)
-            if run_training_step(args):
-                run_visualization()
+            if run_training_step(args, artifacts):
+                run_visualization(artifacts)
         else:
             logger.error(
                 ">> Cannot train: prepared splits not found. Run data preparation first, "
                 "or delete the stale history file: %s",
-                HISTORY_PATH,
+                artifacts.history_path,
             )
 
     # ── State 2: weights exist, no history ─────────────────────────────────
-    elif check_model_trained():
+    elif check_model_trained(artifacts):
         logger.info(
             "\n>> Weights found at: %s\n"
             ">> No training history found.\n"
             ">> Re-running training to regenerate history, then report.",
-            WEIGHTS_PATH,
+            artifacts.weights_path,
         )
         maybe_run_optuna(args)
-        if run_training_step(args):
-            run_visualization()
+        if run_training_step(args, artifacts):
+            run_visualization(artifacts)
 
     # ── State 3: data ready, no weights ───────────────────────────────────
     elif check_data_ready():
         logger.info("\n>> Data is ready but no weights found.\n>> Starting training.")
         maybe_run_optuna(args)
-        if run_training_step(args):
-            run_visualization()
+        if run_training_step(args, artifacts):
+            run_visualization(artifacts)
 
     # ── State 4: nothing ready ─────────────────────────────────────────────
     else:
         logger.info("\n>> Nothing ready. Running full pipeline from scratch.")
         if run_data_preparation():
             maybe_run_optuna(args)
-            if run_training_step(args):
-                run_visualization()
+            if run_training_step(args, artifacts):
+                run_visualization(artifacts)
 
     logger.info("\n" + DIVIDER)
     logger.info("   PIPELINE FINISHED")
