@@ -23,6 +23,16 @@ logger = logging.getLogger(__name__)
 # Expanded search space (batch size, mixup, warmup) needs sufficient coverage.
 RECOMMENDED_MIN_TRIALS = 100
 
+# Single value => fixed batch (no categorical suggest). Avoids Optuna "dynamic value space"
+# errors when resuming a study that was created with a different batch_size choice list.
+OPTUNA_BATCH_SIZE_CHOICES: tuple[int, ...] = (64,)
+
+
+def _resolve_batch_size(trial: optuna.Trial) -> int:
+    if len(OPTUNA_BATCH_SIZE_CHOICES) == 1:
+        return int(OPTUNA_BATCH_SIZE_CHOICES[0])
+    return int(trial.suggest_categorical("batch_size", list(OPTUNA_BATCH_SIZE_CHOICES)))
+
 
 def _suggest_learning_rates(trial: optuna.Trial, batch_size: int) -> tuple[float, float]:
     """Batch-conditional LR ranges (conservative scaling for fine-tune LR)."""
@@ -47,7 +57,7 @@ def objective(trial: optuna.Trial, *, seed: int = TRAINING_SEED) -> float:
 
         base = TrainingHyperparams.defaults()
         budget = TrainingHyperparams.tuning_budget(base)
-        batch_size = trial.suggest_categorical("batch_size", [64])
+        batch_size = _resolve_batch_size(trial)
         best_lr, fine_tune_lr = _suggest_learning_rates(trial, batch_size)
 
         hparams = TrainingHyperparams(
@@ -131,7 +141,7 @@ def save_best_as_full_training(study: optuna.Study) -> TrainingHyperparams:
             "weak_class_weight_multiplier",
             base.weak_class_weight_multiplier,
         ),
-        batch_size=int(p.get("batch_size", base.batch_size)),
+        batch_size=int(p.get("batch_size", OPTUNA_BATCH_SIZE_CHOICES[0])),
         mixup_alpha=float(p.get("mixup_alpha", base.mixup_alpha)),
         warmup_epochs=int(p.get("warmup_epochs", base.warmup_epochs)),
         rotation_range=float(p.get("rotation_range", base.rotation_range)),

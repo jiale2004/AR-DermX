@@ -1,4 +1,4 @@
-# Run 004 — Seeded Optuna, 10-class triage layout
+# Run 004 — Seeded 10-class triage (no Optuna)
 
 | Field | Value |
 |-------|--------|
@@ -7,11 +7,59 @@
 | **Status** | planned |
 | **Host** | Lumiere `gpu-4c-l4-1g` |
 | **Git commit** | Fill with `git rev-parse --short HEAD` on Lumiere |
-| **Entry command** | `python start_process.py --fresh --drop-history --optuna-trials 120 --optuna-storage sqlite:///../models/run004_triage_10.db --optuna-study-name run004_triage_10 --seed 1337 --skip-prune-invalid-images` |
+| **Entry command** | See **Primary command (no Optuna)** below |
 
 ## Goal
 
-Run a reproducible **120-trial** Optuna search and full EfficientNet-B0 training on **10 triage-aligned DermNet raw folders** (one folder = one class), using **all valid images** per class (no 6,500 cap), with a **70 / 20 / 10** split and seed **1337**.
+Full EfficientNet-B0 training on **10 triage-aligned DermNet raw folders** (one folder = one class), **all valid images** per class, **70 / 20 / 10** split, **fixed hyperparameters** (Run 002–style), **reproducible seed 1337** — **without Optuna**.
+
+## Primary command (no Optuna)
+
+Run from `backend/training_scripts` after uploading `final_split` (10 classes per split):
+
+```bash
+cd ~/AR-DermX/backend/training_scripts
+source ../.venv-hpc/bin/activate
+
+export TF_CPP_MIN_LOG_LEVEL=2
+export XLA_FLAGS="--xla_gpu_autotune_level=0"
+
+python start_process.py \
+  --fresh \
+  --drop-history \
+  --hparams hparams/run_004_triage10_hparams.json \
+  --seed 1337 \
+  --skip-prune-invalid-images
+```
+
+Optional stricter reproducibility (slower):
+
+```bash
+python start_process.py \
+  --fresh \
+  --drop-history \
+  --hparams hparams/run_004_triage10_hparams.json \
+  --seed 1337 \
+  --deterministic-ops \
+  --skip-prune-invalid-images
+```
+
+## Reproducibility (seed)
+
+| Seed | Where | Value |
+|------|--------|--------|
+| **Training** | `--seed` → `TrainingSeedManager` (Python, NumPy, TensorFlow, Keras generators) | **1337** |
+| **Train/val/test split** | `SAMPLING_SEED` in `config.py` (Mac `--prepare-data-only`) | **1337** |
+
+After a successful train, metadata is written to:
+
+- `backend/models/training_run_manifest.json` (seed, sampling seed, hparams path)
+- `backend/models/active_training_hparams.json`
+
+## Hyperparameters
+
+File: `backend/training_scripts/hparams/run_004_triage10_hparams.json`  
+Based on Run **002** (focal loss, MixUp 0.3, rotation 60°, batch 64) with **10-class** `weak_class_names`.
 
 ## Fixed Direction
 
@@ -27,9 +75,9 @@ Run a reproducible **120-trial** Optuna search and full EfficientNet-B0 training
 | Class layout | **10** raw-folder classes (see table below) |
 | Dataset cap | No `IMAGES_PER_CLASS` cap |
 | Split | `dataset/raw` → `dataset/final_split` (70 / 20 / 10), `shutil.copy2` |
-| Seed | `TRAINING_SEED = 1337`, `TPESampler(seed=1337)` |
-| Optuna | 120 trials; batch size **64** only (lower RAM on 60 Gi nodes) |
-| Class weights | sklearn **balanced** on all classes + **weak-class** multiplier (Optuna-tuned) |
+| Seed | `TRAINING_SEED = 1337`, manifest in `training_run_manifest.json` |
+| Optuna | **Skipped** (fixed hparams JSON) |
+| Class weights | sklearn **balanced** + weak-class multiplier **1.25** |
 | Inference | `classifier_constants.py` aligned with training dir names |
 
 ## Class Layout (order fixed)
@@ -64,38 +112,9 @@ python start_process.py --prune-invalid-images   # once
 
 Upload `backend/dataset/final_split/` to Lumiere. Confirm **exactly 10** class folders under `train/`, `val/`, and `test/` matching the table above.
 
-On **Lumiere**, do **not** rebuild if upload is complete:
+On **Lumiere**, use the **Primary command** above (no Optuna).
 
-```bash
-cd ~/AR-DermX/backend/training_scripts
-source ../.venv-hpc/bin/activate
-rm -f ../models/_optuna_trial_*.weights.h5
-
-python start_process.py \
-  --fresh \
-  --drop-history \
-  --optuna-trials 120 \
-  --optuna-storage sqlite:///../models/run004_triage_10.db \
-  --optuna-study-name run004_triage_10 \
-  --seed 1337 \
-  --skip-prune-invalid-images
-```
-
-**Resume** (next 24 h session): drop `--fresh` / `--drop-history`; set `--optuna-trials` to **remaining** trials (120 minus trials already in DB); fix `RUNNING` trials via Python if needed.
-
-## Optuna
-
-| Field | Value |
-|-------|--------|
-| Trials | **120** |
-| Storage | `sqlite:///../models/run004_triage_10.db` |
-| Study name | `run004_triage_10` |
-| Sampler | `TPESampler(seed=1337)` |
-| Batch sizes | `64` only |
-| Trial schedule | Phase 2: 8 epochs, Phase 3: 12 epochs |
-| Output hparams | `backend/models/optuna_best_hparams.json` |
-
-## Training Config (full run after Optuna)
+## Training Config
 
 | Setting | Value |
 |---------|--------|
@@ -110,8 +129,8 @@ python start_process.py \
 
 | Artifact | Path |
 |----------|------|
-| Optuna DB | `backend/models/run004_triage_10.db` |
-| Best Optuna hparams | `backend/models/optuna_best_hparams.json` |
+| Hparams | `backend/training_scripts/hparams/run_004_triage10_hparams.json` |
+| Run manifest (seed) | `backend/models/training_run_manifest.json` |
 | Best weights | `backend/models/best_weights_b0.weights.h5` |
 | Evaluation PDF | `backend/logs/Evaluation_Report_b0*.pdf` |
 
@@ -121,7 +140,6 @@ Fill after completion.
 
 | Metric | Value |
 |--------|--------|
-| Optuna best short-trial val accuracy | |
 | Full train validation accuracy | |
 | Full train test accuracy | |
 | Report PDF | |
@@ -141,7 +159,7 @@ Fill after completion.
 |-----|---------|----------|-------|
 | 001 | 76.12% | — | 10 merged classes, 6500 cap, 120 Optuna trials |
 | 002 | 81.52% | 77.12% | Production baseline (different 10-class merge) |
-| 004 | | | 10 raw-folder triage classes, uncapped, seeded Optuna |
+| 004 | | | 10 triage classes, seed 1337, no Optuna, Run 002–style hparams |
 
 ## Next Experiment
 

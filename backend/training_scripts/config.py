@@ -16,6 +16,8 @@ WEIGHTS_PATH = MODELS_DIR / WEIGHTS_FILE
 OPTUNA_BEST_HPARAMS_PATH = MODELS_DIR / "optuna_best_hparams.json"
 # Written after each successful training run; used for eval/inference architecture match.
 ACTIVE_TRAINING_HPARAMS_PATH = MODELS_DIR / "active_training_hparams.json"
+RUN_004_HPARAMS_PATH = Path(__file__).parent / "hparams" / "run_004_triage10_hparams.json"
+TRAINING_MANIFEST_PATH = MODELS_DIR / "training_run_manifest.json"
 
 # Training history lives in its own directory, separate from model weights
 LOGS_DIR = BASE_DIR / "logs"

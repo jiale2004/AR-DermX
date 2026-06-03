@@ -194,7 +194,12 @@ def run_training_step(args: argparse.Namespace) -> bool:
             logger.info("Skipping invalid-image prune before training.")
         else:
             DatasetManager.prune_invalid_images_in_splits()
-        ok = run_training_job(fresh=args.fresh, hparams_path=args.hparams)
+        ok = run_training_job(
+            fresh=args.fresh,
+            hparams_path=args.hparams,
+            training_seed=args.seed,
+            deterministic_ops=args.deterministic_ops,
+        )
         if ok:
             logger.info(">> Step 2 complete: model trained and history saved.")
             return True
