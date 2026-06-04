@@ -17,10 +17,10 @@ Record **every** full training run (and major Optuna studies) in this folder so 
 
 | Artifact | Path |
 |----------|------|
-| Best weights | `backend/models/best_weights_b0.weights.h5` |
+| Best weights | `backend/models/{run_id}.weights.h5` (e.g. `run004.weights.h5`) |
 | Optuna DB | `backend/models/optuna.db` |
 | Best hparams JSON | `backend/models/optuna_best_hparams.json` |
-| Training history | `backend/logs/training_history.pkl` |
+| Training history | `backend/logs/{run_id}_training_history.pkl` (gitignored; only on the machine that trained) |
 | Evaluation PDF | `backend/logs/Evaluation_Report_b0*.pdf` |
 
 ## Index

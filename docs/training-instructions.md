@@ -131,7 +131,7 @@ python start_process.py --fresh --hparams /path/to/hparams.json
 
 ### Force re-training when old history would skip training
 
-If `backend/logs/training_history.pkl` exists **and** weights exist, the pipeline skips training and only rebuilds the report. To drop stale history:
+If `backend/logs/{run_id}_training_history.pkl` (default `run004_training_history.pkl`) exists **and** weights exist, the pipeline skips training and only rebuilds the report. To drop stale history:
 
 ```bash
 python start_process.py --drop-history --fresh
@@ -151,8 +151,8 @@ python start_process.py --report-only
 
 | Artifact | Location |
 |----------|----------|
-| Best weights | `backend/models/best_weights_b0.weights.h5` |
-| Training curves (pickle) | `backend/logs/training_history.pkl` |
+| Best weights | `backend/models/{run_id}.weights.h5` (default `run004.weights.h5`) |
+| Training curves (pickle) | `backend/logs/{run_id}_training_history.pkl` (written when training **finishes**; also after Phase 2 if Phase 3 is interrupted) |
 | Optuna best hparams | `backend/models/optuna_best_hparams.json` |
 | Evaluation PDF | `backend/logs/` (e.g. `Evaluation_Report_b0.pdf`) |
 
@@ -175,7 +175,8 @@ The default hyperparameters are tuned for the latest model analysis:
 
 | Issue | What to try |
 |--------|-------------|
-| Report fails after “skipping training” | You had `training_history.pkl` but no `.weights.h5`. Use latest pipeline (requires both for skip), or run `--drop-history --fresh`, or delete the stale `.pkl`. |
+| No `.pkl` under `backend/logs/` | Training did not complete (OOM/kill), or you are on Mac while the job ran on Lumiere. History is **not** committed to git (`backend/logs/*.pkl` is gitignored). Look for `run004_training_history.pkl`, not the old `training_history.pkl` name. |
+| Report fails after “skipping training” | You had a history `.pkl` but no matching `.weights.h5`. Use `--drop-history --fresh`, or delete the stale pickle. |
 | `conda: command not found` | Run `source ~/miniforge3/etc/profile.d/conda.sh` (or your install’s `etc/profile.d/conda.sh`), then `conda activate ar-dermx`. Or run `conda init bash`, restart the terminal. |
 | Pipeline skips training | Happens when **both** history and weights exist. Use `--drop-history` and/or `--fresh` to force retrain. |
 | `GPU not detected` | Confirm `nvidia-smi` in WSL; reinstall TF CUDA stack per install guide. |

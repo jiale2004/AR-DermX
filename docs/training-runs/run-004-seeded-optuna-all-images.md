@@ -70,7 +70,15 @@ The API loads weights from `training_run_manifest.json` when present, else `h5_w
 ## Hyperparameters
 
 File: `backend/training_scripts/hparams/run_004_triage10_hparams.json`  
-Based on Run **002** (focal loss, MixUp 0.3, rotation 60°, batch 64) with **10-class** `weak_class_names`.
+Based on Run **002** (focal loss, rotation 60°) with **10-class** `weak_class_names`.  
+**OOM-safe defaults (60 Gi node):** `batch_size` **32**, `mixup_alpha` **0.2**, `unfreeze_top_n` **30**, `validation_metric_frequency` **0** (no extra full-val `predict` callback).
+
+## If the run is OOM-killed
+
+1. `git pull` on Lumiere so you have the low-memory hparams and `release_training_memory()` between Phase 2 and Phase 3.
+2. Confirm nothing else is using RAM (`free -h`; kill stray `python` jobs).
+3. Re-run with `--fresh` only if Phase 2 did not finish; otherwise resume without `--fresh` (Phase 3 only if weights exist).
+4. If it still dies: cap large classes on Mac during `--prepare-data-only` (e.g. max 5k–8k per folder), or use a higher-memory node.
 
 ## Fixed Direction
 
@@ -134,7 +142,9 @@ On **Lumiere**, use the **Primary command** above (no Optuna).
 | Classes | **10** |
 | Images per class | All valid (uncapped) |
 | Split | 70 / 20 / 10 |
-| Phase 2 / 3 | 15 / 20 epochs (from defaults + best hparams) |
+| Phase 2 / 3 | 15 / 25 epochs (hparams JSON) |
+| Batch / MixUp | 32 / 0.2 |
+| Fine-tune depth | Top 30 layers |
 
 ## Expected Artifacts
 

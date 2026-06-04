@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import gc
 import logging
+import os
 import pickle
 from datetime import datetime
 from pathlib import Path
@@ -42,11 +44,13 @@ def resolve_weak_classes(hparams: TrainingHyperparams) -> frozenset[str]:
 
 
 def configure_training_device() -> None:
-    """Enable TensorFlow GPU memory growth once per process (no-op if no GPU)."""
+    """Configure TensorFlow env and GPU memory growth once per process."""
     global _gpu_memory_growth_configured
     if _gpu_memory_growth_configured:
         return
     _gpu_memory_growth_configured = True
+    os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+    os.environ.setdefault("XLA_FLAGS", "--xla_gpu_autotune_level=0")
     gpus = tf.config.list_physical_devices("GPU")
     if not gpus:
         logger.info("No GPU detected; training on CPU.")
@@ -59,6 +63,15 @@ def configure_training_device() -> None:
         logger.warning("GPU configuration skipped: %s", exc)
 
 
+def release_training_memory(*models: tf.keras.Model | None) -> None:
+    """Drop Keras models and free RAM before building the next training phase."""
+    for model in models:
+        if model is not None:
+            del model
+    tf.keras.backend.clear_session()
+    gc.collect()
+
+
 def merge_histories(*histories: dict | None) -> dict[str, list]:
     merged: dict[str, list] = {}
     for hist in histories:
@@ -66,6 +79,26 @@ def merge_histories(*histories: dict | None) -> dict[str, list]:
             continue
         for key, values in hist.items():
             merged.setdefault(key, []).extend(values)
+    return merged
+
+
+def write_training_history(
+    history_path: Path | None,
+    *histories: dict | None,
+) -> dict[str, list]:
+    """Persist merged Keras histories to disk (safe to call after each phase)."""
+    merged = merge_histories(*histories)
+    if not history_path or not merged:
+        return merged
+    history_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(history_path, "wb") as f:
+        pickle.dump(merged, f)
+    epoch_count = len(merged.get("loss", []))
+    logger.info(
+        "Training history saved to %s (%s epoch(s) recorded)",
+        history_path.resolve(),
+        epoch_count,
+    )
     return merged
 
 
@@ -267,6 +300,7 @@ def run_training(
     )
 
     history_phase2 = None
+    phase2_model: tf.keras.Model | None = None
     run_phase2 = not weights_path.exists()
     if not run_phase2:
         logger.info("Existing weights found: %s. Checking compatibility...", weights_path.name)
@@ -278,16 +312,18 @@ def run_training(
             logger.warning("Existing weights are incompatible: %s", exc)
             backup_incompatible_weights(weights_path)
             run_phase2 = True
+        finally:
+            release_training_memory(probe)
 
     if run_phase2:
         logger.info("PHASE 2: Training classification head (frozen base)")
-        model = ModelBuilder.create_model(
+        phase2_model = ModelBuilder.create_model(
             hparams.best_lr,
             trainable=False,
             epochs=hparams.phase2_epochs,
             **kw,
         )
-        history_phase2 = model.fit(
+        history_phase2 = phase2_model.fit(
             train_gen,
             validation_data=val_gen,
             epochs=hparams.phase2_epochs,
@@ -300,6 +336,10 @@ def run_training(
                 val_gen=val_gen,
             ),
         ).history
+        if save_history:
+            write_training_history(history_path, history_phase2)
+        release_training_memory(phase2_model)
+        phase2_model = None
 
     logger.info("PHASE 3: Fine-tuning (unfreeze top base layers)")
     model = ModelBuilder.create_model(
@@ -351,11 +391,8 @@ def run_training(
     merged = merge_histories(history_phase2, history_phase3)
     best_acc = best_val_accuracy(merged)
 
-    if save_history and history_path and merged:
-        history_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(history_path, "wb") as f:
-            pickle.dump(merged, f)
-        logger.info("Training history saved to %s", history_path)
+    if save_history:
+        write_training_history(history_path, history_phase2, history_phase3)
 
     logger.info("Training complete.")
     return True, best_acc, merged

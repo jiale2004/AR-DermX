@@ -37,10 +37,12 @@ def run_training_job(
     resolved_seed = TrainingSeedManager.current_seed(training_seed)
     hparams_source = str(hparams_path.resolve()) if hparams_path else "defaults/optuna/active"
     logger.info(
-        "Run %s: weights=%s history=%s",
+        "Run %s: weights=%s (%s) history=%s (%s)",
         artifacts.run_id,
         artifacts.weights_file,
+        artifacts.weights_path.resolve(),
         artifacts.history_file,
+        artifacts.history_path.resolve(),
     )
     logger.info(
         "Reproducibility: training_seed=%s sampling_seed=%s deterministic_ops=%s hparams=%s",

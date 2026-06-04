@@ -66,7 +66,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--drop-history",
         action="store_true",
-        help="Delete training_history.pkl so the pipeline does not skip straight to report-only mode.",
+        help=(
+            "Delete {run_id}_training_history.pkl under backend/logs/ so the pipeline "
+            "does not skip straight to report-only mode."
+        ),
     )
     parser.add_argument(
         "--hparams",
