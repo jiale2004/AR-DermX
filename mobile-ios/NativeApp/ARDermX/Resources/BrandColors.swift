@@ -13,6 +13,10 @@ enum BrandColors {
     static let accent = Color(hex: 0xAB886D)
     static let accentHover = Color(hex: 0x957359)
     static let accentInk = Color.white
+
+    /// Fluid marketing backdrop (aligned with web `FluidBackgroundRenderer`).
+    static let fluidDeepBlue = Color(hex: 0x012696)
+    static let fluidMint = Color(hex: 0xA4E2C6)
 }
 
 private extension Color {

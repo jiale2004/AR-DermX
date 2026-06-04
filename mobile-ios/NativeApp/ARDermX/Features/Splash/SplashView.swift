@@ -3,8 +3,7 @@ import SwiftUI
 /// Shown briefly while `AuthSession.state == .unknown`.
 struct SplashView: View {
     var body: some View {
-        ZStack {
-            BrandColors.primary.ignoresSafeArea()
+        MarketingBackground {
             VStack(spacing: 16) {
                 Text("AR-DermX")
                     .font(.system(size: 32, weight: .bold))

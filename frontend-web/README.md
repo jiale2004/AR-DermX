@@ -24,11 +24,9 @@ Default sysadmin credentials (from `app/db/init_db.py`):
 
 ## Landing and auth visuals
 
-Marketing home (`/`): full-viewport **`home-flow-gradient`** animated background (warm palette + supplementary peach/coral/green washes), centered hero panel (`home-hero-panel`), footer pinned after flex `main`.
+Marketing and auth routes use **`MarketingShell`**: WebGL fluid backdrop (`#012696` / `#A4E2C6`, speed ~0.6) plus SVG film grain at 8% overlay blend. Content uses **`home-hero-panel`** glass cards.
 
-Sign-in and registration (`/login`, `/register`): same **`home-flow-gradient`** background with a centered translucent **`home-hero-panel`** form card (`src/index.css`).
-
-Prefer reduced motion on the OS: gradient animation disables via `prefers-reduced-motion` (same CSS file).
+Prefer reduced motion: WebGL hides and a static blue-to-mint gradient is shown (`src/index.css`).
 
 ## Routes
 
@@ -38,36 +36,14 @@ Prefer reduced motion on the OS: gradient animation disables via `prefers-reduce
 | `/login` | Single sign-in for everyone (email or username + password); sysadmins are sent to `/admin` |
 | `/register` | Create account |
 | `/forgot-password` | Request password reset |
-| `/reset-password` | Set new password with one-time token |
-| `/account` | Past scan results (authenticated) |
-| `/disease-info` | Disease encyclopedia (authenticated users) |
-| `/admin` | Admin dashboard (sysadmin only) |
-| `/admin/login` | Redirects to `/login` (legacy bookmarks) |
+| `/reset-password` | Set new password (token in query or form) |
+| `/account` | Authenticated user home / past results |
+| `/admin` | Sysadmin dashboard (authenticated sysadmin only) |
 
-Design tokens and typography: see [`DESIGN.md`](DESIGN.md).
+## Environment
 
-## Stack
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `VITE_API_BASE_URL` | `http://127.0.0.1:8000/api/v1` | FastAPI backend base URL |
 
-- React 18 + React Router DOM 6
-- Tailwind CSS (warm taupe / terracotta / cocoa-brown palette in `tailwind.config.js`; extended `maxWidth["13xl"]` for marketing shell)
-- Google Fonts loaded in [`index.html`](index.html): **Roboto** (headings utility), **Lora** (`font-subheading`), **Source Sans Pro** (`font-body`)
-- Recharts (`Dashboard.jsx`)
-
-Older references to Playfair Display are obsolete; headings use the Roboto-linked stack in Tailwind theme.
-
-## Auth flow
-
-- JWT stored under `localStorage` key `ardermx.adminToken` (shared session for site
-  and admin).
-- `POST /api/v1/auth/login` accepts `{ "email", "password" }` **or**
-  `{ "user_id", "password" }`; the SPA sends one or the other based on whether the
-  identifier contains `@`.
-- `POST /api/v1/auth/register` creates an end-user and returns a token.
-- `GET /api/v1/auth/me` re-validates on load.
-- `GET /api/v1/me/scans` lists past results for the signed-in user.
-
-## Local password reset without email
-
-Set `EXPOSE_PASSWORD_RESET_TOKEN=true` in the backend `.env` so
-`POST /api/v1/auth/forgot-password` includes `debug_reset_token` in the JSON response.
-Never enable this in production. See `backend/.env.example`.
+See `.env.example` and [`DESIGN.md`](DESIGN.md) for the web design system.
