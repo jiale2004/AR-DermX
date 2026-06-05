@@ -60,6 +60,6 @@ enum FilmGrainTexture {
 
 private extension UInt8 {
     init(clamping value: Int) {
-        self = UInt8(max(0, min(255, value)))
+        self = UInt8(Swift.max(0, Swift.min(255, value)))
     }
 }

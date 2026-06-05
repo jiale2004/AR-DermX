@@ -62,12 +62,17 @@ struct ScanLauncherView: View {
 
 private struct ScanLauncherContent: View {
 
+    @EnvironmentObject private var environment: AppEnvironment
     @ObservedObject var coordinator: ScanCoordinator
 
     var body: some View {
         switch coordinator.state {
         case .idle:
-            startButton
+            if environment.unityBridge.isAvailable {
+                startButton
+            } else {
+                unityUnavailableCard
+            }
         case .launchingUnity, .capturing:
             ProgressView("Opening AR camera…")
         case .uploading:
@@ -85,6 +90,35 @@ private struct ScanLauncherContent: View {
                     .foregroundColor(BrandColors.accent)
             }
         }
+    }
+
+    private var unityUnavailableCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("AR capture unavailable", systemImage: "exclamationmark.triangle")
+                .font(.headline)
+                .foregroundColor(BrandColors.primaryInk)
+
+            Text("This build does not include the embedded Unity AR module. On your Mac:")
+                .font(.callout)
+                .foregroundColor(BrandColors.primaryInk.opacity(0.8))
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text("1. Run mobile-ios/NativeApp/scripts/prepare-unity-integration.sh")
+                Text("2. Open ARDermX.xcworkspace — Project Navigator must show ARDermX and Unity-iPhone")
+                Text("3. Run scheme ARDermX-Unity (builds UnityFramework automatically)")
+                Text("4. In Unity-iPhone, set Data folder target membership to UnityFramework only")
+            }
+            .font(.caption)
+            .foregroundColor(BrandColors.primaryInk.opacity(0.75))
+
+            Text("Settings → Backend shows “Unity AR available: Yes” when the build is correct.")
+                .font(.caption)
+                .foregroundColor(BrandColors.accent)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(BrandColors.primarySurface)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
     private var startButton: some View {

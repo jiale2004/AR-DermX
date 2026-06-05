@@ -1,15 +1,15 @@
 # XcodeGen spec for AR-DermX with Unity as a Library embedded.
 #
-# XcodeGen cannot validate Unity's generated subproject targets; after
-# `xcodegen generate --spec project.unity.yml`, add Unity-iPhone.xcodeproj to the
-# workspace manually and embed UnityFramework (see prepare-unity-integration.sh).
-#
 # See docs/mobile-ios-unity-integration.md
 
 name: ARDermX
 
 include:
   - project.yml
+
+projectReferences:
+  Unity-iPhone:
+    path: ../Builds/iOS/Unity-iPhone.xcodeproj
 
 configs:
   Debug: debug
@@ -21,6 +21,9 @@ targets:
   ARDermX:
     sources:
       - path: ARDermX/UnityBridge/Native
+    dependencies:
+      - target: Unity-iPhone/UnityFramework
+        embed: true
     settings:
       base:
         SWIFT_OBJC_BRIDGING_HEADER: ARDermX/UnityBridge/ARDermX-Bridging-Header.h
@@ -50,6 +53,7 @@ schemes:
   ARDermX-Unity:
     build:
       targets:
+        Unity-iPhone/UnityFramework: [run]
         ARDermX: all
         ARDermXTests: [test]
     run:

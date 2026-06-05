@@ -91,6 +91,18 @@
   .card {
     @apply bg-primary-surface border border-secondary-100 rounded-lg shadow-sm;
   }
+
+  .marketing-shell {
+    @apply overflow-x-hidden bg-[#012696];
+  }
+
+  .fluid-background-canvas {
+    @apply pointer-events-none fixed inset-0 z-0 h-full w-full;
+  }
+
+  .film-grain-overlay {
+    @apply pointer-events-none fixed inset-0 z-0 h-full w-full opacity-[0.08];
+  }
 }
 
 @keyframes home-gradient-flow {

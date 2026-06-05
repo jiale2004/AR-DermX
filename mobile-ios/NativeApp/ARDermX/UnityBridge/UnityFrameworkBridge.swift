@@ -6,7 +6,14 @@ import UIKit
 @MainActor
 final class UnityFrameworkBridge: UnityBridge {
 
-    let isAvailable: Bool = true
+    var isAvailable: Bool {
+        Self.isFrameworkEmbeddedInAppBundle
+    }
+
+    /// True when `UnityFramework.framework` was copied into the app bundle at build time.
+    static var isFrameworkEmbeddedInAppBundle: Bool {
+        Bundle(path: Bundle.main.bundlePath + "/Frameworks/UnityFramework.framework") != nil
+    }
 
     init() {
         UnityCaptureNotificationBridge.registerIfNeeded()
