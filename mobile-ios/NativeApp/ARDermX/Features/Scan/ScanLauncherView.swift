@@ -80,13 +80,13 @@ private struct ScanLauncherContent: View {
         case .result(let response, let preview):
             VStack(alignment: .leading, spacing: 12) {
                 ScanResultView(response: response, preview: preview)
-                Button("Scan again") { coordinator.reset() }
+                Button("Scan again") { coordinator.retryScan() }
                     .foregroundColor(BrandColors.accent)
             }
         case .failure(let message):
             VStack(alignment: .leading, spacing: 8) {
                 Text(message).foregroundColor(.red).font(.callout)
-                Button("Try again") { coordinator.reset() }
+                Button("Try again") { coordinator.retryScan() }
                     .foregroundColor(BrandColors.accent)
             }
         }

@@ -40,6 +40,13 @@ final class ScanCoordinator: ObservableObject {
         state = .idle
     }
 
+    func retryScan(
+        guidance: UnityCaptureGuidance = .defaultDermatology
+    ) {
+        reset()
+        startScan(guidance: guidance)
+    }
+
     private func runFlow(guidance: UnityCaptureGuidance) async {
         state = .launchingUnity
         do {

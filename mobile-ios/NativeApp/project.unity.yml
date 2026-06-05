@@ -21,8 +21,21 @@ targets:
   ARDermX:
     sources:
       - path: ARDermX/UnityBridge/Native
+    preBuildScripts:
+      - name: Verify Prebuilt UnityFramework
+        basedOnDependencyAnalysis: false
+        script: |
+          set -euo pipefail
+          CONFIG="${UNITY_FRAMEWORK_CONFIGURATION:-Debug}"
+          FRAMEWORK="${PROJECT_DIR}/../Builds/iOS/Build/Products/${CONFIG}-iphoneos/UnityFramework.framework"
+          if [[ ! -d "${FRAMEWORK}" ]]; then
+            echo "error: Prebuilt UnityFramework not found at ${FRAMEWORK}"
+            echo "Run: cd mobile-ios/NativeApp && ./scripts/build-unity-framework.sh"
+            exit 1
+          fi
     dependencies:
-      - target: Unity-iPhone/UnityFramework
+      # Link the prebuilt export; do not build Unity-iPhone from Debug-Unity (config mismatch breaks il2cpp.a).
+      - framework: ../Builds/iOS/Build/Products/$(UNITY_FRAMEWORK_CONFIGURATION)-iphoneos/UnityFramework.framework
         embed: true
     settings:
       base:
@@ -33,27 +46,37 @@ targets:
           - '@loader_path/Frameworks'
       configs:
         Debug-Unity:
+          UNITY_FRAMEWORK_CONFIGURATION: Debug
+          # Unity needs _mh_execute_header from the main executable; debug dylibs cannot provide it.
+          ENABLE_DEBUG_DYLIB: NO
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) UNITY_EMBEDDED
           OTHER_LDFLAGS:
             - $(inherited)
             - -framework UnityFramework
           FRAMEWORK_SEARCH_PATHS:
             - $(inherited)
-            - $(PROJECT_DIR)/../Builds/iOS/Build/Products/$(CONFIGURATION)-iphoneos
+            - $(PROJECT_DIR)/../Builds/iOS/Build/Products/Debug-iphoneos
+          HEADER_SEARCH_PATHS:
+            - $(inherited)
+            - $(PROJECT_DIR)/../Builds/iOS/Build/Products/Debug-iphoneos/UnityFramework.framework/Headers
         Release-Unity:
+          UNITY_FRAMEWORK_CONFIGURATION: Release
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) UNITY_EMBEDDED
           OTHER_LDFLAGS:
             - $(inherited)
             - -framework UnityFramework
           FRAMEWORK_SEARCH_PATHS:
             - $(inherited)
-            - $(PROJECT_DIR)/../Builds/iOS/Build/Products/$(CONFIGURATION)-iphoneos
+            - $(PROJECT_DIR)/../Builds/iOS/Build/Products/Release-iphoneos
+          HEADER_SEARCH_PATHS:
+            - $(inherited)
+            - $(PROJECT_DIR)/../Builds/iOS/Build/Products/Release-iphoneos/UnityFramework.framework/Headers
 
 schemes:
   ARDermX-Unity:
+    buildImplicitDependencies: false
     build:
       targets:
-        Unity-iPhone/UnityFramework: [run]
         ARDermX: all
         ARDermXTests: [test]
     run:

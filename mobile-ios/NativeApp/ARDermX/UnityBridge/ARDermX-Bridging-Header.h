@@ -3,10 +3,14 @@
 //
 
 #import <Foundation/Foundation.h>
-
-#if __has_include(<UnityFramework/UnityFramework.h>)
 #import <UnityFramework/UnityFramework.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 void ARDermXConfigureUnityExecuteHeader(UnityFramework *framework);
 
+#ifdef __cplusplus
+}
 #endif

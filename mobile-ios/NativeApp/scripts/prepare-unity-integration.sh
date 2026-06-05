@@ -21,21 +21,54 @@ fi
 
 echo "Unity export found at ${UNITY_EXPORT_DIR}"
 
+IL2CPP_OUTPUT="${UNITY_EXPORT_DIR}/Il2CppOutputProject/Source/il2cppOutput"
+if [[ -d "${IL2CPP_OUTPUT}" ]]; then
+  DUP_COUNT="$(find "${IL2CPP_OUTPUT}" -name '* 2.*' 2>/dev/null | wc -l | tr -d ' ')"
+  if [[ "${DUP_COUNT}" != "0" ]]; then
+    echo "ERROR: Corrupt Unity export detected (${DUP_COUNT} duplicate '* 2.*' IL2CPP files)."
+    echo "This causes linker errors such as Undefined symbol: _AffordanceStateData_Equals_*"
+    echo ""
+    echo "Fix in Unity:"
+    echo "  1. Quit Xcode"
+    echo "  2. rm -rf ${UNITY_EXPORT_DIR}"
+    echo "  3. File -> Build Settings -> iOS -> Build to ${UNITY_EXPORT_DIR}"
+    echo "  4. Re-run this script"
+    exit 1
+  fi
+  if grep -rq "AffordanceStateData_Equals" "${IL2CPP_OUTPUT}" 2>/dev/null \
+     && ! ls "${IL2CPP_OUTPUT}"/Unity.XR.Interaction.Toolkit*.cpp >/dev/null 2>&1; then
+    echo "ERROR: Stale XR Interaction Toolkit IL2CPP references without matching sources."
+    echo "Delete ${UNITY_EXPORT_DIR} and export iOS again from a clean folder."
+    exit 1
+  fi
+fi
+
 IL2CPP_DIR="${UNITY_EXPORT_DIR}/Il2CppOutputProject/IL2CPP"
-IL2CPP_CONFIG="${IL2CPP_DIR}/libil2cpp/il2cpp-config.h"
+IL2CPP_LIB="${IL2CPP_DIR}/libil2cpp"
+IL2CPP_CONFIG="${IL2CPP_LIB}/il2cpp-config.h"
+IL2CPP_PCH="${IL2CPP_LIB}/pch/pch-cpp.hpp"
 IL2CPP_DUP_DIR="${UNITY_EXPORT_DIR}/Il2CppOutputProject/IL2CPP 2"
 
-if [[ ! -f "${IL2CPP_CONFIG}" && -d "${IL2CPP_DUP_DIR}/libil2cpp" ]]; then
-  echo "Repairing split IL2CPP export (copying headers from 'IL2CPP 2')..."
-  cp "${IL2CPP_DUP_DIR}/libil2cpp/"* "${IL2CPP_DIR}/libil2cpp/"
-  rm -rf "${IL2CPP_DUP_DIR}"
-elif [[ -d "${IL2CPP_DUP_DIR}" ]]; then
-  echo "Removing duplicate IL2CPP 2 folder..."
+if [[ -d "${IL2CPP_DUP_DIR}" ]]; then
+  echo "Repairing split IL2CPP export (merging 'IL2CPP 2' into IL2CPP)..."
+  if [[ -d "${IL2CPP_DUP_DIR}/libil2cpp" ]]; then
+    cp -R "${IL2CPP_DUP_DIR}/libil2cpp/"* "${IL2CPP_LIB}/"
+  fi
   rm -rf "${IL2CPP_DUP_DIR}"
 fi
 
 if [[ ! -f "${IL2CPP_CONFIG}" ]]; then
-  echo "ERROR: IL2CPP export looks incomplete (missing il2cpp-config.h)."
+  UNITY_EDITOR_IL2CPP="/Applications/Unity/Hub/Editor/6000.4.3f1/PlaybackEngines/iOSSupport/il2cpp/libil2cpp"
+  if [[ -d "${UNITY_EDITOR_IL2CPP}" ]]; then
+    echo "Repairing missing IL2CPP files from Unity Editor install..."
+    mkdir -p "${IL2CPP_LIB}"
+    rsync -a --ignore-existing "${UNITY_EDITOR_IL2CPP}/" "${IL2CPP_LIB}/"
+  fi
+fi
+
+if [[ ! -f "${IL2CPP_CONFIG}" || ! -f "${IL2CPP_PCH}" ]]; then
+  echo "ERROR: IL2CPP export looks incomplete."
+  echo "Missing: $([[ -f "${IL2CPP_CONFIG}" ]] || echo il2cpp-config.h) $([[ -f "${IL2CPP_PCH}" ]] || echo pch-cpp.hpp)"
   echo "In Unity: delete ${UNITY_EXPORT_DIR} and export iOS again to a clean folder."
   exit 1
 fi
@@ -54,9 +87,17 @@ if [[ ! -f "${UNITY_ARKIT_M}" ]]; then
   fi
 fi
 
+echo "Repairing Unity Data target membership (UnityFramework needs Data/ at runtime)..."
+"${SCRIPT_DIR}/repair-unity-data-membership.sh"
+
 echo "Regenerating ARDermX Xcode project (Unity linker flags)..."
 cd "${NATIVE_APP_DIR}"
 xcodegen generate --spec project.unity.yml
+
+SCHEME="${NATIVE_APP_DIR}/ARDermX.xcodeproj/xcshareddata/xcschemes/ARDermX-Unity.xcscheme"
+if [[ -f "${SCHEME}" ]]; then
+  sed -i '' 's/buildImplicitDependencies = "YES"/buildImplicitDependencies = "NO"/' "${SCHEME}"
+fi
 
 WORKSPACE="${NATIVE_APP_DIR}/ARDermX.xcworkspace"
 PROJECT="${NATIVE_APP_DIR}/ARDermX.xcodeproj"
@@ -92,14 +133,12 @@ echo "3. Confirm Project Navigator shows BOTH projects: ARDermX and Unity-iPhone
 echo "   If Unity-iPhone is missing: File -> Add Files to Workspace ->"
 echo "   ../Builds/iOS/Unity-iPhone.xcodeproj (reference only)."
 echo ""
-echo "4. ARDermX target should already list UnityFramework under Target Dependencies"
-echo "   (from project.unity.yml). If not, add Unity-iPhone/UnityFramework manually."
+echo "4. ARDermX links a prebuilt UnityFramework.framework (not a Target Dependency)."
+echo "   Rebuild Unity after each export with ./scripts/build-unity-framework.sh"
 echo ""
-echo "5. In Unity-iPhone project, select Data folder -> Target Membership:"
-echo "   check UnityFramework only"
+echo "5. Build UnityFramework (required before ARDermX-Unity links):"
+echo "   ./scripts/build-unity-framework.sh"
 echo ""
-echo "6. Build order (first time):"
-echo "   - Build UnityFramework target"
-echo "   - Run scheme ARDermX-Unity on your iPhone"
+echo "6. Then run scheme ARDermX-Unity on your iPhone"
 echo ""
 echo "Scheme: ARDermX-Unity | Config: Debug-Unity"

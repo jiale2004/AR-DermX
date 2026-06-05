@@ -30,6 +30,7 @@ namespace ARDermX.UnityBridge
         private float m_lightingScore;
         private bool m_lightingAcceptable;
         private bool m_distanceAcceptable;
+        private CameraTorchController m_torchController;
         private readonly List<ARRaycastHit> m_hits = new List<ARRaycastHit>();
 
         private void Awake()
@@ -41,6 +42,7 @@ namespace ARDermX.UnityBridge
                 m_cameraManager.frameReceived += OnCameraFrameReceived;
             }
 
+            m_torchController = new CameraTorchController(m_cameraManager);
             WireButtonHandlers();
             SetCaptureEnabled(false);
         }
@@ -119,6 +121,11 @@ namespace ARDermX.UnityBridge
             {
                 m_cameraManager.requestedLightEstimation = LightEstimation.AmbientIntensity;
             }
+
+            if (m_guidance.enableTorchOnLaunch)
+            {
+                m_torchController?.SetEnabled(true);
+            }
         }
 
         private void Update()
@@ -195,12 +202,26 @@ namespace ARDermX.UnityBridge
 
         private void OnCancelPressed()
         {
+            EndCaptureSession();
             NativeCaptureBridge.DeliverCancel();
         }
 
         private void OnTorchPressed()
         {
-            Debug.Log("[SkinCaptureController] Torch toggle is reserved for a future ARKit torch integration.");
+            if (m_torchController == null)
+            {
+                Debug.LogWarning("[SkinCaptureController] Torch requested but CameraTorchController is unavailable.");
+                return;
+            }
+
+            m_torchController.Toggle();
+        }
+
+        private void EndCaptureSession()
+        {
+            m_isActive = false;
+            SetCaptureEnabled(false);
+            m_torchController?.SetEnabled(false);
         }
 
         private void UpdateDistanceGuidance()
@@ -300,8 +321,8 @@ namespace ARDermX.UnityBridge
             }
 
             var filename = $"scan-{DateTime.UtcNow:yyyyMMdd-HHmmss}.jpg";
+            EndCaptureSession();
             NativeCaptureBridge.DeliverCapture(jpegData, filename);
-            m_isActive = false;
         }
     }
 }

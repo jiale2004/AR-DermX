@@ -21,7 +21,8 @@ final class UnityRuntimeController: NSObject, UnityFrameworkListener {
     }
 
     func ensureRunning() throws {
-        if isRunning, unityFramework != nil {
+        if isRunning, let framework = unityFramework {
+            presentUnityWindow(using: framework)
             return
         }
 
@@ -51,7 +52,16 @@ final class UnityRuntimeController: NSObject, UnityFrameworkListener {
             )
         }
 
-        let framework = frameworkClass.getInstance()
+        guard let framework = frameworkClass.getInstance() else {
+            throw UnityCaptureError.underlying(
+                NSError(
+                    domain: "ARDermX.UnityBridge",
+                    code: 12,
+                    userInfo: [NSLocalizedDescriptionKey: "UnityFramework.getInstance() returned nil."]
+                )
+            )
+        }
+
         if framework.appController() == nil {
             ARDermXConfigureUnityExecuteHeader(framework)
             framework.setDataBundleId("com.unity3d.framework")
@@ -65,14 +75,22 @@ final class UnityRuntimeController: NSObject, UnityFrameworkListener {
 
         unityFramework = framework
         isRunning = true
-        framework.pause(false)
-        framework.showUnityWindow()
+        presentUnityWindow(using: framework)
     }
 
     func dismissUnity() {
         guard let framework = unityFramework else { return }
         framework.pause(true)
         framework.appController()?.window.isHidden = true
+    }
+
+    private func presentUnityWindow(using framework: UnityFramework) {
+        framework.pause(false)
+        if let window = framework.appController()?.window {
+            window.isHidden = false
+            window.makeKeyAndVisible()
+        }
+        framework.showUnityWindow()
     }
 
     func sendMessage(

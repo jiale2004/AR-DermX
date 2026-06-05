@@ -1,3 +1,4 @@
+#import <AVFoundation/AVFoundation.h>
 #import <Foundation/Foundation.h>
 
 static NSString* const kCaptureCompleteNotification = @"ARDermX.CaptureComplete";
@@ -38,6 +39,31 @@ void ARDermXDeliverCancel(void) {
 
 void ARDermXDeliverLightingFailure(void) {
     ARDermXPostCaptureNotification(kLightingFailedNotification, nil, nil);
+}
+
+bool ARDermXSetDeviceTorch(bool enabled) {
+    AVCaptureDevice* device = [AVCaptureDevice defaultDeviceWithMediaType:AVMediaTypeVideo];
+    if (device == nil || !device.hasTorch) {
+        return false;
+    }
+
+    NSError* error = nil;
+    if (![device lockForConfiguration:&error]) {
+        return false;
+    }
+
+    BOOL applied = NO;
+    if (enabled) {
+        applied = [device setTorchModeOnWithLevel:1.0 error:&error];
+    } else {
+        if ([device isTorchModeSupported:AVCaptureTorchModeOff]) {
+            device.torchMode = AVCaptureTorchModeOff;
+            applied = YES;
+        }
+    }
+
+    [device unlockForConfiguration];
+    return applied;
 }
 
 #ifdef __cplusplus

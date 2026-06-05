@@ -19,6 +19,9 @@ namespace ARDermX.UnityBridge
 
         [DllImport("__Internal")]
         private static extern void ARDermXDeliverLightingFailure();
+
+        [DllImport("__Internal")]
+        private static extern bool ARDermXSetDeviceTorch(bool enabled);
 #endif
 
         public static void DeliverCapture(byte[] jpegData, string filename)
@@ -50,6 +53,16 @@ namespace ARDermX.UnityBridge
             ARDermXDeliverLightingFailure();
 #else
             Debug.Log("[NativeCaptureBridge] Lighting failure stub.");
+#endif
+        }
+
+        public static bool SetDeviceTorch(bool enabled)
+        {
+#if UNITY_IOS && !UNITY_EDITOR
+            return ARDermXSetDeviceTorch(enabled);
+#else
+            Debug.Log($"[NativeCaptureBridge] Torch stub ({(enabled ? "on" : "off")}).");
+            return false;
 #endif
         }
     }
