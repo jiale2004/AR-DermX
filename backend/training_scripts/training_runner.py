@@ -82,6 +82,19 @@ def merge_histories(*histories: dict | None) -> dict[str, list]:
     return merged
 
 
+def load_training_history(history_path: Path | None) -> dict[str, list] | None:
+    if history_path is None or not history_path.exists():
+        return None
+    with open(history_path, "rb") as f:
+        return pickle.load(f)
+
+
+def recorded_epoch_count(history: dict[str, list] | None) -> int:
+    if not history:
+        return 0
+    return len(history.get("loss", []))
+
+
 def write_training_history(
     history_path: Path | None,
     *histories: dict | None,
@@ -111,6 +124,44 @@ def backup_incompatible_weights(weights_path: Path) -> None:
         "A new training run will generate compatible weights.",
         backup_path,
     )
+
+
+class EpochHistorySaver(callbacks.Callback):
+    """Append each epoch to the history pickle so OOM mid-phase does not lose all metrics."""
+
+    def __init__(
+        self,
+        history_path: Path,
+        *prior_histories: dict[str, list] | None,
+    ) -> None:
+        super().__init__()
+        self._history_path = history_path
+        self._prior = merge_histories(*prior_histories)
+        self._current: dict[str, list] = {}
+
+    def on_epoch_end(self, epoch: int, logs: dict | None = None) -> None:
+        if logs is None:
+            return
+        for key, value in logs.items():
+            self._current.setdefault(key, []).append(float(value))
+        write_training_history(self._history_path, self._prior, self._current)
+
+
+def weights_compatible_with_hparams(
+    weights_path: Path,
+    *,
+    best_lr: float,
+    kw: dict,
+) -> bool:
+    probe = ModelBuilder.create_model(best_lr, trainable=False, **kw)
+    try:
+        probe.load_weights(str(weights_path))
+        return True
+    except Exception as exc:
+        logger.warning("Weights not compatible with current architecture: %s", exc)
+        return False
+    finally:
+        release_training_memory(probe)
 
 
 def apply_partial_unfreeze(model, unfreeze_top_n: int) -> None:
@@ -198,6 +249,8 @@ def make_callbacks(
     hparams: TrainingHyperparams,
     phase: str,
     val_gen,
+    history_path: Path | None = None,
+    prior_history: dict[str, list] | None = None,
 ) -> list[callbacks.Callback]:
     callback_list: list[callbacks.Callback] = [
         callbacks.ModelCheckpoint(
@@ -215,6 +268,8 @@ def make_callbacks(
                 frequency=hparams.validation_metric_frequency,
             )
         )
+    if history_path is not None:
+        callback_list.append(EpochHistorySaver(history_path, prior_history))
     if phase == "phase3":
         callback_list.append(
             callbacks.EarlyStopping(
@@ -299,21 +354,46 @@ def run_training(
         focal_alpha=hparams.focal_alpha,
     )
 
-    history_phase2 = None
+    history_phase2: dict[str, list] | None = None
     phase2_model: tf.keras.Model | None = None
-    run_phase2 = not weights_path.exists()
-    if not run_phase2:
-        logger.info("Existing weights found: %s. Checking compatibility...", weights_path.name)
-        probe = ModelBuilder.create_model(hparams.best_lr, trainable=False, **kw)
-        try:
-            probe.load_weights(str(weights_path))
-            logger.info("Existing weights are compatible. Skipping Phase 2.")
-        except Exception as exc:
-            logger.warning("Existing weights are incompatible: %s", exc)
-            backup_incompatible_weights(weights_path)
-            run_phase2 = True
-        finally:
-            release_training_memory(probe)
+    prior_history = load_training_history(history_path) if save_history else None
+    phase2_epochs_done = recorded_epoch_count(prior_history)
+    weights_ok = (
+        weights_path.exists()
+        and weights_compatible_with_hparams(
+            weights_path,
+            best_lr=hparams.best_lr,
+            kw=kw,
+        )
+    )
+    if weights_path.exists() and not weights_ok:
+        backup_incompatible_weights(weights_path)
+        weights_ok = False
+        phase2_epochs_done = 0
+        prior_history = None
+
+    run_phase2 = (not weights_ok) or phase2_epochs_done < hparams.phase2_epochs
+    phase2_initial_epoch = 0
+    if run_phase2 and weights_ok and phase2_epochs_done > 0:
+        phase2_initial_epoch = phase2_epochs_done
+        logger.info(
+            "Resuming Phase 2 at epoch %s/%s (weights + history checkpoint).",
+            phase2_initial_epoch + 1,
+            hparams.phase2_epochs,
+        )
+    elif not run_phase2:
+        logger.info(
+            "Phase 2 complete (%s/%s epochs recorded). Skipping Phase 2.",
+            phase2_epochs_done,
+            hparams.phase2_epochs,
+        )
+        history_phase2 = prior_history
+    elif weights_ok and phase2_epochs_done == 0:
+        logger.warning(
+            "Weights exist at %s but no training history; starting Phase 2 from epoch 1 "
+            "and loading checkpoint weights.",
+            weights_path.name,
+        )
 
     if run_phase2:
         logger.info("PHASE 2: Training classification head (frozen base)")
@@ -323,10 +403,14 @@ def run_training(
             epochs=hparams.phase2_epochs,
             **kw,
         )
-        history_phase2 = phase2_model.fit(
+        if weights_ok:
+            phase2_model.load_weights(str(weights_path))
+            logger.info("Loaded weights for Phase 2 continuation.")
+        phase2_fit_history = phase2_model.fit(
             train_gen,
             validation_data=val_gen,
             epochs=hparams.phase2_epochs,
+            initial_epoch=phase2_initial_epoch,
             class_weight=class_weights,
             verbose=tensorflow_verbose,
             callbacks=make_callbacks(
@@ -334,12 +418,23 @@ def run_training(
                 hparams=hparams,
                 phase="phase2",
                 val_gen=val_gen,
+                history_path=history_path if save_history else None,
+                prior_history=prior_history if phase2_initial_epoch > 0 else None,
             ),
         ).history
+        history_phase2 = merge_histories(prior_history, phase2_fit_history)
         if save_history:
             write_training_history(history_path, history_phase2)
         release_training_memory(phase2_model)
         phase2_model = None
+
+    if recorded_epoch_count(history_phase2) < hparams.phase2_epochs:
+        logger.error(
+            "Phase 2 incomplete (%s/%s epochs). Aborting before Phase 3.",
+            recorded_epoch_count(history_phase2),
+            hparams.phase2_epochs,
+        )
+        return False, 0.0, history_phase2 or {}
 
     logger.info("PHASE 3: Fine-tuning (unfreeze top base layers)")
     model = ModelBuilder.create_model(
@@ -385,6 +480,8 @@ def run_training(
             hparams=hparams,
             phase="phase3",
             val_gen=val_gen,
+            history_path=history_path if save_history else None,
+            prior_history=history_phase2,
         ),
     ).history
 

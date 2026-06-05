@@ -19,7 +19,7 @@
   "validation_metric_frequency": 0,
   "weak_class_weight_multiplier": 1.25,
   "batch_size": 32,
-  "mixup_alpha": 0.2,
+  "mixup_alpha": 0.0,
   "warmup_epochs": 3,
   "rotation_range": 60.0,
   "vertical_flip": false,
