@@ -23,13 +23,10 @@ Assets/
 │   └── Prefabs/                 ← optional reusable prefabs
 │
 ├── XR/                          ← required ARKit / simulation settings (do not delete)
-├── XRI/                         ← XR Interaction Toolkit editor settings
 ├── Settings/                    ← URP render pipeline assets (required)
 ├── TextMesh Pro/                ← UI font engine (required for TMP labels)
 ├── AppIcons/                    ← iOS app icon source images
 │
-├── MobileARTemplateAssets/      ← Unity template demo (safe to ignore)
-├── Samples/                     ← XR Interaction Toolkit demos (safe to ignore)
 └── Scenes/
     └── SampleScene.unity        ← old template scene (not in build; can delete)
 ```
