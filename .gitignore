@@ -13,6 +13,7 @@ env/
 .env.*.local
 template.md
 
+# HPC / conda environment (Lumiere); ignore extracted env layout at repo root
 .venv-hpc
 bin
 compiler_compat
@@ -27,6 +28,10 @@ sslgit p
 .ipynb_checkpoints
 ssl
 meeting.md 
+
+# App source under lib/ must remain trackable despite HPC rule above
+!frontend-web/src/lib/
+!frontend-web/src/lib/**
 
 # Node
 node_modules/
@@ -43,7 +48,8 @@ build/
 *.swo
 
 # AR-DermX — model weights (no Git LFS; use download_weights.sh)
-backend/models/
+backend/models/*
+!backend/models/.gitkeep
 backend/dataset/
 backend/models/*.h5
 *.h5
@@ -60,6 +66,7 @@ error_logs/
 
 # AR-DermX — training logs (pickle history files; keep .gitkeep to track the folder)
 backend/logs/*.pkl
+backend/logs/*.pdf
 
 # ML test-split evaluation output (local JSON reports from evaluate_test_split.py)
 backend/eval_test_report.json
@@ -70,6 +77,10 @@ Thumbs.db
 
 # Unity iOS Xcode export (local; regenerate from Unity; can be very large)
 mobile-ios/Builds/
+mobile-ios/Builds_BackUpThisFolder_ButDontShipItWithYourGame/
+
+# XcodeGen duplicate projects (regenerate from project.yml / project.unity.yml)
+mobile-ios/NativeApp/ARDermX *.xcodeproj/
 
 # Unity — mobile-ios/UnityProject (track Assets, Packages, ProjectSettings; ignore caches)
 # See https://github.com/github/gitignore/blob/main/Unity.gitignore
@@ -100,3 +111,10 @@ mobile-ios/UnityProject/*.VC.VC.opendb
 mobile-ios/UnityProject/*.log
 mobile-ios/UnityProject/DerivedData/
 mobile-ios/UnityProject/plasticsync.log
+
+# Unity duplicate / temp asset names (Editor copy artifacts)
+mobile-ios/UnityProject/Assets/Resources/PerformanceTestRunInfo *.json
+mobile-ios/UnityProject/Assets/Resources/PerformanceTestRunInfo *.json.meta
+mobile-ios/UnityProject/Assets/Resources/PerformanceTestRunSettings *.json
+mobile-ios/UnityProject/Assets/Resources/PerformanceTestRunSettings *.json.meta
+mobile-ios/UnityProject/Assets/XR/Temp *.meta

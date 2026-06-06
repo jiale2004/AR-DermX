@@ -16,6 +16,7 @@ xcuserdata/
 ## control instead of regenerating it on every machine.
 ARDermX.xcodeproj/
 ARDermX.xcworkspace/
+ARDermX *.xcodeproj/
 
 ## Xcode project user-specific files
 *.xcodeproj/project.xcworkspace/xcuserdata/
