@@ -87,6 +87,9 @@ if [[ ! -f "${UNITY_ARKIT_M}" ]]; then
   fi
 fi
 
+echo "Repairing Unity ARKit native linking (UnityARKit.m + libUnityARKit.a)..."
+"${SCRIPT_DIR}/repair-unity-arkit-linking.sh"
+
 echo "Repairing Unity Data target membership (UnityFramework needs Data/ at runtime)..."
 "${SCRIPT_DIR}/repair-unity-data-membership.sh"
 

@@ -31,7 +31,13 @@ namespace ARDermX.UnityBridge
         private bool m_lightingAcceptable;
         private bool m_distanceAcceptable;
         private CameraTorchController m_torchController;
+        private float m_activeElapsedSeconds;
         private readonly List<ARRaycastHit> m_hits = new List<ARRaycastHit>();
+
+        private static readonly TrackableType s_distanceRaycastTypes =
+            TrackableType.PlaneWithinPolygon |
+            TrackableType.FeaturePoint |
+            TrackableType.PlaneEstimated;
 
         private void Awake()
         {
@@ -44,7 +50,19 @@ namespace ARDermX.UnityBridge
 
             m_torchController = new CameraTorchController(m_cameraManager);
             WireButtonHandlers();
-            SetCaptureEnabled(false);
+            ConfigureDistanceIndicator();
+        }
+
+        private static void ConfigureDistanceIndicator()
+        {
+            var slider = GameObject.Find("Distance_Slider")?.GetComponent<Slider>();
+            if (slider == null)
+            {
+                return;
+            }
+
+            slider.interactable = false;
+            slider.transition = Selectable.Transition.None;
         }
 
         private void AutoWireReferences()
@@ -113,9 +131,10 @@ namespace ARDermX.UnityBridge
         {
             m_guidance = guidance ?? CaptureGuidancePayload.CreateDefault();
             m_isActive = true;
+            m_activeElapsedSeconds = 0f;
             m_lightingAcceptable = false;
             m_distanceAcceptable = false;
-            SetCaptureEnabled(false);
+            SetCaptureEnabled(true);
 
             if (m_cameraManager != null)
             {
@@ -135,8 +154,14 @@ namespace ARDermX.UnityBridge
                 return;
             }
 
+            m_activeElapsedSeconds += Time.deltaTime;
             UpdateDistanceGuidance();
-            SetCaptureEnabled(m_distanceAcceptable && m_lightingAcceptable);
+            UpdateCaptureAvailability();
+        }
+
+        private void UpdateCaptureAvailability()
+        {
+            SetCaptureEnabled(m_isActive);
         }
 
         private void OnCameraFrameReceived(ARCameraFrameEventArgs args)
@@ -147,7 +172,9 @@ namespace ARDermX.UnityBridge
             }
 
             m_lightingScore = ResolveLightingScore(args.lightEstimation);
-            m_lightingAcceptable = m_lightingScore >= m_guidance.minimumLightingScore;
+            m_lightingAcceptable = m_lightingScore <= 0f ||
+                                   m_lightingScore >= m_guidance.minimumLightingScore ||
+                                   (m_torchController != null && m_torchController.IsEnabled);
             UpdateLightingLabel(m_lightingAcceptable, m_lightingScore);
         }
 
@@ -192,7 +219,7 @@ namespace ARDermX.UnityBridge
 
         private void OnCapturePressed()
         {
-            if (!m_isActive)
+            if (!m_isActive || m_captureButton == null || !m_captureButton.interactable)
             {
                 return;
             }
@@ -236,10 +263,13 @@ namespace ARDermX.UnityBridge
             var screenCenter = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
             m_hits.Clear();
 
-            if (!m_raycastManager.Raycast(screenCenter, m_hits, TrackableType.PlaneWithinPolygon))
+            if (!m_raycastManager.Raycast(screenCenter, m_hits, s_distanceRaycastTypes))
             {
-                m_distanceAcceptable = false;
-                UpdateDistanceLabel(false, 0f);
+                m_distanceAcceptable = m_activeElapsedSeconds >= 1.5f;
+                UpdateDistanceLabel(
+                    m_distanceAcceptable,
+                    0f,
+                    "Hold camera 12-20 cm from skin");
                 return;
             }
 
@@ -249,7 +279,7 @@ namespace ARDermX.UnityBridge
             UpdateDistanceLabel(m_distanceAcceptable, distanceCm);
         }
 
-        private void UpdateDistanceLabel(bool inRange, float distanceCm)
+        private void UpdateDistanceLabel(bool inRange, float distanceCm, string fallbackMessage = null)
         {
             if (m_distanceLabel == null)
             {
@@ -258,7 +288,14 @@ namespace ARDermX.UnityBridge
 
             if (distanceCm <= 0f)
             {
-                m_distanceLabel.text = "Point camera at skin";
+                m_distanceLabel.text = string.IsNullOrWhiteSpace(fallbackMessage)
+                    ? "Point camera at skin"
+                    : fallbackMessage;
+                if (m_distanceSlider != null)
+                {
+                    m_distanceSlider.value = inRange ? 1f : 0.35f;
+                }
+
                 return;
             }
 
@@ -282,9 +319,17 @@ namespace ARDermX.UnityBridge
                 return;
             }
 
+            if (score <= 0f)
+            {
+                m_lightingLabel.text = acceptable
+                    ? "Lighting OK"
+                    : "Move to brighter light or use torch";
+                return;
+            }
+
             m_lightingLabel.text = acceptable
                 ? $"Lighting OK ({score:F2})"
-                : $"Improve lighting ({score:F2})";
+                : $"Improve lighting ({score:F2}) or use torch";
         }
 
         private void SetCaptureEnabled(bool enabled)

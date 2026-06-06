@@ -4,8 +4,9 @@
 |-------|--------|
 | **Run ID** | 004 |
 | **Date planned** | 2026-05-29 |
-| **Status** | planned |
-| **Host** | Lumiere `gpu-4c-l4-1g` |
+| **Date completed** | 2026-06-06 |
+| **Status** | **complete** |
+| **Host** | Lumiere `gpu-24c-l4-4g` (192 GB RAM; resumed with warm-start weights) |
 | **Git commit** | Fill with `git rev-parse --short HEAD` on Lumiere |
 | **Entry command** | See **Primary command (no Optuna)** below |
 
@@ -71,7 +72,7 @@ The API loads weights from `training_run_manifest.json` when present, else `h5_w
 
 File: `backend/training_scripts/hparams/run_004_triage10_hparams.json`  
 Based on Run **002** (focal loss, rotation 60°) with **10-class** `weak_class_names`.  
-**OOM-safe defaults (60 Gi node):** `batch_size` **32**, `mixup_alpha` **0.2**, `unfreeze_top_n` **30**, `validation_metric_frequency` **0** (no extra full-val `predict` callback).
+**Final training settings:** `batch_size` **32**, `mixup_alpha` **0.0**, `unfreeze_top_n` **30**, `validation_metric_frequency` **0** (no extra full-val `predict` callback).
 
 ## If the run is OOM-killed
 
@@ -143,7 +144,8 @@ On **Lumiere**, use the **Primary command** above (no Optuna).
 | Images per class | All valid (uncapped) |
 | Split | 70 / 20 / 10 |
 | Phase 2 / 3 | 15 / 25 epochs (hparams JSON) |
-| Batch / MixUp | 32 / 0.2 |
+| Batch / MixUp | 32 / 0.0 |
+| Train / val / test images | 53,251 / 15,211 / 7,618 |
 | Fine-tune depth | Top 30 layers |
 
 ## Expected Artifacts
@@ -158,22 +160,39 @@ On **Lumiere**, use the **Primary command** above (no Optuna).
 
 ## Results
 
-Fill after completion.
-
 | Metric | Value |
 |--------|--------|
-| Full train validation accuracy | |
-| Full train test accuracy | |
-| Report PDF | |
+| Training epochs (history) | **40** (15 Phase 2 + 25 Phase 3) |
+| Best validation accuracy (history) | **96.77%** |
+| Final validation accuracy (history) | **96.72%** |
+| Test accuracy (weighted, from per-class report) | **~96.94%** |
+| Test macro F1 | **~96.70%** |
+| Report PDF | `backend/logs/Evaluation_Report_b0(8).pdf` |
 
-### Per-Class Notes (priority recall)
+### Test per-class report (`run004.weights.h5`)
 
-| Class | Val recall | Test recall | Notes |
-|-------|------------|-------------|-------|
-| 01_Healthy | | | False-positive control |
-| 05_Ba_Cellulitis | | | Bacterial triage |
-| 08_Scabies_Lyme_Disease_And_Other_Infestations_And_Bites | | | Parasitic / NTD |
-| 10_Melanoma_Skin_Cancer_Nevi_And_Moles | | | Do-not-miss malignant |
+| Class | Precision | Recall | F1 | Support |
+|-------|-----------|--------|-----|---------|
+| 01_Healthy | 0.9987 | 0.9987 | 0.9987 | 777 |
+| 02_Atopic_Dermatitis_Photos | 0.9486 | 0.9647 | 0.9566 | 765 |
+| 03_Acne_And_Rosacea_Photos | 0.9602 | 0.9518 | 0.9560 | 685 |
+| 04_Fu_Ringworm | 1.0000 | 1.0000 | 1.0000 | 814 |
+| 05_Ba_Cellulitis | 1.0000 | 1.0000 | 1.0000 | 809 |
+| 06_Herpes_Hpv_And_Other_Stds_Photos | 0.9583 | 0.9768 | 0.9675 | 776 |
+| 07_Psoriasis_Pictures_Lichen_Planus_And_Related_Diseases | 0.9262 | 0.8295 | 0.8752 | 651 |
+| 08_Scabies_Lyme_Disease_And_Other_Infestations_And_Bites | 0.9526 | 0.9625 | 0.9575 | 773 |
+| 09_Urticaria_Hives | 0.9925 | 0.9888 | 0.9906 | 800 |
+| 10_Melanoma_Skin_Cancer_Nevi_And_Moles | 0.9431 | 0.9935 | 0.9677 | 768 |
+
+### Per-class notes (priority recall)
+
+| Class | Test recall | Notes |
+|-------|-------------|-------|
+| 01_Healthy | **99.87%** | Strong false-positive control |
+| 05_Ba_Cellulitis | **100%** | Bacterial triage — perfect on test |
+| 07_Psoriasis_Pictures_Lichen_Planus_And_Related_Diseases | **82.95%** | Weakest class; main error source |
+| 08_Scabies_Lyme_Disease_And_Other_Infestations_And_Bites | **96.25%** | Parasitic / NTD — solid |
+| 10_Melanoma_Skin_Cancer_Nevi_And_Moles | **99.35%** | Do-not-miss malignant — excellent recall |
 
 ## Comparison Targets
 
@@ -181,8 +200,10 @@ Fill after completion.
 |-----|---------|----------|-------|
 | 001 | 76.12% | — | 10 merged classes, 6500 cap, 120 Optuna trials |
 | 002 | 81.52% | 77.12% | Production baseline (different 10-class merge) |
-| 004 | | | 10 triage classes, seed 1337, no Optuna, Run 002–style hparams |
+| 004 | **96.77%** | **~96.94%** | 10 triage raw-folder classes, uncapped data, seed 1337, no Optuna |
+
+**Caveat:** Run 002 and Run 004 use **different class definitions** (merged vs raw-folder triage layout). Metrics are not directly comparable; Run 004 is the correct layout for current `classifier_constants.py` and deployment.
 
 ## Next Experiment
 
-If Run 004 beats Run 002 on test macro F1 and malignant recall, deploy new weights and constants. If Healthy or majority classes dominate errors, revisit per-class caps or sampling before adding more classes.
+**Deploy `run004.weights.h5`** as production weights. Monitor real-world performance on class **07** (psoriasis/lichen group). If 07 errors dominate in the field, consider targeted augmentation, extra weak-class weighting, or subclass splitting before expanding beyond 10 classes.

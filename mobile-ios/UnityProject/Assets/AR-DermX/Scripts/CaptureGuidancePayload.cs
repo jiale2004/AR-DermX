@@ -12,7 +12,7 @@ namespace ARDermX.UnityBridge
         public float minDistanceCm = 12f;
         public float maxDistanceCm = 20f;
         public bool enableTorchOnLaunch;
-        public float minimumLightingScore = 0.45f;
+        public float minimumLightingScore = 0.25f;
         public float captureTimeoutSeconds = 120f;
 
         public static CaptureGuidancePayload CreateDefault()

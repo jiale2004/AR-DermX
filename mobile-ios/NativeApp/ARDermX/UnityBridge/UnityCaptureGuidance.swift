@@ -26,7 +26,7 @@ struct UnityCaptureGuidance: Equatable {
     static let defaultDermatology = UnityCaptureGuidance(
         targetDistanceCentimeters: 12.0...20.0,
         enableTorchOnLaunch: false,
-        minimumLightingScore: 0.45,
+        minimumLightingScore: 0.25,
         captureTimeoutSeconds: 120
     )
 }

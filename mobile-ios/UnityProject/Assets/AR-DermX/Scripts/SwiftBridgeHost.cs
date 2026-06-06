@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 namespace ARDermX.UnityBridge
@@ -62,12 +63,19 @@ namespace ARDermX.UnityBridge
 
         public void BeginCaptureFlow(string _)
         {
+            StartCoroutine(BeginCaptureFlowCoroutine());
+        }
+
+        private IEnumerator BeginCaptureFlowCoroutine()
+        {
+            yield return ArCaptureEnvironmentPreparer.Prepare();
+
             m_captureController = FindAnyObjectByType<SkinCaptureController>();
             if (m_captureController == null)
             {
                 Debug.LogError("[SwiftBridgeHost] SkinCaptureController was not found in the active scene.");
                 NativeCaptureBridge.DeliverCancel();
-                return;
+                yield break;
             }
 
             m_captureController.BeginCapture(m_guidance ?? CaptureGuidancePayload.CreateDefault());

@@ -11,6 +11,12 @@ namespace ARDermX.UnityBridge
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureCaptureControllerExists()
         {
+            if (Object.FindAnyObjectByType<ScanCaptureUiStyler>() == null)
+            {
+                var uiObject = new GameObject("ScanCaptureUiStyler");
+                uiObject.AddComponent<ScanCaptureUiStyler>();
+            }
+
             if (Object.FindAnyObjectByType<SkinCaptureController>() != null)
             {
                 return;

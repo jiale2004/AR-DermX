@@ -11,6 +11,7 @@ final class UnityRuntimeController: NSObject, UnityFrameworkListener {
 
     private var unityFramework: UnityFramework?
     private var isRunning = false
+    private var hiddenHostWindows: [UIWindow] = []
 
     private override init() {
         super.init()
@@ -82,15 +83,37 @@ final class UnityRuntimeController: NSObject, UnityFrameworkListener {
         guard let framework = unityFramework else { return }
         framework.pause(true)
         framework.appController()?.window.isHidden = true
+        restoreHostApplicationWindows()
     }
 
     private func presentUnityWindow(using framework: UnityFramework) {
+        hideHostApplicationWindows(except: framework.appController()?.window)
         framework.pause(false)
         if let window = framework.appController()?.window {
+            window.windowLevel = UIWindow.Level.normal + 1
             window.isHidden = false
             window.makeKeyAndVisible()
         }
         framework.showUnityWindow()
+    }
+
+    private func hideHostApplicationWindows(except unityWindow: UIWindow?) {
+        restoreHostApplicationWindows()
+
+        let hostWindows = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .filter { window in
+                !window.isHidden && window !== unityWindow
+            }
+
+        hiddenHostWindows = hostWindows
+        hostWindows.forEach { $0.isHidden = true }
+    }
+
+    private func restoreHostApplicationWindows() {
+        hiddenHostWindows.forEach { $0.isHidden = false }
+        hiddenHostWindows.removeAll()
     }
 
     func sendMessage(
@@ -107,6 +130,7 @@ final class UnityRuntimeController: NSObject, UnityFrameworkListener {
 
     func shutdown() {
         guard let framework = unityFramework, isRunning else { return }
+        restoreHostApplicationWindows()
         framework.unloadApplication()
     }
 
