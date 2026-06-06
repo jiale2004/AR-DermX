@@ -4,14 +4,16 @@ Use these guides for local setup and verification:
 
 - Application TODO / roadmap: [`TODO-list.md`](TODO-list.md) (rolling **recent implementation progress** at top)
 - **Weekly logbook / supervisor progress report:** [`supervisor-progress-report.md`](supervisor-progress-report.md) — narrative account of work done each week (from 4 May 2026), including rationale, technical decisions, and cumulative status
+- **Training run log:** [`training-runs/README.md`](training-runs/README.md) — Run 004 is current production baseline (`run004.weights.h5`)
 - Web app (routes, auth, UI stack): [`frontend-web/README.md`](../frontend-web/README.md)
 - Web design system (colors, typography, shells): [`frontend-web/DESIGN.md`](../frontend-web/DESIGN.md)
-- Installation (macOS + Windows WSL2 GPU): `docs/install-instruction.md`
-- Model training (WSL2 Ubuntu): `docs/training-instructions.md`
-- Docker Compose local stack: `docs/docker-instruction.md`
-- API testing with Postman Desktop: `docs/testing-instruction.md`
-- Connectivity and auth testing: `docs/connectivity-testing.md`
-- Image verification testing: `docs/image-verification-instruction.md`
+- iOS + Unity integration: [`mobile-ios-unity-integration.md`](mobile-ios-unity-integration.md)
+- Installation (macOS + Windows WSL2 GPU): [`install-instruction.md`](install-instruction.md)
+- Model training (WSL2 / Lumiere HPC): [`training-instructions.md`](training-instructions.md)
+- Docker Compose local stack: [`docker-instruction.md`](docker-instruction.md)
+- API testing with Postman Desktop: [`testing-instruction.md`](testing-instruction.md)
+- Connectivity and auth testing: [`connectivity-testing.md`](connectivity-testing.md)
+- Image verification testing: [`image-verification-instruction.md`](image-verification-instruction.md)
 
 ## Quick Start
 
@@ -39,9 +41,21 @@ source .venv-wsl/bin/activate
 pip install -r backend/requirements-wsl-gpu.txt
 ```
 
-For full platform-specific steps and troubleshooting, follow `docs/install-instruction.md`.
+For full platform-specific steps and troubleshooting, follow [`install-instruction.md`](install-instruction.md).
+
+## Model weights (local, not in Git)
+
+Training checkpoints live under `backend/models/` (gitignored). **Production default:** `run004.weights.h5` (Run 004, 10-class triage layout).
+
+After cloning or on a new machine:
+
+1. Copy `run004.weights.h5` from your training host (or set `WEIGHTS_URL` and run `backend/download_weights.sh` when a release URL exists).
+2. Set `H5_WEIGHTS_FILE=run004.weights.h5` in `backend/.env` (matches `.env.example`).
+3. Optionally copy `training_scripts/hparams/run_004_triage10_hparams.json` → `backend/models/active_training_hparams.json` and add `training_run_manifest.json` (see Run 004 doc).
+4. Restart Uvicorn; confirm `model_ready: true` on `POST /api/v1/scans/verify`.
 
 ## Unity (`mobile-ios/UnityProject`)
 
 - Version control `Assets/`, `Packages/`, and `ProjectSettings/`.
 - Generated folders (`Library/`, `Temp/`, `Logs/`, `UserSettings/`, etc.) are listed in the root `.gitignore` under `mobile-ios/UnityProject/`. Open the project in Unity Editor; it will recreate local caches.
+- iOS Xcode export (`mobile-ios/Builds/`) is gitignored; embed via [`mobile-ios-unity-integration.md`](mobile-ios-unity-integration.md).

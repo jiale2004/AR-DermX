@@ -109,11 +109,12 @@ If Xcode reports **No such module UnityFramework**:
 ## Step 7 — Test end-to-end
 
 1. Start backend: `uvicorn main:app --reload --host 0.0.0.0 --port 8000`
-2. On iPhone, set scheme env `ARDERMX_API_BASE_URL` to your Mac LAN IP (not `127.0.0.1`).
-3. Sign in → **Scan** → **Start AR capture**.
-4. Unity opens full-screen with AR guidance.
-5. When distance and lighting are OK, tap **Capture**.
-6. Swift receives the JPEG and uploads to `POST /api/v1/scans/verify`.
+2. Confirm **`backend/models/run004.weights.h5`** is present (or set `H5_WEIGHTS_FILE` in `.env`).
+3. On iPhone, set scheme env `ARDERMX_API_BASE_URL` to your Mac LAN IP (not `127.0.0.1`).
+4. Sign in → **Scan** → **Start AR capture**.
+5. Unity opens full-screen with AR guidance.
+6. When distance and lighting are OK, tap **Capture**.
+7. Swift receives the JPEG and uploads to `POST /api/v1/scans/verify` (10-class Run 004 labels in the JSON response).
 
 ## Re-export after Unity changes
 
@@ -127,7 +128,7 @@ Each Unity rebuild overwrites `mobile-ios/Builds/iOS/`. After re-export:
 | Issue | Fix |
 |-------|-----|
 | `AR capture is not yet available` | Use **ARDermX-Unity** scheme; confirm UnityFramework is embedded |
-| Black camera | Disable extra standalone **Camera**; use **Main Camera** under XR Origin |
+| Black camera / black screen | Remove extra standalone **Camera**; use **Main Camera** under XR Origin only; see Unity AR Mobile template cleanup |
 | Crash on launch | Fix **Data** target membership |
 | API upload fails on device | Use Mac LAN IP in `ARDERMX_API_BASE_URL` |
 | Capture never returns | Confirm `SkinCaptureController` references are wired in SkinScanScene |

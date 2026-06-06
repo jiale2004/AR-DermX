@@ -5,7 +5,7 @@ Run the machine-learning pipeline on the **Windows machine inside WSL2 Ubuntu**,
 Current project workflow:
 
 - **macOS now**: frontend, FastAPI backend, docs, API validation, and general app development.
-- **Windows later**: EfficientNet-B0 training, Optuna tuning, evaluation PDF generation, and final `best_weights_b0.weights.h5` creation.
+- **Windows / Lumiere HPC**: EfficientNet-B0 training, Optuna tuning, evaluation PDF generation, and run-scoped weights (e.g. **`run004.weights.h5`**) — not committed to Git.
 
 Native Windows TensorFlow CUDA GPU support is not officially supported after TF `2.10`; install training dependencies inside Linux (see **`docs/install-instruction.md`**).
 
@@ -154,7 +154,7 @@ python start_process.py --report-only
 | Best weights | `backend/models/{run_id}.weights.h5` (default `run004.weights.h5`) |
 | Training curves (pickle) | `backend/logs/{run_id}_training_history.pkl` (written when training **finishes**; also after Phase 2 if Phase 3 is interrupted) |
 | Optuna best hparams | `backend/models/optuna_best_hparams.json` |
-| Evaluation PDF | `backend/logs/` (e.g. `Evaluation_Report_b0.pdf`) |
+| Evaluation PDF | `backend/logs/` (e.g. `Evaluation_Report_b0.pdf`; **gitignored** — copy locally if needed for the web portal) |
 
 GPU memory growth is configured automatically on the first training step (`training_runner.configure_training_device()`).
 
@@ -166,8 +166,8 @@ The default hyperparameters are tuned for the latest model analysis:
 - Focal loss enabled by default (`focal_loss_enabled=true`, `focal_gamma=2.0`) so easy classes contribute less to the gradient.
 - Slightly reduced regularization (`dropout_after_gap=0.3`, `dropout_before_softmax=0.2`, `label_smoothing=0.05`) to narrow the train/validation gap.
 - Mild global image augmentation to avoid over-penalizing training accuracy.
-- Weak-class emphasis for `Eczema`, `Fungal Infections`, and `Psoriasis` via `weak_class_weight_multiplier=1.15`.
-- Validation AP/F1 logging for the weak classes every `validation_metric_frequency` epochs.
+- Weak-class emphasis for Run 004 triage folders (see `weak_class_names` in `run_004_triage10_hparams.json`; multiplier **1.25**).
+- Validation AP/F1 logging for weak classes when `validation_metric_frequency` > 0 (Run 004 uses **0** for speed).
 
 ---
 

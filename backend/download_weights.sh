@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# AR-DermX: fetch trained Keras/TensorFlow weights into /models (not tracked in Git).
-# Replace PLACEHOLDER_URL with your release artifact or object storage URL when ready.
+# AR-DermX: fetch trained Keras/TensorFlow weights into backend/models/ (not tracked in Git).
+# Default: run004.weights.h5 (Run 004 production checkpoint). Override with WEIGHTS_FILENAME.
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET_DIR="${SCRIPT_DIR}/models"
-FILENAME="best_weights_b0.weights.h5"
+FILENAME="${WEIGHTS_FILENAME:-run004.weights.h5}"
 DEST="${TARGET_DIR}/${FILENAME}"
 
 mkdir -p "${TARGET_DIR}"

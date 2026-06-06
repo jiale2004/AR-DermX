@@ -13,7 +13,10 @@
 
 Improve **test recall on class 07** (`07_Psoriasis_Pictures_Lichen_Planus_And_Related_Diseases`) from **82.95%** while keeping **melanoma (10) recall ≥ 98%** and **overall test accuracy within 0.5 pp** of Run 004.
 
-Run 004 is **production-ready**; Run 005 is an optional refinement, not a blocker for deployment.
+## Baseline
+
+- **Production (API):** [Run 004](./run-004-seeded-optuna-all-images.md) — `run004.weights.h5`, deployed locally via `H5_WEIGHTS_FILE`.
+- **This run:** optional refinement; do not block shipping Run 004.
 
 ## Why Run 005 (not a full 120-trial sweep)
 

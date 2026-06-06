@@ -206,4 +206,25 @@ On **Lumiere**, use the **Primary command** above (no Optuna).
 
 ## Next Experiment
 
-**Deploy `run004.weights.h5`** as production weights. Monitor real-world performance on class **07** (psoriasis/lichen group). If 07 errors dominate in the field, consider targeted augmentation, extra weak-class weighting, or subclass splitting before expanding beyond 10 classes.
+**Run 004 is deployed** as the API default (`run004.weights.h5`, `H5_WEIGHTS_FILE` in `.env.example`). Monitor real-world performance on class **07** (psoriasis/lichen group). If 07 errors dominate in the field, run **[Run 005](./run-005-optuna-class07-focus.md)** (focused Optuna) or adjust weak-class weights before expanding beyond 10 classes.
+
+## Local deployment (API / Postman / iOS)
+
+Weights and manifest files are **gitignored**. On a dev machine after training:
+
+```bash
+# Weights already at backend/models/run004.weights.h5 from Lumiere copy or scp
+
+cp backend/training_scripts/hparams/run_004_triage10_hparams.json \
+   backend/models/active_training_hparams.json
+
+# Optional manifest (inference prefers weights_file when present):
+# Edit run_id / paths as needed — see training_job.py TrainingRunManifest fields.
+
+# backend/.env
+# H5_WEIGHTS_FILE=run004.weights.h5
+
+cd backend && uvicorn main:app --reload --host 0.0.0.0 --port 8000
+```
+
+Verify: `POST /api/v1/scans/verify` with `assets/sample_scans/` → `"model_ready": true`. See [`docs/image-verification-instruction.md`](../image-verification-instruction.md).

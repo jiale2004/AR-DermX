@@ -45,8 +45,10 @@ mobile-ios/NativeApp/
 │   │   ├── DiseaseInfo/           # DiseaseInfoView
 │   │   ├── Settings/              # SettingsView
 │   │   └── Scan/                  # ScanLauncherView, ScanResultView, ScanCoordinator
-│   ├── UnityBridge/               # Protocol + no-op + capture DTO
+│   ├── UnityBridge/               # Protocol, factory, UnityFramework + no-op implementations
 │   └── Resources/                 # BrandColors etc.
+├── scripts/
+│   └── prepare-unity-integration.sh  # XcodeGen + pod install when Builds/iOS exists
 └── ARDermXTests/                  # Unit tests (stubs)
 ```
 
@@ -113,32 +115,34 @@ photo-library Info.plist keys, ATS `NSAllowsLocalNetworking`, and an
 5. Set Deployment Target to **iOS 15.0**.
 6. Add the Info.plist keys listed in `ARDermX/Info.plist.snippets`.
 
-## CocoaPods (optional for now, required when embedding Unity)
+## CocoaPods and Unity export
+
+When `mobile-ios/Builds/iOS/` exists (Unity **Build Settings → iOS → Build**), the [`Podfile`](Podfile) links **`UnityFramework`** automatically:
 
 ```bash
 cd mobile-ios/NativeApp
-sudo gem install cocoapods   # once per machine
 pod install
-open ARDermX.xcworkspace      # use the workspace from now on
+open ARDermX.xcworkspace
 ```
 
-The provided [`Podfile`](Podfile) is currently minimal and contains commented
-hooks for the future `UnityFramework` pod. When the Unity iOS export is
-generated (`UnityProject` → File → Build Settings → iOS → Build), follow
-Unity's "Unity as a Library" documentation and uncomment the related Podfile
-sections.
+Or run the full integration script (XcodeGen + pods):
+
+```bash
+cd mobile-ios/NativeApp
+chmod +x scripts/prepare-unity-integration.sh
+./scripts/prepare-unity-integration.sh
+```
+
+Full steps: [`docs/mobile-ios-unity-integration.md`](../../docs/mobile-ios-unity-integration.md). The Unity export folder is **gitignored** (~2 GB); each developer builds locally.
 
 ## Running and Testing in Xcode
 
-- **Scheme**: ARDermX
-- **Destination**: iPhone Simulator (e.g. iPhone 15 Pro)
-- **Run**: ⌘R
-- **Tests**: ⌘U
+- **Scheme `ARDermX`**: Swift-only; `NoOpUnityBridge` (capture shows placeholder error).
+- **Scheme `ARDermX-Unity`**: embedded Unity AR (requires `Builds/iOS` + `pod install`).
+- **Destination**: physical **iPhone** for AR (simulator for auth/UI only).
+- **Run**: ⌘R | **Tests**: ⌘U
 
-Until Unity is embedded, the default **ARDermX** scheme uses `NoOpUnityBridge`, which
-returns a deterministic placeholder error on capture. After following
-[`docs/mobile-ios-unity-integration.md`](../../docs/mobile-ios-unity-integration.md),
-build with the **ARDermX-Unity** scheme to load the embedded Unity AR module.
+`AppEnvironment.makeDefault()` uses **`UnityBridgeFactory.makeBridge()`** — real Unity when the framework is linked, otherwise no-op.
 
 ## Configuring the API Base URL
 

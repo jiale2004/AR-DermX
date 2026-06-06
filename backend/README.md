@@ -12,7 +12,7 @@ Use this README for backend setup and local API work. The root `README.md` expla
 - SQLAlchemy ORM owns database access.
 - JWT bearer tokens protect authenticated and sysadmin routes.
 - TensorFlow `2.21.0` is the baseline ML runtime.
-- EfficientNet-B0 weights are expected at `backend/models/best_weights_b0.weights.h5`.
+- **Production weights:** `backend/models/run004.weights.h5` (Run 004, 10 classes). Override via `H5_WEIGHTS_FILE` in `.env` or `backend/models/training_run_manifest.json` (local, gitignored). Weights are not committed; copy from the training host or use `download_weights.sh` when `WEIGHTS_URL` is set.
 
 ## Clients
 
@@ -88,8 +88,10 @@ The scan verification endpoint accepts multipart image uploads:
 
 ```bash
 curl -X POST "http://localhost:8000/api/v1/scans/verify" \
-  -F "image=@../assets/sample_scans/sample_scan_01.png"
+  -F "image=@../assets/sample_scans/sample_scan_02(P).png"
 ```
+
+Ensure `backend/models/run004.weights.h5` exists locally and `H5_WEIGHTS_FILE=run004.weights.h5` in `.env`. Response should include `"model_ready": true`.
 
 More detailed Postman and image verification instructions are in:
 

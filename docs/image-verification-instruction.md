@@ -6,10 +6,13 @@ This guide validates AR-DermX image verification by uploading sample scan files 
 
 - Backend API running at `http://localhost:8000`
 - MySQL running and reachable (API startup runs DB init before serving requests)
+- **Classifier weights** on disk: `backend/models/run004.weights.h5` (default; see `H5_WEIGHTS_FILE` in `backend/.env`)
 - Endpoint available:
   - `POST /api/v1/scans/verify`
 - Sample images available in:
   - `assets/sample_scans/`
+
+Filenames use shorthand tags, e.g. `sample_scan_02(P).png` — **(P)** ≈ psoriasis/lichen group (class 07 in Run 004). Labels returned by the API match `SKIN_CLASS_LABELS` in `backend/app/ml/classifier_constants.py` (10 triage classes).
 
 ### Preflight check (recommended)
 
@@ -41,7 +44,7 @@ Use your existing local environment (recommended):
 5. Add one row:
    - Key: `image`
    - Type: **File**
-   - Value: choose a file from `assets/sample_scans/` (example: `sample_scan_01.png`).
+   - Value: choose a file from `assets/sample_scans/` (example: `sample_scan_02(P).png`).
 6. Do **not** manually add a `Content-Type` header (Postman will set multipart boundary automatically).
 7. Click **Send**.
 
@@ -52,8 +55,8 @@ Successful response returns HTTP `200` with JSON:
 ```json
 {
   "status": "ok",
-  "filename": "sample_scan_01.png",
-  "predicted_label": "Eczema and Atopic Dermatitis",
+  "filename": "sample_scan_02(P).png",
+  "predicted_label": "Psoriasis, Lichen Planus, and Related Diseases",
   "confidence (%)": 87.432,
   "model_ready": true,
   "preprocessing": "BGR decode -> RGB -> resize 224x224 -> float32 [0,255] -> keras EfficientNet preprocess_input",
@@ -66,10 +69,13 @@ Successful response returns HTTP `200` with JSON:
 }
 ```
 
+`predicted_label` is one of the **10 Run 004 labels** (e.g. Healthy, Atopic Dermatitis, Fungal Ringworm, Melanoma, Skin Cancer, Nevi, and Moles). Exact string depends on the sample image and model output.
+
 ### Notes on current model behavior
 
 - `confidence (%)` is the top softmax probability on a **0–100** scale (not 0–1).
-- `model_ready: false` and `predicted_label: "unloaded"` mean weights failed to load (missing file, or output class count mismatch with `NUM_CLASSES`). Fix weights under `backend/models/` and retry the request; restart Uvicorn only if the process still reports `model_ready: false` after a successful file fix.
+- `model_ready: false` and `predicted_label: "unloaded"` mean weights failed to load (missing file, wrong `H5_WEIGHTS_FILE`, or class-count mismatch). Place **`run004.weights.h5`** under `backend/models/`, set `.env`, retry; restart Uvicorn if the process started before weights existed.
+- `heatmap_summary` min/max/mean of **0** means Grad-CAM is still a placeholder (see TODO); inference itself can still succeed when `model_ready` is true.
 
 ## 5) Postman Test Script (Optional)
 
@@ -117,7 +123,7 @@ From project root:
 
 ```bash
 curl -X POST "http://localhost:8000/api/v1/scans/verify" \
-  -F "image=@assets/sample_scans/sample_scan_01.png"
+  -F "image=@assets/sample_scans/sample_scan_02(P).png"
 ```
 
 ## 7) Common failures and exact fixes

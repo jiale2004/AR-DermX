@@ -2,10 +2,11 @@
 
 This guide gives copy-paste test scripts for your AR-DermX health checks and the exact setup flow in Postman Desktop.
 
-## Related guide
+## Related guides
 
-- For image upload verification (`POST /api/v1/scans/verify`) using files in `assets/sample_scans/`, follow:
-  - `docs/image-verification-instruction.md`
+- Image upload verification (`POST /api/v1/scans/verify`) using `assets/sample_scans/`:
+  - [`image-verification-instruction.md`](image-verification-instruction.md)
+- Requires local **`backend/models/run004.weights.h5`** (default) and `"model_ready": true` in the verify response.
 
 ## 1) Prerequisites
 

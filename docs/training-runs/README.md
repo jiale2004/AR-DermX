@@ -21,7 +21,8 @@ Record **every** full training run (and major Optuna studies) in this folder so 
 | Optuna DB | `backend/models/optuna.db` |
 | Best hparams JSON | `backend/models/optuna_best_hparams.json` |
 | Training history | `backend/logs/{run_id}_training_history.pkl` (gitignored; only on the machine that trained) |
-| Evaluation PDF | `backend/logs/Evaluation_Report_b0*.pdf` |
+| Evaluation PDF | `backend/logs/Evaluation_Report_b0*.pdf` (gitignored; regenerate with `--report-only`) |
+| Run manifest / active hparams | `backend/models/training_run_manifest.json`, `active_training_hparams.json` (gitignored; local deploy metadata) |
 
 ## Index
 
@@ -32,6 +33,8 @@ Record **every** full training run (and major Optuna studies) in this folder so 
 | 003 | [run-003-polish.md](./run-003-polish.md) | Full retrain; lower MixUp; no Pigmentation boost | val 78.15% / test **74.03%** | Complete (regressed) |
 | 004 | [run-004-seeded-optuna-all-images.md](./run-004-seeded-optuna-all-images.md) | 10 triage raw-folder classes; uncapped data; seed 1337; no Optuna | val **96.77%** / test **~96.94%** | Complete |
 | 005 | [run-005-optuna-class07-focus.md](./run-005-optuna-class07-focus.md) | Focused Optuna (20 trials) to lift class 07 recall; baseline Run 004 | TBD | Planned |
+
+**Deployed for API inference (Mac dev):** `run004.weights.h5` — see Run 004 doc **Local deployment** section.
 
 ## ML expert meeting
 
