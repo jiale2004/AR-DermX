@@ -4,6 +4,7 @@
 static NSString* const kCaptureCompleteNotification = @"ARDermX.CaptureComplete";
 static NSString* const kCaptureCancelledNotification = @"ARDermX.CaptureCancelled";
 static NSString* const kLightingFailedNotification = @"ARDermX.LightingFailed";
+static NSString* const kGalleryRequestedNotification = @"ARDermX.GalleryRequested";
 
 static void ARDermXPostCaptureNotification(NSString* name, NSData* payload, NSString* filename) {
     dispatch_async(dispatch_get_main_queue(), ^{
@@ -39,6 +40,18 @@ void ARDermXDeliverCancel(void) {
 
 void ARDermXDeliverLightingFailure(void) {
     ARDermXPostCaptureNotification(kLightingFailedNotification, nil, nil);
+}
+
+void ARDermXRequestGalleryPicker(void) {
+    // Schedule outside Unity's PlayerLoop to avoid recursive rendering assertions.
+    dispatch_after(
+        dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.15 * NSEC_PER_SEC)),
+        dispatch_get_main_queue(),
+        ^{
+            [[NSNotificationCenter defaultCenter] postNotificationName:kGalleryRequestedNotification
+                                                                object:nil
+                                                              userInfo:nil];
+        });
 }
 
 bool ARDermXSetDeviceTorch(bool enabled) {

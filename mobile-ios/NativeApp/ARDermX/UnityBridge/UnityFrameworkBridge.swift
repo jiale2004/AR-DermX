@@ -27,7 +27,7 @@ final class UnityFrameworkBridge: UnityBridge {
         }
 
         try UnityRuntimeController.shared.ensureRunning()
-        try await Task.sleep(nanoseconds: 250_000_000)
+        try await Task.sleep(nanoseconds: 500_000_000)
 
         let payload = UnityCaptureGuidancePayload(guidance: guidance)
         let json = try payload.encodedJSON()

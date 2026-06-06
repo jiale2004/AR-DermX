@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace ARDermX.UnityBridge
 {
@@ -11,10 +12,16 @@ namespace ARDermX.UnityBridge
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureCaptureControllerExists()
         {
-            if (Object.FindAnyObjectByType<ScanCaptureUiStyler>() == null)
+            if (SceneManager.GetActiveScene().name != "SkinScanScene")
             {
-                var uiObject = new GameObject("ScanCaptureUiStyler");
-                uiObject.AddComponent<ScanCaptureUiStyler>();
+                return;
+            }
+
+            ArCaptureEnvironmentPreparer.EnsureXrSubsystemsRunning();
+            var scanGuidanceUi = GameObject.Find("ScanGuidanceUI");
+            if (scanGuidanceUi != null && scanGuidanceUi.GetComponent<ScanCaptureUiStyler>() == null)
+            {
+                scanGuidanceUi.AddComponent<ScanCaptureUiStyler>();
             }
 
             if (Object.FindAnyObjectByType<SkinCaptureController>() != null)

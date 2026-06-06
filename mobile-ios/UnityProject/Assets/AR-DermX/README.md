@@ -51,7 +51,7 @@ You do **not** need manual Inspector wiring for the first pass:
 
 - `ScanSceneBootstrap` creates **`ScanController`** at runtime.
 - `SkinCaptureController` auto-finds UI objects by name:
-  `Distance Label`, `Lighting Label`, `Distance_Slider`, `Capture`, `TorchButton`, `Cancel`
+  `Distance Label`, `Lighting Label`, `Distance_Slider`, `Capture`, `GalleryButton`, `TorchButton`, `Cancel`
 - `SwiftBridgeHost` is created automatically for Swift ↔ Unity messages.
 
 Scene fixes already applied:
@@ -70,10 +70,12 @@ SkinScanScene
 ├── Directional Light
 ├── EventSystem
 ├── ScanGuidanceUI
+│   ├── LightingPanel
+│   │   └── Lighting Label
 │   ├── GuidancePanel
 │   │   ├── Distance Label
-│   │   ├── Lighting Label
 │   │   └── Distance_Slider
+│   ├── GalleryButton
 │   ├── TorchButton
 │   ├── Cancel
 │   ├── Capture
@@ -90,6 +92,18 @@ At runtime Unity also adds:
 
 Ignore Android-related packages in the Project window (`Android Logcat`, ARCore).
 Only **ARKit** under **XR Plug-in Management → iOS** is required.
+
+## Build: NUnit TypeDB warnings
+
+If the iOS build log shows messages like `TypeDB: Class 'NUnit.Framework.Api.*' was already
+registered`, that comes from Unity's Test Framework (`nunit.framework.dll`) being present as a
+transitive dependency of URP Collections. **These are warnings, not errors** — the export can
+still finish.
+
+This project does not use Unity Test Runner in player builds. Dev-only meta-packages
+(`com.unity.feature.development`, tutorial frameworks, etc.) were removed from
+`Packages/manifest.json` to reduce noise. After changing packages, reopen the project and let
+Package Manager resolve dependencies before building again.
 
 ## Related docs
 

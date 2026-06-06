@@ -22,6 +22,9 @@ namespace ARDermX.UnityBridge
 
         [DllImport("__Internal")]
         private static extern bool ARDermXSetDeviceTorch(bool enabled);
+
+        [DllImport("__Internal")]
+        private static extern void ARDermXRequestGalleryPicker();
 #endif
 
         public static void DeliverCapture(byte[] jpegData, string filename)
@@ -63,6 +66,15 @@ namespace ARDermX.UnityBridge
 #else
             Debug.Log($"[NativeCaptureBridge] Torch stub ({(enabled ? "on" : "off")}).");
             return false;
+#endif
+        }
+
+        public static void RequestGalleryPicker()
+        {
+#if UNITY_IOS && !UNITY_EDITOR
+            ARDermXRequestGalleryPicker();
+#else
+            Debug.Log("[NativeCaptureBridge] Gallery picker stub.");
 #endif
         }
     }

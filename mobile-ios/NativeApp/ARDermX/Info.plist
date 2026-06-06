@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>ARDERMX_API_BASE_URL</key>
-	<string>http://127.0.0.1:8000/api/v1</string>
+	<string>http://172.20.10.5:8000/api/v1</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
@@ -31,6 +31,8 @@
 	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>AR-DermX uses the camera to capture skin images for AI-assisted screening.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>AR-DermX needs photo library access so you can upload existing skin images for screening.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>AR-DermX may save captured scan images to your photo library.</string>
 	<key>UILaunchScreen</key>

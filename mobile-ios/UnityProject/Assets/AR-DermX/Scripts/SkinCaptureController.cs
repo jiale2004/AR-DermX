@@ -23,6 +23,7 @@ namespace ARDermX.UnityBridge
         [SerializeField] private Slider m_distanceSlider;
         [SerializeField] private Button m_captureButton;
         [SerializeField] private Button m_torchButton;
+        [SerializeField] private Button m_galleryButton;
         [SerializeField] private Button m_cancelButton;
 
         private CaptureGuidancePayload m_guidance = CaptureGuidancePayload.CreateDefault();
@@ -51,6 +52,11 @@ namespace ARDermX.UnityBridge
             m_torchController = new CameraTorchController(m_cameraManager);
             WireButtonHandlers();
             ConfigureDistanceIndicator();
+        }
+
+        private void Start()
+        {
+            EnsureGalleryButtonWired();
         }
 
         private static void ConfigureDistanceIndicator()
@@ -105,6 +111,11 @@ namespace ARDermX.UnityBridge
             if (m_torchButton == null)
             {
                 m_torchButton = FindUiComponent<Button>("TorchButton");
+            }
+
+            if (m_galleryButton == null)
+            {
+                m_galleryButton = FindUiComponent<Button>("GalleryButton");
             }
 
             if (m_cancelButton == null)
@@ -199,6 +210,20 @@ namespace ARDermX.UnityBridge
             return 0f;
         }
 
+        private void EnsureGalleryButtonWired()
+        {
+            if (m_galleryButton != null)
+            {
+                return;
+            }
+
+            m_galleryButton = FindUiComponent<Button>("GalleryButton");
+            if (m_galleryButton != null)
+            {
+                m_galleryButton.onClick.AddListener(OnGalleryPressed);
+            }
+        }
+
         private void WireButtonHandlers()
         {
             if (m_captureButton != null)
@@ -209,6 +234,11 @@ namespace ARDermX.UnityBridge
             if (m_torchButton != null)
             {
                 m_torchButton.onClick.AddListener(OnTorchPressed);
+            }
+
+            if (m_galleryButton != null)
+            {
+                m_galleryButton.onClick.AddListener(OnGalleryPressed);
             }
 
             if (m_cancelButton != null)
@@ -244,6 +274,23 @@ namespace ARDermX.UnityBridge
             m_torchController.Toggle();
         }
 
+        private void OnGalleryPressed()
+        {
+            if (!m_isActive)
+            {
+                return;
+            }
+
+            StartCoroutine(RequestGalleryPickerCoroutine());
+        }
+
+        private IEnumerator RequestGalleryPickerCoroutine()
+        {
+            yield return new WaitForEndOfFrame();
+            yield return null;
+            NativeCaptureBridge.RequestGalleryPicker();
+        }
+
         private void EndCaptureSession()
         {
             m_isActive = false;
@@ -260,23 +307,47 @@ namespace ARDermX.UnityBridge
                 return;
             }
 
-            var screenCenter = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
-            m_hits.Clear();
+            var samplePoints = ResolveDistanceSamplePoints();
+            var distancesCm = new List<float>(samplePoints.Count);
 
-            if (!m_raycastManager.Raycast(screenCenter, m_hits, s_distanceRaycastTypes))
+            foreach (var samplePoint in samplePoints)
             {
-                m_distanceAcceptable = m_activeElapsedSeconds >= 1.5f;
+                m_hits.Clear();
+                if (m_raycastManager.Raycast(samplePoint, m_hits, s_distanceRaycastTypes))
+                {
+                    distancesCm.Add(m_hits[0].distance * 100f);
+                }
+            }
+
+            if (distancesCm.Count == 0)
+            {
+                m_distanceAcceptable = false;
                 UpdateDistanceLabel(
-                    m_distanceAcceptable,
+                    false,
                     0f,
-                    "Hold camera 12-20 cm from skin");
+                    "Center skin in frame");
                 return;
             }
 
-            var distanceCm = m_hits[0].distance * 100f;
+            distancesCm.Sort();
+            var distanceCm = distancesCm[distancesCm.Count / 2];
             m_distanceAcceptable = distanceCm >= m_guidance.minDistanceCm &&
                                    distanceCm <= m_guidance.maxDistanceCm;
             UpdateDistanceLabel(m_distanceAcceptable, distanceCm);
+        }
+
+        private List<Vector2> ResolveDistanceSamplePoints()
+        {
+            var frame = ScanTargetingFrame.Instance;
+            if (frame == null)
+            {
+                return new List<Vector2>
+                {
+                    new Vector2(Screen.width * 0.5f, Screen.height * 0.5f)
+                };
+            }
+
+            return new List<Vector2>(frame.GetDistanceSamplePoints());
         }
 
         private void UpdateDistanceLabel(bool inRange, float distanceCm, string fallbackMessage = null)
@@ -350,10 +421,17 @@ namespace ARDermX.UnityBridge
                 yield break;
             }
 
-            var width = Screen.width;
-            var height = Screen.height;
+            var captureRect = ResolveCaptureRect();
+            var width = Mathf.RoundToInt(captureRect.width);
+            var height = Mathf.RoundToInt(captureRect.height);
+            if (width <= 0 || height <= 0)
+            {
+                NativeCaptureBridge.DeliverCancel();
+                yield break;
+            }
+
             var texture = new Texture2D(width, height, TextureFormat.RGB24, false);
-            texture.ReadPixels(new Rect(0f, 0f, width, height), 0, 0);
+            texture.ReadPixels(captureRect, 0, 0);
             texture.Apply();
 
             var jpegData = texture.EncodeToJPG(92);
@@ -368,6 +446,17 @@ namespace ARDermX.UnityBridge
             var filename = $"scan-{DateTime.UtcNow:yyyyMMdd-HHmmss}.jpg";
             EndCaptureSession();
             NativeCaptureBridge.DeliverCapture(jpegData, filename);
+        }
+
+        private static Rect ResolveCaptureRect()
+        {
+            var frame = ScanTargetingFrame.Instance;
+            if (frame != null)
+            {
+                return frame.GetFrameScreenRect();
+            }
+
+            return new Rect(0f, 0f, Screen.width, Screen.height);
         }
     }
 }

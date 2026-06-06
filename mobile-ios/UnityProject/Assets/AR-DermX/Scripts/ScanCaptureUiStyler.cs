@@ -1,31 +1,76 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 namespace ARDermX.UnityBridge
 {
     /// <summary>
     /// Applies safe-area layout and circular icon styling to the scan overlay UI.
     /// </summary>
+    [ExecuteAlways]
     public sealed class ScanCaptureUiStyler : MonoBehaviour
     {
         private const float TopSafeAreaPadding = 12f;
+        private const float GuidanceGapBelowFrame = 20f;
+        private const float GuidanceHorizontalPadding = 48f;
+        private const string LightingPanelName = "LightingPanel";
+        private const string DistancePanelName = "GuidancePanel";
+        private static readonly Vector2 s_topGuidanceSize = new Vector2(920f, 88f);
+        private static readonly Vector2 s_distanceGuidanceSize = new Vector2(920f, 150f);
+        private static readonly Vector2 s_distanceLabelPosition = new Vector2(-89f, 51f);
+        private const float s_distanceSliderY = -39f;
         private static readonly Vector2 s_secondaryButtonSize = new Vector2(130f, 130f);
         private static readonly Vector2 s_captureButtonSize = new Vector2(150f, 150f);
 
         [SerializeField] private Color m_captureButtonColor = new Color(0.67f, 0.53f, 0.43f, 0.96f);
         [SerializeField] private Color m_secondaryButtonColor = new Color(0.12f, 0.12f, 0.12f, 0.82f);
 
-        private void Awake()
+#if UNITY_EDITOR
+        private static double s_lastEditorApplyTime;
+#endif
+
+        private void OnEnable()
         {
+#if UNITY_EDITOR
+            if (!Application.isPlaying)
+            {
+                var now = EditorApplication.timeSinceStartup;
+                if (now - s_lastEditorApplyTime < 0.5d)
+                {
+                    return;
+                }
+
+                s_lastEditorApplyTime = now;
+            }
+#endif
             Apply();
         }
 
         public void Apply()
         {
-            ApplyGuidanceSafeArea();
+            var canvasRoot = transform.GetComponent<RectTransform>();
+            if (canvasRoot == null)
+            {
+                canvasRoot = GameObject.Find("ScanGuidanceUI")?.GetComponent<RectTransform>();
+            }
+            if (canvasRoot != null)
+            {
+                ScanTargetingFrame.EnsureExists(canvasRoot);
+            }
+
+            ApplyLightingGuidanceAtTop();
+            ApplyDistanceGuidanceBelowFrame();
             ApplyDisclaimerTextAlignment();
             ConfigureDistanceIndicator();
+            EnsureGalleryButton();
+
+            ApplyBottomAnchoredLayout(
+                "GalleryButton",
+                new Vector2(-320f, 170f),
+                s_secondaryButtonSize);
             ApplyBottomAnchoredLayout(
                 "TorchButton",
                 new Vector2(-160f, 170f),
@@ -39,9 +84,230 @@ namespace ARDermX.UnityBridge
                 new Vector2(0f, 170f),
                 s_captureButtonSize);
 
+            StyleCircleButton("GalleryButton", ScanUiSpriteFactory.GetGalleryIconSprite(), m_secondaryButtonColor, s_secondaryButtonSize, hideLabel: true);
             StyleCircleButton("TorchButton", ScanUiSpriteFactory.GetTorchIconSprite(), m_secondaryButtonColor, s_secondaryButtonSize, hideLabel: true);
             StyleCircleButton("Capture", ScanUiSpriteFactory.GetCaptureIconSprite(), m_captureButtonColor, s_captureButtonSize, hideLabel: true);
             StyleCircleButton("Cancel", ScanUiSpriteFactory.GetCancelIconSprite(), m_secondaryButtonColor, s_secondaryButtonSize, hideLabel: true);
+        }
+
+        private static void ApplyLightingGuidanceAtTop()
+        {
+            var canvasRoot = GameObject.Find("ScanGuidanceUI")?.transform;
+            if (canvasRoot == null)
+            {
+                return;
+            }
+
+            var lightingLabel = GameObject.Find("Lighting Label");
+            var panel = EnsureGuidancePanel(LightingPanelName, canvasRoot);
+            if (lightingLabel != null)
+            {
+                lightingLabel.transform.SetParent(panel, false);
+            }
+
+            var topInset = Application.isPlaying ? Screen.height - Screen.safeArea.yMax : 0f;
+            panel.anchorMin = new Vector2(0.5f, 1f);
+            panel.anchorMax = new Vector2(0.5f, 1f);
+            panel.pivot = new Vector2(0.5f, 1f);
+            panel.anchoredPosition = new Vector2(0f, -(topInset + TopSafeAreaPadding));
+            panel.sizeDelta = s_topGuidanceSize;
+            StyleGuidancePanel(panel);
+            DisableAutoLayout(panel);
+            ConfigureGuidanceLabel(
+                lightingLabel?.GetComponent<RectTransform>(),
+                s_topGuidanceSize.x,
+                52f);
+        }
+
+        private static void ApplyDistanceGuidanceBelowFrame()
+        {
+            var canvasRoot = GameObject.Find("ScanGuidanceUI")?.transform;
+            if (canvasRoot == null)
+            {
+                return;
+            }
+
+            var distanceLabel = GameObject.Find("Distance Label");
+            var distanceSlider = GameObject.Find("Distance_Slider");
+            var panel = EnsureGuidancePanel(DistancePanelName, canvasRoot);
+            if (distanceLabel != null)
+            {
+                distanceLabel.transform.SetParent(panel, false);
+            }
+
+            if (distanceSlider != null)
+            {
+                distanceSlider.transform.SetParent(panel, false);
+            }
+
+            var frameRect = ScanTargetingFrame.Instance?.GetComponent<RectTransform>();
+            if (frameRect != null)
+            {
+                var frameBottom = frameRect.anchoredPosition.y - frameRect.sizeDelta.y * 0.5f;
+                panel.anchorMin = new Vector2(0.5f, 0.5f);
+                panel.anchorMax = new Vector2(0.5f, 0.5f);
+                panel.pivot = new Vector2(0.5f, 1f);
+                panel.anchoredPosition = new Vector2(0f, frameBottom - GuidanceGapBelowFrame);
+            }
+            else
+            {
+                panel.anchorMin = new Vector2(0.5f, 0.5f);
+                panel.anchorMax = new Vector2(0.5f, 0.5f);
+                panel.pivot = new Vector2(0.5f, 1f);
+                panel.anchoredPosition = new Vector2(0f, -220f);
+            }
+
+            panel.sizeDelta = s_distanceGuidanceSize;
+            StyleGuidancePanel(panel);
+            DisableAutoLayout(panel);
+            ConfigureGuidanceLabel(
+                distanceLabel?.GetComponent<RectTransform>(),
+                s_distanceGuidanceSize.x,
+                52f,
+                s_distanceLabelPosition);
+            ConfigureDistanceSlider(
+                distanceSlider?.GetComponent<RectTransform>(),
+                s_distanceGuidanceSize.x,
+                s_distanceSliderY);
+        }
+
+        private static RectTransform EnsureGuidancePanel(string panelName, Transform parent)
+        {
+            var existing = GameObject.Find(panelName)?.GetComponent<RectTransform>();
+            if (existing != null)
+            {
+                if (existing.parent != parent)
+                {
+                    existing.SetParent(parent, false);
+                }
+
+                return existing;
+            }
+
+            var panelObject = new GameObject(
+                panelName,
+                typeof(RectTransform),
+                typeof(CanvasRenderer),
+                typeof(Image));
+            panelObject.layer = parent.gameObject.layer;
+            panelObject.transform.SetParent(parent, false);
+
+            return panelObject.GetComponent<RectTransform>();
+        }
+
+        private static void DisableAutoLayout(RectTransform panel)
+        {
+            var layout = panel.GetComponent<VerticalLayoutGroup>();
+            if (layout != null)
+            {
+                layout.enabled = false;
+            }
+        }
+
+        private static void StyleGuidancePanel(RectTransform panel)
+        {
+            var panelImage = panel.GetComponent<Image>();
+            if (panelImage == null)
+            {
+                return;
+            }
+
+            panelImage.color = new Color(0.05f, 0.05f, 0.05f, 0.72f);
+            panelImage.raycastTarget = false;
+        }
+
+        private static void ConfigureGuidanceLabel(
+            RectTransform labelRect,
+            float panelWidth,
+            float height,
+            Vector2? anchoredPosition = null)
+        {
+            if (labelRect == null)
+            {
+                return;
+            }
+
+            var labelWidth = Mathf.Max(panelWidth - GuidanceHorizontalPadding, 200f);
+            labelRect.anchorMin = new Vector2(0.5f, 0.5f);
+            labelRect.anchorMax = new Vector2(0.5f, 0.5f);
+            labelRect.pivot = new Vector2(0.5f, 0.5f);
+            labelRect.sizeDelta = new Vector2(labelWidth, height);
+            labelRect.anchoredPosition = anchoredPosition ?? Vector2.zero;
+
+            var label = labelRect.GetComponent<TextMeshProUGUI>();
+            if (label != null)
+            {
+                label.alignment = TextAlignmentOptions.Center;
+                label.verticalAlignment = VerticalAlignmentOptions.Middle;
+                label.enableWordWrapping = true;
+            }
+        }
+
+        private static void ConfigureDistanceSlider(
+            RectTransform sliderRect,
+            float panelWidth,
+            float yOffset)
+        {
+            if (sliderRect == null)
+            {
+                return;
+            }
+
+            var sliderWidth = Mathf.Max(panelWidth - GuidanceHorizontalPadding, 200f);
+            sliderRect.anchorMin = new Vector2(0.5f, 0.5f);
+            sliderRect.anchorMax = new Vector2(0.5f, 0.5f);
+            sliderRect.pivot = new Vector2(0.5f, 0.5f);
+            sliderRect.sizeDelta = new Vector2(sliderWidth, 36f);
+            sliderRect.anchoredPosition = new Vector2(0f, yOffset);
+        }
+
+        private static void EnsureGalleryButton()
+        {
+            if (GameObject.Find("GalleryButton") != null)
+            {
+                return;
+            }
+
+            var torchButton = GameObject.Find("TorchButton");
+            if (torchButton == null)
+            {
+                return;
+            }
+
+            var galleryObject = new GameObject(
+                "GalleryButton",
+                typeof(RectTransform),
+                typeof(CanvasRenderer),
+                typeof(Image),
+                typeof(Button));
+            galleryObject.layer = torchButton.layer;
+            galleryObject.transform.SetParent(torchButton.transform.parent, false);
+            galleryObject.transform.SetSiblingIndex(torchButton.transform.GetSiblingIndex());
+
+            var torchRect = torchButton.GetComponent<RectTransform>();
+            var galleryRect = galleryObject.GetComponent<RectTransform>();
+            galleryRect.anchorMin = torchRect.anchorMin;
+            galleryRect.anchorMax = torchRect.anchorMax;
+            galleryRect.pivot = torchRect.pivot;
+            galleryRect.sizeDelta = torchRect.sizeDelta;
+            galleryRect.anchoredPosition = new Vector2(-320f, 170f);
+
+            var galleryImage = galleryObject.GetComponent<Image>();
+            var torchImage = torchButton.GetComponent<Image>();
+            if (torchImage != null)
+            {
+                galleryImage.sprite = torchImage.sprite;
+                galleryImage.type = torchImage.type;
+                galleryImage.color = torchImage.color;
+            }
+
+            var galleryButton = galleryObject.GetComponent<Button>();
+            var torchButtonComponent = torchButton.GetComponent<Button>();
+            if (torchButtonComponent != null)
+            {
+                galleryButton.transition = torchButtonComponent.transition;
+                galleryButton.targetGraphic = galleryImage;
+            }
         }
 
         private static void ApplyDisclaimerTextAlignment()
@@ -80,22 +346,6 @@ namespace ARDermX.UnityBridge
             rect.pivot = new Vector2(0.5f, 0.5f);
             rect.anchoredPosition = anchoredPosition;
             rect.sizeDelta = size;
-        }
-
-        private static void ApplyGuidanceSafeArea()
-        {
-            var panel = GameObject.Find("GuidancePanel")?.GetComponent<RectTransform>();
-            if (panel == null)
-            {
-                return;
-            }
-
-            var topInset = Screen.height - Screen.safeArea.yMax;
-            panel.anchorMin = new Vector2(0.5f, 1f);
-            panel.anchorMax = new Vector2(0.5f, 1f);
-            panel.pivot = new Vector2(0.5f, 1f);
-            panel.anchoredPosition = new Vector2(0f, -(topInset + TopSafeAreaPadding));
-            panel.sizeDelta = new Vector2(920f, 210f);
         }
 
         private static void ConfigureDistanceIndicator()

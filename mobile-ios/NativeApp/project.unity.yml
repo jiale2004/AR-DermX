@@ -83,7 +83,7 @@ schemes:
       config: Debug-Unity
       environmentVariables:
         - variable: ARDERMX_API_BASE_URL
-          value: "http://127.0.0.1:8000/api/v1"
+          value: "http://172.20.10.5:8000/api/v1"
           isEnabled: true
     test:
       config: Debug-Unity

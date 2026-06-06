@@ -53,5 +53,43 @@ enum UnityCaptureNotificationBridge {
                 }
             }
         )
+
+        observerTokens.append(
+            center.addObserver(
+                forName: Notification.Name("ARDermX.GalleryRequested"),
+                object: nil,
+                queue: .main
+            ) { _ in
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 50_000_000)
+                    GalleryImagePickerCoordinator.shared.present { result in
+                        switch result {
+                        case .success(let imageData):
+                            let formatter = DateFormatter()
+                            formatter.dateFormat = "yyyyMMdd-HHmmss"
+                            let filename = "gallery-\(formatter.string(from: Date())).jpg"
+                            UnityCaptureCallback.shared.deliverCapture(
+                                imageData: imageData,
+                                suggestedFilename: filename
+                            )
+                        case .failure(let error as GalleryPickerError):
+                            if case .presenterUnavailable = error {
+                                UnityCaptureCallback.shared.deliverFailure(
+                                    .underlying(
+                                        NSError(
+                                            domain: "ARDermX.GalleryPicker",
+                                            code: 1,
+                                            userInfo: [NSLocalizedDescriptionKey: error.localizedDescription]
+                                        )
+                                    )
+                                )
+                            }
+                        case .failure:
+                            break
+                        }
+                    }
+                }
+            }
+        )
     }
 }

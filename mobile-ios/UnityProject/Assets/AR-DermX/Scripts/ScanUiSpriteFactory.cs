@@ -11,6 +11,8 @@ namespace ARDermX.UnityBridge
         private static Sprite s_torchIconSprite;
         private static Sprite s_captureIconSprite;
         private static Sprite s_cancelIconSprite;
+        private static Sprite s_galleryIconSprite;
+        private static Sprite s_gridIconSprite;
 
         public static Sprite GetCircleSprite()
         {
@@ -83,6 +85,52 @@ namespace ARDermX.UnityBridge
             texture.Apply();
             s_captureIconSprite = CreateSprite(texture);
             return s_captureIconSprite;
+        }
+
+        public static Sprite GetGalleryIconSprite()
+        {
+            if (s_galleryIconSprite != null)
+            {
+                return s_galleryIconSprite;
+            }
+
+            const int size = 96;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            Clear(texture);
+
+            DrawRing(texture, new Vector2(30f, 48f), 14f, 4f, Color.white);
+            DrawRing(texture, new Vector2(58f, 48f), 14f, 4f, Color.white);
+            FillRect(texture, 40, 40, 16, 16, Color.white);
+            DrawRay(texture, new Vector2(24f, 30f), new Vector2(72f, 30f), Color.white, 4);
+            DrawRay(texture, new Vector2(24f, 66f), new Vector2(72f, 66f), Color.white, 4);
+
+            texture.Apply();
+            s_galleryIconSprite = CreateSprite(texture);
+            return s_galleryIconSprite;
+        }
+
+        public static Sprite GetGridIconSprite()
+        {
+            if (s_gridIconSprite != null)
+            {
+                return s_gridIconSprite;
+            }
+
+            const int size = 96;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            Clear(texture);
+
+            var lineColor = Color.white;
+            DrawRay(texture, new Vector2(24f, 24f), new Vector2(24f, 72f), lineColor, 4);
+            DrawRay(texture, new Vector2(48f, 24f), new Vector2(48f, 72f), lineColor, 4);
+            DrawRay(texture, new Vector2(72f, 24f), new Vector2(72f, 72f), lineColor, 4);
+            DrawRay(texture, new Vector2(24f, 24f), new Vector2(72f, 24f), lineColor, 4);
+            DrawRay(texture, new Vector2(24f, 48f), new Vector2(72f, 48f), lineColor, 4);
+            DrawRay(texture, new Vector2(24f, 72f), new Vector2(72f, 72f), lineColor, 4);
+
+            texture.Apply();
+            s_gridIconSprite = CreateSprite(texture);
+            return s_gridIconSprite;
         }
 
         public static Sprite GetCancelIconSprite()

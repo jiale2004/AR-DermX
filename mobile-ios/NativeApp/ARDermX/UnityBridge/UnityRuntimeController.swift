@@ -81,20 +81,50 @@ final class UnityRuntimeController: NSObject, UnityFrameworkListener {
 
     func dismissUnity() {
         guard let framework = unityFramework else { return }
-        framework.pause(true)
+        notifyUnityWillResignActive(using: framework)
         framework.appController()?.window.isHidden = true
         restoreHostApplicationWindows()
     }
 
+    /// Pauses Unity before presenting native UI over the embedded player.
+    func prepareForNativeOverlay() {
+        guard let framework = unityFramework, isRunning else { return }
+        notifyUnityWillResignActive(using: framework)
+        framework.pause(true)
+    }
+
+    /// Resumes Unity after native overlay UI is dismissed.
+    func resumeAfterNativeOverlay() {
+        guard let framework = unityFramework, isRunning else { return }
+        framework.pause(false)
+        notifyUnityDidBecomeActive(using: framework)
+    }
+
     private func presentUnityWindow(using framework: UnityFramework) {
         hideHostApplicationWindows(except: framework.appController()?.window)
-        framework.pause(false)
+
         if let window = framework.appController()?.window {
+            window.frame = UIScreen.main.bounds
             window.windowLevel = UIWindow.Level.normal + 1
             window.isHidden = false
             window.makeKeyAndVisible()
         }
+
         framework.showUnityWindow()
+        framework.pause(false)
+        notifyUnityDidBecomeActive(using: framework)
+    }
+
+    private func notifyUnityWillResignActive(using framework: UnityFramework) {
+        guard let appController = framework.appController() else { return }
+        appController.applicationWillResignActive(UIApplication.shared)
+    }
+
+    private func notifyUnityDidBecomeActive(using framework: UnityFramework) {
+        guard let appController = framework.appController() else { return }
+        let application = UIApplication.shared
+        appController.applicationWillEnterForeground(application)
+        appController.applicationDidBecomeActive(application)
     }
 
     private func hideHostApplicationWindows(except unityWindow: UIWindow?) {

@@ -36,6 +36,7 @@ targets:
         CFBundleShortVersionString: "0.1.0"
         CFBundleVersion: "1"
         NSCameraUsageDescription: "AR-DermX uses the camera to capture skin images for AI-assisted screening."
+        NSPhotoLibraryUsageDescription: "AR-DermX needs photo library access so you can upload existing skin images for screening."
         NSPhotoLibraryAddUsageDescription: "AR-DermX may save captured scan images to your photo library."
         UIRequiredDeviceCapabilities:
           - arkit
@@ -45,7 +46,7 @@ targets:
           - UIInterfaceOrientationLandscapeRight
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
-        ARDERMX_API_BASE_URL: "http://127.0.0.1:8000/api/v1"
+        ARDERMX_API_BASE_URL: "http://172.20.10.5:8000/api/v1"
         ITSAppUsesNonExemptEncryption: false
     settings:
       base:
@@ -55,13 +56,13 @@ targets:
         CURRENT_PROJECT_VERSION: 1
         MARKETING_VERSION: "0.1.0"
         # Default for builds; override per scheme as needed.
-        ARDERMX_API_BASE_URL: "http://127.0.0.1:8000/api/v1"
+        ARDERMX_API_BASE_URL: "http://172.20.10.5:8000/api/v1"
     scheme:
       testTargets:
         - ARDermXTests
       environmentVariables:
         - variable: ARDERMX_API_BASE_URL
-          value: "http://127.0.0.1:8000/api/v1"
+          value: "http://172.20.10.5:8000/api/v1"
           isEnabled: true
 
   ARDermXTests:
