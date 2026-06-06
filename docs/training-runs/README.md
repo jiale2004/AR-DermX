@@ -30,7 +30,8 @@ Record **every** full training run (and major Optuna studies) in this folder so 
 | 001 | [run-001-optuna-mixup-warmup.md](./run-001-optuna-mixup-warmup.md) | 120-trial Optuna; MixUp + warmup; batch 64 | **76.12%** | Complete |
 | 002 | [run-002-focal-mixup-mild-aug.md](./run-002-focal-mixup-mild-aug.md) | Focal on; MixUp 0.3; rotation 60° | val **81.52%** / test **77.12%** | Complete |
 | 003 | [run-003-polish.md](./run-003-polish.md) | Full retrain; lower MixUp; no Pigmentation boost | val 78.15% / test **74.03%** | Complete (regressed) |
-| 004 | [run-004-seeded-optuna-all-images.md](./run-004-seeded-optuna-all-images.md) | 10 triage classes; seed 1337; no Optuna; `run_004_triage10_hparams.json` | TBD | Planned |
+| 004 | [run-004-seeded-optuna-all-images.md](./run-004-seeded-optuna-all-images.md) | 10 triage raw-folder classes; uncapped data; seed 1337; no Optuna | val **96.77%** / test **~96.94%** | Complete |
+| 005 | [run-005-optuna-class07-focus.md](./run-005-optuna-class07-focus.md) | Focused Optuna (20 trials) to lift class 07 recall; baseline Run 004 | TBD | Planned |
 
 ## ML expert meeting
 

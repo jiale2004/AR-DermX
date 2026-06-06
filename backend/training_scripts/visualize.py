@@ -23,8 +23,25 @@ from tensorflow.keras.preprocessing.image import ImageDataGenerator  # type: ign
 
 from config import IMG_SHAPE, LOGS_DIR, TEST_DIR, VAL_DIR
 from model_builder import ModelBuilder
+from report_labels import EvaluationLabelFormatter
 from run_artifacts import RunArtifacts, resolve_run_artifacts
 from training_hparams import TrainingHyperparams
+
+
+_REPORT_TABLE_COL_WIDTHS = [0.42, 0.14, 0.14, 0.14, 0.12]
+
+
+def _apply_report_table_layout(
+    table,
+    *,
+    row_count: int,
+    class_column_index: int = 0,
+) -> None:
+    """Left-align class names so short labels do not overlap metric columns."""
+    for row_index in range(1, row_count):
+        cell = table[(row_index, class_column_index)]
+        cell._loc = "left"
+        cell.PAD = 0.04
 
 
 def get_unique_path(base_path: Path) -> Path:
@@ -71,39 +88,39 @@ def plot_learning_curves(pdf, history_path: Path) -> None:
     plt.close()
 
 
-def plot_multiclass_roc(pdf, y_true, y_pred_probs, class_names):
-    n_classes = len(class_names)
+def plot_multiclass_roc(pdf, y_true, y_pred_probs, display_labels: list[str]) -> None:
+    n_classes = len(display_labels)
     y_true_bin = label_binarize(y_true, classes=range(n_classes))
-    plt.figure(figsize=(10, 8))
+    plt.figure(figsize=(11, 8))
     for i in range(n_classes):
         fpr, tpr, _ = roc_curve(y_true_bin[:, i], y_pred_probs[:, i])
         roc_auc = auc(fpr, tpr)
-        plt.plot(fpr, tpr, lw=2, label=f"{class_names[i]} (AUC = {roc_auc:.2f})")
+        plt.plot(fpr, tpr, lw=2, label=f"{display_labels[i]} (AUC = {roc_auc:.2f})")
     plt.plot([0, 1], [0, 1], "k--", lw=2, alpha=0.5)
     plt.xlim([0.0, 1.0])
     plt.ylim([0.0, 1.05])
     plt.xlabel("False Positive Rate")
     plt.ylabel("True Positive Rate")
     plt.title("ROC Curve")
-    plt.legend(loc="lower right")
+    plt.legend(loc="center left", bbox_to_anchor=(1.02, 0.5), fontsize=8)
     plt.grid(True, alpha=0.3)
     plt.tight_layout()
     pdf.savefig()
     plt.close()
 
 
-def plot_precision_recall_curve(pdf, y_true, y_pred_probs, class_names):
-    n_classes = len(class_names)
+def plot_precision_recall_curve(pdf, y_true, y_pred_probs, display_labels: list[str]) -> None:
+    n_classes = len(display_labels)
     y_true_bin = label_binarize(y_true, classes=range(n_classes))
-    plt.figure(figsize=(10, 8))
+    plt.figure(figsize=(11, 8))
     for i in range(n_classes):
         precision, recall, _ = precision_recall_curve(y_true_bin[:, i], y_pred_probs[:, i])
         avg_prec = average_precision_score(y_true_bin[:, i], y_pred_probs[:, i])
-        plt.plot(recall, precision, lw=2, label=f"{class_names[i]} (AP = {avg_prec:.2f})")
+        plt.plot(recall, precision, lw=2, label=f"{display_labels[i]} (AP = {avg_prec:.2f})")
     plt.xlabel("Recall")
     plt.ylabel("Precision")
     plt.title("Precision-Recall Curve")
-    plt.legend(loc="lower left")
+    plt.legend(loc="center left", bbox_to_anchor=(1.02, 0.5), fontsize=8)
     plt.grid(True, alpha=0.3)
     plt.tight_layout()
     pdf.savefig()
@@ -149,10 +166,16 @@ def plot_classification_summary_table(
         weight="bold",
         pad=20,
     )
-    table = plt.table(cellText=summary_data, loc="center", cellLoc="center")
+    table = plt.table(
+        cellText=summary_data,
+        loc="center",
+        cellLoc="center",
+        colWidths=_REPORT_TABLE_COL_WIDTHS,
+    )
     table.auto_set_font_size(False)
     table.set_fontsize(11)
     table.scale(1, 2)
+    _apply_report_table_layout(table, row_count=len(summary_data))
     plt.tight_layout()
     pdf.savefig()
     plt.close()
@@ -162,16 +185,17 @@ def plot_per_class_classification_report(
     pdf,
     report: dict[str, Any],
     class_names: list[str],
+    display_labels: list[str],
     *,
     split_name: str,
     weights_file: str,
 ) -> None:
     rows = [["Class", "Precision", "Recall", "F1-Score", "Support"]]
-    for class_name in class_names:
-        metrics = cast(dict[str, float], report[class_name])
+    for directory_name, display_label in zip(class_names, display_labels, strict=True):
+        metrics = cast(dict[str, float], report[directory_name])
         rows.append(
             [
-                class_name,
+                display_label,
                 f"{metrics['precision']:.4f}",
                 f"{metrics['recall']:.4f}",
                 f"{metrics['f1-score']:.4f}",
@@ -179,8 +203,8 @@ def plot_per_class_classification_report(
             ]
         )
 
-    fig_height = max(6.0, 0.45 * len(rows) + 1.5)
-    plt.figure(figsize=(12, fig_height))
+    fig_height = max(6.5, 0.5 * len(rows) + 2.0)
+    plt.figure(figsize=(14, fig_height))
     plt.axis("tight")
     plt.axis("off")
     plt.title(
@@ -189,11 +213,25 @@ def plot_per_class_classification_report(
         weight="bold",
         pad=20,
     )
-    table = plt.table(cellText=rows, loc="center", cellLoc="center")
+    plt.figtext(
+        0.5,
+        0.01,
+        "Short labels for layout; full folder keys unchanged in training weights.",
+        ha="center",
+        fontsize=8,
+        color="0.35",
+    )
+    table = plt.table(
+        cellText=rows,
+        loc="center",
+        cellLoc="center",
+        colWidths=_REPORT_TABLE_COL_WIDTHS,
+    )
     table.auto_set_font_size(False)
     table.set_fontsize(10)
-    table.scale(1, 1.8)
-    plt.tight_layout()
+    table.scale(1, 1.9)
+    _apply_report_table_layout(table, row_count=len(rows))
+    plt.subplots_adjust(bottom=0.06)
     pdf.savefig()
     plt.close()
 
@@ -202,24 +240,28 @@ def plot_confusion_matrix_counts(
     pdf,
     y_true,
     y_pred,
-    class_names: list[str],
+    display_labels: list[str],
     *,
     split_name: str,
     weights_file: str,
 ) -> None:
     cm = confusion_matrix(y_true, y_pred)
-    plt.figure(figsize=(10, 8))
+    label_count = len(display_labels)
+    fig_size = max(10.0, 0.55 * label_count + 4.0)
+    plt.figure(figsize=(fig_size, fig_size - 1.0))
     sns.heatmap(
         cm,
         annot=True,
         fmt="d",
         cmap="Blues",
-        xticklabels=class_names,
-        yticklabels=class_names,
+        xticklabels=display_labels,
+        yticklabels=display_labels,
     )
     plt.title(f"{split_name} Confusion Matrix (Counts) - {weights_file}")
     plt.ylabel("True Label")
     plt.xlabel("Predicted Label")
+    plt.xticks(rotation=40, ha="right", fontsize=8)
+    plt.yticks(rotation=0, fontsize=8)
     plt.tight_layout()
     pdf.savefig()
     plt.close()
@@ -229,7 +271,7 @@ def plot_confusion_matrix_normalized(
     pdf,
     y_true,
     y_pred,
-    class_names: list[str],
+    display_labels: list[str],
     *,
     split_name: str,
     weights_file: str,
@@ -240,7 +282,9 @@ def plot_confusion_matrix_normalized(
     cm_norm = np.divide(cm, row_sums, out=np.zeros_like(cm), where=row_sums != 0)
     mean_recall = float(np.mean(np.diag(cm_norm)))
 
-    plt.figure(figsize=(10, 8))
+    label_count = len(display_labels)
+    fig_size = max(10.0, 0.55 * label_count + 4.0)
+    plt.figure(figsize=(fig_size, fig_size - 1.0))
     sns.heatmap(
         cm_norm,
         annot=True,
@@ -248,8 +292,8 @@ def plot_confusion_matrix_normalized(
         cmap="Blues",
         vmin=0.0,
         vmax=1.0,
-        xticklabels=class_names,
-        yticklabels=class_names,
+        xticklabels=display_labels,
+        yticklabels=display_labels,
     )
     plt.title(
         f"{split_name} Confusion Matrix (Normalized by True Class) - {weights_file}\n"
@@ -259,6 +303,8 @@ def plot_confusion_matrix_normalized(
     )
     plt.ylabel("True Label")
     plt.xlabel("Predicted Label")
+    plt.xticks(rotation=40, ha="right", fontsize=8)
+    plt.yticks(rotation=0, fontsize=8)
     plt.tight_layout()
     pdf.savefig()
     plt.close()
@@ -305,6 +351,7 @@ def add_classification_pages(
     y_true,
     y_pred,
     class_names: list[str],
+    display_labels: list[str],
     *,
     split_name: str,
     weights_file: str,
@@ -313,17 +360,32 @@ def add_classification_pages(
         pdf, report, split_name=split_name, weights_file=weights_file
     )
     plot_per_class_classification_report(
-        pdf, report, class_names, split_name=split_name, weights_file=weights_file
+        pdf,
+        report,
+        class_names,
+        display_labels,
+        split_name=split_name,
+        weights_file=weights_file,
     )
     plot_confusion_matrix_counts(
-        pdf, y_true, y_pred, class_names, split_name=split_name, weights_file=weights_file
+        pdf,
+        y_true,
+        y_pred,
+        display_labels,
+        split_name=split_name,
+        weights_file=weights_file,
     )
     plot_confusion_matrix_normalized(
-        pdf, y_true, y_pred, class_names, split_name=split_name, weights_file=weights_file
+        pdf,
+        y_true,
+        y_pred,
+        display_labels,
+        split_name=split_name,
+        weights_file=weights_file,
     )
 
 
-def plot_tsne_scatterplot(pdf, model, val_gen, class_names):
+def plot_tsne_scatterplot(pdf, model, val_gen, display_labels: list[str]) -> None:
     print("Generating t-SNE Scatter Plot (This might take a moment)...")
     try:
         feature_extractor = models.Model(
@@ -352,7 +414,7 @@ def plot_tsne_scatterplot(pdf, model, val_gen, class_names):
         {
             "x": tsne_results[:, 0],
             "y": tsne_results[:, 1],
-            "Disease": [class_names[i] for i in val_gen.classes],
+            "Disease": [display_labels[i] for i in val_gen.classes],
         }
     )
 
@@ -361,7 +423,7 @@ def plot_tsne_scatterplot(pdf, model, val_gen, class_names):
         x="x",
         y="y",
         hue="Disease",
-        palette=sns.color_palette("bright", len(class_names)),
+        palette=sns.color_palette("bright", len(display_labels)),
         data=df,
         legend="full",
         s=70,
@@ -370,7 +432,7 @@ def plot_tsne_scatterplot(pdf, model, val_gen, class_names):
     plt.title("t-SNE Scatter Plot: Disease Class Clusters", fontsize=16)
     plt.xlabel("t-SNE Component 1")
     plt.ylabel("t-SNE Component 2")
-    plt.legend(bbox_to_anchor=(1.02, 1), loc=2, borderaxespad=0.0)
+    plt.legend(bbox_to_anchor=(1.02, 1), loc=2, borderaxespad=0.0, fontsize=8)
     plt.grid(True, alpha=0.1)
     plt.tight_layout()
     pdf.savefig()
@@ -399,6 +461,7 @@ def main(artifacts: RunArtifacts | None = None) -> bool:
 
     val_gen = create_eval_generator(VAL_DIR, eval_batch_size)
     class_names = list(val_gen.class_indices.keys())
+    display_labels = EvaluationLabelFormatter.labels_for(class_names)
 
     print("Reconstructing model & loading weights...")
     try:
@@ -439,6 +502,7 @@ def main(artifacts: RunArtifacts | None = None) -> bool:
             val_y_true,
             val_y_pred,
             class_names,
+            display_labels,
             split_name="Validation",
             weights_file=weights_file,
         )
@@ -450,14 +514,13 @@ def main(artifacts: RunArtifacts | None = None) -> bool:
                 test_y_true,
                 test_y_pred,
                 class_names,
+                display_labels,
                 split_name="Test",
                 weights_file=weights_file,
             )
-        plot_multiclass_roc(pdf, val_y_true, val_y_pred_probs, class_names)
-        plot_precision_recall_curve(
-            pdf, val_y_true, val_y_pred_probs, class_names
-        )
-        plot_tsne_scatterplot(pdf, model, val_gen, class_names)
+        plot_multiclass_roc(pdf, val_y_true, val_y_pred_probs, display_labels)
+        plot_precision_recall_curve(pdf, val_y_true, val_y_pred_probs, display_labels)
+        plot_tsne_scatterplot(pdf, model, val_gen, display_labels)
         plot_learning_curves(pdf, history_path)
 
     print(f"\nReport saved: {final_pdf_path}")
