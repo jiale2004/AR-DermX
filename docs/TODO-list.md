@@ -6,6 +6,15 @@ This TODO list treats AR-DermX as a full application, not only an ML experiment.
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
 
+### Anatomical prior filtering + Grad-CAM explainability (June 2026 — flagship triage feature)
+
+- **Anatomical prior filtering (Approach 1)** — Bayesian body-zone priors on Run 004 softmax **without retraining**. User selects body part after AR capture; backend applies soft multipliers in `anatomical_priors.py` and returns adjusted top label, raw label, top-3, and `low_confidence` flag (45% threshold). See [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md).
+- **Grad-CAM** — Real saliency maps from EfficientNet-B0 `top_activation` + pre-softmax logits; `gradcam_image_base64` JPEG overlay in API; iOS shows original + Grad-CAM in `ScanResultView`.
+- **Scan verify API** — `body_part` form field; response fields: `anatomical_prior_applied`, `raw_predicted_label`, `top_predictions`, `low_confidence`, `gradcam_image_base64`.
+- **Persistence** — `scan_records.body_part` column (nullable); startup column-ensure in `init_db.py`.
+- **iOS** — `BodyPartSelectionView` post-capture grid; multipart `body_part` upload; result UI with top-3 “Other possibilities” and low-confidence warning; fixed `gradcam_image_base64` JSON decoding under `convertFromSnakeCase`.
+- **Disease encyclopedia** — 10 Run 004 classes with WHO/NIH source links (web `diseaseEncyclopedia.js`; iOS merged into `DiseaseInfoView.swift`).
+
 ### ML training and inference (Run 004 — production)
 
 - **Run 004 complete** (2026-06-06): 10 triage-aligned raw-folder classes, uncapped data, seed **1337**, fixed hparams (no Optuna). Val **96.77%** / test **~96.94%** macro F1 **~96.70%**. Weakest class: **07** Psoriasis/Lichen test recall **82.95%**. See [`training-runs/run-004-seeded-optuna-all-images.md`](training-runs/run-004-seeded-optuna-all-images.md).
@@ -26,11 +35,12 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 - Registration stores **chosen username**, **register_date**, and **last_login_date** on auth.
 - CORS + LAN regex for Vite / device testing; admin user list normalizes MySQL `DATETIME` to UTC; web admin displays **Asia/Hong_Kong**.
-- Scan verify: EfficientNet-B0, 10-class softmax, `confidence (%)` on 0–100 scale; Grad-CAM summary still placeholder (all-zero heatmap).
+- Scan verify: EfficientNet-B0, 10-class softmax, anatomical prior filtering, real Grad-CAM overlays, top-3 predictions, low-confidence triage flag.
 
 ### Mobile iOS (`mobile-ios/NativeApp` + `UnityProject`)
 
-- **Hybrid architecture live**: Swift/SwiftUI host; Unity embedded as library for AR capture only; Swift owns JWT + `POST /api/v1/scans/verify`.
+- **Hybrid architecture live**: Swift/SwiftUI host; Unity embedded as library for AR capture only; Swift owns JWT + `POST /api/v1/scans/verify` with `body_part` metadata.
+- **Scan result UX**: post-capture body-part picker, Grad-CAM explainability image, top-3 alternatives, low-confidence professional-review banner.
 - **Unity bridge**: `UnityBridgeFactory`, `UnityFrameworkBridge`, `UnityRuntimeController`, Obj-C/Swift native bridge; conditional **`UnityFramework`** Pod when `../Builds/iOS` exists.
 - **Unity AR module**: `SkinCaptureController`, `NativeCaptureBridge`, `SkinScanScene`, iOS plugin `ARDermXNativeBridge.mm`; integration guide [`mobile-ios-unity-integration.md`](mobile-ios-unity-integration.md).
 - **Xcode workflow**: `project.yml` / `project.unity.yml` + XcodeGen; **`prepare-unity-integration.sh`**; schemes **ARDermX** (Swift-only) and **ARDermX-Unity** (embedded Unity). Generated `.xcodeproj` not committed (duplicate numbered projects untracked).
@@ -54,26 +64,31 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [ ] Decide the canonical scan response confidence scale. `ScanVerifyResponse` currently serializes `confidence (%)` as 0-100, while account history UI formats `confidence_score` as 0-1.
 - [x] Align `docs/image-verification-instruction.md` with the live scan endpoint (0–100 `confidence (%)`, Run 004 labels, local weights setup).
 - [ ] Align `docs/connectivity-testing.md` with the live auth API. The document says email login was removed, but `POST /auth/login` still supports either `email` or `user_id`.
-- [ ] Decide whether `POST /api/v1/scans/verify` is public or authenticated. If authenticated, require JWT and persist the result for `/me/scans`; if public, document that it does not create history.
+- [x] Document anatomical prior filtering and scan verify extended contract — [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md), [`image-verification-instruction.md`](image-verification-instruction.md).
+- [ ] Decide whether `POST /api/v1/scans/verify` is public or authenticated. iOS sends JWT and persists when authenticated; document public vs authenticated behaviour explicitly.
 - [ ] Add one source of truth for API contracts because Swagger and ReDoc are disabled in `backend/main.py`.
 - [ ] Replace development defaults before any shared deployment: `SECRET_KEY=change-me`, default sysadmin password `123`, and Compose database passwords are not production-safe.
 
 ## P1: Backend Application Work
 
-- [ ] Persist successful scan verification results into `scan_records` and generated visualizations into `visualization_records`.
-- [ ] Store uploaded images and heatmap artifacts on disk or object storage, then save only paths in MySQL.
+- [x] Persist authenticated scan verifications into `scan_records` (image path, disease code, confidence, `body_part`).
+- [ ] Store Grad-CAM heatmap artifacts on disk and link via `visualization_records` (paths only in MySQL).
 - [ ] Seed `disease_info` with all eight supported disease categories and user-facing clinical advice.
 - [ ] Replace `Base.metadata.create_all()` startup schema creation with Alembic migrations for application environments.
 - [ ] Move scan service initialization into the FastAPI lifespan so model loading is explicit and testable.
 - [ ] Add API endpoints for admin scan records, users, and disease metadata, or remove placeholder sections from the admin dashboard until implemented.
 - [ ] Add rate limiting and upload limits for image verification.
-- [ ] Add structured audit fields to scan records: `created_at`, model version, preprocessing version, and client source.
+- [x] Add `body_part` to scan records for anatomical-context audit.
+- [ ] Add structured audit fields to scan records: `created_at`, model version, preprocessing version, raw vs adjusted labels, and client source.
 - [ ] Add consistent error response schemas for auth, validation, scan upload, and ML failures.
 
 ## P1: ML Inference And Explainability
 
-- [ ] Wire real Grad-CAM generation in `GradCamGenerator`; it currently returns an all-zero placeholder.
-- [ ] Confirm the final convolutional or feature layer used for Grad-CAM and document it beside the EfficientNet-B0 architecture.
+- [x] Wire real Grad-CAM generation in `GradCamGenerator` (EfficientNet `top_activation`, pre-softmax logits, 224×224 resize).
+- [x] Document Grad-CAM target layer beside EfficientNet-B0 — `GRADCAM_LAYER_NAME` in `classifier_constants.py`; see [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md).
+- [x] Implement anatomical prior filtering (Approach 1) — `anatomical_priors.py`, `body_part` on verify endpoint, no weight changes.
+- [ ] Calibrate body-zone prior multipliers from production scan logs (`raw_predicted_label` vs adjusted).
+- [ ] Persist Grad-CAM JPEG paths to `visualization_records` (disk paths only in MySQL).
 - [ ] Verify that inference architecture exactly matches training architecture, including Optuna hyperparameters and layer names. Run 004 uses fixed hparams in `training_scripts/hparams/run_004_triage10_hparams.json`; copy to `backend/models/active_training_hparams.json` locally when deploying.
 - [ ] Add a startup health indicator for model readiness and weights path, without exposing sensitive filesystem details in production.
 - [ ] Add automated evaluation output checks for `evaluate_test_split.py`, including class order validation and JSON report generation.
@@ -95,6 +110,8 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 - [x] Generate the local `.xcodeproj` via XcodeGen (`project.yml` / `project.unity.yml`); iOS 15 deployment target; Info.plist keys in spec. Duplicate numbered `.xcodeproj` folders are gitignored — regenerate on each machine.
 - [x] Wire `ScanCoordinator` against `UnityBridgeFactory` (`UnityFrameworkBridge` when Unity export present, else `NoOpUnityBridge`).
+- [x] Post-capture **body-part selection** and multipart upload with anatomical prior metadata.
+- [x] Scan result UI: Grad-CAM overlay, top-3 alternatives, low-confidence warning, body-area metadata row.
 - [ ] Add Camera / `AVFoundation` permission prompt copy and graceful denial UX.
 - [ ] Persist authenticated-only scan history (depends on backend scan persistence).
 - [ ] Add unit tests for `APIClient` using `URLProtocol` stubs, and SwiftUI snapshot tests for Login / Home / History.
@@ -109,7 +126,8 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] ARKit raycast-based **camera-to-skin distance guidance** in `SkinCaptureController` (target band aligned with `UnityCaptureGuidance`).
 - [x] **Flashlight (torch) toggle** and **lighting score** gating in `SkinCaptureController`.
 - [x] Hand captured JPEG back to Swift via native bridge; **networking remains in Swift** (`POST /api/v1/scans/verify`).
-- [ ] Display a "non-diagnostic" warning and the AR result preview returned by Swift.
+- [x] Display low-confidence “not a diagnosis” warning and Grad-CAM explainability in Swift result view.
+- [ ] Display a persistent "non-diagnostic" screening disclaimer on the Unity capture screen (Swift result view has footnote today).
 - [ ] Avoid expensive `GetComponent` or object lookup calls inside `Update()` loops.
 - [ ] Create an iOS device testing checklist for camera permissions, network failures, AR session reset, and poor lighting.
 
@@ -171,9 +189,10 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 ## Suggested Execution Order
 
-1. Fix API and documentation contract drift for auth, confidence, preprocessing, and scan persistence behavior.
-2. Implement real scan persistence and Grad-CAM output so user history and admin stats have meaningful data.
-3. Produce architecture, API, database, ML, and AR flow diagrams before expanding implementation scope.
+1. ~~Implement anatomical prior filtering and Grad-CAM explainability~~ (done — calibrate priors from field data next).
+2. Fix API and documentation contract drift for auth, confidence, preprocessing, and scan persistence behaviour.
+3. Persist Grad-CAM files to `visualization_records`; expose scan results + explainability on frontend-web.
+4. Produce architecture, API, database, ML, and AR flow diagrams before expanding implementation scope.
 4. Create or update Figma screens and components so web and mobile UI work from the same design source.
 5. Add tests and CI around the stabilized backend contracts.
 6. Complete the web upload or account-history experience.

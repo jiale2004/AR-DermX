@@ -9,7 +9,8 @@ The application combines a FastAPI backend, MySQL persistence, an EfficientNet-B
 - Guides users through AR-assisted skin image capture.
 - Sends captured images to the backend for ML-based screening.
 - Classifies images across **10 triage-aligned condition labels** (Run 004 layout; see `backend/app/ml/classifier_constants.py`).
-- Returns prediction confidence and explainability metadata for review.
+- Applies **anatomical prior filtering** when the user tags the body zone (face, trunk, legs, etc.) — favours clinically plausible conditions without retraining the model.
+- Returns prediction confidence, **top-3 alternatives**, low-confidence triage flags, and **Grad-CAM** explainability overlays.
 - Stores authenticated user scan history when persistence is enabled.
 - Gives sysadmins visibility into aggregate scan and disease statistics.
 - Provides web and mobile surfaces for account access, results, and operational review.
@@ -45,16 +46,18 @@ Training and evaluation details: `docs/training-runs/run-004-seeded-optuna-all-i
 1. A user registers or signs in (native Swift on iOS, React on web).
 2. Inside the iOS app, the user opens the Scan tab; the native Swift host hands control to the embedded Unity AR module only at this point.
 3. The Unity AR module renders distance, lighting, and flashlight guidance, then captures the image and returns it to Swift.
-4. Swift posts the captured image to `POST /api/v1/scans/verify` using a JWT bearer token.
-5. The backend preprocesses the image to 224x224 and runs EfficientNet-B0 inference (`run004.weights.h5` by default).
-6. The service returns a predicted condition, confidence, model readiness, and Grad-CAM metadata.
-7. Persisted scan results are available through the user account (web + mobile history) and admin views.
+4. The user selects the **body part** (face, trunk, legs/feet, etc.) in a post-capture picker.
+5. Swift posts the image and `body_part` to `POST /api/v1/scans/verify` using a JWT bearer token.
+6. The backend preprocesses to 224×224, runs EfficientNet-B0 inference (`run004.weights.h5`), applies **anatomical Bayesian priors**, and generates a **Grad-CAM** overlay.
+7. The service returns adjusted and raw predictions, top-3 classes, low-confidence flag, and `gradcam_image_base64`.
+8. Persisted scan results (including `body_part`) are available through user history and admin views.
 
 ## Documentation
 
 Start here for project planning and implementation context:
 
 - Application TODO and roadmap: `docs/TODO-list.md` (includes a short **recent implementation progress** log)
+- **Anatomical prior filtering + Grad-CAM:** `docs/anatomical-prior-filtering.md`
 - Supervisor progress report: `docs/supervisor-progress-report.md`
 - Full documentation index: `docs/README.md`
 - Backend setup and local API work: `backend/README.md`

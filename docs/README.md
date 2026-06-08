@@ -14,6 +14,7 @@ Use these guides for local setup and verification:
 - API testing with Postman Desktop: [`testing-instruction.md`](testing-instruction.md)
 - Connectivity and auth testing: [`connectivity-testing.md`](connectivity-testing.md)
 - Image verification testing: [`image-verification-instruction.md`](image-verification-instruction.md)
+- **Anatomical prior filtering + Grad-CAM (flagship triage feature):** [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md)
 
 ## Quick Start
 
@@ -52,7 +53,8 @@ After cloning or on a new machine:
 1. Copy `run004.weights.h5` from your training host (or set `WEIGHTS_URL` and run `backend/download_weights.sh` when a release URL exists).
 2. Set `H5_WEIGHTS_FILE=run004.weights.h5` in `backend/.env` (matches `.env.example`).
 3. Optionally copy `training_scripts/hparams/run_004_triage10_hparams.json` → `backend/models/active_training_hparams.json` and add `training_run_manifest.json` (see Run 004 doc).
-4. Restart Uvicorn; confirm `model_ready: true` on `POST /api/v1/scans/verify`.
+4. Restart Uvicorn; confirm `model_ready: true` on `POST /api/v1/scans/verify` and non-null `gradcam_image_base64` when `heatmap_summary.max_value > 0`.
+5. Optional: send `body_part=face` (or other zone) to verify anatomical prior fields — see [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md).
 
 ## Unity (`mobile-ios/UnityProject`)
 

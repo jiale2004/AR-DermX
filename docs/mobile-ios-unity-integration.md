@@ -100,13 +100,24 @@ Use scheme **`ARDermX`** (default `project.yml`) for Swift-only development with
 
 ## Step 6 — Build order (first time)
 
-If Xcode reports **No such module UnityFramework**:
+ARDermX links a **prebuilt** `UnityFramework.framework` — do not rebuild Unity inside the ARDermX workspace (causes `il2cpp.a` linker errors in DerivedData).
 
-1. Build **UnityFramework** target (Cmd+B)
-2. Build **Unity-iPhone** target
-3. Run scheme **ARDermX-Unity** on your iPhone
+```bash
+cd mobile-ios/NativeApp
+./scripts/build-unity-framework.sh    # builds to Builds/iOS/Build/Products/Debug-iphoneos/
+open ARDermX.xcworkspace
+```
 
-## Step 7 — Test end-to-end
+In Xcode:
+
+1. Scheme: **ARDermX-Unity** (not `UnityFramework` or `Unity-iPhone`)
+2. Configuration: **Debug-Unity**
+3. Destination: physical iPhone
+4. **Product → Run** (Cmd+R)
+
+If Xcode reports **No such module UnityFramework**, run `build-unity-framework.sh` again and confirm the prebuild script passes in the ARDermX target build log.
+
+## Step 7 — Test end-to-end (anatomical priors + Grad-CAM)
 
 1. Start backend: `uvicorn main:app --reload --host 0.0.0.0 --port 8000`
 2. Confirm **`backend/models/run004.weights.h5`** is present (or set `H5_WEIGHTS_FILE` in `.env`).
@@ -114,20 +125,28 @@ If Xcode reports **No such module UnityFramework**:
 4. Sign in → **Scan** → **Start AR capture**.
 5. Unity opens full-screen with AR guidance.
 6. When distance and lighting are OK, tap **Capture**.
-7. Swift receives the JPEG and uploads to `POST /api/v1/scans/verify` (10-class Run 004 labels in the JSON response).
+7. Swift shows **“Where on the body is this?”** — select a zone (e.g. Face, Legs / Feet) or **Not sure — skip**.
+8. Swift uploads JPEG + `body_part` to `POST /api/v1/scans/verify`.
+9. Result screen shows: **Original scan**, **Grad-CAM explainability**, adjusted diagnosis, top-3 alternatives, low-confidence warning when appropriate.
+
+Feature reference: [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md)
 
 ## Re-export after Unity changes
 
 Each Unity rebuild overwrites `mobile-ios/Builds/iOS/`. After re-export:
 
-1. Re-check **Data → UnityFramework** target membership.
-2. Build **UnityFramework**, then **ARDermX-Unity**.
+1. Run `./scripts/prepare-unity-integration.sh`
+2. Run `./scripts/build-unity-framework.sh`
+3. Re-check **Data → UnityFramework** target membership if runtime metadata is missing.
+4. Run scheme **ARDermX-Unity** (do not build UnityFramework from workspace).
 
 ## Troubleshooting
 
 | Issue | Fix |
 |-------|-----|
+| `il2cpp.a: no such file or directory` in DerivedData | You built **UnityFramework** inside the workspace. Run `./scripts/build-unity-framework.sh`, then **ARDermX-Unity** only |
 | `AR capture is not yet available` | Use **ARDermX-Unity** scheme; confirm UnityFramework is embedded |
+| Grad-CAM not showing on result screen | Rebuild iOS app after backend fix; run a **new** scan; check API returns `gradcam_image_base64` |
 | Black camera / black screen | Remove extra standalone **Camera**; use **Main Camera** under XR Origin only; see Unity AR Mobile template cleanup |
 | Crash on launch | Fix **Data** target membership |
 | API upload fails on device | Use Mac LAN IP in `ARDERMX_API_BASE_URL` |
@@ -139,6 +158,9 @@ Each Unity rebuild overwrites `mobile-ios/Builds/iOS/`. After re-export:
 |------|------|
 | `NativeApp/ARDermX/UnityBridge/UnityFrameworkBridge.swift` | Swift-side Unity loader |
 | `NativeApp/ARDermX/UnityBridge/UnityRuntimeController.swift` | Unity runtime lifecycle |
+| `NativeApp/ARDermX/Features/Scan/BodyPartSelectionView.swift` | Post-capture anatomical zone picker |
+| `NativeApp/ARDermX/Features/Scan/ScanResultView.swift` | Original + Grad-CAM + top-3 + low-confidence UI |
+| `NativeApp/ARDermX/Models/ScanModels.swift` | `BodyPart`, `ScanVerifyResponse`, `PredictionItem` |
 | `UnityProject/Assets/AR-DermX/Scripts/SwiftBridgeHost.cs` | Receives guidance from Swift |
 | `UnityProject/Assets/AR-DermX/Scripts/SkinCaptureController.cs` | AR guidance + capture |
 | `UnityProject/Assets/AR-DermX/Plugins/iOS/ARDermXNativeBridge.mm` | Posts capture to Swift |

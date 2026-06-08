@@ -227,4 +227,4 @@ cp backend/training_scripts/hparams/run_004_triage10_hparams.json \
 cd backend && uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Verify: `POST /api/v1/scans/verify` with `assets/sample_scans/` → `"model_ready": true`. See [`docs/image-verification-instruction.md`](../image-verification-instruction.md).
+Verify: `POST /api/v1/scans/verify` with `assets/sample_scans/` → `"model_ready": true`, Grad-CAM overlay, optional `body_part` for anatomical priors. See [`docs/image-verification-instruction.md`](../image-verification-instruction.md) and [`docs/anatomical-prior-filtering.md`](../anatomical-prior-filtering.md).

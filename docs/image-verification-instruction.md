@@ -1,6 +1,8 @@
 # Image Verification Instruction (Postman Desktop)
 
-This guide validates AR-DermX image verification by uploading sample scan files from `assets/sample_scans` to the backend API.
+This guide validates AR-DermX image verification by uploading sample scan files from `assets/sample_scans` to the backend API, including **anatomical prior filtering** and **Grad-CAM explainability**.
+
+Full feature reference: [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md)
 
 ## 1) Prerequisites (must pass first)
 
@@ -41,16 +43,19 @@ Use your existing local environment (recommended):
 2. Method: `POST`
 3. URL: `{{baseUrl}}/api/v1/scans/verify`
 4. Open **Body** -> select **form-data**.
-5. Add one row:
-   - Key: `image`
-   - Type: **File**
-   - Value: choose a file from `assets/sample_scans/` (example: `sample_scan_02(P).png`).
-6. Do **not** manually add a `Content-Type` header (Postman will set multipart boundary automatically).
+5. Add rows:
+   - Key: `image` | Type: **File** | Value: choose a file from `assets/sample_scans/`
+   - Key: `body_part` | Type: **Text** | Value: e.g. `face`, `trunk`, `legs_feet` (optional — omit for no prior)
+6. Do **not** manually add a `Content-Type` header (Postman sets multipart boundary automatically).
 7. Click **Send**.
+
+### Valid `body_part` values
+
+`face` · `scalp` · `trunk` · `arms_hands` · `legs_feet` · `groin` · omit or `unspecified` for raw softmax only
 
 ## 4) Expected Response
 
-Successful response returns HTTP `200` with JSON:
+Successful response returns HTTP `200` with JSON (representative example):
 
 ```json
 {
@@ -60,22 +65,35 @@ Successful response returns HTTP `200` with JSON:
   "confidence (%)": 87.432,
   "model_ready": true,
   "preprocessing": "BGR decode -> RGB -> resize 224x224 -> float32 [0,255] -> keras EfficientNet preprocess_input",
+  "body_part": "trunk",
+  "anatomical_prior_applied": true,
+  "raw_predicted_label": "Psoriasis, Lichen Planus, and Related Diseases",
+  "low_confidence": false,
+  "top_predictions": [
+    { "label": "Psoriasis, Lichen Planus, and Related Diseases", "confidence (%)": 87.432 },
+    { "label": "Atopic Dermatitis", "confidence (%)": 5.120 },
+    { "label": "Fungal Ringworm", "confidence (%)": 3.891 }
+  ],
   "heatmap_summary": {
     "shape": [224, 224],
     "min_value": 0.0,
-    "max_value": 0.0,
-    "mean_value": 0.0
-  }
+    "max_value": 1.0,
+    "mean_value": 0.142
+  },
+  "gradcam_image_base64": "<base64 JPEG string, no data-URL prefix>"
 }
 ```
 
-`predicted_label` is one of the **10 Run 004 labels** (e.g. Healthy, Atopic Dermatitis, Fungal Ringworm, Melanoma, Skin Cancer, Nevi, and Moles). Exact string depends on the sample image and model output.
+`predicted_label` is the **adjusted** top class after anatomical prior (when `body_part` is set). `raw_predicted_label` is the raw model argmax before prior.
 
-### Notes on current model behavior
+### Notes on model behaviour
 
-- `confidence (%)` is the top softmax probability on a **0–100** scale (not 0–1).
-- `model_ready: false` and `predicted_label: "unloaded"` mean weights failed to load (missing file, wrong `H5_WEIGHTS_FILE`, or class-count mismatch). Place **`run004.weights.h5`** under `backend/models/`, set `.env`, retry; restart Uvicorn if the process started before weights existed.
-- `heatmap_summary` min/max/mean of **0** means Grad-CAM is still a placeholder (see TODO); inference itself can still succeed when `model_ready` is true.
+- `confidence (%)` is the top **adjusted** softmax probability on a **0–100** scale.
+- `anatomical_prior_applied: true` when `body_part` is a recognised zone (not `unspecified`).
+- `low_confidence: true` when top adjusted confidence &lt; **45%** — triage should advise professional review.
+- `model_ready: false` and `predicted_label: "unloaded"` mean weights failed to load. Place **`run004.weights.h5`** under `backend/models/`, set `.env`, restart Uvicorn.
+- `gradcam_image_base64: null` with `heatmap_summary.max_value: 0` means Grad-CAM failed (check server logs). Non-null base64 indicates a working overlay.
+- Compare `body_part=face` vs `body_part=legs_feet` on the same image to see prior shift (ringworm typically gains mass on legs, loses on face).
 
 ## 5) Postman Test Script (Optional)
 
@@ -110,16 +128,38 @@ pm.test("model is ready for inference", function () {
   pm.expect(body.model_ready).to.eql(true);
 });
 
+pm.test("anatomical prior fields present", function () {
+  pm.expect(body).to.have.property("body_part");
+  pm.expect(body).to.have.property("anatomical_prior_applied");
+  pm.expect(body).to.have.property("raw_predicted_label");
+  pm.expect(body).to.have.property("low_confidence");
+  pm.expect(body.top_predictions).to.be.an("array");
+});
+
 pm.test("heatmap summary has valid shape", function () {
   pm.expect(body.heatmap_summary.shape).to.have.length(2);
   pm.expect(body.heatmap_summary.shape[0]).to.eql(224);
   pm.expect(body.heatmap_summary.shape[1]).to.eql(224);
 });
+
+pm.test("Grad-CAM generated when model ready", function () {
+  if (body.model_ready && body.heatmap_summary.max_value > 0) {
+    pm.expect(body.gradcam_image_base64).to.be.a("string").and.not.empty;
+  }
+});
 ```
 
 ## 6) Quick cURL Alternative
 
-From project root:
+From project root (with anatomical prior):
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/scans/verify" \
+  -F "image=@assets/sample_scans/sample_scan_02(P).png" \
+  -F "body_part=trunk"
+```
+
+Without body part (raw softmax only):
 
 ```bash
 curl -X POST "http://localhost:8000/api/v1/scans/verify" \
@@ -140,3 +180,5 @@ curl -X POST "http://localhost:8000/api/v1/scans/verify" \
   - backend server not running or wrong `baseUrl`.
 - `503` or startup crash before requests:
   - MySQL not running / DB connection failed; fix DB and retry preflight health checks.
+- `gradcam_image_base64` always null with `model_ready: true`:
+  - check Uvicorn logs for Grad-CAM exceptions; confirm TensorFlow loads and weights match Run 004 architecture.

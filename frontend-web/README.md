@@ -38,7 +38,10 @@ Prefer reduced motion: WebGL hides and a static blue-to-mint gradient is shown (
 | `/forgot-password` | Request password reset |
 | `/reset-password` | Set new password (token in query or form) |
 | `/account` | Authenticated user home / past results |
+| `/disease-info` | Disease encyclopedia (10 Run 004 classes, WHO/NIH sources) |
 | `/admin` | Sysadmin dashboard (authenticated sysadmin only) |
+
+Scan upload with **anatomical prior filtering** and **Grad-CAM** is implemented on **iOS** first; web scan UI is planned — see [`docs/anatomical-prior-filtering.md`](../docs/anatomical-prior-filtering.md).
 
 ## Environment
 

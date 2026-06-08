@@ -16,7 +16,8 @@ skin scan.
 | Marketing-style home / dashboard UI  | **Swift / SwiftUI**  | `Features/Home`                                                                      |
 | Scan history, disease info, settings | **Swift / SwiftUI**  | `Features/History`, `Features/DiseaseInfo`, `Features/Settings`                      |
 | AR capture experience                | **Unity (embedded)** | Started only on demand via `UnityBridge`. Returns a captured image to Swift.         |
-| Upload + inference call              | **Swift**            | After Unity returns an image, Swift posts to `POST /api/v1/scans/verify`.            |
+| Upload + inference call              | **Swift**            | After Unity capture, user picks body part; Swift posts image + `body_part` to `POST /api/v1/scans/verify`. |
+| Anatomical prior + Grad-CAM display  | **Swift**            | `ScanResultView` shows adjusted diagnosis, top-3, low-confidence warning, Grad-CAM overlay. |
 
 Unity is treated as a **camera capture module**, not as a network client. All
 backend communication is performed from Swift over HTTPS using stateless JWT
@@ -44,7 +45,7 @@ mobile-ios/NativeApp/
 │   │   ├── History/               # ScanHistoryView
 │   │   ├── DiseaseInfo/           # DiseaseInfoView
 │   │   ├── Settings/              # SettingsView
-│   │   └── Scan/                  # ScanLauncherView, ScanResultView, ScanCoordinator
+│   │   └── Scan/                  # ScanLauncherView, BodyPartSelectionView, ScanResultView, ScanCoordinator
 │   ├── UnityBridge/               # Protocol, factory, UnityFramework + no-op implementations
 │   └── Resources/                 # BrandColors etc.
 ├── scripts/
@@ -153,8 +154,19 @@ When testing on a physical iPhone over LAN, point the app at the host
 machine's IP and confirm Uvicorn is bound with `--host 0.0.0.0`. See
 `docs/connectivity-testing.md`.
 
+## Scan flow (anatomical priors + Grad-CAM)
+
+1. **Start AR capture** — Unity guidance (distance, lighting, torch).
+2. **Body-part picker** — `BodyPartSelectionView` after capture (`face`, `trunk`, `legs_feet`, etc.).
+3. **Upload** — `ScanCoordinator` sends multipart `image` + `body_part` (authenticated).
+4. **Results** — `ScanResultView`: original image, Grad-CAM explainability, adjusted label, top-3, low-confidence banner.
+
+Technical reference: [`docs/anatomical-prior-filtering.md`](../../docs/anatomical-prior-filtering.md)
+
+## Unity build note
+
+Use `./scripts/build-unity-framework.sh` then scheme **ARDermX-Unity**. Do not build the **UnityFramework** target from the workspace (causes `il2cpp.a` linker errors). See [`docs/mobile-ios-unity-integration.md`](../../docs/mobile-ios-unity-integration.md).
+
 ## Future Work
 
-See `docs/TODO-list.md` for the rolling implementation roadmap, including the
-Unity-as-Library embedding, real capture handoff, distance/flashlight
-guidance UX, and authenticated scan upload persistence.
+See `docs/TODO-list.md` for the rolling implementation roadmap, including prior calibration from production logs, Grad-CAM persistence, and frontend-web scan parity.

@@ -84,20 +84,29 @@ curl http://localhost:8000/api/v1/health/db
 
 ## Scan Verification
 
-The scan verification endpoint accepts multipart image uploads:
+The scan verification endpoint accepts multipart image uploads and optional **body-part metadata** for anatomical prior filtering (Approach 1 — no model retrain).
 
 ```bash
 curl -X POST "http://localhost:8000/api/v1/scans/verify" \
-  -F "image=@../assets/sample_scans/sample_scan_02(P).png"
+  -F "image=@../assets/sample_scans/sample_scan_02(P).png" \
+  -F "body_part=trunk"
 ```
 
-Ensure `backend/models/run004.weights.h5` exists locally and `H5_WEIGHTS_FILE=run004.weights.h5` in `.env`. Response should include `"model_ready": true`.
+Ensure `backend/models/run004.weights.h5` exists locally and `H5_WEIGHTS_FILE=run004.weights.h5` in `.env`. A successful response includes:
 
-More detailed Postman and image verification instructions are in:
+- `"model_ready": true`
+- `predicted_label` (after prior) and `raw_predicted_label` (before prior)
+- `top_predictions` (top-3), `low_confidence`, `anatomical_prior_applied`
+- `gradcam_image_base64` when Grad-CAM generation succeeds
 
+Key modules: `app/ml/anatomical_priors.py`, `app/ml/gradcam.py`, `app/services/scan_verification_service.py`.
+
+More detailed instructions:
+
+- `docs/anatomical-prior-filtering.md` — full feature reference
+- `docs/image-verification-instruction.md` — Postman / cURL
 - `docs/testing-instruction.md`
 - `docs/connectivity-testing.md`
-- `docs/image-verification-instruction.md`
 
 ## ML Training Environment
 
@@ -124,5 +133,6 @@ Training workflow details are in `docs/training-instructions.md`.
 - Keep routers, schemas, models, core helpers, and services separated.
 - Do not store uploaded image binaries in MySQL. Store paths to files or object storage.
 - Keep classification on EfficientNet-B0 and resize inference inputs to 224x224.
-- Grad-CAM output is part of the API contract and should be implemented with the deployed model layer names.
+- Grad-CAM targets EfficientNet-B0 `top_activation` via pre-softmax logits (`GRADCAM_LAYER_NAME` in `classifier_constants.py`). See `docs/anatomical-prior-filtering.md`.
+- Anatomical priors are applied in `anatomical_priors.py`; tune `_ZONE_PRIOR_OVERRIDES` from production logs.
 - Replace default secrets and default sysadmin credentials before shared or production deployment.
