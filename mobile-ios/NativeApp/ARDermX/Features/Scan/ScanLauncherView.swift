@@ -75,6 +75,10 @@ private struct ScanLauncherContent: View {
             }
         case .launchingUnity, .capturing:
             ProgressView("Opening AR camera…")
+        case .selectingBodyPart(let capture):
+            BodyPartSelectionView(preview: capture.preview) { bodyPart in
+                coordinator.submitBodyPart(bodyPart)
+            }
         case .uploading:
             ProgressView("Uploading…")
         case .result(let response, let preview):

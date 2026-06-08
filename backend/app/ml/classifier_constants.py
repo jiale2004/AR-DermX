@@ -36,6 +36,9 @@ IMG_SHAPE: tuple[int, int, int] = (224, 224, 3)
 
 FEATURE_LAYER_NAME: str = "dense_features"
 
+# Last conv activation inside EfficientNet-B0 (Grad-CAM target per .cursorrules).
+GRADCAM_LAYER_NAME: str = "top_activation"
+
 # Stable `disease_info.disease_code` values aligned with classifier label indices.
 SKIN_CLASS_DISEASE_CODES: tuple[str, ...] = (
     "healthy",

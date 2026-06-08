@@ -10,10 +10,17 @@ struct ScanResultView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let preview = preview {
-                Image(uiImage: preview)
-                    .resizable()
-                    .scaledToFit()
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                scanImageSection(
+                    title: "Original scan",
+                    image: preview
+                )
+            }
+
+            if let gradcam = gradcamImage {
+                scanImageSection(
+                    title: "Grad-CAM explainability",
+                    image: gradcam
+                )
             }
 
             Text(response.predictedLabel)
@@ -23,12 +30,19 @@ struct ScanResultView: View {
                 .font(.callout)
                 .foregroundColor(BrandColors.accent)
 
+            if response.lowConfidence {
+                lowConfidenceBanner
+            }
+
+            if response.topPredictions.count > 1 {
+                otherPossibilitiesSection
+            }
+
             metadataRow(label: "Model ready", value: response.modelReady ? "Yes" : "No")
+            if response.anatomicalPriorApplied {
+                metadataRow(label: "Body area", value: bodyAreaDisplayName)
+            }
             metadataRow(label: "Preprocessing", value: response.preprocessing)
-            metadataRow(
-                label: "Heatmap shape",
-                value: response.heatmapSummary.shape.map(String.init).joined(separator: " × ")
-            )
 
             Text("AR-DermX is just a tool and can make mistakes. Use at your own risk.")
                 .font(.footnote)
@@ -39,6 +53,67 @@ struct ScanResultView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(BrandColors.primarySurface)
         .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    private var bodyAreaDisplayName: String {
+        BodyPart(rawValue: response.bodyPart)?.displayName ?? response.bodyPart.capitalized
+    }
+
+    private var lowConfidenceBanner: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundColor(.orange)
+            Text("Low confidence. This is not a diagnosis — please consult a healthcare professional.")
+                .font(.footnote)
+                .foregroundColor(BrandColors.primaryInk)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.orange.opacity(0.15))
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+    }
+
+    private var otherPossibilitiesSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Other possibilities")
+                .font(.subheadline)
+                .fontWeight(.semibold)
+                .foregroundColor(BrandColors.primaryInk)
+            ForEach(Array(response.topPredictions.dropFirst())) { item in
+                HStack {
+                    Text(item.label)
+                        .font(.footnote)
+                        .foregroundColor(BrandColors.primaryInk.opacity(0.85))
+                    Spacer()
+                    Text(String(format: "%.1f%%", item.confidencePercent))
+                        .font(.footnote)
+                        .foregroundColor(BrandColors.primaryInk.opacity(0.6))
+                }
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private var gradcamImage: UIImage? {
+        guard let encoded = response.gradcamImageBase64,
+              let data = Data(base64Encoded: encoded)
+        else {
+            return nil
+        }
+        return UIImage(data: data)
+    }
+
+    private func scanImageSection(title: String, image: UIImage) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.subheadline)
+                .fontWeight(.semibold)
+                .foregroundColor(BrandColors.primaryInk)
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFit()
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+        }
     }
 
     private func metadataRow(label: String, value: String) -> some View {

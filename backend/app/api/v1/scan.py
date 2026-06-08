@@ -2,7 +2,7 @@
 
 import asyncio
 
-from fastapi import APIRouter, Depends, File, UploadFile
+from fastapi import APIRouter, Depends, File, Form, UploadFile
 from sqlalchemy.orm import Session
 
 from app.api.v1.auth import get_optional_current_user
@@ -43,6 +43,10 @@ def preload_scan_model() -> None:
 )
 async def verify_scan(
     image: UploadFile = File(...),
+    body_part: str | None = Form(
+        default=None,
+        description="Anatomical zone (e.g. face, trunk, legs_feet) for prior filtering.",
+    ),
     current_user: User | None = Depends(get_optional_current_user),
     db: Session = Depends(get_db),
 ) -> ScanVerifyResponse:
@@ -53,6 +57,7 @@ async def verify_scan(
         image_bytes,
         filename,
         image.content_type,
+        body_part,
     )
     if current_user is not None:
         _persistence_service.persist_verified_scan(
@@ -62,6 +67,7 @@ async def verify_scan(
             filename=filename,
             predicted_label=response.predicted_label,
             confidence_percent=response.confidence,
+            body_part=response.body_part,
         )
     return response
 

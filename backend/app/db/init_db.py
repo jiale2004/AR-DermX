@@ -16,6 +16,7 @@ def run_startup_db_init() -> None:
     """Create tables when absent and insert the default sysadmin user once."""
     Base.metadata.create_all(bind=engine)
     _ensure_user_metadata_columns()
+    _ensure_scan_record_columns()
     session = SessionLocal()
     try:
         now = datetime.now(timezone.utc)
@@ -61,3 +62,17 @@ def _ensure_user_metadata_columns() -> None:
     with engine.begin() as connection:
         for statement in statements:
             connection.execute(text(statement))
+
+
+def _ensure_scan_record_columns() -> None:
+    """Add the anatomical body-part column to pre-existing scan_records tables."""
+    inspector = inspect(engine)
+    if "scan_records" not in inspector.get_table_names():
+        return
+    columns = {column["name"] for column in inspector.get_columns("scan_records")}
+    if "body_part" in columns:
+        return
+    with engine.begin() as connection:
+        connection.execute(
+            text("ALTER TABLE scan_records ADD COLUMN body_part VARCHAR(32) NULL")
+        )

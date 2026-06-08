@@ -65,12 +65,16 @@ final class APIClient {
     }
 
     /// Upload a multipart form (used by `POST /scans/verify`).
+    ///
+    /// - Parameter fields: Optional plain-text form fields sent alongside the
+    ///   file part (e.g. `body_part` for anatomical prior filtering).
     func upload<Response: Decodable>(
         path: String,
         fileFieldName: String,
         fileName: String,
         mimeType: String,
         fileData: Data,
+        fields: [String: String] = [:],
         authenticated: Bool = false
     ) async throws -> Response {
         let boundary = "ardermx-\(UUID().uuidString)"
@@ -86,6 +90,13 @@ final class APIClient {
         )
 
         var body = Data()
+        for (name, value) in fields {
+            body.append("--\(boundary)\r\n".utf8Data)
+            body.append(
+                "Content-Disposition: form-data; name=\"\(name)\"\r\n\r\n".utf8Data
+            )
+            body.append("\(value)\r\n".utf8Data)
+        }
         body.append("--\(boundary)\r\n".utf8Data)
         body.append(
             "Content-Disposition: form-data; name=\"\(fileFieldName)\"; filename=\"\(fileName)\"\r\n".utf8Data

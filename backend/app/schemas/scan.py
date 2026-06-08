@@ -13,6 +13,23 @@ class HeatmapSummary(BaseModel):
     mean_value: float = Field(..., description="Mean activation value.")
 
 
+class PredictionItem(BaseModel):
+    """A single class probability after anatomical prior adjustment."""
+
+    label: str = Field(..., description="Classifier label.")
+    confidence: float = Field(
+        ...,
+        ge=0.0,
+        le=100.0,
+        serialization_alias="confidence (%)",
+        description="Class probability as a percentage (0–100), three decimals.",
+    )
+
+    @field_serializer("confidence")
+    def serialize_confidence(self, value: float) -> float:
+        return round(value, 3)
+
+
 class ScanVerifyResponse(BaseModel):
     model_config = ConfigDict(protected_namespaces=())
 
@@ -34,7 +51,37 @@ class ScanVerifyResponse(BaseModel):
         ...,
         description="Applied preprocessing pipeline for reproducibility.",
     )
+    body_part: str = Field(
+        default="unspecified",
+        description="Anatomical zone used for prior adjustment (echoed from request).",
+    )
+    anatomical_prior_applied: bool = Field(
+        default=False,
+        description="True when a body-part prior altered the raw softmax output.",
+    )
+    raw_predicted_label: str = Field(
+        ...,
+        description="Top label from the raw model softmax, before any prior.",
+    )
+    low_confidence: bool = Field(
+        default=False,
+        description=(
+            "True when the top adjusted confidence is below the triage threshold; "
+            "clients should advise professional review."
+        ),
+    )
+    top_predictions: list[PredictionItem] = Field(
+        default_factory=list,
+        description="Top classes after prior adjustment, highest confidence first.",
+    )
     heatmap_summary: HeatmapSummary
+    gradcam_image_base64: str | None = Field(
+        default=None,
+        description=(
+            "JPEG bytes of the Grad-CAM overlay blended on the resized scan, "
+            "standard base64 (no data-URL prefix)."
+        ),
+    )
 
     @field_serializer("confidence")
     def serialize_confidence(self, value: float) -> float:

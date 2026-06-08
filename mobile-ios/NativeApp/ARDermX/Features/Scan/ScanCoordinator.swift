@@ -13,6 +13,7 @@ final class ScanCoordinator: ObservableObject {
         case idle
         case launchingUnity
         case capturing
+        case selectingBodyPart(UnityScanCapture)
         case uploading(Data)
         case result(ScanVerifyResponse, UIImage?)
         case failure(String)
@@ -47,23 +48,41 @@ final class ScanCoordinator: ObservableObject {
         startScan(guidance: guidance)
     }
 
+    /// Upload the captured image with the user-selected anatomical zone, which
+    /// the backend uses to apply an anatomical prior to the raw model output.
+    func submitBodyPart(_ bodyPart: BodyPart) {
+        guard case .selectingBodyPart(let capture) = state else { return }
+        Task {
+            await upload(capture: capture, bodyPart: bodyPart)
+        }
+    }
+
     private func runFlow(guidance: UnityCaptureGuidance) async {
         state = .launchingUnity
         do {
             state = .capturing
             let capture = try await unityBridge.captureSkinImage(guidance: guidance)
-            state = .uploading(capture.imageData)
+            state = .selectingBodyPart(capture)
+        } catch let error as UnityCaptureError {
+            state = .failure(error.localizedDescription)
+        } catch {
+            state = .failure(error.localizedDescription)
+        }
+    }
+
+    private func upload(capture: UnityScanCapture, bodyPart: BodyPart) async {
+        state = .uploading(capture.imageData)
+        do {
             let response: ScanVerifyResponse = try await apiClient.upload(
                 path: "scans/verify",
                 fileFieldName: "image",
                 fileName: capture.suggestedFilename,
                 mimeType: "image/jpeg",
                 fileData: capture.imageData,
+                fields: ["body_part": bodyPart.rawValue],
                 authenticated: true
             )
             state = .result(response, capture.preview)
-        } catch let error as UnityCaptureError {
-            state = .failure(error.localizedDescription)
         } catch {
             state = .failure(error.localizedDescription)
         }

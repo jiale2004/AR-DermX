@@ -25,6 +25,7 @@ class ScanPersistenceService:
         filename: str,
         predicted_label: str,
         confidence_percent: float,
+        body_part: str | None = None,
     ) -> ScanRecord:
         disease_code = disease_code_for_label(predicted_label)
         if disease_code is None:
@@ -41,6 +42,7 @@ class ScanPersistenceService:
             disease_code=disease_code,
             original_image_path=image_path,
             confidence_score=confidence_score,
+            body_part=body_part,
         )
         db.add(record)
         db.commit()

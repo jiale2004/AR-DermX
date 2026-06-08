@@ -24,7 +24,7 @@ const NAV_ITEMS = [
 ];
 
 /** Static asset under Vite ``public/docs/`` — filename must match the file on disk. */
-const MODEL_EVALUATION_FILENAME = "Evaluation_Report_b0(2).pdf";
+const MODEL_EVALUATION_FILENAME = "Evaluation_Report_b0(8).pdf";
 const MODEL_EVALUATION_PDF_PATH = `/docs/${encodeURIComponent(MODEL_EVALUATION_FILENAME)}`;
 
 const ADMIN_DISPLAY_TIME_ZONE = "Asia/Hong_Kong";

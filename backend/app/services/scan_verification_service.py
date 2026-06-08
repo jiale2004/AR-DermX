@@ -11,11 +11,22 @@ import cv2
 import numpy as np
 from fastapi import HTTPException, UploadFile, status
 
+from app.ml.anatomical_priors import (
+    BodyPart,
+    apply_anatomical_prior,
+    labelled_predictions,
+)
 from app.ml.gradcam import GradCamGenerator
 from app.ml.inference_service import SkinInferenceService
-from app.schemas.scan import HeatmapSummary, ScanVerifyResponse
+from app.schemas.scan import HeatmapSummary, PredictionItem, ScanVerifyResponse
 
 _TARGET_IMAGE_SIZE = (224, 224)
+
+# Top adjusted confidence below this fraction triggers the low-confidence flag.
+_LOW_CONFIDENCE_THRESHOLD = 0.45
+
+# Number of classes surfaced in the response ``top_predictions`` list.
+_TOP_K = 3
 
 
 @dataclass(frozen=True)
@@ -57,9 +68,11 @@ class ScanVerificationService:
         image_bytes: bytes,
         filename: str,
         content_type: str | None,
+        body_part: str | None = None,
     ) -> ScanVerifyResponse:
         """Run decode, inference, and Grad-CAM on uploaded bytes (blocking)."""
         self.ensure_model_loaded()
+        selected_body_part = BodyPart.from_value(body_part)
 
         if not image_bytes:
             raise HTTPException(
@@ -78,14 +91,23 @@ class ScanVerificationService:
             )
 
         preprocessing_result = self._preprocess_image_bytes(image_bytes)
-        predictions = self._inference_service.predict(
+        raw_predictions = self._inference_service.predict(
             preprocessing_result.model_input_batch
         )
-        top_prediction = self._resolve_top_prediction(predictions)
+        raw_top = self._resolve_top_prediction(raw_predictions)
+
+        raw_probs = np.array([prob for _, prob in raw_predictions], dtype=np.float64)
+        adjusted_probs = apply_anatomical_prior(raw_probs, selected_body_part)
+        adjusted_predictions = labelled_predictions(adjusted_probs)
+        adjusted_top = self._resolve_top_prediction(adjusted_predictions)
+
+        prior_applied = selected_body_part is not BodyPart.UNSPECIFIED
+        top_predictions = self._build_top_predictions(adjusted_predictions)
+        low_confidence = adjusted_top.confidence < _LOW_CONFIDENCE_THRESHOLD
 
         heatmap = self._gradcam_generator.heatmap(
-            preprocessing_result.original_image,
-            class_index=top_prediction.class_index,
+            preprocessing_result.model_input_batch,
+            class_index=adjusted_top.class_index,
         )
         heatmap_summary = HeatmapSummary(
             shape=[int(d) for d in heatmap.shape],
@@ -93,27 +115,42 @@ class ScanVerificationService:
             max_value=float(np.max(heatmap)),
             mean_value=float(np.mean(heatmap)),
         )
+        gradcam_image_base64 = GradCamGenerator.overlay_jpeg_base64(
+            preprocessing_result.original_image,
+            heatmap,
+        )
 
         return ScanVerifyResponse(
             status="ok",
             filename=filename,
-            predicted_label=top_prediction.label,
-            confidence=round(top_prediction.confidence * 100.0, 3),
+            predicted_label=adjusted_top.label,
+            confidence=round(adjusted_top.confidence * 100.0, 3),
             model_ready=self._inference_service.is_ready(),
             preprocessing=(
                 "BGR decode -> RGB -> resize 224x224 -> float32 [0,255] -> "
                 "keras EfficientNet preprocess_input"
             ),
+            body_part=selected_body_part.value,
+            anatomical_prior_applied=prior_applied,
+            raw_predicted_label=raw_top.label,
+            low_confidence=low_confidence,
+            top_predictions=top_predictions,
             heatmap_summary=heatmap_summary,
+            gradcam_image_base64=gradcam_image_base64,
         )
 
-    async def verify_scan(self, image_file: UploadFile) -> ScanVerifyResponse:
+    async def verify_scan(
+        self,
+        image_file: UploadFile,
+        body_part: str | None = None,
+    ) -> ScanVerifyResponse:
         image_bytes = await image_file.read()
         return await asyncio.to_thread(
             self.verify_upload,
             image_bytes,
             image_file.filename or "uploaded-image",
             image_file.content_type,
+            body_part,
         )
 
     def _preprocess_image_bytes(self, image_bytes: bytes) -> _PreprocessResult:
@@ -140,6 +177,16 @@ class ScanVerificationService:
         np_buffer = np.frombuffer(image_bytes, dtype=np.uint8)
         image_bgr = cv2.imdecode(np_buffer, cv2.IMREAD_COLOR)
         return image_bgr is not None
+
+    @staticmethod
+    def _build_top_predictions(
+        predictions: list[tuple[str, float]],
+    ) -> list[PredictionItem]:
+        ranked = sorted(predictions, key=lambda item: float(item[1]), reverse=True)
+        return [
+            PredictionItem(label=label, confidence=round(prob * 100.0, 3))
+            for label, prob in ranked[:_TOP_K]
+        ]
 
     @staticmethod
     def _resolve_top_prediction(predictions: list[tuple[str, float]]) -> _TopPrediction:
