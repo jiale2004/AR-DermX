@@ -14,7 +14,11 @@ export default function FluidBackground({
     }
 
     const renderer = new FluidBackgroundRenderer(canvas, { speed });
-    renderer.start();
+    try {
+      renderer.start();
+    } catch {
+      // WebGL can fail after context loss (Safari); static shell gradient remains.
+    }
 
     return () => {
       renderer.stop();

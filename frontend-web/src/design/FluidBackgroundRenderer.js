@@ -1,10 +1,10 @@
 /**
  * Full-screen WebGL fluid field: dual-tone Perlin FBM with slow vortex warp.
- * Colors: deep blue #012696, mint #A4E2C6. Default motion speed: 0.6.
+ * Colors: sage #9AB17A, cream #E4DFB5. Default motion speed: 0.6.
  */
 export class FluidBackgroundRenderer {
-  static DEEP_BLUE = [1 / 255, 38 / 255, 150 / 255];
-  static MINT_GREEN = [164 / 255, 226 / 255, 198 / 255];
+  static DEEP_BLUE = [154 / 255, 177 / 255, 122 / 255];
+  static MINT_GREEN = [228 / 255, 223 / 255, 181 / 255];
   static DEFAULT_SPEED = 0.6;
 
   #canvas = null;
@@ -46,7 +46,7 @@ export class FluidBackgroundRenderer {
         powerPreference: "low-power",
       });
 
-    if (!gl) {
+    if (!gl || gl.isContextLost()) {
       return;
     }
 
@@ -79,8 +79,8 @@ export class FluidBackgroundRenderer {
     }
     this.#resizeObserver?.disconnect();
     this.#resizeObserver = null;
-    const extension = this.#gl?.getExtension("WEBGL_lose_context");
-    extension?.loseContext();
+    // Do not call WEBGL_lose_context here: React StrictMode remounts the
+    // canvas in dev, and a lost context cannot be recreated on the same element.
     this.#gl = null;
     this.#program = null;
   }
@@ -275,6 +275,9 @@ export class FluidBackgroundRenderer {
 
   #compileShader(gl, type, source) {
     const shader = gl.createShader(type);
+    if (!shader) {
+      return null;
+    }
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
 

@@ -97,9 +97,9 @@ private struct FluidMetalRepresentable: UIViewRepresentable {
         view.device = MTLCreateSystemDefaultDevice()
         view.colorPixelFormat = .bgra8Unorm
         view.clearColor = MTLClearColor(
-            red: 0.004,
-            green: 0.149,
-            blue: 0.588,
+            red: 154 / 255,
+            green: 177 / 255,
+            blue: 122 / 255,
             alpha: 1
         )
         view.isPaused = false

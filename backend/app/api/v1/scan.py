@@ -1,13 +1,21 @@
 """Scan verification endpoint: upload an image and receive inference output."""
 
-from fastapi import APIRouter, File, UploadFile
+import asyncio
 
+from fastapi import APIRouter, Depends, File, UploadFile
+from sqlalchemy.orm import Session
+
+from app.api.v1.auth import get_optional_current_user
+from app.db.models import User
+from app.db.session import get_db
 from app.schemas.scan import ScanVerifyResponse
+from app.services.scan_persistence_service import ScanPersistenceService
 from app.services.scan_verification_service import ScanVerificationService
 
 router = APIRouter(prefix="/scans", tags=["scans"])
 
 _scan_service = ScanVerificationService()
+_persistence_service = ScanPersistenceService()
 
 
 def preload_scan_model() -> None:
@@ -33,6 +41,27 @@ def preload_scan_model() -> None:
     response_model_by_alias=True,
     summary="Verify an uploaded skin scan image and return prediction metadata",
 )
-async def verify_scan(image: UploadFile = File(...)) -> ScanVerifyResponse:
-    return await _scan_service.verify_scan(image)
+async def verify_scan(
+    image: UploadFile = File(...),
+    current_user: User | None = Depends(get_optional_current_user),
+    db: Session = Depends(get_db),
+) -> ScanVerifyResponse:
+    image_bytes = await image.read()
+    filename = image.filename or "uploaded-image"
+    response = await asyncio.to_thread(
+        _scan_service.verify_upload,
+        image_bytes,
+        filename,
+        image.content_type,
+    )
+    if current_user is not None:
+        _persistence_service.persist_verified_scan(
+            db,
+            user_id=current_user.id,
+            image_bytes=image_bytes,
+            filename=filename,
+            predicted_label=response.predicted_label,
+            confidence_percent=response.confidence,
+        )
+    return response
 

@@ -35,3 +35,26 @@ NUM_CLASSES: int = len(SKIN_CLASS_LABELS)
 IMG_SHAPE: tuple[int, int, int] = (224, 224, 3)
 
 FEATURE_LAYER_NAME: str = "dense_features"
+
+# Stable `disease_info.disease_code` values aligned with classifier label indices.
+SKIN_CLASS_DISEASE_CODES: tuple[str, ...] = (
+    "healthy",
+    "atopic_dermatitis",
+    "acne_and_rosacea",
+    "fungal_ringworm",
+    "bacterial_cellulitis",
+    "herpes_hpv_and_other_stds",
+    "psoriasis_lichen_and_related",
+    "scabies_lyme_and_infestations",
+    "urticaria_hives",
+    "melanoma_skin_cancer_nevi_and_moles",
+)
+
+
+def disease_code_for_label(label: str) -> str | None:
+    """Map a classifier label to the seeded `disease_info` primary key."""
+    try:
+        index = SKIN_CLASS_LABELS.index(label)
+    except ValueError:
+        return None
+    return SKIN_CLASS_DISEASE_CODES[index]

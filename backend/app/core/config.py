@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     cors_origin_regex: Optional[str] = None
 
     models_dir: str = "models"
+    scans_upload_dir: str = "uploads/scans"
     h5_weights_file: str = "run004.weights.h5"
     #: Warm TensorFlow weights in a background thread at startup (non-blocking).
     preload_scan_model_at_startup: bool = True

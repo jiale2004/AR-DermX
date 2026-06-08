@@ -27,6 +27,7 @@ namespace ARDermX.UnityBridge
         [SerializeField] private float m_edgeThickness = 8f;
 
         private RectTransform m_frameRoot;
+        private GameObject m_instructionPanel;
 
         public static ScanTargetingFrame Instance => s_instance;
 
@@ -62,9 +63,20 @@ namespace ARDermX.UnityBridge
         private void Awake()
         {
             s_instance = this;
-            if (m_frameRoot == null)
+            m_frameRoot = GetComponent<RectTransform>();
+            CacheInstructionPanel();
+            if (m_frameRoot.childCount == 0)
             {
                 BuildVisuals();
+            }
+        }
+
+        public void SetInstructionOverlayVisible(bool visible)
+        {
+            CacheInstructionPanel();
+            if (m_instructionPanel != null)
+            {
+                m_instructionPanel.SetActive(visible);
             }
         }
 
@@ -152,6 +164,7 @@ namespace ARDermX.UnityBridge
         private void BuildInstructionOverlay(RectTransform parent)
         {
             var panel = CreateRect("InstructionPanel", parent);
+            m_instructionPanel = panel.gameObject;
             panel.anchorMin = new Vector2(0.5f, 0.5f);
             panel.anchorMax = new Vector2(0.5f, 0.5f);
             panel.pivot = new Vector2(0.5f, 0.5f);
@@ -269,6 +282,26 @@ namespace ARDermX.UnityBridge
             var rectObject = new GameObject(name, typeof(RectTransform));
             rectObject.transform.SetParent(parent, false);
             return rectObject.GetComponent<RectTransform>();
+        }
+
+        private void CacheInstructionPanel()
+        {
+            if (m_instructionPanel != null)
+            {
+                return;
+            }
+
+            var frameRoot = m_frameRoot != null ? m_frameRoot : GetComponent<RectTransform>();
+            if (frameRoot == null)
+            {
+                return;
+            }
+
+            var existing = frameRoot.Find("InstructionPanel");
+            if (existing != null)
+            {
+                m_instructionPanel = existing.gameObject;
+            }
         }
 
         private static void ClearChildren(RectTransform parent)

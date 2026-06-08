@@ -7,6 +7,7 @@ from sqlalchemy import select
 
 from app.core.security import hash_password
 from app.db.base import Base
+from app.db.disease_seed import seed_disease_info
 from app.db.models import User
 from app.db.session import SessionLocal, engine
 
@@ -37,6 +38,7 @@ def run_startup_db_init() -> None:
         local_user = session.get(User, "jialehew")
         if local_user is not None and local_user.register_date is None:
             local_user.register_date = now
+        seed_disease_info(session)
         session.commit()
     except Exception:
         session.rollback()

@@ -145,6 +145,7 @@ namespace ARDermX.UnityBridge
             m_activeElapsedSeconds = 0f;
             m_lightingAcceptable = false;
             m_distanceAcceptable = false;
+            ScanTargetingFrame.Instance?.SetInstructionOverlayVisible(true);
             SetCaptureEnabled(true);
 
             if (m_cameraManager != null)
@@ -413,6 +414,7 @@ namespace ARDermX.UnityBridge
 
         private IEnumerator CaptureFrameCoroutine()
         {
+            ScanTargetingFrame.Instance?.SetInstructionOverlayVisible(false);
             yield return new WaitForEndOfFrame();
 
             if (m_captureCamera == null)

@@ -24,10 +24,10 @@ struct ScanVerifyResponse: Decodable {
     enum CodingKeys: String, CodingKey {
         case status
         case filename
-        case predictedLabel = "predicted_label"
+        case predictedLabel
         case confidencePercent = "confidence (%)"
-        case modelReady = "model_ready"
+        case modelReady
         case preprocessing
-        case heatmapSummary = "heatmap_summary"
+        case heatmapSummary
     }
 }

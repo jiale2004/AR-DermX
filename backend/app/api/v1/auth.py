@@ -66,6 +66,23 @@ def get_current_user(
     return user
 
 
+def get_optional_current_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer_scheme),
+    db: Session = Depends(get_db),
+) -> User | None:
+    """Resolve the signed-in user when a valid bearer token is supplied."""
+    if credentials is None or not credentials.credentials:
+        return None
+    try:
+        payload = _decode_or_401(credentials.credentials)
+    except HTTPException:
+        return None
+    user_id = payload.get("sub")
+    if not isinstance(user_id, str):
+        return None
+    return db.scalar(select(User).where(User.id == user_id))
+
+
 def _issue_token(user: User) -> TokenResponse:
     token = create_access_token(
         subject=user.id,
