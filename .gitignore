@@ -64,6 +64,10 @@ backend/data/
 # Runtime error logs
 error_logs/
 
+# User scan uploads and heatmaps (file paths in DB only; never commit binaries)
+backend/uploads/*
+!backend/uploads/.gitkeep
+
 # AR-DermX — training logs (pickle history files; keep .gitkeep to track the folder)
 backend/logs/*.pkl
 backend/logs/*.pdf
