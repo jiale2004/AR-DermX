@@ -6,6 +6,52 @@ MOBILE_IOS_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 UNITY_PROJECT="${MOBILE_IOS_DIR}/Builds/iOS/Unity-iPhone.xcodeproj"
 PRODUCTS_DIR="${MOBILE_IOS_DIR}/Builds/iOS/Build/Products"
 FRAMEWORK="${PRODUCTS_DIR}/Debug-iphoneos/UnityFramework.framework"
+FRAMEWORK_BINARY="${FRAMEWORK}/UnityFramework"
+
+strip_codesign_blockers() {
+  local target="$1"
+  xattr -cr "${target}" 2>/dev/null || true
+  xattr -d com.apple.FinderInfo "${target}" 2>/dev/null || true
+  xattr -d 'com.apple.fileprovider.fpfs#P' "${target}" 2>/dev/null || true
+}
+
+resolve_signing_identity() {
+  security find-identity -v -p codesigning 2>/dev/null \
+    | awk -F'"' '/Apple Development/ { print $2; exit }'
+}
+
+sign_framework_at_path() {
+  local framework_path="$1"
+  local identity="$2"
+
+  strip_codesign_blockers "${framework_path}"
+  if codesign --verify --deep --strict "${framework_path}" >/dev/null 2>&1; then
+    return 0
+  fi
+
+  codesign --force --sign "${identity}" --timestamp=none --generate-entitlement-der "${framework_path}"
+  codesign --verify --deep --strict "${framework_path}"
+}
+
+recover_codesign_failure() {
+  local identity="$1"
+  local staging_dir staged
+
+  staging_dir="$(mktemp -d)"
+  staged="${staging_dir}/UnityFramework.framework"
+  COPYFILE_DISABLE=1 ditto --noextattr --noqtn "${FRAMEWORK}" "${staged}"
+
+  echo "Re-signing UnityFramework from a clean staging copy..."
+  sign_framework_at_path "${staged}" "${identity}"
+
+  rm -rf "${FRAMEWORK}"
+  COPYFILE_DISABLE=1 ditto --noextattr --noqtn "${staged}" "${FRAMEWORK}"
+  rm -rf "${staging_dir}"
+
+  dot_clean -m "${FRAMEWORK}" 2>/dev/null || true
+  strip_codesign_blockers "${FRAMEWORK}"
+  sign_framework_at_path "${FRAMEWORK}" "${identity}"
+}
 
 if [[ ! -d "${UNITY_PROJECT}" ]]; then
   echo "ERROR: Unity export not found at ${UNITY_PROJECT}"
@@ -13,7 +59,14 @@ if [[ ! -d "${UNITY_PROJECT}" ]]; then
   exit 1
 fi
 
+IDENTITY="$(resolve_signing_identity)"
+if [[ -z "${IDENTITY}" ]]; then
+  echo "ERROR: No Apple Development signing identity found."
+  exit 1
+fi
+
 echo "Building UnityFramework (Debug, iphoneos)..."
+set +e
 xcodebuild \
   -project "${UNITY_PROJECT}" \
   -scheme UnityFramework \
@@ -21,10 +74,23 @@ xcodebuild \
   -destination 'generic/platform=iOS' \
   SYMROOT="${PRODUCTS_DIR}" \
   build
+XCODEBUILD_EXIT=$?
+set -e
 
-if [[ ! -d "${FRAMEWORK}" ]]; then
-  echo "ERROR: Build finished but framework was not found at ${FRAMEWORK}"
-  exit 1
+if [[ ! -f "${FRAMEWORK_BINARY}" ]]; then
+  echo "ERROR: UnityFramework binary was not produced."
+  exit "${XCODEBUILD_EXIT:-1}"
+fi
+
+if [[ "${XCODEBUILD_EXIT}" -eq 0 ]] && sign_framework_at_path "${FRAMEWORK}" "${IDENTITY}"; then
+  :
+elif recover_codesign_failure "${IDENTITY}"; then
+  echo "Recovered from xcodebuild CodeSign failure."
+  XCODEBUILD_EXIT=0
+else
+  echo "ERROR: UnityFramework could not be signed."
+  echo "If the repo is under iCloud Drive (Documents/GitHub), move it to a local folder such as ~/Developer."
+  exit "${XCODEBUILD_EXIT:-1}"
 fi
 
 DATA_SRC="${MOBILE_IOS_DIR}/Builds/iOS/Data"
@@ -34,7 +100,8 @@ METADATA="${FRAMEWORK}/Data/Managed/Metadata/global-metadata.dat"
 if [[ ! -f "${METADATA}" && -d "${DATA_SRC}" ]]; then
   echo "Embedding Unity Data bundle into UnityFramework.framework..."
   rm -rf "${FRAMEWORK}/Data"
-  cp -R "${DATA_SRC}" "${FRAMEWORK}/Data"
+  ditto --noextattr --noqtn "${DATA_SRC}" "${FRAMEWORK}/Data"
+  recover_codesign_failure "${IDENTITY}"
 fi
 
 if [[ ! -f "${METADATA}" ]]; then
