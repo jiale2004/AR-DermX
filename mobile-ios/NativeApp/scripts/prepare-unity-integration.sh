@@ -57,8 +57,10 @@ if [[ -d "${IL2CPP_DUP_DIR}" ]]; then
   rm -rf "${IL2CPP_DUP_DIR}"
 fi
 
-if [[ ! -f "${IL2CPP_CONFIG}" ]]; then
-  UNITY_EDITOR_IL2CPP="/Applications/Unity/Hub/Editor/6000.4.3f1/PlaybackEngines/iOSSupport/il2cpp/libil2cpp"
+IL2CPP_TIME_H="${IL2CPP_LIB}/os/Time.h"
+UNITY_EDITOR_IL2CPP="/Applications/Unity/Hub/Editor/6000.4.3f1/PlaybackEngines/iOSSupport/il2cpp/libil2cpp"
+
+if [[ ! -f "${IL2CPP_CONFIG}" || ! -f "${IL2CPP_TIME_H}" ]]; then
   if [[ -d "${UNITY_EDITOR_IL2CPP}" ]]; then
     echo "Repairing missing IL2CPP files from Unity Editor install..."
     mkdir -p "${IL2CPP_LIB}"
@@ -66,9 +68,9 @@ if [[ ! -f "${IL2CPP_CONFIG}" ]]; then
   fi
 fi
 
-if [[ ! -f "${IL2CPP_CONFIG}" || ! -f "${IL2CPP_PCH}" ]]; then
+if [[ ! -f "${IL2CPP_CONFIG}" || ! -f "${IL2CPP_PCH}" || ! -f "${IL2CPP_TIME_H}" ]]; then
   echo "ERROR: IL2CPP export looks incomplete."
-  echo "Missing: $([[ -f "${IL2CPP_CONFIG}" ]] || echo il2cpp-config.h) $([[ -f "${IL2CPP_PCH}" ]] || echo pch-cpp.hpp)"
+  echo "Missing: $([[ -f "${IL2CPP_CONFIG}" ]] || echo il2cpp-config.h) $([[ -f "${IL2CPP_PCH}" ]] || echo pch-cpp.hpp) $([[ -f "${IL2CPP_TIME_H}" ]] || echo os/Time.h)"
   echo "In Unity: delete ${UNITY_EXPORT_DIR} and export iOS again to a clean folder."
   exit 1
 fi

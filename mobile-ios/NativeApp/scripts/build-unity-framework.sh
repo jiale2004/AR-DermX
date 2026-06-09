@@ -7,6 +7,7 @@ UNITY_PROJECT="${MOBILE_IOS_DIR}/Builds/iOS/Unity-iPhone.xcodeproj"
 PRODUCTS_DIR="${MOBILE_IOS_DIR}/Builds/iOS/Build/Products"
 FRAMEWORK="${PRODUCTS_DIR}/Debug-iphoneos/UnityFramework.framework"
 FRAMEWORK_BINARY="${FRAMEWORK}/UnityFramework"
+IL2CPP_ARCHIVE="${PRODUCTS_DIR}/Debug-iphoneos/il2cpp.a"
 
 strip_codesign_blockers() {
   local target="$1"
@@ -65,6 +66,9 @@ if [[ -z "${IDENTITY}" ]]; then
   exit 1
 fi
 
+echo "Repairing Unity iOS export (IL2CPP / ARKit / Data membership)..."
+"${SCRIPT_DIR}/prepare-unity-integration.sh"
+
 echo "Building UnityFramework (Debug, iphoneos)..."
 set +e
 xcodebuild \
@@ -77,20 +81,34 @@ xcodebuild \
 XCODEBUILD_EXIT=$?
 set -e
 
+if [[ ! -f "${IL2CPP_ARCHIVE}" ]]; then
+  echo "ERROR: GameAssembly did not produce ${IL2CPP_ARCHIVE}."
+  echo "This usually means IL2CPP failed to compile (e.g. missing os/Time.h)."
+  echo "Try:"
+  echo "  rm -rf ~/Library/Developer/Xcode/DerivedData/Unity-iPhone-*"
+  echo "  ./scripts/prepare-unity-integration.sh"
+  echo "  ./scripts/build-unity-framework.sh"
+  exit 1
+fi
+
 if [[ ! -f "${FRAMEWORK_BINARY}" ]]; then
   echo "ERROR: UnityFramework binary was not produced."
   exit "${XCODEBUILD_EXIT:-1}"
 fi
 
-if [[ "${XCODEBUILD_EXIT}" -eq 0 ]] && sign_framework_at_path "${FRAMEWORK}" "${IDENTITY}"; then
+if [[ "${XCODEBUILD_EXIT}" -ne 0 ]]; then
+  echo "ERROR: xcodebuild failed after producing il2cpp.a; refusing to reuse a stale framework."
+  exit "${XCODEBUILD_EXIT}"
+fi
+
+if sign_framework_at_path "${FRAMEWORK}" "${IDENTITY}"; then
   :
 elif recover_codesign_failure "${IDENTITY}"; then
   echo "Recovered from xcodebuild CodeSign failure."
-  XCODEBUILD_EXIT=0
 else
   echo "ERROR: UnityFramework could not be signed."
   echo "If the repo is under iCloud Drive (Documents/GitHub), move it to a local folder such as ~/Developer."
-  exit "${XCODEBUILD_EXIT:-1}"
+  exit 1
 fi
 
 DATA_SRC="${MOBILE_IOS_DIR}/Builds/iOS/Data"
