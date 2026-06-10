@@ -2,6 +2,7 @@ using System.Collections;
 using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
+using UnityEngine.XR.ARSubsystems;
 using UnityEngine.XR.Management;
 
 namespace ARDermX.UnityBridge
@@ -27,6 +28,18 @@ namespace ARDermX.UnityBridge
             if (cameraManager != null)
             {
                 cameraManager.requestedBackgroundRenderingMode = CameraBackgroundRenderingMode.AfterOpaques;
+            }
+
+            var occlusionManager = Object.FindAnyObjectByType<AROcclusionManager>();
+            if (occlusionManager == null && cameraManager != null)
+            {
+                occlusionManager = cameraManager.gameObject.AddComponent<AROcclusionManager>();
+            }
+
+            if (occlusionManager != null)
+            {
+                occlusionManager.enabled = true;
+                occlusionManager.requestedEnvironmentDepthMode = EnvironmentDepthMode.Fastest;
             }
 
             var background = Object.FindAnyObjectByType<ARCameraBackground>();

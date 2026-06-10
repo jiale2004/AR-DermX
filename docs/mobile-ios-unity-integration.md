@@ -61,6 +61,10 @@ In Unity **Player Settings → iOS**:
 **This step must complete first.** Without `mobile-ios/Builds/iOS/Unity-iPhone.xcodeproj`,
 Xcode will fail with `Framework 'UnityFramework' not found`.
 
+**Important:** `build-unity-framework.sh` only recompiles the *existing* Unity export via Xcode.
+It does **not** compile C# changes from `UnityProject/Assets`. After editing Unity scripts,
+you must re-export from the Unity Editor before running the shell script.
+
 1. **File → Build Settings → iOS → Switch Platform**
 2. Confirm **`SkinScanScene`** is the only enabled scene.
 3. **Build** to:
@@ -70,6 +74,7 @@ mobile-ios/Builds/iOS/
 ```
 
 4. Sanity check: open `Unity-iPhone.xcodeproj` and run on your iPhone. You should see the live camera and UI.
+5. If distance guidance still shows values like `40297 cm`, you are almost certainly running a stale export — repeat this step.
 
 ## Step 4 — Generate the Swift project (after Unity export exists)
 
@@ -103,6 +108,8 @@ Use scheme **`ARDermX`** (default `project.yml`) for Swift-only development with
 ARDermX links a **prebuilt** `UnityFramework.framework` — do not rebuild Unity inside the ARDermX workspace (causes `il2cpp.a` linker errors in DerivedData).
 
 ```bash
+# 1) Re-export from Unity Editor to mobile-ios/Builds/iOS/  (required after C# edits)
+# 2) Then rebuild the embedded framework:
 cd mobile-ios/NativeApp
 ./scripts/build-unity-framework.sh    # builds to Builds/iOS/Build/Products/Debug-iphoneos/
 open ARDermX.xcworkspace

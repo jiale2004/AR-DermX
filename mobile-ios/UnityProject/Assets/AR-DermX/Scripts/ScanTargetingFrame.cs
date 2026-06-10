@@ -97,11 +97,31 @@ namespace ARDermX.UnityBridge
 
             var corners = new Vector3[4];
             m_frameRoot.GetWorldCorners(corners);
-            var xMin = corners[0].x;
-            var yMin = corners[0].y;
-            var width = corners[2].x - corners[0].x;
-            var height = corners[1].y - corners[0].y;
-            return new Rect(xMin, yMin, width, height);
+            var screenCamera = ResolveScreenCamera();
+
+            var bottomLeft = RectTransformUtility.WorldToScreenPoint(screenCamera, corners[0]);
+            var topLeft = RectTransformUtility.WorldToScreenPoint(screenCamera, corners[1]);
+            var topRight = RectTransformUtility.WorldToScreenPoint(screenCamera, corners[2]);
+            var bottomRight = RectTransformUtility.WorldToScreenPoint(screenCamera, corners[3]);
+
+            var xMin = Mathf.Min(bottomLeft.x, topLeft.x, topRight.x, bottomRight.x);
+            var xMax = Mathf.Max(bottomLeft.x, topLeft.x, topRight.x, bottomRight.x);
+            var yMin = Mathf.Min(bottomLeft.y, topLeft.y, topRight.y, bottomRight.y);
+            var yMax = Mathf.Max(bottomLeft.y, topLeft.y, topRight.y, bottomRight.y);
+            return Rect.MinMaxRect(xMin, yMin, xMax, yMax);
+        }
+
+        private Camera ResolveScreenCamera()
+        {
+            var canvas = m_frameRoot.GetComponentInParent<Canvas>();
+            if (canvas == null)
+            {
+                return null;
+            }
+
+            return canvas.renderMode == RenderMode.ScreenSpaceOverlay
+                ? null
+                : canvas.worldCamera != null ? canvas.worldCamera : Camera.main;
         }
 
         public Vector2 GetFrameCenterScreenPoint()

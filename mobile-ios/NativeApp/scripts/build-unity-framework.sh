@@ -60,6 +60,16 @@ if [[ ! -d "${UNITY_PROJECT}" ]]; then
   exit 1
 fi
 
+UNITY_SOURCE="${MOBILE_IOS_DIR}/UnityProject/Assets/AR-DermX/Scripts/SkinCaptureController.cs"
+UNITY_EXPORT_STAMP="${MOBILE_IOS_DIR}/Builds/iOS/Data/Managed/Metadata/global-metadata.dat"
+if [[ -f "${UNITY_SOURCE}" && -f "${UNITY_EXPORT_STAMP}" ]]; then
+  if [[ "${UNITY_SOURCE}" -nt "${UNITY_EXPORT_STAMP}" ]]; then
+    echo "WARNING: Unity C# scripts are newer than the last iOS export."
+    echo "Re-export from Unity Editor (File -> Build Settings -> Build) to mobile-ios/Builds/iOS"
+    echo "before relying on script changes such as distance guidance fixes."
+  fi
+fi
+
 IDENTITY="$(resolve_signing_identity)"
 if [[ -z "${IDENTITY}" ]]; then
   echo "ERROR: No Apple Development signing identity found."

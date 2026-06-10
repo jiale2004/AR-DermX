@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -17,6 +16,7 @@ namespace ARDermX.UnityBridge
     {
         [SerializeField] private ARRaycastManager m_raycastManager;
         [SerializeField] private ARCameraManager m_cameraManager;
+        [SerializeField] private AROcclusionManager m_occlusionManager;
         [SerializeField] private Camera m_captureCamera;
         [SerializeField] private TextMeshProUGUI m_distanceLabel;
         [SerializeField] private TextMeshProUGUI m_lightingLabel;
@@ -32,13 +32,7 @@ namespace ARDermX.UnityBridge
         private bool m_lightingAcceptable;
         private bool m_distanceAcceptable;
         private CameraTorchController m_torchController;
-        private float m_activeElapsedSeconds;
-        private readonly List<ARRaycastHit> m_hits = new List<ARRaycastHit>();
-
-        private static readonly TrackableType s_distanceRaycastTypes =
-            TrackableType.PlaneWithinPolygon |
-            TrackableType.FeaturePoint |
-            TrackableType.PlaneEstimated;
+        private SkinDistanceEstimator m_distanceEstimator;
 
         private void Awake()
         {
@@ -52,6 +46,7 @@ namespace ARDermX.UnityBridge
             m_torchController = new CameraTorchController(m_cameraManager);
             WireButtonHandlers();
             ConfigureDistanceIndicator();
+            EnsureDistanceEstimator();
         }
 
         private void Start()
@@ -81,6 +76,11 @@ namespace ARDermX.UnityBridge
             if (m_cameraManager == null)
             {
                 m_cameraManager = FindAnyObjectByType<ARCameraManager>();
+            }
+
+            if (m_occlusionManager == null && m_cameraManager != null)
+            {
+                m_occlusionManager = m_cameraManager.GetComponent<AROcclusionManager>();
             }
 
             if (m_captureCamera == null)
@@ -124,6 +124,14 @@ namespace ARDermX.UnityBridge
             }
         }
 
+        private void EnsureDistanceEstimator()
+        {
+            m_distanceEstimator = new SkinDistanceEstimator(
+                m_raycastManager,
+                m_occlusionManager,
+                m_captureCamera);
+        }
+
         private static T FindUiComponent<T>(string objectName) where T : Component
         {
             var target = GameObject.Find(objectName);
@@ -142,15 +150,21 @@ namespace ARDermX.UnityBridge
         {
             m_guidance = guidance ?? CaptureGuidancePayload.CreateDefault();
             m_isActive = true;
-            m_activeElapsedSeconds = 0f;
             m_lightingAcceptable = false;
             m_distanceAcceptable = false;
+            m_distanceEstimator?.Reset();
             ScanTargetingFrame.Instance?.SetInstructionOverlayVisible(true);
             SetCaptureEnabled(true);
 
             if (m_cameraManager != null)
             {
                 m_cameraManager.requestedLightEstimation = LightEstimation.AmbientIntensity;
+            }
+
+            if (m_occlusionManager != null)
+            {
+                m_occlusionManager.enabled = true;
+                m_occlusionManager.requestedEnvironmentDepthMode = EnvironmentDepthMode.Fastest;
             }
 
             if (m_guidance.enableTorchOnLaunch)
@@ -166,8 +180,6 @@ namespace ARDermX.UnityBridge
                 return;
             }
 
-            m_activeElapsedSeconds += Time.deltaTime;
-            UpdateDistanceGuidance();
             UpdateCaptureAvailability();
         }
 
@@ -188,6 +200,7 @@ namespace ARDermX.UnityBridge
                                    m_lightingScore >= m_guidance.minimumLightingScore ||
                                    (m_torchController != null && m_torchController.IsEnabled);
             UpdateLightingLabel(m_lightingAcceptable, m_lightingScore);
+            UpdateDistanceGuidance();
         }
 
         private static float ResolveLightingScore(in ARLightEstimationData lightEstimation)
@@ -199,7 +212,6 @@ namespace ARDermX.UnityBridge
 
             if (lightEstimation.averageIntensityInLumens.HasValue)
             {
-                // Typical indoor ambient estimates are a few hundred lumens.
                 return Mathf.Clamp01(lightEstimation.averageIntensityInLumens.Value / 1000f);
             }
 
@@ -301,26 +313,20 @@ namespace ARDermX.UnityBridge
 
         private void UpdateDistanceGuidance()
         {
-            if (m_raycastManager == null)
+            if (m_distanceEstimator == null)
+            {
+                EnsureDistanceEstimator();
+            }
+
+            if (m_distanceEstimator == null)
             {
                 m_distanceAcceptable = false;
                 UpdateDistanceLabel(false, 0f);
                 return;
             }
 
-            var samplePoints = ResolveDistanceSamplePoints();
-            var distancesCm = new List<float>(samplePoints.Count);
-
-            foreach (var samplePoint in samplePoints)
-            {
-                m_hits.Clear();
-                if (m_raycastManager.Raycast(samplePoint, m_hits, s_distanceRaycastTypes))
-                {
-                    distancesCm.Add(m_hits[0].distance * 100f);
-                }
-            }
-
-            if (distancesCm.Count == 0)
+            var samplePoint = ResolveDistanceSamplePoint();
+            if (!m_distanceEstimator.TryGetDistanceCm(samplePoint, out var distanceCm))
             {
                 m_distanceAcceptable = false;
                 UpdateDistanceLabel(
@@ -330,25 +336,20 @@ namespace ARDermX.UnityBridge
                 return;
             }
 
-            distancesCm.Sort();
-            var distanceCm = distancesCm[distancesCm.Count / 2];
             m_distanceAcceptable = distanceCm >= m_guidance.minDistanceCm &&
                                    distanceCm <= m_guidance.maxDistanceCm;
             UpdateDistanceLabel(m_distanceAcceptable, distanceCm);
         }
 
-        private List<Vector2> ResolveDistanceSamplePoints()
+        private static Vector2 ResolveDistanceSamplePoint()
         {
             var frame = ScanTargetingFrame.Instance;
-            if (frame == null)
+            if (frame != null)
             {
-                return new List<Vector2>
-                {
-                    new Vector2(Screen.width * 0.5f, Screen.height * 0.5f)
-                };
+                return frame.GetFrameCenterScreenPoint();
             }
 
-            return new List<Vector2>(frame.GetDistanceSamplePoints());
+            return new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
         }
 
         private void UpdateDistanceLabel(bool inRange, float distanceCm, string fallbackMessage = null)
@@ -358,7 +359,7 @@ namespace ARDermX.UnityBridge
                 return;
             }
 
-            if (distanceCm <= 0f)
+            if (distanceCm <= 0f || distanceCm > 100f)
             {
                 m_distanceLabel.text = string.IsNullOrWhiteSpace(fallbackMessage)
                     ? "Point camera at skin"
