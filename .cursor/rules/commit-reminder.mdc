@@ -1,0 +1,10 @@
+---
+description: Remind the user to commit completed feature and fix work
+alwaysApply: true
+---
+
+# Commit Reminder
+
+After completing any added feature or bug fix, remind the user that the change should be committed.
+
+Provide a concise commit message suggestion in the final response. The user will run the commit themselves; do not create commits unless explicitly asked.

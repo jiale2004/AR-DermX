@@ -38,17 +38,10 @@ struct ScanHistoryView: View {
                 .foregroundColor(BrandColors.primaryInk.opacity(0.7))
         } else {
             List(scans) { scan in
-                HStack {
-                    VStack(alignment: .leading) {
-                        Text(scan.diseaseName)
-                            .font(.system(size: 17, weight: .bold))
-                        Text(scan.diseaseCode)
-                            .font(.footnote)
-                            .foregroundColor(BrandColors.primaryInk.opacity(0.6))
-                    }
-                    Spacer()
-                    Text(String(format: "%.1f%%", scan.confidenceScore * 100))
-                        .foregroundColor(BrandColors.accent)
+                NavigationLink {
+                    UserScanDetailView(scan: scan)
+                } label: {
+                    UserScanRow(scan: scan)
                 }
             }
             .listStyle(.plain)
@@ -69,6 +62,111 @@ struct ScanHistoryView: View {
             scans = response
         } catch {
             errorMessage = error.localizedDescription
+        }
+    }
+}
+
+private struct UserScanRow: View {
+
+    let scan: UserScan
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading) {
+                Text(scan.diseaseName)
+                    .font(.system(size: 17, weight: .bold))
+                Text(scan.diseaseCode)
+                    .font(.footnote)
+                    .foregroundColor(BrandColors.primaryInk.opacity(0.6))
+            }
+            Spacer()
+            Text(String(format: "%.1f%%", scan.confidenceScore * 100))
+                .foregroundColor(BrandColors.accent)
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+private struct UserScanDetailView: View {
+
+    let scan: UserScan
+
+    var body: some View {
+        ZStack {
+            BrandColors.primary.ignoresSafeArea()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    headerCard
+                    detailCard
+                    disclaimerCard
+                }
+                .padding(16)
+            }
+        }
+        .navigationTitle("Scan Result")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var headerCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(scan.diseaseName)
+                .font(.system(size: 24, weight: .bold))
+                .foregroundColor(BrandColors.primaryInk)
+
+            Text(String(format: "Confidence %.1f%%", scan.confidenceScore * 100))
+                .font(.headline)
+                .foregroundColor(BrandColors.accent)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(BrandColors.primarySurface)
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+    }
+
+    private var detailCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            metadataRow(label: "Scan ID", value: "\(scan.id)")
+            metadataRow(label: "Disease code", value: scan.diseaseCode)
+            metadataRow(
+                label: "Confidence score",
+                value: String(format: "%.4f", scan.confidenceScore)
+            )
+
+            Text("Original images and Grad-CAM overlays are only shown immediately after capture until the backend exposes saved scan media.")
+                .font(.footnote)
+                .foregroundColor(BrandColors.primaryInk.opacity(0.7))
+                .padding(.top, 4)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(BrandColors.primarySurface)
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+    }
+
+    private var disclaimerCard: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundColor(.orange)
+            Text("AR-DermX is a screening tool and can make mistakes. Use at your own risk and consult a healthcare professional for diagnosis or treatment.")
+                .font(.footnote)
+                .foregroundColor(BrandColors.primaryInk)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.orange.opacity(0.15))
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+    }
+
+    private func metadataRow(label: String, value: String) -> some View {
+        HStack(alignment: .top) {
+            Text(label)
+                .font(.footnote)
+                .foregroundColor(BrandColors.primaryInk.opacity(0.7))
+            Spacer(minLength: 16)
+            Text(value)
+                .font(.footnote)
+                .multilineTextAlignment(.trailing)
+                .foregroundColor(BrandColors.primaryInk)
         }
     }
 }
