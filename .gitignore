@@ -6,7 +6,7 @@ __pycache__/
 .Python
 .venv/
 .venv-wsl/
-.venv-pypdf-tmp/
+.venv-pypdf-tmp
 venv/
 env/
 .env
@@ -44,6 +44,7 @@ build/
 .cursorrules
 .idea/
 .vscode/
+.cursor
 *.swp
 *.swo
 
