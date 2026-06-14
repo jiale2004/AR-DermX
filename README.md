@@ -11,7 +11,7 @@ The application combines a FastAPI backend, MySQL persistence, an EfficientNet-B
 - Classifies images across **10 triage-aligned condition labels** (Run 004 layout; see `backend/app/ml/classifier_constants.py`).
 - Applies **anatomical prior filtering** when the user tags the body zone (face, trunk, legs, etc.) — favours clinically plausible conditions without retraining the model.
 - Returns prediction confidence, **top-3 alternatives**, low-confidence triage flags, and **Grad-CAM** explainability overlays.
-- Stores authenticated user scan history when persistence is enabled.
+- Stores authenticated user scan history when persistence is enabled; iOS History tab supports **detail drill-down** for past results.
 - Gives sysadmins visibility into aggregate scan and disease statistics.
 - Provides web and mobile surfaces for account access, results, and operational review.
 
@@ -50,7 +50,7 @@ Training and evaluation details: `docs/training-runs/run-004-seeded-optuna-all-i
 5. Swift posts the image and `body_part` to `POST /api/v1/scans/verify` using a JWT bearer token.
 6. The backend preprocesses to 224×224, runs EfficientNet-B0 inference (`run004.weights.h5`), applies **anatomical Bayesian priors**, and generates a **Grad-CAM** overlay.
 7. The service returns adjusted and raw predictions, top-3 classes, low-confidence flag, and `gradcam_image_base64`.
-8. Persisted scan results (including `body_part`) are available through user history and admin views.
+8. Persisted scan results (including `body_part`) are available through user history (iOS detail view) and admin views.
 
 ## Documentation
 

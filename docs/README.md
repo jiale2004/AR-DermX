@@ -3,7 +3,7 @@
 Use these guides for local setup and verification:
 
 - Application TODO / roadmap: [`TODO-list.md`](TODO-list.md) (rolling **recent implementation progress** at top)
-- **Weekly logbook / supervisor progress report:** [`supervisor-progress-report.md`](supervisor-progress-report.md) — narrative account of work done each week (from 4 May 2026), including rationale, technical decisions, and cumulative status
+- **Weekly logbook / supervisor progress report:** [`supervisor-progress-report.md`](supervisor-progress-report.md) — narrative account of work done each week (from 4 May 2026 through **14 Jun 2026**), including rationale, technical decisions, and cumulative status
 - **Training run log:** [`training-runs/README.md`](training-runs/README.md) — Run 004 is current production baseline (`run004.weights.h5`)
 - Web app (routes, auth, UI stack): [`frontend-web/README.md`](../frontend-web/README.md)
 - Web design system (colors, typography, shells): [`frontend-web/DESIGN.md`](../frontend-web/DESIGN.md)

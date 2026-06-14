@@ -6,6 +6,12 @@ This TODO list treats AR-DermX as a full application, not only an ML experiment.
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
 
+### Unity integration, AR distance guidance, and scan history (9–14 Jun 2026)
+
+- **Unity build pipeline** — `build-unity-framework.sh` warns when C# scripts are newer than the last iOS export; codesign recovery and IL2CPP verification; `prepare-unity-integration.sh` connection fixes.
+- **AR distance guidance** — New `SkinDistanceEstimator` (environment depth + throttled centre raycast fallback) and `ArScreenCoordinateMapper`; plausible range 3–80 cm; fixes bogus readings (e.g. 40297 cm) from stale exports or bad coordinate mapping.
+- **iOS scan history detail** — `ScanHistoryView` rows open `UserScanDetailView` (disease name, confidence, scan ID, code, screening disclaimer). Saved scan media replay pending backend path exposure.
+
 ### Anatomical prior filtering + Grad-CAM explainability (June 2026 — flagship triage feature)
 
 - **Anatomical prior filtering (Approach 1)** — Bayesian body-zone priors on Run 004 softmax **without retraining**. User selects body part after AR capture; backend applies soft multipliers in `anatomical_priors.py` and returns adjusted top label, raw label, top-3, and `low_confidence` flag (45% threshold). See [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md).
@@ -41,6 +47,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 - **Hybrid architecture live**: Swift/SwiftUI host; Unity embedded as library for AR capture only; Swift owns JWT + `POST /api/v1/scans/verify` with `body_part` metadata.
 - **Scan result UX**: post-capture body-part picker, Grad-CAM explainability image, top-3 alternatives, low-confidence professional-review banner.
+- **Scan history**: list from `/me/scans` with drill-down **`UserScanDetailView`** (metadata + disclaimer; Grad-CAM replay when backend exposes saved paths).
 - **Unity bridge**: `UnityBridgeFactory`, `UnityFrameworkBridge`, `UnityRuntimeController`, Obj-C/Swift native bridge; conditional **`UnityFramework`** Pod when `../Builds/iOS` exists.
 - **Unity AR module**: `SkinCaptureController`, `NativeCaptureBridge`, `SkinScanScene`, iOS plugin `ARDermXNativeBridge.mm`; integration guide [`mobile-ios-unity-integration.md`](mobile-ios-unity-integration.md).
 - **Xcode workflow**: `project.yml` / `project.unity.yml` + XcodeGen; **`prepare-unity-integration.sh`**; schemes **ARDermX** (Swift-only) and **ARDermX-Unity** (embedded Unity). Generated `.xcodeproj` not committed (duplicate numbered projects untracked).
@@ -114,6 +121,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] Scan result UI: Grad-CAM overlay, top-3 alternatives, low-confidence warning, body-area metadata row.
 - [ ] Add Camera / `AVFoundation` permission prompt copy and graceful denial UX.
 - [ ] Persist authenticated-only scan history (depends on backend scan persistence).
+- [x] Scan history list with **detail view** for past result metadata (`UserScanDetailView`); Grad-CAM/image replay pending `visualization_records` API.
 - [ ] Add unit tests for `APIClient` using `URLProtocol` stubs, and SwiftUI snapshot tests for Login / Home / History.
 - [ ] Add an in-app build/version footer in Settings that reads `CFBundleShortVersionString` and the API base URL.
 - [ ] Add structured logging (e.g. `OSLog`) for auth, network, and scan-flow events.
@@ -123,7 +131,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] Build AR-DermX-specific Unity scripts (`SkinCaptureController`, `NativeCaptureBridge`, `SwiftBridgeHost`, iOS plugin). Removed reliance on starter Mobile AR template assets.
 - [x] Export path and Podfile hook documented; `UnityFramework` links automatically when `mobile-ios/Builds/iOS/` exists. Local export required (~2 GB, gitignored).
 - [ ] Add an `ARStateManager` singleton (optional refactor; capture state currently in `SkinCaptureController` + `ScanSceneBootstrap`).
-- [x] ARKit raycast-based **camera-to-skin distance guidance** in `SkinCaptureController` (target band aligned with `UnityCaptureGuidance`).
+- [x] ARKit raycast-based **camera-to-skin distance guidance** in `SkinCaptureController` via **`SkinDistanceEstimator`** (depth + raycast fallback, 3–80 cm band aligned with `UnityCaptureGuidance`).
 - [x] **Flashlight (torch) toggle** and **lighting score** gating in `SkinCaptureController`.
 - [x] Hand captured JPEG back to Swift via native bridge; **networking remains in Swift** (`POST /api/v1/scans/verify`).
 - [x] Display low-confidence “not a diagnosis” warning and Grad-CAM explainability in Swift result view.

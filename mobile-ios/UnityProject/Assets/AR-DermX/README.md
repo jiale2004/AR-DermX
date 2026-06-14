@@ -13,6 +13,8 @@ Assets/
 │   ├── Scripts/
 │   │   ├── SwiftBridgeHost.cs
 │   │   ├── SkinCaptureController.cs
+│   │   ├── SkinDistanceEstimator.cs
+│   │   ├── ArScreenCoordinateMapper.cs
 │   │   ├── ScanSceneBootstrap.cs
 │   │   ├── NativeCaptureBridge.cs
 │   │   └── CaptureGuidancePayload.cs
@@ -35,7 +37,7 @@ Assets/
 
 | Location | Status | Action |
 |----------|--------|--------|
-| `AR-DermX/Scripts/` | OK — 5 scripts present | None |
+| `AR-DermX/Scripts/` | OK — 8 scripts (incl. `SkinDistanceEstimator`, `ArScreenCoordinateMapper`) | Re-export after C# edits |
 | `AR-DermX/Plugins/iOS/` | OK — native bridge present | None |
 | `AR-DermX/Scenes/SkinScanScene.unity` | OK — active build scene | Open and verify in Play mode |
 | `AR-DermX/UI/` | Empty folder | Use later for UI prefabs/sprites |

@@ -14,7 +14,7 @@ skin scan.
 | Authentication, JWT, Keychain        | **Swift**            | `Auth/`                                                                              |
 | REST networking (`/api/v1/*`)        | **Swift**            | `Networking/` — `URLSession`, `Codable`, no third-party HTTP client.                 |
 | Marketing-style home / dashboard UI  | **Swift / SwiftUI**  | `Features/Home`                                                                      |
-| Scan history, disease info, settings | **Swift / SwiftUI**  | `Features/History`, `Features/DiseaseInfo`, `Features/Settings`                      |
+| Scan history, disease info, settings | **Swift / SwiftUI**  | `Features/History` (`ScanHistoryView` + `UserScanDetailView`), `Features/DiseaseInfo`, `Features/Settings` |
 | AR capture experience                | **Unity (embedded)** | Started only on demand via `UnityBridge`. Returns a captured image to Swift.         |
 | Upload + inference call              | **Swift**            | After Unity capture, user picks body part; Swift posts image + `body_part` to `POST /api/v1/scans/verify`. |
 | Anatomical prior + Grad-CAM display  | **Swift**            | `ScanResultView` shows adjusted diagnosis, top-3, low-confidence warning, Grad-CAM overlay. |
@@ -42,7 +42,7 @@ mobile-ios/NativeApp/
 │   │   ├── Splash/
 │   │   ├── Auth/                  # LoginView, RegisterView
 │   │   ├── Home/                  # HomeView (post-login)
-│   │   ├── History/               # ScanHistoryView
+│   │   ├── History/               # ScanHistoryView, UserScanDetailView
 │   │   ├── DiseaseInfo/           # DiseaseInfoView
 │   │   ├── Settings/              # SettingsView
 │   │   └── Scan/                  # ScanLauncherView, BodyPartSelectionView, ScanResultView, ScanCoordinator
@@ -160,6 +160,7 @@ machine's IP and confirm Uvicorn is bound with `--host 0.0.0.0`. See
 2. **Body-part picker** — `BodyPartSelectionView` after capture (`face`, `trunk`, `legs_feet`, etc.).
 3. **Upload** — `ScanCoordinator` sends multipart `image` + `body_part` (authenticated).
 4. **Results** — `ScanResultView`: original image, Grad-CAM explainability, adjusted label, top-3, low-confidence banner.
+5. **History** — `ScanHistoryView` lists `/me/scans`; tap a row for **`UserScanDetailView`** (metadata + disclaimer). Grad-CAM replay requires backend saved-media paths.
 
 Technical reference: [`docs/anatomical-prior-filtering.md`](../../docs/anatomical-prior-filtering.md)
 

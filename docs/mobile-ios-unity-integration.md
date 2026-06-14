@@ -158,6 +158,7 @@ Each Unity rebuild overwrites `mobile-ios/Builds/iOS/`. After re-export:
 | Crash on launch | Fix **Data** target membership |
 | API upload fails on device | Use Mac LAN IP in `ARDERMX_API_BASE_URL` |
 | Capture never returns | Confirm `SkinCaptureController` references are wired in SkinScanScene |
+| Distance shows absurd values (e.g. 40297 cm) | Re-export from Unity Editor — C# scripts are newer than export; `build-unity-framework.sh` prints a warning |
 
 ## Key source files
 
@@ -165,9 +166,12 @@ Each Unity rebuild overwrites `mobile-ios/Builds/iOS/`. After re-export:
 |------|------|
 | `NativeApp/ARDermX/UnityBridge/UnityFrameworkBridge.swift` | Swift-side Unity loader |
 | `NativeApp/ARDermX/UnityBridge/UnityRuntimeController.swift` | Unity runtime lifecycle |
+| `NativeApp/ARDermX/Features/History/ScanHistoryView.swift` | `/me/scans` list + `UserScanDetailView` drill-down |
 | `NativeApp/ARDermX/Features/Scan/BodyPartSelectionView.swift` | Post-capture anatomical zone picker |
 | `NativeApp/ARDermX/Features/Scan/ScanResultView.swift` | Original + Grad-CAM + top-3 + low-confidence UI |
 | `NativeApp/ARDermX/Models/ScanModels.swift` | `BodyPart`, `ScanVerifyResponse`, `PredictionItem` |
 | `UnityProject/Assets/AR-DermX/Scripts/SwiftBridgeHost.cs` | Receives guidance from Swift |
 | `UnityProject/Assets/AR-DermX/Scripts/SkinCaptureController.cs` | AR guidance + capture |
+| `UnityProject/Assets/AR-DermX/Scripts/SkinDistanceEstimator.cs` | Environment depth + raycast distance (3–80 cm) |
+| `UnityProject/Assets/AR-DermX/Scripts/ArScreenCoordinateMapper.cs` | UI screen point → AR raycast coordinates |
 | `UnityProject/Assets/AR-DermX/Plugins/iOS/ARDermXNativeBridge.mm` | Posts capture to Swift |
