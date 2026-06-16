@@ -94,9 +94,8 @@ Authenticated uploads also persist `body_part` on `scan_records`.
 
 | Field | Description |
 |-------|-------------|
-| `predicted_label` | Top class **after** anatomical prior |
-| `confidence (%)` | Adjusted top probability (0–100) |
-| `raw_predicted_label` | Top class from raw softmax (audit) |
+| `predicted_label` + `confidence (%)` | Top class **after** anatomical prior |
+| `raw_predicted_label` + `raw confidence (%)` | Top class from **raw** softmax (may differ from adjusted) |
 | `body_part` | Echo of request zone |
 | `anatomical_prior_applied` | `true` when a zone other than `unspecified` was used |
 | `low_confidence` | `true` when top adjusted confidence &lt; 45% — advise professional review |

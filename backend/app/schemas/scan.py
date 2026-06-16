@@ -35,13 +35,29 @@ class ScanVerifyResponse(BaseModel):
 
     status: str = Field(..., description="Request status; 'ok' on success.")
     filename: str = Field(..., description="Original uploaded filename.")
-    predicted_label: str = Field(..., description="Top predicted disease label/code.")
+    predicted_label: str = Field(
+        ...,
+        description="Top predicted disease label after anatomical prior (when applied).",
+    )
     confidence: float = Field(
         ...,
         ge=0.0,
         le=100.0,
         serialization_alias="confidence (%)",
-        description="Top-class softmax probability as a percentage (0–100), three decimal places.",
+        description=(
+            "Top-class probability after anatomical prior adjustment (0–100), three "
+            "decimal places. Equals raw confidence when no body part is selected."
+        ),
+    )
+    raw_confidence: float = Field(
+        ...,
+        ge=0.0,
+        le=100.0,
+        serialization_alias="raw confidence (%)",
+        description=(
+            "Top-class raw softmax probability before anatomical prior (0–100), "
+            "three decimal places. Matches the class in raw_predicted_label."
+        ),
     )
     model_ready: bool = Field(
         ...,
@@ -83,6 +99,6 @@ class ScanVerifyResponse(BaseModel):
         ),
     )
 
-    @field_serializer("confidence")
-    def serialize_confidence(self, value: float) -> float:
+    @field_serializer("confidence", "raw_confidence")
+    def serialize_confidence_fields(self, value: float) -> float:
         return round(value, 3)

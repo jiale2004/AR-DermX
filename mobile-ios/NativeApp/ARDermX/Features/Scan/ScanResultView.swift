@@ -23,12 +23,7 @@ struct ScanResultView: View {
                 )
             }
 
-            Text(response.predictedLabel)
-                .font(.system(size: 22, weight: .bold))
-                .foregroundColor(BrandColors.primaryInk)
-            Text(String(format: "Confidence %.1f%%", response.confidencePercent))
-                .font(.callout)
-                .foregroundColor(BrandColors.accent)
+            diagnosisSection
 
             if response.lowConfidence {
                 lowConfidenceBanner
@@ -57,6 +52,57 @@ struct ScanResultView: View {
 
     private var bodyAreaDisplayName: String {
         BodyPart(rawValue: response.bodyPart)?.displayName ?? response.bodyPart.capitalized
+    }
+
+    @ViewBuilder
+    private var diagnosisSection: some View {
+        if response.anatomicalPriorApplied {
+            VStack(alignment: .leading, spacing: 10) {
+                diagnosisCard(
+                    title: "Screening result (with body area)",
+                    disease: response.predictedLabel,
+                    confidencePercent: response.confidencePercent,
+                    emphasized: true
+                )
+                diagnosisCard(
+                    title: "Raw model (no body area)",
+                    disease: response.rawPredictedLabel,
+                    confidencePercent: response.rawConfidencePercent,
+                    emphasized: false
+                )
+            }
+        } else {
+            diagnosisCard(
+                title: "Screening result",
+                disease: response.predictedLabel,
+                confidencePercent: response.confidencePercent,
+                emphasized: true
+            )
+        }
+    }
+
+    private func diagnosisCard(
+        title: String,
+        disease: String,
+        confidencePercent: Double,
+        emphasized: Bool
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.footnote)
+                .fontWeight(.semibold)
+                .foregroundColor(BrandColors.primaryInk.opacity(0.7))
+            Text(disease)
+                .font(.system(size: emphasized ? 22 : 17, weight: .bold))
+                .foregroundColor(BrandColors.primaryInk)
+            Text(String(format: "Confidence %.1f%%", confidencePercent))
+                .font(emphasized ? .callout : .footnote)
+                .foregroundColor(emphasized ? BrandColors.accent : BrandColors.primaryInk.opacity(0.75))
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(BrandColors.primary.opacity(0.35))
+        .clipShape(RoundedRectangle(cornerRadius: 10))
     }
 
     private var lowConfidenceBanner: some View {

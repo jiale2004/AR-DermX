@@ -125,6 +125,7 @@ class ScanVerificationService:
             filename=filename,
             predicted_label=adjusted_top.label,
             confidence=round(adjusted_top.confidence * 100.0, 3),
+            raw_confidence=round(raw_top.confidence * 100.0, 3),
             model_ready=self._inference_service.is_ready(),
             preprocessing=(
                 "BGR decode -> RGB -> resize 224x224 -> float32 [0,255] -> "

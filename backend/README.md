@@ -96,6 +96,7 @@ Ensure `backend/models/run004.weights.h5` exists locally and `H5_WEIGHTS_FILE=ru
 
 - `"model_ready": true`
 - `predicted_label` (after prior) and `raw_predicted_label` (before prior)
+- `confidence (%)` (adjusted) and `raw confidence (%)` (raw softmax, no prior)
 - `top_predictions` (top-3), `low_confidence`, `anatomical_prior_applied`
 - `gradcam_image_base64` when Grad-CAM generation succeeds
 

@@ -61,18 +61,19 @@ Successful response returns HTTP `200` with JSON (representative example):
 {
   "status": "ok",
   "filename": "sample_scan_02(P).png",
-  "predicted_label": "Psoriasis, Lichen Planus, and Related Diseases",
-  "confidence (%)": 87.432,
+  "predicted_label": "Acne and Rosacea",
+  "confidence (%)": 38.512,
+  "raw confidence (%)": 42.180,
   "model_ready": true,
   "preprocessing": "BGR decode -> RGB -> resize 224x224 -> float32 [0,255] -> keras EfficientNet preprocess_input",
-  "body_part": "trunk",
+  "body_part": "face",
   "anatomical_prior_applied": true,
-  "raw_predicted_label": "Psoriasis, Lichen Planus, and Related Diseases",
+  "raw_predicted_label": "Fungal Ringworm",
   "low_confidence": false,
   "top_predictions": [
-    { "label": "Psoriasis, Lichen Planus, and Related Diseases", "confidence (%)": 87.432 },
-    { "label": "Atopic Dermatitis", "confidence (%)": 5.120 },
-    { "label": "Fungal Ringworm", "confidence (%)": 3.891 }
+    { "label": "Acne and Rosacea", "confidence (%)": 38.512 },
+    { "label": "Atopic Dermatitis", "confidence (%)": 22.410 },
+    { "label": "Fungal Ringworm", "confidence (%)": 18.905 }
   ],
   "heatmap_summary": {
     "shape": [224, 224],
@@ -84,11 +85,12 @@ Successful response returns HTTP `200` with JSON (representative example):
 }
 ```
 
-`predicted_label` is the **adjusted** top class after anatomical prior (when `body_part` is set). `raw_predicted_label` is the raw model argmax before prior.
+`predicted_label` + `confidence (%)` are the **adjusted** top class after anatomical prior (when `body_part` is set). `raw_predicted_label` + `raw confidence (%)` are the **raw** model top class before prior — they can name a different disease when priors shift the ranking.
 
 ### Notes on model behaviour
 
-- `confidence (%)` is the top **adjusted** softmax probability on a **0–100** scale.
+- `confidence (%)` is the top **adjusted** softmax probability on a **0–100** scale (after body-part prior when selected).
+- `raw confidence (%)` is the top **raw** softmax probability on a **0–100** scale (matches `raw_predicted_label`). When no body part is selected, it equals `confidence (%)`.
 - `anatomical_prior_applied: true` when `body_part` is a recognised zone (not `unspecified`).
 - `low_confidence: true` when top adjusted confidence &lt; **45%** — triage should advise professional review.
 - `model_ready: false` and `predicted_label: "unloaded"` mean weights failed to load. Place **`run004.weights.h5`** under `backend/models/`, set `.env`, restart Uvicorn.
@@ -124,6 +126,12 @@ pm.test("confidence (%) is between 0 and 100", function () {
   pm.expect(confidence).to.be.at.most(100);
 });
 
+pm.test("raw confidence (%) is between 0 and 100", function () {
+  const rawConfidence = body["raw confidence (%)"] ?? body.raw_confidence;
+  pm.expect(rawConfidence).to.be.at.least(0);
+  pm.expect(rawConfidence).to.be.at.most(100);
+});
+
 pm.test("model is ready for inference", function () {
   pm.expect(body.model_ready).to.eql(true);
 });
@@ -132,6 +140,7 @@ pm.test("anatomical prior fields present", function () {
   pm.expect(body).to.have.property("body_part");
   pm.expect(body).to.have.property("anatomical_prior_applied");
   pm.expect(body).to.have.property("raw_predicted_label");
+  pm.expect(body).to.have.property("raw confidence (%)");
   pm.expect(body).to.have.property("low_confidence");
   pm.expect(body.top_predictions).to.be.an("array");
 });

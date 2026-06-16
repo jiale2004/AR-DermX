@@ -75,7 +75,10 @@ struct ScanVerifyResponse: Decodable {
     let status: String
     let filename: String
     let predictedLabel: String
+    /// Top-class probability after anatomical prior (0–100). Same as raw when no zone selected.
     let confidencePercent: Double
+    /// Top-class raw softmax probability before anatomical prior (0–100).
+    let rawConfidencePercent: Double
     let modelReady: Bool
     let preprocessing: String
     let bodyPart: String
@@ -92,6 +95,7 @@ struct ScanVerifyResponse: Decodable {
         case filename
         case predictedLabel
         case confidencePercent = "confidence (%)"
+        case rawConfidencePercent = "raw confidence (%)"
         case modelReady
         case preprocessing
         case bodyPart
