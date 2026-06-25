@@ -13,6 +13,7 @@ namespace ARDermX.UnityBridge
         private static Sprite s_cancelIconSprite;
         private static Sprite s_galleryIconSprite;
         private static Sprite s_gridIconSprite;
+        private static Sprite s_reticleSprite;
 
         public static Sprite GetCircleSprite()
         {
@@ -131,6 +132,31 @@ namespace ARDermX.UnityBridge
             texture.Apply();
             s_gridIconSprite = CreateSprite(texture);
             return s_gridIconSprite;
+        }
+
+        public static Sprite GetReticleSprite()
+        {
+            if (s_reticleSprite != null)
+            {
+                return s_reticleSprite;
+            }
+
+            const int size = 256;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            Clear(texture);
+
+            var center = new Vector2(size * 0.5f, size * 0.5f);
+            DrawRing(texture, center, size * 0.42f, 6f, Color.white);
+
+            const float tickLength = 26f;
+            DrawRay(texture, new Vector2(center.x, center.y + size * 0.42f - tickLength), new Vector2(center.x, center.y + size * 0.42f + tickLength), Color.white, 6);
+            DrawRay(texture, new Vector2(center.x, center.y - size * 0.42f + tickLength), new Vector2(center.x, center.y - size * 0.42f - tickLength), Color.white, 6);
+            DrawRay(texture, new Vector2(center.x + size * 0.42f - tickLength, center.y), new Vector2(center.x + size * 0.42f + tickLength, center.y), Color.white, 6);
+            DrawRay(texture, new Vector2(center.x - size * 0.42f + tickLength, center.y), new Vector2(center.x - size * 0.42f - tickLength, center.y), Color.white, 6);
+
+            texture.Apply();
+            s_reticleSprite = CreateSprite(texture);
+            return s_reticleSprite;
         }
 
         public static Sprite GetCancelIconSprite()

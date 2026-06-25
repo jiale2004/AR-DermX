@@ -17,6 +17,22 @@ namespace ARDermX.UnityBridge
 
         public event Action StopAndSaveRequested;
 
+        /// <summary>
+        /// Injects runtime-built UI references. Must be called before the component
+        /// is enabled so <see cref="Awake"/> can wire the button and hide the overlay.
+        /// </summary>
+        public void Bind(
+            GameObject liveRoot,
+            Image reticleImage,
+            TextMeshProUGUI statusLabel,
+            Button stopAndSaveButton)
+        {
+            m_liveRoot = liveRoot;
+            m_reticleImage = reticleImage;
+            m_statusLabel = statusLabel;
+            m_stopAndSaveButton = stopAndSaveButton;
+        }
+
         private void Awake()
         {
             if (m_stopAndSaveButton != null)

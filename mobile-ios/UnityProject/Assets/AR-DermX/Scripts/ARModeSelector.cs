@@ -22,6 +22,22 @@ namespace ARDermX.UnityBridge
         public event Action LiveScanSelected;
         public event Action StaticCaptureSelected;
 
+        /// <summary>
+        /// Injects runtime-built UI references. Must be called before the component
+        /// is enabled so <see cref="Awake"/> can wire the buttons and show the menu.
+        /// </summary>
+        public void Bind(
+            GameObject modeSelectionRoot,
+            GameObject staticCaptureRoot,
+            Button liveScanButton,
+            Button staticCaptureButton)
+        {
+            m_modeSelectionRoot = modeSelectionRoot;
+            m_staticCaptureRoot = staticCaptureRoot;
+            m_liveScanButton = liveScanButton;
+            m_staticCaptureButton = staticCaptureButton;
+        }
+
         private void Awake()
         {
             if (Instance != null && Instance != this)

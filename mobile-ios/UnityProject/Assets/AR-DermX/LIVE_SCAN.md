@@ -12,41 +12,37 @@ Continuous raw-model inference mode for AR-DermX. Demonstrates EfficientNet-B0 p
 | `LiveScanUIManager.cs` | Reticle, status text, **Stop Scan & Save** button |
 | `LiveCpuImageEncoder.cs` | `XRCpuImage` → 224×224 JPEG |
 | `LiveScanModels.cs` | `LiveScanResult` + FastAPI JSON parser |
+| `LiveScanSceneBootstrap.cs` | **Builds and wires the whole feature at runtime** (no manual scene edits) |
 
-## Recommended Canvas hierarchy
+## Scene wiring (automatic)
+
+This feature follows the same runtime-construction convention as `ScanSceneBootstrap`.
+`LiveScanSceneBootstrap` runs on `SkinScanScene` load (`RuntimeInitializeOnLoadMethod`,
+after scene load) and:
+
+1. Ensures an `EventSystem` exists.
+2. Creates an overlay `LiveModeCanvas` (ScreenSpaceOverlay, sortingOrder 100, 1080×1920 scaler).
+3. Builds `ModeSelectionUI` (title, subtitle, **AR Live Scan** + **AR Capturing** buttons).
+4. Builds `LiveScanUI` (center reticle, status label, **Stop Scan & Save** button — hidden until live mode).
+5. Creates an inactive `LiveScanSystems` GameObject, attaches `LiveNetworkManager`,
+   `LiveScanUIManager`, `ARLiveScanManager`, `ARModeSelector`, calls their `Bind(...)`
+   hooks with the built UI, then activates it so `Awake()` wiring runs after binding.
+
+Resulting runtime hierarchy:
 
 ```text
 SkinScanScene
 ├── XR Origin / AR Session          (unchanged)
-├── ScanGuidanceUI                  (existing static capture UI — ARModeSelector toggles this)
-├── ModeSelectionUI                 (NEW — active on scene entry)
-│   ├── Panel
-│   ├── TitleText                   "Choose scan mode"
-│   ├── LiveScanButton              → ARModeSelector.m_liveScanButton
-│   └── StaticCaptureButton         → ARModeSelector.m_staticCaptureButton
-├── LiveScanUI                      (NEW — hidden until live mode)
-│   ├── ReticleImage                (center circle, raycastTarget = false)
-│   ├── StatusLabel                 (TMP) "Scanning... -> Psoriasis: 92%"
-│   └── StopAndSaveButton           "Stop Scan & Save"
-└── LiveScanSystems                 (NEW empty GameObject)
-    ├── ARModeSelector
-    ├── ARLiveScanManager
-    ├── LiveNetworkManager
-    └── LiveScanUIManager
+├── ScanGuidanceUI                  (existing static capture UI — toggled by ARModeSelector)
+├── ScanController                  (existing — created by ScanSceneBootstrap)
+├── LiveModeCanvas                  (built at runtime)
+│   ├── ModeSelectionUI             (title + subtitle + 2 buttons; shown on entry)
+│   └── LiveScanUI                  (reticle + status + Stop & Save; hidden until live)
+└── LiveScanSystems                 (ARModeSelector, ARLiveScanManager, LiveNetworkManager, LiveScanUIManager)
 ```
 
-Wire `ARModeSelector`:
-
-- `m_modeSelectionRoot` → `ModeSelectionUI`
-- `m_staticCaptureRoot` → `ScanGuidanceUI`
-- `m_liveScanManager` / `m_liveScanUiManager` / `m_skinCaptureController` → components on scene
-
-Wire `LiveScanUIManager`:
-
-- `m_liveRoot` → `LiveScanUI`
-- `m_reticleImage` → `ReticleImage`
-- `m_statusLabel` → `StatusLabel`
-- `m_stopAndSaveButton` → `StopAndSaveButton`
+No Inspector wiring is required. To customize, edit constants/colors in
+`LiveScanSceneBootstrap` or set `[SerializeField]` defaults on the managers.
 
 ## API contract
 
@@ -60,8 +56,18 @@ Set `m_apiBaseUrl` (default `http://localhost:8000/api/v1`) and optional `m_bear
 
 The existing hybrid app routes static capture networking through Swift. Live mode currently uses Unity `UnityWebRequest` as specified for the prototype. For production TLS/JWT, pass `apiBaseUrl` and token from Swift via `SwiftBridgeHost` into `ARLiveScanManager.ConfigureNetwork(...)`.
 
+## Swift host interaction
+
+The hybrid app currently triggers the **static** flow from Swift via
+`SwiftBridgeHost.BeginCaptureFlow` → `SkinCaptureController.BeginCapture`. The mode
+menu coexists with this: choosing **AR Capturing** re-shows `ScanGuidanceUI`. If the
+Swift host should auto-route to a mode (or pass JWT/base URL), call
+`ARLiveScanManager.ConfigureNetwork(apiBaseUrl, bearerToken)` and
+`ARModeSelector.Instance.SelectLiveScanMode()` from a new `SwiftBridgeHost` message.
+
 ## Next steps (awaiting instructions)
 
-1. Build `ModeSelectionUI` + `LiveScanUI` in SkinScanScene.
-2. Implement FastAPI `POST /api/v1/scans/live-session` persistence.
-3. Optional: bridge live save through Swift + JWT instead of Unity auth header.
+1. Implement FastAPI `POST /api/v1/scans/live-session` persistence (endpoint not built yet).
+2. Optional: bridge live save through Swift + JWT instead of Unity auth header.
+3. Optional: add a Swift `UnityBridge` message to preselect live mode and pass API config.
+4. Re-export Unity to iOS and run `build-unity-framework.sh` after verifying in the Editor.
