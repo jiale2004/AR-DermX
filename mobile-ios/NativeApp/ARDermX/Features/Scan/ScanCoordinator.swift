@@ -23,10 +23,16 @@ final class ScanCoordinator: ObservableObject {
 
     private let unityBridge: UnityBridge
     private let apiClient: APIClient
+    private let hostConfigProvider: () -> UnityScanHostConfig
 
-    init(unityBridge: UnityBridge, apiClient: APIClient) {
+    init(
+        unityBridge: UnityBridge,
+        apiClient: APIClient,
+        hostConfigProvider: @escaping () -> UnityScanHostConfig
+    ) {
         self.unityBridge = unityBridge
         self.apiClient = apiClient
+        self.hostConfigProvider = hostConfigProvider
     }
 
     func startScan(
@@ -61,7 +67,10 @@ final class ScanCoordinator: ObservableObject {
         state = .launchingUnity
         do {
             state = .capturing
-            let capture = try await unityBridge.captureSkinImage(guidance: guidance)
+            let capture = try await unityBridge.captureSkinImage(
+                guidance: guidance,
+                hostConfig: hostConfigProvider()
+            )
             state = .selectingBodyPart(capture)
         } catch let error as UnityCaptureError {
             state = .failure(error.localizedDescription)

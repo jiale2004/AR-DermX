@@ -92,6 +92,7 @@ async def save_live_session(
             detail="Authentication required to persist live session results.",
             predicted_label=payload.predicted_label,
             confidence_percent=payload.confidence_percent,
+            scan_mode=payload.mode,
         )
 
     record = _persistence_service.persist_live_session_result(
@@ -99,6 +100,7 @@ async def save_live_session(
         user_id=current_user.id,
         predicted_label=payload.predicted_label,
         confidence_percent=payload.confidence_percent,
+        scan_mode=payload.mode,
     )
     return LiveSessionSaveResponse(
         saved=True,
@@ -107,5 +109,6 @@ async def save_live_session(
         predicted_label=payload.predicted_label,
         disease_code=record.disease_code,
         confidence_percent=payload.confidence_percent,
+        scan_mode=record.scan_mode or payload.mode,
     )
 

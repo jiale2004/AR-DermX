@@ -96,6 +96,15 @@ namespace ARDermX.UnityBridge
             }
         }
 
+        public void ShowSaveStatus(string message, bool succeeded)
+        {
+            SetStatusText(message ?? string.Empty);
+            if (m_stopAndSaveButton != null)
+            {
+                m_stopAndSaveButton.interactable = succeeded;
+            }
+        }
+
         private void OnStopAndSavePressed()
         {
             StopAndSaveRequested?.Invoke();

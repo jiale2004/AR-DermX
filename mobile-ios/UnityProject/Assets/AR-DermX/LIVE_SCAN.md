@@ -11,46 +11,44 @@ Continuous raw-model inference mode for AR-DermX. Demonstrates EfficientNet-B0 p
 | `LiveNetworkManager.cs` | `UnityWebRequest` verify + session list + best-result save |
 | `LiveScanUIManager.cs` | Reticle, status text, **Stop Scan & Save** button |
 | `LiveCpuImageEncoder.cs` | `XRCpuImage` → 224×224 JPEG |
-| `LiveScanModels.cs` | `LiveScanResult` + FastAPI JSON parser |
-| `LiveScanSceneBootstrap.cs` | **Builds and wires the whole feature at runtime** (no manual scene edits) |
+| `LiveScanModels.cs` | `LiveScanResult` + FastAPI JSON parsers |
+| `LiveScanNetworkConfig.cs` | Host config DTO (`apiBaseUrl`, `bearerToken`) |
+| `LiveScanSceneBootstrap.cs` | Builds and wires UI + managers at runtime |
+| `SwiftBridgeHost.cs` | Receives Swift messages: config, mode menu, static capture |
 
 ## Scene wiring (automatic)
 
-This feature follows the same runtime-construction convention as `ScanSceneBootstrap`.
-`LiveScanSceneBootstrap` runs on `SkinScanScene` load (`RuntimeInitializeOnLoadMethod`,
-after scene load) and:
+`LiveScanSceneBootstrap` runs on `SkinScanScene` load and builds:
 
-1. Ensures an `EventSystem` exists.
-2. Creates an overlay `LiveModeCanvas` (ScreenSpaceOverlay, sortingOrder 100, 1080×1920 scaler).
-3. Builds `ModeSelectionUI` (title, subtitle, **AR Live Scan** + **AR Capturing** buttons).
-4. Builds `LiveScanUI` (center reticle, status label, **Stop Scan & Save** button — hidden until live mode).
-5. Creates an inactive `LiveScanSystems` GameObject, attaches `LiveNetworkManager`,
-   `LiveScanUIManager`, `ARLiveScanManager`, `ARModeSelector`, calls their `Bind(...)`
-   hooks with the built UI, then activates it so `Awake()` wiring runs after binding.
+- `LiveModeCanvas` → `ModeSelectionUI` + `LiveScanUI`
+- `LiveScanSystems` → managers + `ARModeSelector`
 
-Resulting runtime hierarchy:
+No manual Inspector wiring is required.
 
-```text
-SkinScanScene
-├── XR Origin / AR Session          (unchanged)
-├── ScanGuidanceUI                  (existing static capture UI — toggled by ARModeSelector)
-├── ScanController                  (existing — created by ScanSceneBootstrap)
-├── LiveModeCanvas                  (built at runtime)
-│   ├── ModeSelectionUI             (title + subtitle + 2 buttons; shown on entry)
-│   └── LiveScanUI                  (reticle + status + Stop & Save; hidden until live)
-└── LiveScanSystems                 (ARModeSelector, ARLiveScanManager, LiveNetworkManager, LiveScanUIManager)
-```
+## Swift host integration
 
-No Inspector wiring is required. To customize, edit constants/colors in
-`LiveScanSceneBootstrap` or set `[SerializeField]` defaults on the managers.
+When the user taps **Start AR scan** in the native app:
+
+1. Swift loads Unity (`UnityFrameworkBridge`).
+2. Swift sends `ConfigureLiveScanNetwork` with JWT + API base URL.
+3. Swift sends `ApplyGuidance` + `BeginScanScene`.
+4. Unity shows the mode menu.
+5. **Live AR Scan** — Unity polls verify every 2 s (raw model only).
+6. **AR Capturing** — Unity starts the existing static capture UI; JPEG returns to Swift for body-part upload.
+7. **Cancel** — returns to Swift via `NativeCaptureBridge.DeliverCancel()`.
+
+Swift files:
+
+- `UnityScanHostConfig.swift`
+- `UnityLiveScanNetworkConfigPayload.swift`
+- `UnityFrameworkBridge.swift` (sends Unity messages)
+- `ScanCoordinator.swift` (passes JWT from Keychain)
 
 ## API contract
 
-**Verify (every 2 s):** `POST {baseUrl}/scans/verify` — multipart `image` only (raw model).
+**Verify (every 2 s):** `POST {baseUrl}/scans/verify` — multipart `image` only.
 
-**Save (on stop):** `POST {baseUrl}/scans/live-session` — JSON body with highest-confidence session frame. Implemented in `backend/app/api/v1/scan.py`.
-
-Request body:
+**Save (on stop):** `POST {baseUrl}/scans/live-session` — JSON:
 
 ```json
 {
@@ -61,30 +59,19 @@ Request body:
 }
 ```
 
-Response: `{ saved, detail, scan_id, predicted_label, disease_code, confidence_percent }`.
+Requires JWT. Persists to `scan_records` with `scan_mode = live_ar` and `original_image_path = "(live-ar-session)"`.
 
-Persistence requires a JWT (`get_optional_current_user`). Without a token the endpoint
-returns `saved: false` (prototype-friendly). Live records use `original_image_path =
-"(live-ar-session)"` since live mode does not store frame images.
+Static captures saved via `/scans/verify` use `scan_mode = static_capture`.
 
-Set `m_apiBaseUrl` (default `http://localhost:8000/api/v1`) and optional `m_bearerToken` for authenticated save.
+## Device verification
 
-## Swift host note
+1. Backend running with `run004.weights.h5`.
+2. Re-export Unity → `./scripts/build-unity-framework.sh`.
+3. Run scheme **ARDermX-Unity** on a physical iPhone.
+4. Sign in → Scan → **Start AR scan** → pick **AR Live Scan**.
+5. Point at skin; status updates every ~2 s with disease + confidence.
+6. **Stop Scan & Save** → record appears in History as **Live AR Scan**.
 
-The existing hybrid app routes static capture networking through Swift. Live mode currently uses Unity `UnityWebRequest` as specified for the prototype. For production TLS/JWT, pass `apiBaseUrl` and token from Swift via `SwiftBridgeHost` into `ARLiveScanManager.ConfigureNetwork(...)`.
+## Editor-only testing
 
-## Swift host interaction
-
-The hybrid app currently triggers the **static** flow from Swift via
-`SwiftBridgeHost.BeginCaptureFlow` → `SkinCaptureController.BeginCapture`. The mode
-menu coexists with this: choosing **AR Capturing** re-shows `ScanGuidanceUI`. If the
-Swift host should auto-route to a mode (or pass JWT/base URL), call
-`ARLiveScanManager.ConfigureNetwork(apiBaseUrl, bearerToken)` and
-`ARModeSelector.Instance.SelectLiveScanMode()` from a new `SwiftBridgeHost` message.
-
-## Next steps (awaiting instructions)
-
-1. ~~Implement FastAPI `POST /api/v1/scans/live-session` persistence.~~ Done.
-2. Optional: bridge live save through Swift + JWT instead of Unity auth header.
-3. Optional: add a Swift `UnityBridge` message to preselect live mode and pass API config.
-4. Re-export Unity to iOS and run `build-unity-framework.sh` after verifying in the Editor.
+Play `SkinScanScene` in Unity Editor: mode menu appears; live verify calls use `http://localhost:8000/api/v1` unless `ARDERMX_API_BASE_URL` is set in the environment.

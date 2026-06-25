@@ -155,6 +155,14 @@ namespace ARDermX.UnityBridge
                 new Vector2(620f, 150f),
                 s_secondaryButtonColor);
 
+            CreateButton(
+                root.transform,
+                "CancelModeButton",
+                "Cancel",
+                new Vector2(0f, -320f),
+                new Vector2(420f, 110f),
+                s_secondaryButtonColor);
+
             return root;
         }
 

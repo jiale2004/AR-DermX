@@ -25,4 +25,16 @@ struct UserScan: Decodable, Identifiable {
     let diseaseCode: String
     let diseaseName: String
     let confidenceScore: Double
+    let scanMode: String?
+
+    var scanModeDisplayName: String {
+        switch scanMode {
+        case "live_ar":
+            return "Live AR Scan"
+        case "static_capture":
+            return "Photo Capture"
+        default:
+            return "Scan"
+        }
+    }
 }

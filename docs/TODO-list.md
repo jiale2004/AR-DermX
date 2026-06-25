@@ -6,7 +6,10 @@ This TODO list treats AR-DermX as a full application, not only an ML experiment.
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
 
-### Unity integration, AR distance guidance, and scan history (9–14 Jun 2026)
+### Unity integration, AR distance guidance, scan history, and Live AR Scan (9–14 Jun 2026+)
+
+- **Live AR Scan (Unity)** — Mode menu (`ARModeSelector`), 2 s raw-model polling (`ARLiveScanManager`), JWT/API config from Swift (`SwiftBridgeHost.ConfigureLiveScanNetwork`), runtime UI bootstrap (`LiveScanSceneBootstrap`). See [`mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md`](../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md).
+- **Backend live session save** — `POST /api/v1/scans/live-session` persists best live frame with `scan_mode=live_ar`; static verify saves use `scan_mode=static_capture`.
 
 - **Unity build pipeline** — `build-unity-framework.sh` warns when C# scripts are newer than the last iOS export; codesign recovery and IL2CPP verification; `prepare-unity-integration.sh` connection fixes.
 - **AR distance guidance** — New `SkinDistanceEstimator` (environment depth + throttled centre raycast fallback) and `ArScreenCoordinateMapper`; plausible range 3–80 cm; fixes bogus readings (e.g. 40297 cm) from stale exports or bad coordinate mapping.
@@ -41,7 +44,8 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 - Registration stores **chosen username**, **register_date**, and **last_login_date** on auth.
 - CORS + LAN regex for Vite / device testing; admin user list normalizes MySQL `DATETIME` to UTC; web admin displays **Asia/Hong_Kong**.
-- Scan verify: EfficientNet-B0, 10-class softmax, anatomical prior filtering, real Grad-CAM overlays, top-3 predictions, low-confidence triage flag.
+- Scan verify: EfficientNet-B0, 10-class softmax, anatomical prior filtering (optional), real Grad-CAM overlays, top-3 predictions, low-confidence triage flag.
+- Live AR session save: `POST /api/v1/scans/live-session` (JWT, `scan_mode=live_ar`, no image file).
 
 ### Mobile iOS (`mobile-ios/NativeApp` + `UnityProject`)
 

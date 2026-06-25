@@ -96,6 +96,21 @@ namespace ARDermX.UnityBridge
             m_liveScanUiManager?.SetLiveRootVisible(false);
 
             StaticCaptureSelected?.Invoke();
+
+            var host = SwiftBridgeHost.Instance;
+            if (host != null)
+            {
+                host.StartStaticCaptureFromModeMenu(string.Empty);
+                return;
+            }
+
+            m_skinCaptureController?.BeginCapture(CaptureGuidancePayload.CreateDefault());
+        }
+
+        public void CancelFromModeMenu()
+        {
+            m_liveScanManager?.StopLiveScanWithoutSave();
+            NativeCaptureBridge.DeliverCancel();
         }
 
         private void WireButtons()
@@ -108,6 +123,12 @@ namespace ARDermX.UnityBridge
             if (m_staticCaptureButton != null)
             {
                 m_staticCaptureButton.onClick.AddListener(SelectStaticCaptureMode);
+            }
+
+            var cancelButton = GameObject.Find("CancelModeButton")?.GetComponent<Button>();
+            if (cancelButton != null)
+            {
+                cancelButton.onClick.AddListener(CancelFromModeMenu);
             }
         }
 
@@ -134,6 +155,12 @@ namespace ARDermX.UnityBridge
             if (m_staticCaptureButton != null)
             {
                 m_staticCaptureButton.onClick.RemoveListener(SelectStaticCaptureMode);
+            }
+
+            var cancelButton = GameObject.Find("CancelModeButton")?.GetComponent<Button>();
+            if (cancelButton != null)
+            {
+                cancelButton.onClick.RemoveListener(CancelFromModeMenu);
             }
         }
     }

@@ -20,7 +20,8 @@ final class UnityFrameworkBridge: UnityBridge {
     }
 
     func captureSkinImage(
-        guidance: UnityCaptureGuidance
+        guidance: UnityCaptureGuidance,
+        hostConfig: UnityScanHostConfig
     ) async throws -> UnityScanCapture {
         guard UIDevice.current.userInterfaceIdiom == .phone else {
             throw UnityCaptureError.unsupportedDevice
@@ -28,6 +29,17 @@ final class UnityFrameworkBridge: UnityBridge {
 
         try UnityRuntimeController.shared.ensureRunning()
         try await Task.sleep(nanoseconds: 500_000_000)
+
+        let networkPayload = UnityLiveScanNetworkConfigPayload(
+            apiBaseURL: hostConfig.apiBaseURL,
+            accessToken: hostConfig.accessToken
+        )
+        let networkJson = try networkPayload.encodedJSON()
+        UnityRuntimeController.shared.sendMessage(
+            gameObjectName: "SwiftBridgeHost",
+            functionName: "ConfigureLiveScanNetwork",
+            message: networkJson
+        )
 
         let payload = UnityCaptureGuidancePayload(guidance: guidance)
         let json = try payload.encodedJSON()
@@ -38,7 +50,7 @@ final class UnityFrameworkBridge: UnityBridge {
         )
         UnityRuntimeController.shared.sendMessage(
             gameObjectName: "SwiftBridgeHost",
-            functionName: "BeginCaptureFlow",
+            functionName: "BeginScanScene",
             message: ""
         )
 

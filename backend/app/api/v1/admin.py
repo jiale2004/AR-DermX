@@ -95,6 +95,7 @@ def list_users(db: Session = Depends(get_db)) -> list[AdminUserDetail]:
                 disease_name=disease_name,
                 original_image_path=scan.original_image_path,
                 confidence_score=scan.confidence_score,
+                scan_mode=scan.scan_mode,
             )
         )
 

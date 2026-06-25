@@ -55,7 +55,13 @@ struct ScanLauncherView: View {
         guard coordinator == nil else { return }
         coordinator = ScanCoordinator(
             unityBridge: environment.unityBridge,
-            apiClient: environment.apiClient
+            apiClient: environment.apiClient,
+            hostConfigProvider: {
+                UnityScanHostConfig(
+                    apiBaseURL: environment.configuration.baseURL,
+                    accessToken: environment.keychain.readToken()
+                )
+            }
         )
     }
 }
@@ -132,7 +138,7 @@ private struct ScanLauncherContent: View {
                 HStack(spacing: 8) {
                     Spacer()
                     Image(systemName: "camera.viewfinder")
-                    Text("Start AR capture")
+                    Text("Start AR scan")
                         .font(.system(size: 17, weight: .bold))
                     Spacer()
                 }

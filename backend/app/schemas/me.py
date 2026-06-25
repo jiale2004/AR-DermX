@@ -10,3 +10,7 @@ class UserScanOut(BaseModel):
     disease_code: str
     disease_name: str
     confidence_score: float
+    scan_mode: str | None = Field(
+        default=None,
+        description="Scan mode: live_ar, static_capture, or null for legacy rows.",
+    )

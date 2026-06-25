@@ -88,6 +88,7 @@ class ScanRecord(Base):
     original_image_path: Mapped[str] = mapped_column(String(1024))
     confidence_score: Mapped[float] = mapped_column(Float)
     body_part: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    scan_mode: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
 
     user: Mapped["User"] = relationship("User", back_populates="scan_records")
     disease: Mapped["DiseaseInfo"] = relationship(

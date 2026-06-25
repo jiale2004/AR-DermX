@@ -49,6 +49,8 @@ namespace ARDermX.UnityBridge
             {
                 m_networkManager.ResultReceived += HandleResultReceived;
                 m_networkManager.RequestFailed += HandleRequestFailed;
+                m_networkManager.SessionSaved += HandleSessionSaved;
+                m_networkManager.SessionSaveFailed += HandleSessionSaveFailed;
             }
         }
 
@@ -108,6 +110,8 @@ namespace ARDermX.UnityBridge
                 yield return m_networkManager.SaveBestSessionResultCoroutine(OnSaveFinished);
             }
 
+            yield return new WaitForSeconds(1.2f);
+
             m_networkManager?.ClearSession();
             m_uiManager?.SetLiveRootVisible(false);
             m_isSaving = false;
@@ -165,6 +169,16 @@ namespace ARDermX.UnityBridge
             m_uiManager?.ShowNetworkError(message);
         }
 
+        private void HandleSessionSaved(string message)
+        {
+            m_uiManager?.ShowSaveStatus(message, succeeded: true);
+        }
+
+        private void HandleSessionSaveFailed(string message)
+        {
+            m_uiManager?.ShowSaveStatus($"Save failed: {message}", succeeded: false);
+        }
+
         private void OnDestroy()
         {
             StopPolling();
@@ -178,6 +192,8 @@ namespace ARDermX.UnityBridge
             {
                 m_networkManager.ResultReceived -= HandleResultReceived;
                 m_networkManager.RequestFailed -= HandleRequestFailed;
+                m_networkManager.SessionSaved -= HandleSessionSaved;
+                m_networkManager.SessionSaveFailed -= HandleSessionSaveFailed;
             }
         }
     }

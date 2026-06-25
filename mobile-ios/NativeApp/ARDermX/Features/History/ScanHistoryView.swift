@@ -72,12 +72,15 @@ private struct UserScanRow: View {
 
     var body: some View {
         HStack {
-            VStack(alignment: .leading) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(scan.diseaseName)
                     .font(.system(size: 17, weight: .bold))
                 Text(scan.diseaseCode)
                     .font(.footnote)
                     .foregroundColor(BrandColors.primaryInk.opacity(0.6))
+                Text(scan.scanModeDisplayName)
+                    .font(.caption)
+                    .foregroundColor(BrandColors.primaryInk.opacity(0.55))
             }
             Spacer()
             Text(String(format: "%.1f%%", scan.confidenceScore * 100))
@@ -126,6 +129,7 @@ private struct UserScanDetailView: View {
     private var detailCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             metadataRow(label: "Scan ID", value: "\(scan.id)")
+            metadataRow(label: "Scan mode", value: scan.scanModeDisplayName)
             metadataRow(label: "Disease code", value: scan.diseaseCode)
             metadataRow(
                 label: "Confidence score",

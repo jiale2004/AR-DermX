@@ -12,7 +12,8 @@ final class NoOpUnityBridge: UnityBridge {
     let isAvailable: Bool = false
 
     func captureSkinImage(
-        guidance: UnityCaptureGuidance
+        guidance: UnityCaptureGuidance,
+        hostConfig: UnityScanHostConfig
     ) async throws -> UnityScanCapture {
         throw UnityCaptureError.unityNotEmbedded
     }

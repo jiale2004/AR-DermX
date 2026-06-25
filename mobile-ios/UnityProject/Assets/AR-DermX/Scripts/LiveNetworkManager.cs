@@ -141,7 +141,31 @@ namespace ARDermX.UnityBridge
                 yield break;
             }
 
-            SessionSaved?.Invoke(best.ToString());
+            var responseBody = request.downloadHandler.text;
+            if (LiveVerifyResponseParser.TryParseSaveResponse(
+                    responseBody,
+                    out var saved,
+                    out var detailMessage,
+                    out _))
+            {
+                if (saved)
+                {
+                    SessionSaved?.Invoke(string.IsNullOrWhiteSpace(detailMessage)
+                        ? "Live session saved."
+                        : detailMessage);
+                }
+                else
+                {
+                    SessionSaveFailed?.Invoke(string.IsNullOrWhiteSpace(detailMessage)
+                        ? "Live session was not saved."
+                        : detailMessage);
+                }
+            }
+            else
+            {
+                SessionSaved?.Invoke("Live session saved.");
+            }
+
             onComplete?.Invoke();
         }
 

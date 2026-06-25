@@ -26,6 +26,7 @@ class ScanPersistenceService:
         user_id: str,
         predicted_label: str,
         confidence_percent: float,
+        scan_mode: str = "live_ar",
     ) -> ScanRecord:
         """
         Persist the best result of a Live AR Scan session.
@@ -47,6 +48,7 @@ class ScanPersistenceService:
             original_image_path=self.LIVE_SESSION_IMAGE_MARKER,
             confidence_score=confidence_score,
             body_part=None,
+            scan_mode=scan_mode,
         )
         db.add(record)
         db.commit()
@@ -63,6 +65,7 @@ class ScanPersistenceService:
         predicted_label: str,
         confidence_percent: float,
         body_part: str | None = None,
+        scan_mode: str = "static_capture",
     ) -> ScanRecord:
         disease_code = disease_code_for_label(predicted_label)
         if disease_code is None:
@@ -80,6 +83,7 @@ class ScanPersistenceService:
             original_image_path=image_path,
             confidence_score=confidence_score,
             body_part=body_part,
+            scan_mode=scan_mode,
         )
         db.add(record)
         db.commit()

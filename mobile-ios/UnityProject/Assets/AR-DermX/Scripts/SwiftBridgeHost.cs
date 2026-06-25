@@ -15,7 +15,10 @@ namespace ARDermX.UnityBridge
         private static SwiftBridgeHost s_instance;
 
         private CaptureGuidancePayload m_guidance;
+        private LiveScanNetworkConfig m_networkConfig = new LiveScanNetworkConfig();
         private SkinCaptureController m_captureController;
+
+        public static SwiftBridgeHost Instance => s_instance;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void EnsureHostExists()
@@ -61,9 +64,81 @@ namespace ARDermX.UnityBridge
             }
         }
 
+        public void ConfigureLiveScanNetwork(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                return;
+            }
+
+            try
+            {
+                m_networkConfig = JsonUtility.FromJson<LiveScanNetworkConfig>(json)
+                    ?? new LiveScanNetworkConfig();
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning($"[SwiftBridgeHost] Invalid live scan config JSON: {exception.Message}");
+                m_networkConfig = new LiveScanNetworkConfig();
+            }
+
+            var liveManager = FindAnyObjectByType<ARLiveScanManager>();
+            liveManager?.ConfigureNetwork(
+                m_networkConfig.apiBaseUrl,
+                m_networkConfig.bearerToken);
+        }
+
+        /// <summary>
+        /// Legacy entry point: jumps straight into static capture (no mode menu).
+        /// </summary>
         public void BeginCaptureFlow(string _)
         {
             StartCoroutine(BeginCaptureFlowCoroutine());
+        }
+
+        /// <summary>
+        /// Shows the AR mode menu (live scan vs static capture).
+        /// </summary>
+        public void BeginScanScene(string _)
+        {
+            StartCoroutine(BeginScanSceneCoroutine());
+        }
+
+        /// <summary>
+        /// Starts static capture after the user picks AR Capturing in the mode menu.
+        /// </summary>
+        public void StartStaticCaptureFromModeMenu(string _)
+        {
+            StartCoroutine(BeginCaptureFlowCoroutine());
+        }
+
+        public void RequestCancel(string _)
+        {
+            NativeCaptureBridge.DeliverCancel();
+        }
+
+        private IEnumerator BeginScanSceneCoroutine()
+        {
+            yield return ArCaptureEnvironmentPreparer.Prepare();
+
+            ARModeSelector selector = null;
+            for (var attempt = 0; attempt < 30 && selector == null; attempt++)
+            {
+                selector = FindAnyObjectByType<ARModeSelector>();
+                if (selector == null)
+                {
+                    yield return null;
+                }
+            }
+
+            if (selector == null)
+            {
+                Debug.LogError("[SwiftBridgeHost] ARModeSelector was not found in the active scene.");
+                NativeCaptureBridge.DeliverCancel();
+                yield break;
+            }
+
+            selector.ReturnToModeSelection();
         }
 
         private IEnumerator BeginCaptureFlowCoroutine()
@@ -79,11 +154,6 @@ namespace ARDermX.UnityBridge
             }
 
             m_captureController.BeginCapture(m_guidance ?? CaptureGuidancePayload.CreateDefault());
-        }
-
-        public void RequestCancel(string _)
-        {
-            NativeCaptureBridge.DeliverCancel();
         }
     }
 }

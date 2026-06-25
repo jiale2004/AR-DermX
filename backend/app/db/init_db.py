@@ -65,14 +65,18 @@ def _ensure_user_metadata_columns() -> None:
 
 
 def _ensure_scan_record_columns() -> None:
-    """Add the anatomical body-part column to pre-existing scan_records tables."""
+    """Add optional scan metadata columns to pre-existing scan_records tables."""
     inspector = inspect(engine)
     if "scan_records" not in inspector.get_table_names():
         return
     columns = {column["name"] for column in inspector.get_columns("scan_records")}
-    if "body_part" in columns:
+    statements: list[str] = []
+    if "body_part" not in columns:
+        statements.append("ALTER TABLE scan_records ADD COLUMN body_part VARCHAR(32) NULL")
+    if "scan_mode" not in columns:
+        statements.append("ALTER TABLE scan_records ADD COLUMN scan_mode VARCHAR(32) NULL")
+    if not statements:
         return
     with engine.begin() as connection:
-        connection.execute(
-            text("ALTER TABLE scan_records ADD COLUMN body_part VARCHAR(32) NULL")
-        )
+        for statement in statements:
+            connection.execute(text(statement))

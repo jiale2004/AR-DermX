@@ -139,3 +139,4 @@ class LiveSessionSaveResponse(BaseModel):
         le=100.0,
         description="Echoed best confidence (0–100).",
     )
+    scan_mode: str = Field(default="live_ar", description="Persisted scan mode identifier.")

@@ -125,5 +125,99 @@ namespace ARDermX.UnityBridge
                 CultureInfo.InvariantCulture,
                 out value);
         }
+        public static bool TryParseSaveResponse(string json, out bool saved, out string detail, out int? scanId)
+        {
+            saved = false;
+            detail = string.Empty;
+            scanId = null;
+
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                return false;
+            }
+
+            if (!TryReadBool(json, "saved", out saved))
+            {
+                return false;
+            }
+
+            TryReadString(json, "detail", out detail);
+            if (TryReadInt(json, "scan_id", out var parsedScanId))
+            {
+                scanId = parsedScanId;
+            }
+
+            return true;
+        }
+
+        private static bool TryReadBool(string json, string key, out bool value)
+        {
+            value = false;
+            var token = $"\"{key}\":";
+            var index = json.IndexOf(token, StringComparison.Ordinal);
+            if (index < 0)
+            {
+                return false;
+            }
+
+            index += token.Length;
+            while (index < json.Length && char.IsWhiteSpace(json[index]))
+            {
+                index++;
+            }
+
+            if (index >= json.Length)
+            {
+                return false;
+            }
+
+            if (json.AsSpan(index).StartsWith("true".AsSpan(), StringComparison.Ordinal))
+            {
+                value = true;
+                return true;
+            }
+
+            if (json.AsSpan(index).StartsWith("false".AsSpan(), StringComparison.Ordinal))
+            {
+                value = false;
+                return true;
+            }
+
+            return false;
+        }
+
+        private static bool TryReadInt(string json, string key, out int value)
+        {
+            value = 0;
+            var token = $"\"{key}\":";
+            var index = json.IndexOf(token, StringComparison.Ordinal);
+            if (index < 0)
+            {
+                return false;
+            }
+
+            index += token.Length;
+            while (index < json.Length && char.IsWhiteSpace(json[index]))
+            {
+                index++;
+            }
+
+            var end = index;
+            while (end < json.Length && "0123456789".IndexOf(json[end]) >= 0)
+            {
+                end++;
+            }
+
+            if (end <= index)
+            {
+                return false;
+            }
+
+            return int.TryParse(
+                json.Substring(index, end - index),
+                NumberStyles.Integer,
+                CultureInfo.InvariantCulture,
+                out value);
+        }
     }
 }

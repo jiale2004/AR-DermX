@@ -34,6 +34,7 @@ def list_my_scans(
             disease_code=scan.disease_code,
             disease_name=name,
             confidence_score=scan.confidence_score,
+            scan_mode=scan.scan_mode,
         )
         for scan, name in rows
     ]
