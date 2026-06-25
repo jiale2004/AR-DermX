@@ -119,6 +119,20 @@ namespace ARDermX.UnityBridge
             StartCoroutine(BeginCaptureFlowCoroutine());
         }
 
+        /// <summary>
+        /// Starts live AR guidance and inference after the user picks AR Live Scan.
+        /// </summary>
+        public void StartLiveScanFromModeMenu(string _)
+        {
+            if (m_captureEnvironmentReady)
+            {
+                BeginLiveScanImmediately();
+                return;
+            }
+
+            StartCoroutine(BeginLiveScanFlowCoroutine());
+        }
+
         public void RequestCancel(string _)
         {
             NativeCaptureBridge.DeliverCancel();
@@ -154,6 +168,12 @@ namespace ARDermX.UnityBridge
             BeginStaticCaptureImmediately();
         }
 
+        private IEnumerator BeginLiveScanFlowCoroutine()
+        {
+            yield return PrepareCaptureEnvironmentOnce();
+            BeginLiveScanImmediately();
+        }
+
         private IEnumerator PrepareCaptureEnvironmentOnce()
         {
             if (m_captureEnvironmentReady)
@@ -176,6 +196,30 @@ namespace ARDermX.UnityBridge
             }
 
             m_captureController.BeginCapture(m_guidance ?? CaptureGuidancePayload.CreateDefault());
+        }
+
+        private void BeginLiveScanImmediately()
+        {
+            m_captureController = FindAnyObjectByType<SkinCaptureController>();
+            if (m_captureController == null)
+            {
+                Debug.LogError("[SwiftBridgeHost] SkinCaptureController was not found in the active scene.");
+                NativeCaptureBridge.DeliverCancel();
+                return;
+            }
+
+            m_captureController.BeginLiveGuidance(m_guidance ?? CaptureGuidancePayload.CreateDefault());
+
+            var liveManager = FindAnyObjectByType<ARLiveScanManager>();
+            if (liveManager == null)
+            {
+                Debug.LogError("[SwiftBridgeHost] ARLiveScanManager was not found in the active scene.");
+                m_captureController.EndGuidance();
+                NativeCaptureBridge.DeliverCancel();
+                return;
+            }
+
+            liveManager.StartLiveScan();
         }
     }
 }

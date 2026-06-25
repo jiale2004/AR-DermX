@@ -16,13 +16,11 @@ namespace ARDermX.UnityBridge
         private const string SceneName = "SkinScanScene";
         private const string OverlayCanvasName = "LiveModeCanvas";
         private const string ModeSelectionRootName = "ModeSelectionUI";
-        private const string LiveScanRootName = "LiveScanUI";
         private const string SystemsRootName = "LiveScanSystems";
 
         private static readonly Color s_panelColor = new Color(0.04f, 0.05f, 0.08f, 0.86f);
         private static readonly Color s_primaryButtonColor = new Color(0.67f, 0.53f, 0.43f, 0.96f);
         private static readonly Color s_secondaryButtonColor = new Color(0.16f, 0.18f, 0.22f, 0.95f);
-        private static readonly Color s_stopButtonColor = new Color(0.78f, 0.27f, 0.27f, 0.96f);
         private static readonly Vector2 s_referenceResolution = new Vector2(1080f, 1920f);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -46,11 +44,6 @@ namespace ARDermX.UnityBridge
             LiveModeOverlayGate.EnsureOn(canvas);
 
             var modeSelectionRoot = BuildModeSelectionUi(canvas.transform, out var liveButton, out var staticButton);
-            var liveScanRoot = BuildLiveScanUi(
-                canvas.transform,
-                out var reticleImage,
-                out var statusLabel,
-                out var stopButton);
 
             var staticCaptureRoot = ScanSceneUiLookup.Find("ScanGuidanceUI");
 
@@ -64,7 +57,6 @@ namespace ARDermX.UnityBridge
             systemsObject.AddComponent<ARLiveScanManager>();
             var modeSelector = systemsObject.AddComponent<ARModeSelector>();
 
-            uiManager.Bind(liveScanRoot, reticleImage, statusLabel, stopButton);
             modeSelector.Bind(modeSelectionRoot, staticCaptureRoot, liveButton, staticButton);
 
             // Keep the static guidance UI reference resolvable even if it loads later.
@@ -166,57 +158,6 @@ namespace ARDermX.UnityBridge
                 new Vector2(0f, -320f),
                 new Vector2(420f, 110f),
                 s_secondaryButtonColor);
-
-            return root;
-        }
-
-        private static GameObject BuildLiveScanUi(
-            Transform parent,
-            out Image reticleImage,
-            out TextMeshProUGUI statusLabel,
-            out Button stopAndSaveButton)
-        {
-            var root = CreateUiObject(LiveScanRootName, parent);
-            StretchFull(root.GetComponent<RectTransform>());
-
-            var reticleObject = CreateUiObject("ReticleImage", root.transform);
-            var reticleRect = reticleObject.GetComponent<RectTransform>();
-            reticleRect.anchorMin = new Vector2(0.5f, 0.5f);
-            reticleRect.anchorMax = new Vector2(0.5f, 0.5f);
-            reticleRect.pivot = new Vector2(0.5f, 0.5f);
-            reticleRect.sizeDelta = new Vector2(520f, 520f);
-            reticleRect.anchoredPosition = Vector2.zero;
-
-            reticleImage = reticleObject.AddComponent<Image>();
-            reticleImage.sprite = ScanUiSpriteFactory.GetReticleSprite();
-            reticleImage.color = new Color(1f, 1f, 1f, 0.85f);
-            reticleImage.raycastTarget = false;
-            reticleImage.preserveAspect = true;
-
-            statusLabel = CreateLabel(
-                root.transform,
-                "StatusLabel",
-                "Scanning...",
-                new Vector2(0f, 420f),
-                new Vector2(960f, 96f),
-                40f,
-                FontStyles.Bold);
-            var statusBackground = statusLabel.gameObject.AddComponent<Outline>();
-            statusBackground.effectColor = new Color(0f, 0f, 0f, 0.8f);
-            statusBackground.effectDistance = new Vector2(2f, -2f);
-
-            stopAndSaveButton = CreateButton(
-                root.transform,
-                "StopAndSaveButton",
-                "Stop Scan & Save",
-                new Vector2(0f, 0f),
-                new Vector2(640f, 150f),
-                s_stopButtonColor);
-            var stopRect = stopAndSaveButton.GetComponent<RectTransform>();
-            stopRect.anchorMin = new Vector2(0.5f, 0f);
-            stopRect.anchorMax = new Vector2(0.5f, 0f);
-            stopRect.pivot = new Vector2(0.5f, 0f);
-            stopRect.anchoredPosition = new Vector2(0f, 180f);
 
             return root;
         }

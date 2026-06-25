@@ -75,6 +75,7 @@ namespace ARDermX.UnityBridge
         {
             m_liveScanManager?.StopLiveScanWithoutSave();
             m_liveScanUiManager?.SetLiveRootVisible(false);
+            m_skinCaptureController?.EndGuidance();
             LiveModeOverlayGate.Instance?.SetMode(LiveModeOverlayGate.OverlayMode.ModeMenu);
 
             SetRootActive(m_modeSelectionRoot, true);
@@ -83,12 +84,22 @@ namespace ARDermX.UnityBridge
 
         public void SelectLiveScanMode()
         {
-            LiveModeOverlayGate.Instance?.SetMode(LiveModeOverlayGate.OverlayMode.LiveScan);
+            LiveModeOverlayGate.Instance?.SetMode(LiveModeOverlayGate.OverlayMode.StaticCapture);
 
             SetRootActive(m_modeSelectionRoot, false);
-            SetRootActive(m_staticCaptureRoot, false);
+            SetRootActive(m_staticCaptureRoot, true);
+            m_liveScanUiManager?.SetLiveRootVisible(false);
 
             LiveScanSelected?.Invoke();
+
+            var host = SwiftBridgeHost.Instance;
+            if (host != null)
+            {
+                host.StartLiveScanFromModeMenu(string.Empty);
+                return;
+            }
+
+            m_skinCaptureController?.BeginLiveGuidance(CaptureGuidancePayload.CreateDefault());
             m_liveScanManager?.StartLiveScan();
         }
 

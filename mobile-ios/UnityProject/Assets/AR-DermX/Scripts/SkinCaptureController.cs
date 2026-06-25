@@ -27,12 +27,19 @@ namespace ARDermX.UnityBridge
         [SerializeField] private Button m_cancelButton;
 
         private CaptureGuidancePayload m_guidance = CaptureGuidancePayload.CreateDefault();
+        private ScanGuidanceUiMode m_uiMode = ScanGuidanceUiMode.Inactive;
         private bool m_isActive;
         private float m_lightingScore;
         private bool m_lightingAcceptable;
         private bool m_distanceAcceptable;
         private CameraTorchController m_torchController;
         private SkinDistanceEstimator m_distanceEstimator;
+        private TextMeshProUGUI m_liveStatusLabel;
+        private TextMeshProUGUI m_captureActionLabel;
+        private Color m_captureButtonDefaultColor = new Color(0.67f, 0.53f, 0.43f, 0.96f);
+        private bool m_captureButtonColorCached;
+        private GameObject m_galleryButtonRoot;
+        private GameObject m_disclaimerPanelRoot;
 
         private void Awake()
         {
@@ -147,8 +154,9 @@ namespace ARDermX.UnityBridge
 
         public void BeginCapture(CaptureGuidancePayload guidance)
         {
-            AutoWireReferences();
-            WireButtonHandlers();
+            ApplyGuidanceSession(guidance, ScanGuidanceUiMode.StaticCapture);
+            ConfigureUiForMode(ScanGuidanceUiMode.StaticCapture);
+            SetCaptureEnabled(true);
 
             if (m_cancelButton == null || m_captureButton == null)
             {
@@ -156,14 +164,72 @@ namespace ARDermX.UnityBridge
                     "[SkinCaptureController] ScanGuidanceUI buttons were not wired. " +
                     "Check that Capture and Cancel exist under ScanGuidanceUI.");
             }
+        }
+
+        /// <summary>
+        /// Activates the shared AR guidance overlay for continuous live inference.
+        /// </summary>
+        public void BeginLiveGuidance(CaptureGuidancePayload guidance)
+        {
+            ApplyGuidanceSession(guidance, ScanGuidanceUiMode.LiveScan);
+            ConfigureUiForMode(ScanGuidanceUiMode.LiveScan);
+            SetLiveScanStatus("Scanning...");
+        }
+
+        /// <summary>
+        /// Stops distance/lighting guidance and restores static capture controls.
+        /// </summary>
+        public void EndGuidance()
+        {
+            if (m_uiMode == ScanGuidanceUiMode.Inactive)
+            {
+                return;
+            }
+
+            m_isActive = false;
+            m_uiMode = ScanGuidanceUiMode.Inactive;
+            m_torchController?.SetEnabled(false);
+            ScanTargetingFrame.Instance?.SetInstructionOverlayVisible(false);
+            SetCaptureEnabled(false);
+            ConfigureUiForMode(ScanGuidanceUiMode.Inactive);
+        }
+
+        public void SetLiveScanStatus(string message)
+        {
+            EnsureLiveStatusLabel();
+            if (m_liveStatusLabel == null)
+            {
+                return;
+            }
+
+            m_liveStatusLabel.text = message ?? string.Empty;
+            m_liveStatusLabel.gameObject.SetActive(true);
+        }
+
+        public void ShowLatestLiveResult(LiveScanResult result)
+        {
+            if (result == null)
+            {
+                SetLiveScanStatus("Scanning...");
+                return;
+            }
+
+            SetLiveScanStatus($"Scanning... → {result.PredictedClass}: {result.ConfidencePercent:F0}%");
+        }
+
+        private void ApplyGuidanceSession(CaptureGuidancePayload guidance, ScanGuidanceUiMode mode)
+        {
+            AutoWireReferences();
+            WireButtonHandlers();
+            CacheOptionalUiRoots();
 
             m_guidance = guidance ?? CaptureGuidancePayload.CreateDefault();
+            m_uiMode = mode;
             m_isActive = true;
             m_lightingAcceptable = false;
             m_distanceAcceptable = false;
             m_distanceEstimator?.Reset();
             ScanTargetingFrame.Instance?.SetInstructionOverlayVisible(true);
-            SetCaptureEnabled(true);
 
             if (m_cameraManager != null)
             {
@@ -180,6 +246,184 @@ namespace ARDermX.UnityBridge
             {
                 m_torchController?.SetEnabled(true);
             }
+        }
+
+        private void CacheOptionalUiRoots()
+        {
+            if (m_galleryButtonRoot == null)
+            {
+                m_galleryButtonRoot = ScanSceneUiLookup.Find("GalleryButton");
+            }
+
+            if (m_disclaimerPanelRoot == null)
+            {
+                m_disclaimerPanelRoot = ScanSceneUiLookup.Find("DisclaimerPanel");
+            }
+        }
+
+        private void ConfigureUiForMode(ScanGuidanceUiMode mode)
+        {
+            CacheOptionalUiRoots();
+
+            if (m_galleryButtonRoot != null)
+            {
+                m_galleryButtonRoot.SetActive(mode == ScanGuidanceUiMode.StaticCapture);
+            }
+
+            if (m_disclaimerPanelRoot != null)
+            {
+                m_disclaimerPanelRoot.SetActive(mode == ScanGuidanceUiMode.StaticCapture);
+            }
+
+            if (mode == ScanGuidanceUiMode.LiveScan)
+            {
+                EnsureLiveStatusLabel();
+                ConfigureCaptureButtonAsStopSave();
+                if (m_captureButton != null)
+                {
+                    m_captureButton.interactable = true;
+                }
+            }
+            else
+            {
+                HideLiveStatusLabel();
+                RestoreCaptureButtonAppearance();
+            }
+        }
+
+        private void EnsureLiveStatusLabel()
+        {
+            if (m_liveStatusLabel != null)
+            {
+                return;
+            }
+
+            var guidanceRoot = ScanSceneUiLookup.Find("ScanGuidanceUI")?.transform;
+            if (guidanceRoot == null)
+            {
+                return;
+            }
+
+            var labelObject = new GameObject(
+                "LiveScanStatusLabel",
+                typeof(RectTransform),
+                typeof(CanvasRenderer),
+                typeof(TextMeshProUGUI));
+            labelObject.transform.SetParent(guidanceRoot, false);
+            labelObject.layer = LayerMask.NameToLayer("UI");
+
+            var rect = labelObject.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0.5f, 0f);
+            rect.anchorMax = new Vector2(0.5f, 0f);
+            rect.pivot = new Vector2(0.5f, 0f);
+            rect.anchoredPosition = new Vector2(0f, 320f);
+            rect.sizeDelta = new Vector2(960f, 96f);
+
+            m_liveStatusLabel = labelObject.GetComponent<TextMeshProUGUI>();
+            m_liveStatusLabel.fontSize = 34f;
+            m_liveStatusLabel.fontStyle = FontStyles.Bold;
+            m_liveStatusLabel.alignment = TextAlignmentOptions.Center;
+            m_liveStatusLabel.color = Color.white;
+            m_liveStatusLabel.enableWordWrapping = true;
+            m_liveStatusLabel.raycastTarget = false;
+
+            var outline = labelObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0f, 0f, 0f, 0.85f);
+            outline.effectDistance = new Vector2(2f, -2f);
+        }
+
+        private void HideLiveStatusLabel()
+        {
+            if (m_liveStatusLabel != null)
+            {
+                m_liveStatusLabel.gameObject.SetActive(false);
+            }
+        }
+
+        private void ConfigureCaptureButtonAsStopSave()
+        {
+            if (m_captureButton == null)
+            {
+                return;
+            }
+
+            var image = m_captureButton.GetComponent<Image>();
+            if (image != null)
+            {
+                if (!m_captureButtonColorCached)
+                {
+                    m_captureButtonDefaultColor = image.color;
+                    m_captureButtonColorCached = true;
+                }
+
+                image.color = new Color(0.78f, 0.27f, 0.27f, 0.96f);
+            }
+
+            var icon = m_captureButton.transform.Find("CaptureIcon")?.GetComponent<Image>();
+            if (icon != null)
+            {
+                icon.enabled = false;
+            }
+
+            var actionLabel = GetOrCreateCaptureActionLabel();
+            actionLabel.text = "Stop & Save";
+            actionLabel.gameObject.SetActive(true);
+        }
+
+        private void RestoreCaptureButtonAppearance()
+        {
+            if (m_captureButton == null)
+            {
+                return;
+            }
+
+            var image = m_captureButton.GetComponent<Image>();
+            if (image != null && m_captureButtonColorCached)
+            {
+                image.color = m_captureButtonDefaultColor;
+            }
+
+            var icon = m_captureButton.transform.Find("CaptureIcon")?.GetComponent<Image>();
+            if (icon != null)
+            {
+                icon.enabled = true;
+            }
+
+            if (m_captureActionLabel != null)
+            {
+                m_captureActionLabel.gameObject.SetActive(false);
+            }
+        }
+
+        private TextMeshProUGUI GetOrCreateCaptureActionLabel()
+        {
+            if (m_captureActionLabel != null)
+            {
+                return m_captureActionLabel;
+            }
+
+            var labelObject = new GameObject(
+                "CaptureActionLabel",
+                typeof(RectTransform),
+                typeof(CanvasRenderer),
+                typeof(TextMeshProUGUI));
+            labelObject.transform.SetParent(m_captureButton.transform, false);
+            labelObject.layer = LayerMask.NameToLayer("UI");
+
+            var rect = labelObject.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(12f, 12f);
+            rect.offsetMax = new Vector2(-12f, -12f);
+
+            m_captureActionLabel = labelObject.GetComponent<TextMeshProUGUI>();
+            m_captureActionLabel.fontSize = 24f;
+            m_captureActionLabel.fontStyle = FontStyles.Bold;
+            m_captureActionLabel.alignment = TextAlignmentOptions.Center;
+            m_captureActionLabel.color = Color.white;
+            m_captureActionLabel.enableWordWrapping = true;
+            m_captureActionLabel.raycastTarget = false;
+            return m_captureActionLabel;
         }
 
         private void Update()
@@ -275,6 +519,12 @@ namespace ARDermX.UnityBridge
 
         private void OnCapturePressed()
         {
+            if (m_uiMode == ScanGuidanceUiMode.LiveScan)
+            {
+                FindAnyObjectByType<ARLiveScanManager>()?.RequestStopAndSave();
+                return;
+            }
+
             if (!m_isActive || m_captureButton == null || !m_captureButton.interactable)
             {
                 return;
@@ -285,6 +535,14 @@ namespace ARDermX.UnityBridge
 
         private void OnCancelPressed()
         {
+            if (m_uiMode == ScanGuidanceUiMode.LiveScan)
+            {
+                var liveManager = FindAnyObjectByType<ARLiveScanManager>();
+                liveManager?.StopLiveScanWithoutSave();
+                ARModeSelector.Instance?.ReturnToModeSelection();
+                return;
+            }
+
             EndCaptureSession();
             NativeCaptureBridge.DeliverCancel();
         }
@@ -320,8 +578,10 @@ namespace ARDermX.UnityBridge
         private void EndCaptureSession()
         {
             m_isActive = false;
+            m_uiMode = ScanGuidanceUiMode.Inactive;
             SetCaptureEnabled(false);
             m_torchController?.SetEnabled(false);
+            ConfigureUiForMode(ScanGuidanceUiMode.Inactive);
         }
 
         private void UpdateDistanceGuidance()

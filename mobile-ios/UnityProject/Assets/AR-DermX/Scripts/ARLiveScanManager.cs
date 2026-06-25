@@ -40,11 +40,6 @@ namespace ARDermX.UnityBridge
                 m_uiManager = FindAnyObjectByType<LiveScanUIManager>();
             }
 
-            if (m_uiManager != null)
-            {
-                m_uiManager.StopAndSaveRequested += HandleStopAndSaveRequested;
-            }
-
             if (m_networkManager != null)
             {
                 m_networkManager.ResultReceived += HandleResultReceived;
@@ -57,6 +52,11 @@ namespace ARDermX.UnityBridge
         public void ConfigureNetwork(string apiBaseUrl, string bearerToken)
         {
             m_networkManager?.Configure(apiBaseUrl, bearerToken);
+        }
+
+        public void RequestStopAndSave()
+        {
+            HandleStopAndSaveRequested();
         }
 
         public void StartLiveScan()
@@ -73,8 +73,6 @@ namespace ARDermX.UnityBridge
             }
 
             m_networkManager.ClearSession();
-            m_uiManager.SetLiveRootVisible(true);
-            m_uiManager.SetReticleVisible(true);
             m_uiManager.SetStatusText("Scanning...");
             m_uiManager.SetStopButtonInteractable(true);
 
@@ -182,11 +180,6 @@ namespace ARDermX.UnityBridge
         private void OnDestroy()
         {
             StopPolling();
-
-            if (m_uiManager != null)
-            {
-                m_uiManager.StopAndSaveRequested -= HandleStopAndSaveRequested;
-            }
 
             if (m_networkManager != null)
             {
