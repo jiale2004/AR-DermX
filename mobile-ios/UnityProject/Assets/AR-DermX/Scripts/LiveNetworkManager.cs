@@ -1,0 +1,175 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using UnityEngine;
+using UnityEngine.Networking;
+
+namespace ARDermX.UnityBridge
+{
+    /// <summary>
+    /// Sends live AR frames to FastAPI and maintains in-memory session results.
+    /// Uses raw model inference only (no body_part field) to demonstrate classifier confidence.
+    /// </summary>
+    public sealed class LiveNetworkManager : MonoBehaviour
+    {
+        [SerializeField] private string m_apiBaseUrl = "http://localhost:8000/api/v1";
+        [SerializeField] private string m_verifyPath = "scans/verify";
+        [SerializeField] private string m_savePath = "scans/live-session";
+        [SerializeField] private float m_requestTimeoutSeconds = 12f;
+        [SerializeField] private string m_bearerToken = string.Empty;
+
+        private readonly List<LiveScanResult> m_sessionResults = new List<LiveScanResult>();
+
+        public IReadOnlyList<LiveScanResult> SessionResults => m_sessionResults;
+
+        public event Action<LiveScanResult> ResultReceived;
+        public event Action<string> RequestFailed;
+        public event Action<string> SessionSaved;
+        public event Action<string> SessionSaveFailed;
+
+        public void Configure(string apiBaseUrl, string bearerToken)
+        {
+            if (!string.IsNullOrWhiteSpace(apiBaseUrl))
+            {
+                m_apiBaseUrl = apiBaseUrl.TrimEnd('/');
+            }
+
+            m_bearerToken = bearerToken ?? string.Empty;
+        }
+
+        public void ClearSession()
+        {
+            m_sessionResults.Clear();
+        }
+
+        public LiveScanResult GetBestSessionResult()
+        {
+            if (m_sessionResults.Count == 0)
+            {
+                return null;
+            }
+
+            return m_sessionResults
+                .OrderByDescending(result => result.ConfidencePercent)
+                .ThenByDescending(result => result.CapturedAtUtc)
+                .First();
+        }
+
+        public IEnumerator PostVerifyFrameCoroutine(byte[] jpegBytes, Action<LiveScanResult> onSuccess, Action<string> onError)
+        {
+            if (jpegBytes == null || jpegBytes.Length == 0)
+            {
+                onError?.Invoke("Live frame JPEG was empty.");
+                yield break;
+            }
+
+            var verifyUrl = BuildUrl(m_verifyPath);
+            var form = new List<IMultipartFormSection>
+            {
+                new MultipartFormFileSection(
+                    "image",
+                    jpegBytes,
+                    $"live-{DateTime.UtcNow:yyyyMMdd-HHmmss-fff}.jpg",
+                    "image/jpeg")
+            };
+
+            using var request = UnityWebRequest.Post(verifyUrl, form);
+            request.timeout = Mathf.CeilToInt(m_requestTimeoutSeconds);
+            ApplyAuthHeader(request);
+
+            yield return request.SendWebRequest();
+
+            if (request.result != UnityWebRequest.Result.Success)
+            {
+                var detail = string.IsNullOrWhiteSpace(request.error)
+                    ? $"HTTP {(long)request.responseCode}"
+                    : request.error;
+                RequestFailed?.Invoke(detail);
+                onError?.Invoke(detail);
+                yield break;
+            }
+
+            if (!LiveVerifyResponseParser.TryParse(
+                    request.downloadHandler.text,
+                    out var predictedLabel,
+                    out var confidencePercent))
+            {
+                const string parseError = "Unable to parse verify response JSON.";
+                RequestFailed?.Invoke(parseError);
+                onError?.Invoke(parseError);
+                yield break;
+            }
+
+            var result = new LiveScanResult(predictedLabel, confidencePercent, DateTime.UtcNow);
+            m_sessionResults.Add(result);
+            ResultReceived?.Invoke(result);
+            onSuccess?.Invoke(result);
+        }
+
+        public IEnumerator SaveBestSessionResultCoroutine(Action onComplete)
+        {
+            var best = GetBestSessionResult();
+            if (best == null)
+            {
+                SessionSaveFailed?.Invoke("No live scan results to save.");
+                onComplete?.Invoke();
+                yield break;
+            }
+
+            var saveUrl = BuildUrl(m_savePath);
+            var payload = BuildSavePayload(best, m_sessionResults.Count);
+            var bodyRaw = Encoding.UTF8.GetBytes(payload);
+
+            using var request = new UnityWebRequest(saveUrl, UnityWebRequest.kHttpVerbPOST);
+            request.uploadHandler = new UploadHandlerRaw(bodyRaw);
+            request.downloadHandler = new DownloadHandlerBuffer();
+            request.SetRequestHeader("Content-Type", "application/json");
+            request.timeout = Mathf.CeilToInt(m_requestTimeoutSeconds);
+            ApplyAuthHeader(request);
+
+            yield return request.SendWebRequest();
+
+            if (request.result != UnityWebRequest.Result.Success)
+            {
+                var detail = string.IsNullOrWhiteSpace(request.error)
+                    ? $"HTTP {(long)request.responseCode}"
+                    : request.error;
+                SessionSaveFailed?.Invoke(detail);
+                onComplete?.Invoke();
+                yield break;
+            }
+
+            SessionSaved?.Invoke(best.ToString());
+            onComplete?.Invoke();
+        }
+
+        private string BuildUrl(string path)
+        {
+            var trimmedPath = path.TrimStart('/');
+            return $"{m_apiBaseUrl.TrimEnd('/')}/{trimmedPath}";
+        }
+
+        private void ApplyAuthHeader(UnityWebRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(m_bearerToken))
+            {
+                return;
+            }
+
+            request.SetRequestHeader("Authorization", $"Bearer {m_bearerToken}");
+        }
+
+        private static string BuildSavePayload(LiveScanResult best, int sessionFrameCount)
+        {
+            var escapedLabel = best.PredictedClass.Replace("\\", "\\\\").Replace("\"", "\\\"");
+            return "{"
+                   + "\"predicted_label\":\"" + escapedLabel + "\","
+                   + "\"confidence_percent\":" + best.ConfidencePercent.ToString("F3", System.Globalization.CultureInfo.InvariantCulture) + ","
+                   + "\"mode\":\"live_ar\","
+                   + "\"session_frame_count\":" + sessionFrameCount
+                   + "}";
+        }
+    }
+}

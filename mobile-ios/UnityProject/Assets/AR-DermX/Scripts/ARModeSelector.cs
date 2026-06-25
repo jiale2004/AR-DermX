@@ -1,0 +1,124 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace ARDermX.UnityBridge
+{
+    /// <summary>
+    /// Entry menu for SkinScanScene: choose static photo capture or continuous live AR inference.
+    /// </summary>
+    public sealed class ARModeSelector : MonoBehaviour
+    {
+        public static ARModeSelector Instance { get; private set; }
+
+        [SerializeField] private GameObject m_modeSelectionRoot;
+        [SerializeField] private GameObject m_staticCaptureRoot;
+        [SerializeField] private Button m_liveScanButton;
+        [SerializeField] private Button m_staticCaptureButton;
+        [SerializeField] private ARLiveScanManager m_liveScanManager;
+        [SerializeField] private LiveScanUIManager m_liveScanUiManager;
+        [SerializeField] private SkinCaptureController m_skinCaptureController;
+
+        public event Action LiveScanSelected;
+        public event Action StaticCaptureSelected;
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Debug.LogWarning("[ARModeSelector] Duplicate instance detected; replacing.");
+            }
+
+            Instance = this;
+
+            if (m_liveScanManager == null)
+            {
+                m_liveScanManager = FindAnyObjectByType<ARLiveScanManager>();
+            }
+
+            if (m_liveScanUiManager == null)
+            {
+                m_liveScanUiManager = FindAnyObjectByType<LiveScanUIManager>();
+            }
+
+            if (m_skinCaptureController == null)
+            {
+                m_skinCaptureController = FindAnyObjectByType<SkinCaptureController>();
+            }
+
+            if (m_staticCaptureRoot == null)
+            {
+                m_staticCaptureRoot = GameObject.Find("ScanGuidanceUI");
+            }
+
+            WireButtons();
+            ReturnToModeSelection();
+        }
+
+        public void ReturnToModeSelection()
+        {
+            m_liveScanManager?.StopLiveScanWithoutSave();
+            m_liveScanUiManager?.SetLiveRootVisible(false);
+
+            SetRootActive(m_modeSelectionRoot, true);
+            SetRootActive(m_staticCaptureRoot, false);
+        }
+
+        public void SelectLiveScanMode()
+        {
+            SetRootActive(m_modeSelectionRoot, false);
+            SetRootActive(m_staticCaptureRoot, false);
+
+            LiveScanSelected?.Invoke();
+            m_liveScanManager?.StartLiveScan();
+        }
+
+        public void SelectStaticCaptureMode()
+        {
+            SetRootActive(m_modeSelectionRoot, false);
+            SetRootActive(m_staticCaptureRoot, true);
+            m_liveScanUiManager?.SetLiveRootVisible(false);
+
+            StaticCaptureSelected?.Invoke();
+        }
+
+        private void WireButtons()
+        {
+            if (m_liveScanButton != null)
+            {
+                m_liveScanButton.onClick.AddListener(SelectLiveScanMode);
+            }
+
+            if (m_staticCaptureButton != null)
+            {
+                m_staticCaptureButton.onClick.AddListener(SelectStaticCaptureMode);
+            }
+        }
+
+        private static void SetRootActive(GameObject root, bool active)
+        {
+            if (root != null)
+            {
+                root.SetActive(active);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+
+            if (m_liveScanButton != null)
+            {
+                m_liveScanButton.onClick.RemoveListener(SelectLiveScanMode);
+            }
+
+            if (m_staticCaptureButton != null)
+            {
+                m_staticCaptureButton.onClick.RemoveListener(SelectStaticCaptureMode);
+            }
+        }
+    }
+}
