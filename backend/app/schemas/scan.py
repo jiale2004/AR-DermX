@@ -102,3 +102,40 @@ class ScanVerifyResponse(BaseModel):
     @field_serializer("confidence", "raw_confidence")
     def serialize_confidence_fields(self, value: float) -> float:
         return round(value, 3)
+
+
+class LiveSessionSaveRequest(BaseModel):
+    """Best result from a Unity Live AR Scan session (raw model, no stored image)."""
+
+    predicted_label: str = Field(..., description="Highest-confidence label of the session.")
+    confidence_percent: float = Field(
+        ...,
+        ge=0.0,
+        le=100.0,
+        description="Confidence of the best session frame (0–100).",
+    )
+    mode: str = Field(
+        default="live_ar",
+        description="Scan mode identifier; expected 'live_ar'.",
+    )
+    session_frame_count: int = Field(
+        default=0,
+        ge=0,
+        description="Number of frames analysed during the live session.",
+    )
+
+
+class LiveSessionSaveResponse(BaseModel):
+    """Outcome of persisting a live session's best result."""
+
+    saved: bool = Field(..., description="True when a scan record was written.")
+    detail: str = Field(..., description="Human-readable outcome message.")
+    scan_id: int | None = Field(default=None, description="Created scan record id, if saved.")
+    predicted_label: str = Field(..., description="Echoed best label.")
+    disease_code: str | None = Field(default=None, description="Mapped disease code, if resolved.")
+    confidence_percent: float = Field(
+        ...,
+        ge=0.0,
+        le=100.0,
+        description="Echoed best confidence (0–100).",
+    )

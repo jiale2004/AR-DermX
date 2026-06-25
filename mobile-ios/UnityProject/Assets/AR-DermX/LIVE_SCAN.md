@@ -48,7 +48,24 @@ No Inspector wiring is required. To customize, edit constants/colors in
 
 **Verify (every 2 s):** `POST {baseUrl}/scans/verify` — multipart `image` only (raw model).
 
-**Save (on stop):** `POST {baseUrl}/scans/live-session` — JSON body with highest-confidence session frame. **Backend endpoint not implemented yet**; configure `m_savePath` on `LiveNetworkManager` when ready.
+**Save (on stop):** `POST {baseUrl}/scans/live-session` — JSON body with highest-confidence session frame. Implemented in `backend/app/api/v1/scan.py`.
+
+Request body:
+
+```json
+{
+  "predicted_label": "Melanoma, Skin Cancer, Nevi, and Moles",
+  "confidence_percent": 91.2,
+  "mode": "live_ar",
+  "session_frame_count": 12
+}
+```
+
+Response: `{ saved, detail, scan_id, predicted_label, disease_code, confidence_percent }`.
+
+Persistence requires a JWT (`get_optional_current_user`). Without a token the endpoint
+returns `saved: false` (prototype-friendly). Live records use `original_image_path =
+"(live-ar-session)"` since live mode does not store frame images.
 
 Set `m_apiBaseUrl` (default `http://localhost:8000/api/v1`) and optional `m_bearerToken` for authenticated save.
 
@@ -67,7 +84,7 @@ Swift host should auto-route to a mode (or pass JWT/base URL), call
 
 ## Next steps (awaiting instructions)
 
-1. Implement FastAPI `POST /api/v1/scans/live-session` persistence (endpoint not built yet).
+1. ~~Implement FastAPI `POST /api/v1/scans/live-session` persistence.~~ Done.
 2. Optional: bridge live save through Swift + JWT instead of Unity auth header.
 3. Optional: add a Swift `UnityBridge` message to preselect live mode and pass API config.
 4. Re-export Unity to iOS and run `build-unity-framework.sh` after verifying in the Editor.

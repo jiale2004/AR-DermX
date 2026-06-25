@@ -8,7 +8,11 @@ from sqlalchemy.orm import Session
 from app.api.v1.auth import get_optional_current_user
 from app.db.models import User
 from app.db.session import get_db
-from app.schemas.scan import ScanVerifyResponse
+from app.schemas.scan import (
+    LiveSessionSaveRequest,
+    LiveSessionSaveResponse,
+    ScanVerifyResponse,
+)
 from app.services.scan_persistence_service import ScanPersistenceService
 from app.services.scan_verification_service import ScanVerificationService
 
@@ -70,4 +74,38 @@ async def verify_scan(
             body_part=response.body_part,
         )
     return response
+
+
+@router.post(
+    "/live-session",
+    response_model=LiveSessionSaveResponse,
+    summary="Persist the best result of a Unity Live AR Scan session",
+)
+async def save_live_session(
+    payload: LiveSessionSaveRequest,
+    current_user: User | None = Depends(get_optional_current_user),
+    db: Session = Depends(get_db),
+) -> LiveSessionSaveResponse:
+    if current_user is None:
+        return LiveSessionSaveResponse(
+            saved=False,
+            detail="Authentication required to persist live session results.",
+            predicted_label=payload.predicted_label,
+            confidence_percent=payload.confidence_percent,
+        )
+
+    record = _persistence_service.persist_live_session_result(
+        db,
+        user_id=current_user.id,
+        predicted_label=payload.predicted_label,
+        confidence_percent=payload.confidence_percent,
+    )
+    return LiveSessionSaveResponse(
+        saved=True,
+        detail="Live session best result saved.",
+        scan_id=record.id,
+        predicted_label=payload.predicted_label,
+        disease_code=record.disease_code,
+        confidence_percent=payload.confidence_percent,
+    )
 

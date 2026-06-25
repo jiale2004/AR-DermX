@@ -16,6 +16,43 @@ from app.ml.classifier_constants import disease_code_for_label
 class ScanPersistenceService:
     """Stores scan images on disk and links inference results to `scan_records`."""
 
+    # Marker for live AR sessions where no frame image is persisted by design.
+    LIVE_SESSION_IMAGE_MARKER = "(live-ar-session)"
+
+    def persist_live_session_result(
+        self,
+        db: Session,
+        *,
+        user_id: str,
+        predicted_label: str,
+        confidence_percent: float,
+    ) -> ScanRecord:
+        """
+        Persist the best result of a Live AR Scan session.
+
+        Live mode does not save frame images (the feature streams frames instead of
+        capturing photos), so ``original_image_path`` uses a marker value.
+        """
+        disease_code = disease_code_for_label(predicted_label)
+        if disease_code is None:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Predicted label is not a recognised classifier class.",
+            )
+
+        confidence_score = max(0.0, min(1.0, confidence_percent / 100.0))
+        record = ScanRecord(
+            user_id=user_id,
+            disease_code=disease_code,
+            original_image_path=self.LIVE_SESSION_IMAGE_MARKER,
+            confidence_score=confidence_score,
+            body_part=None,
+        )
+        db.add(record)
+        db.commit()
+        db.refresh(record)
+        return record
+
     def persist_verified_scan(
         self,
         db: Session,
