@@ -38,9 +38,13 @@ namespace ARDermX.UnityBridge
                 return;
             }
 
+            ScanSceneBootstrap.EnsureCaptureControllerExists();
+
             EnsureEventSystem();
 
             var canvas = CreateOverlayCanvas();
+            LiveModeOverlayGate.EnsureOn(canvas);
+
             var modeSelectionRoot = BuildModeSelectionUi(canvas.transform, out var liveButton, out var staticButton);
             var liveScanRoot = BuildLiveScanUi(
                 canvas.transform,
@@ -48,7 +52,7 @@ namespace ARDermX.UnityBridge
                 out var statusLabel,
                 out var stopButton);
 
-            var staticCaptureRoot = GameObject.Find("ScanGuidanceUI");
+            var staticCaptureRoot = ScanSceneUiLookup.Find("ScanGuidanceUI");
 
             // Build the systems object inactive so component Awake() runs only after
             // all components are attached and UI references have been bound.

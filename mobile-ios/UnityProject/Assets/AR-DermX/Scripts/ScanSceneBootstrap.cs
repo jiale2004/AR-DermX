@@ -10,7 +10,12 @@ namespace ARDermX.UnityBridge
     public static class ScanSceneBootstrap
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void EnsureCaptureControllerExists()
+        private static void EnsureCaptureControllerExistsOnSceneLoad()
+        {
+            EnsureCaptureControllerExists();
+        }
+
+        internal static void EnsureCaptureControllerExists()
         {
             if (SceneManager.GetActiveScene().name != "SkinScanScene")
             {
@@ -18,7 +23,7 @@ namespace ARDermX.UnityBridge
             }
 
             ArCaptureEnvironmentPreparer.EnsureXrSubsystemsRunning();
-            var scanGuidanceUi = GameObject.Find("ScanGuidanceUI");
+            var scanGuidanceUi = ScanSceneUiLookup.Find("ScanGuidanceUI");
             if (scanGuidanceUi != null && scanGuidanceUi.GetComponent<ScanCaptureUiStyler>() == null)
             {
                 scanGuidanceUi.AddComponent<ScanCaptureUiStyler>();

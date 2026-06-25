@@ -56,7 +56,7 @@ namespace ARDermX.UnityBridge
 
         private static void ConfigureDistanceIndicator()
         {
-            var slider = GameObject.Find("Distance_Slider")?.GetComponent<Slider>();
+            var slider = ScanSceneUiLookup.FindComponent<Slider>("Distance_Slider");
             if (slider == null)
             {
                 return;
@@ -134,8 +134,7 @@ namespace ARDermX.UnityBridge
 
         private static T FindUiComponent<T>(string objectName) where T : Component
         {
-            var target = GameObject.Find(objectName);
-            return target != null ? target.GetComponent<T>() : null;
+            return ScanSceneUiLookup.FindComponent<T>(objectName);
         }
 
         private void OnDestroy()
@@ -148,6 +147,16 @@ namespace ARDermX.UnityBridge
 
         public void BeginCapture(CaptureGuidancePayload guidance)
         {
+            AutoWireReferences();
+            WireButtonHandlers();
+
+            if (m_cancelButton == null || m_captureButton == null)
+            {
+                Debug.LogWarning(
+                    "[SkinCaptureController] ScanGuidanceUI buttons were not wired. " +
+                    "Check that Capture and Cancel exist under ScanGuidanceUI.");
+            }
+
             m_guidance = guidance ?? CaptureGuidancePayload.CreateDefault();
             m_isActive = true;
             m_lightingAcceptable = false;
@@ -241,21 +250,25 @@ namespace ARDermX.UnityBridge
         {
             if (m_captureButton != null)
             {
+                m_captureButton.onClick.RemoveListener(OnCapturePressed);
                 m_captureButton.onClick.AddListener(OnCapturePressed);
             }
 
             if (m_torchButton != null)
             {
+                m_torchButton.onClick.RemoveListener(OnTorchPressed);
                 m_torchButton.onClick.AddListener(OnTorchPressed);
             }
 
             if (m_galleryButton != null)
             {
+                m_galleryButton.onClick.RemoveListener(OnGalleryPressed);
                 m_galleryButton.onClick.AddListener(OnGalleryPressed);
             }
 
             if (m_cancelButton != null)
             {
+                m_cancelButton.onClick.RemoveListener(OnCancelPressed);
                 m_cancelButton.onClick.AddListener(OnCancelPressed);
             }
         }

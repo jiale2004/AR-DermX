@@ -64,7 +64,7 @@ namespace ARDermX.UnityBridge
 
             if (m_staticCaptureRoot == null)
             {
-                m_staticCaptureRoot = GameObject.Find("ScanGuidanceUI");
+                m_staticCaptureRoot = ScanSceneUiLookup.Find("ScanGuidanceUI");
             }
 
             WireButtons();
@@ -75,6 +75,7 @@ namespace ARDermX.UnityBridge
         {
             m_liveScanManager?.StopLiveScanWithoutSave();
             m_liveScanUiManager?.SetLiveRootVisible(false);
+            LiveModeOverlayGate.Instance?.SetMode(LiveModeOverlayGate.OverlayMode.ModeMenu);
 
             SetRootActive(m_modeSelectionRoot, true);
             SetRootActive(m_staticCaptureRoot, false);
@@ -82,6 +83,8 @@ namespace ARDermX.UnityBridge
 
         public void SelectLiveScanMode()
         {
+            LiveModeOverlayGate.Instance?.SetMode(LiveModeOverlayGate.OverlayMode.LiveScan);
+
             SetRootActive(m_modeSelectionRoot, false);
             SetRootActive(m_staticCaptureRoot, false);
 
@@ -91,6 +94,8 @@ namespace ARDermX.UnityBridge
 
         public void SelectStaticCaptureMode()
         {
+            LiveModeOverlayGate.Instance?.SetMode(LiveModeOverlayGate.OverlayMode.StaticCapture);
+
             SetRootActive(m_modeSelectionRoot, false);
             SetRootActive(m_staticCaptureRoot, true);
             m_liveScanUiManager?.SetLiveRootVisible(false);

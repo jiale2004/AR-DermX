@@ -17,6 +17,7 @@ namespace ARDermX.UnityBridge
         private CaptureGuidancePayload m_guidance;
         private LiveScanNetworkConfig m_networkConfig = new LiveScanNetworkConfig();
         private SkinCaptureController m_captureController;
+        private bool m_captureEnvironmentReady;
 
         public static SwiftBridgeHost Instance => s_instance;
 
@@ -109,6 +110,12 @@ namespace ARDermX.UnityBridge
         /// </summary>
         public void StartStaticCaptureFromModeMenu(string _)
         {
+            if (m_captureEnvironmentReady)
+            {
+                BeginStaticCaptureImmediately();
+                return;
+            }
+
             StartCoroutine(BeginCaptureFlowCoroutine());
         }
 
@@ -119,7 +126,7 @@ namespace ARDermX.UnityBridge
 
         private IEnumerator BeginScanSceneCoroutine()
         {
-            yield return ArCaptureEnvironmentPreparer.Prepare();
+            yield return PrepareCaptureEnvironmentOnce();
 
             ARModeSelector selector = null;
             for (var attempt = 0; attempt < 30 && selector == null; attempt++)
@@ -143,14 +150,29 @@ namespace ARDermX.UnityBridge
 
         private IEnumerator BeginCaptureFlowCoroutine()
         {
-            yield return ArCaptureEnvironmentPreparer.Prepare();
+            yield return PrepareCaptureEnvironmentOnce();
+            BeginStaticCaptureImmediately();
+        }
 
+        private IEnumerator PrepareCaptureEnvironmentOnce()
+        {
+            if (m_captureEnvironmentReady)
+            {
+                yield break;
+            }
+
+            yield return ArCaptureEnvironmentPreparer.Prepare();
+            m_captureEnvironmentReady = true;
+        }
+
+        private void BeginStaticCaptureImmediately()
+        {
             m_captureController = FindAnyObjectByType<SkinCaptureController>();
             if (m_captureController == null)
             {
                 Debug.LogError("[SwiftBridgeHost] SkinCaptureController was not found in the active scene.");
                 NativeCaptureBridge.DeliverCancel();
-                yield break;
+                return;
             }
 
             m_captureController.BeginCapture(m_guidance ?? CaptureGuidancePayload.CreateDefault());
