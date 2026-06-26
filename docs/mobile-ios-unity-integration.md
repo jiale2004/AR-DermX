@@ -8,15 +8,15 @@ native Swift host (`mobile-ios/NativeApp`) using **Unity as a Library**.
 ```text
 ARDermX (Swift)  --loads-->  UnityFramework.framework
        |                              |
-       |  sendMessageToGO             |  SkinScanScene + SkinCaptureController
+       |  sendMessageToGO             |  SkinScanScene (mode menu + guidance UI)
        v                              v
  UnityFrameworkBridge            ARDermXNativeBridge.mm
        ^                              |
-       |  NSNotificationCenter       |  JPEG bytes
+       |  NSNotificationCenter       |  JPEG bytes (static capture only)
        +------------------------------+
 ```
 
-Swift owns networking. Unity only captures and returns a JPEG.
+Swift owns networking for **static capture** (JPEG + body part → verify). Unity performs **live AR verify** polling using JWT/API URL passed from Swift (`LiveNetworkManager` → `/scans/verify` every ~2 s, no `body_part`; Stop & Save → `/scans/live-session`).
 
 ## Prerequisites
 
@@ -124,19 +124,30 @@ In Xcode:
 
 If Xcode reports **No such module UnityFramework**, run `build-unity-framework.sh` again and confirm the prebuild script passes in the ARDermX target build log.
 
-## Step 7 — Test end-to-end (anatomical priors + Grad-CAM)
+## Step 7 — Test end-to-end (static capture + anatomical priors)
 
 1. Start backend: `uvicorn main:app --reload --host 0.0.0.0 --port 8000`
 2. Confirm **`backend/models/run004.weights.h5`** is present (or set `H5_WEIGHTS_FILE` in `.env`).
 3. On iPhone, set scheme env `ARDERMX_API_BASE_URL` to your Mac LAN IP (not `127.0.0.1`).
-4. Sign in → **Scan** → **Start AR capture**.
-5. Unity opens full-screen with AR guidance.
-6. When distance and lighting are OK, tap **Capture**.
-7. Swift shows **“Where on the body is this?”** — select a zone (e.g. Face, Legs / Feet) or **Not sure — skip**.
+4. Sign in → **Scan** → **Start AR scan**.
+5. Unity shows the **mode menu** → choose **AR Capturing**.
+6. When distance and lighting are OK, tap **Capture** (or **Gallery** for photo library).
+7. Swift shows **“Where on the body is this?”** — select a zone or **Not sure — skip**.
 8. Swift uploads JPEG + `body_part` to `POST /api/v1/scans/verify`.
 9. Result screen shows: **Original scan**, **Grad-CAM explainability**, adjusted diagnosis, top-3 alternatives, low-confidence warning when appropriate.
 
 Feature reference: [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md)
+
+## Step 8 — Test Live AR Scan (raw model, no body part)
+
+1. Same backend and LAN URL as Step 7.
+2. Sign in → **Scan** → **Start AR scan** → **AR Live Scan**.
+3. Shared guidance UI appears (distance, lighting, torch, targeting frame). Gallery is hidden.
+4. Status line updates every ~2 s: `Scanning... → {label}: {confidence}%` (raw model fields).
+5. Tap red **Stop & Save** → `POST /api/v1/scans/live-session` (requires sign-in).
+6. **History** shows the record as **Live AR Scan**.
+
+Feature reference: [`../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md`](../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md)
 
 ## Re-export after Unity changes
 
@@ -159,19 +170,25 @@ Each Unity rebuild overwrites `mobile-ios/Builds/iOS/`. After re-export:
 | API upload fails on device | Use Mac LAN IP in `ARDERMX_API_BASE_URL` |
 | Capture never returns | Confirm `SkinCaptureController` references are wired in SkinScanScene |
 | Distance shows absurd values (e.g. 40297 cm) | Re-export from Unity Editor — C# scripts are newer than export; `build-unity-framework.sh` prints a warning |
+| Live AR stuck on `Scanning...` | Confirm `ARDERMX_API_BASE_URL` is Mac LAN IP; check Xcode for `[LiveNetworkManager]` errors; re-export after network-config fixes |
+| Static / live buttons unresponsive | Re-export Unity; overlay gate + UI lookup fixes require fresh framework |
+| Gallery not opening (static) | Rebuild iOS app after `GalleryImagePickerCoordinator` presenter fix |
 
 ## Key source files
 
 | File | Role |
 |------|------|
-| `NativeApp/ARDermX/UnityBridge/UnityFrameworkBridge.swift` | Swift-side Unity loader |
-| `NativeApp/ARDermX/UnityBridge/UnityRuntimeController.swift` | Unity runtime lifecycle |
-| `NativeApp/ARDermX/Features/History/ScanHistoryView.swift` | `/me/scans` list + `UserScanDetailView` drill-down |
-| `NativeApp/ARDermX/Features/Scan/BodyPartSelectionView.swift` | Post-capture anatomical zone picker |
+| `NativeApp/ARDermX/UnityBridge/UnityFrameworkBridge.swift` | Swift-side Unity loader; sends config + `BeginScanScene` |
+| `NativeApp/ARDermX/UnityBridge/UnityRuntimeController.swift` | Unity runtime lifecycle; embedded presentation VC |
+| `NativeApp/ARDermX/UnityBridge/UnityScanHostConfig.swift` | API URL + JWT passed into Unity |
+| `NativeApp/ARDermX/UnityBridge/GalleryImagePickerCoordinator.swift` | Photo library picker for static gallery button |
+| `NativeApp/ARDermX/Features/History/ScanHistoryView.swift` | `/me/scans` list + `UserScanDetailView`; live vs static labels |
+| `NativeApp/ARDermX/Features/Scan/BodyPartSelectionView.swift` | Post-capture anatomical zone picker (static path) |
 | `NativeApp/ARDermX/Features/Scan/ScanResultView.swift` | Original + Grad-CAM + top-3 + low-confidence UI |
-| `NativeApp/ARDermX/Models/ScanModels.swift` | `BodyPart`, `ScanVerifyResponse`, `PredictionItem` |
-| `UnityProject/Assets/AR-DermX/Scripts/SwiftBridgeHost.cs` | Receives guidance from Swift |
-| `UnityProject/Assets/AR-DermX/Scripts/SkinCaptureController.cs` | AR guidance + capture |
+| `UnityProject/Assets/AR-DermX/Scripts/SwiftBridgeHost.cs` | Receives guidance + network config from Swift |
+| `UnityProject/Assets/AR-DermX/Scripts/ARModeSelector.cs` | Mode menu (Live AR vs static) |
+| `UnityProject/Assets/AR-DermX/Scripts/ARLiveScanManager.cs` | Live frame polling loop |
+| `UnityProject/Assets/AR-DermX/Scripts/LiveNetworkManager.cs` | Verify + live-session HTTP from Unity |
+| `UnityProject/Assets/AR-DermX/Scripts/SkinCaptureController.cs` | Shared AR guidance + static capture |
 | `UnityProject/Assets/AR-DermX/Scripts/SkinDistanceEstimator.cs` | Environment depth + raycast distance (3–80 cm) |
-| `UnityProject/Assets/AR-DermX/Scripts/ArScreenCoordinateMapper.cs` | UI screen point → AR raycast coordinates |
-| `UnityProject/Assets/AR-DermX/Plugins/iOS/ARDermXNativeBridge.mm` | Posts capture to Swift |
+| `UnityProject/Assets/AR-DermX/Plugins/iOS/ARDermXNativeBridge.mm` | Posts capture / gallery request to Swift |

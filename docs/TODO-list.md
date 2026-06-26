@@ -6,10 +6,12 @@ This TODO list treats AR-DermX as a full application, not only an ML experiment.
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
 
-### Unity integration, AR distance guidance, scan history, and Live AR Scan (9–14 Jun 2026+)
+### Unity integration, AR distance guidance, scan history, and Live AR Scan (9–25 Jun 2026)
 
-- **Live AR Scan (Unity)** — Mode menu (`ARModeSelector`), 2 s raw-model polling (`ARLiveScanManager`), JWT/API config from Swift (`SwiftBridgeHost.ConfigureLiveScanNetwork`), runtime UI bootstrap (`LiveScanSceneBootstrap`). See [`mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md`](../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md).
+- **Live AR Scan (Unity)** — Mode menu (`ARModeSelector`); **shared `ScanGuidanceUI`** for live + static (distance, lighting, torch, targeting frame); 2 s raw-model polling (`ARLiveScanManager` + `LiveCpuImageEncoder`); centre **Stop & Save**; gallery hidden in live mode. Runtime bootstrap: `LiveScanSceneBootstrap`, `LiveModeOverlayGate`, `ScanSceneUiLookup`. See [`mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md`](../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md).
+- **Swift ↔ Unity live networking** — `ConfigureLiveScanNetwork` + `ApplyStoredLiveScanNetworkConfig()` (JWT + LAN API URL applied after scene load). Static capture still returns JPEG to Swift for body-part upload.
 - **Backend live session save** — `POST /api/v1/scans/live-session` persists best live frame with `scan_mode=live_ar`; static verify saves use `scan_mode=static_capture`.
+- **Device QA fixes** — Static capture button input (overlay gate + inactive UI lookup); gallery picker presenter from Unity view controller; JSON parser uses `raw_predicted_label` / `raw confidence (%)`.
 
 - **Unity build pipeline** — `build-unity-framework.sh` warns when C# scripts are newer than the last iOS export; codesign recovery and IL2CPP verification; `prepare-unity-integration.sh` connection fixes.
 - **AR distance guidance** — New `SkinDistanceEstimator` (environment depth + throttled centre raycast fallback) and `ArScreenCoordinateMapper`; plausible range 3–80 cm; fixes bogus readings (e.g. 40297 cm) from stale exports or bad coordinate mapping.
@@ -51,9 +53,9 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 - **Hybrid architecture live**: Swift/SwiftUI host; Unity embedded as library for AR capture only; Swift owns JWT + `POST /api/v1/scans/verify` with `body_part` metadata.
 - **Scan result UX**: post-capture body-part picker, Grad-CAM explainability image, top-3 alternatives, low-confidence professional-review banner.
-- **Scan history**: list from `/me/scans` with drill-down **`UserScanDetailView`** (metadata + disclaimer; Grad-CAM replay when backend exposes saved paths).
-- **Unity bridge**: `UnityBridgeFactory`, `UnityFrameworkBridge`, `UnityRuntimeController`, Obj-C/Swift native bridge; conditional **`UnityFramework`** Pod when `../Builds/iOS` exists.
-- **Unity AR module**: `SkinCaptureController`, `NativeCaptureBridge`, `SkinScanScene`, iOS plugin `ARDermXNativeBridge.mm`; integration guide [`mobile-ios-unity-integration.md`](mobile-ios-unity-integration.md).
+- **Scan history**: list from `/me/scans` with drill-down **`UserScanDetailView`**; **`scan_mode`** label (Live AR Scan vs Photo Capture).
+- **Unity bridge**: `UnityBridgeFactory`, `UnityFrameworkBridge`, `UnityRuntimeController`, `UnityScanHostConfig`, Obj-C/Swift native bridge; conditional **`UnityFramework`** Pod when `../Builds/iOS` exists.
+- **Unity AR module**: `SkinCaptureController`, `ARModeSelector`, `ARLiveScanManager`, `LiveNetworkManager`, `NativeCaptureBridge`, `SkinScanScene`, iOS plugin `ARDermXNativeBridge.mm`; integration guide [`mobile-ios-unity-integration.md`](mobile-ios-unity-integration.md).
 - **Xcode workflow**: `project.yml` / `project.unity.yml` + XcodeGen; **`prepare-unity-integration.sh`**; schemes **ARDermX** (Swift-only) and **ARDermX-Unity** (embedded Unity). Generated `.xcodeproj` not committed (duplicate numbered projects untracked).
 - **Fixes**: Unity AR Mobile black-screen (extra standalone camera / XR Origin wiring); Xcode build and backend LAN URL configuration documented.
 
@@ -121,8 +123,9 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 - [x] Generate the local `.xcodeproj` via XcodeGen (`project.yml` / `project.unity.yml`); iOS 15 deployment target; Info.plist keys in spec. Duplicate numbered `.xcodeproj` folders are gitignored — regenerate on each machine.
 - [x] Wire `ScanCoordinator` against `UnityBridgeFactory` (`UnityFrameworkBridge` when Unity export present, else `NoOpUnityBridge`).
-- [x] Post-capture **body-part selection** and multipart upload with anatomical prior metadata.
+- [x] Post-capture **body-part selection** and multipart upload with anatomical prior metadata (static capture path).
 - [x] Scan result UI: Grad-CAM overlay, top-3 alternatives, low-confidence warning, body-area metadata row.
+- [x] **Live AR Scan** mode in Unity with JWT/API config from Swift; history shows live vs static `scan_mode`.
 - [ ] Add Camera / `AVFoundation` permission prompt copy and graceful denial UX.
 - [ ] Persist authenticated-only scan history (depends on backend scan persistence).
 - [x] Scan history list with **detail view** for past result metadata (`UserScanDetailView`); Grad-CAM/image replay pending `visualization_records` API.
@@ -132,16 +135,17 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 ## P1: Mobile iOS — Unity AR Capture Module (`mobile-ios/UnityProject`)
 
-- [x] Build AR-DermX-specific Unity scripts (`SkinCaptureController`, `NativeCaptureBridge`, `SwiftBridgeHost`, iOS plugin). Removed reliance on starter Mobile AR template assets.
+- [x] Build AR-DermX-specific Unity scripts (`SkinCaptureController`, `NativeCaptureBridge`, `SwiftBridgeHost`, live-scan managers, iOS plugin). Removed reliance on starter Mobile AR template assets.
+- [x] **Live AR Scan** — mode menu, shared guidance UI, 2 s verify polling, live-session save (`LIVE_SCAN.md`).
 - [x] Export path and Podfile hook documented; `UnityFramework` links automatically when `mobile-ios/Builds/iOS/` exists. Local export required (~2 GB, gitignored).
 - [ ] Add an `ARStateManager` singleton (optional refactor; capture state currently in `SkinCaptureController` + `ScanSceneBootstrap`).
 - [x] ARKit raycast-based **camera-to-skin distance guidance** in `SkinCaptureController` via **`SkinDistanceEstimator`** (depth + raycast fallback, 3–80 cm band aligned with `UnityCaptureGuidance`).
 - [x] **Flashlight (torch) toggle** and **lighting score** gating in `SkinCaptureController`.
-- [x] Hand captured JPEG back to Swift via native bridge; **networking remains in Swift** (`POST /api/v1/scans/verify`).
+- [x] Hand captured JPEG back to Swift via native bridge; **static** networking in Swift (`POST /api/v1/scans/verify` + `body_part`). **Live** verify from Unity (`LiveNetworkManager`).
 - [x] Display low-confidence “not a diagnosis” warning and Grad-CAM explainability in Swift result view.
 - [ ] Display a persistent "non-diagnostic" screening disclaimer on the Unity capture screen (Swift result view has footnote today).
 - [ ] Avoid expensive `GetComponent` or object lookup calls inside `Update()` loops.
-- [ ] Create an iOS device testing checklist for camera permissions, network failures, AR session reset, and poor lighting.
+- [ ] Add an iOS device testing checklist for camera permissions, network failures, AR session reset, poor lighting, **live AR verify polling**, and gallery picker.
 
 ## P1: Diagrams And Figma
 
@@ -208,5 +212,5 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 4. Create or update Figma screens and components so web and mobile UI work from the same design source.
 5. Add tests and CI around the stabilized backend contracts.
 6. Complete the web upload or account-history experience.
-7. Build the Unity AR client integration against the stabilized API.
+7. ~~Build the Unity AR client integration against the stabilized API.~~ (static + live AR paths on device; polish and web parity remain).
 8. Harden security, privacy, deployment, and operational processes before any external users test the app.

@@ -6,7 +6,7 @@ The application combines a FastAPI backend, MySQL persistence, an EfficientNet-B
 
 ## What The Application Does
 
-- Guides users through AR-assisted skin image capture.
+- Guides users through AR-assisted skin image capture (**static photo** or **Live AR Scan** continuous raw-model inference on iOS).
 - Sends captured images to the backend for ML-based screening.
 - Classifies images across **10 triage-aligned condition labels** (Run 004 layout; see `backend/app/ml/classifier_constants.py`).
 - Applies **anatomical prior filtering** when the user tags the body zone (face, trunk, legs, etc.) — favours clinically plausible conditions without retraining the model.
@@ -35,8 +35,8 @@ Training and evaluation details: `docs/training-runs/run-004-seeded-optuna-all-i
 
 - `backend`: FastAPI API, JWT authentication, SQLAlchemy/MySQL models, scan verification, EfficientNet-B0 inference, and ML training scripts.
 - `frontend-web`: React/Vite web portal for public marketing pages, animated themed landing/auth shells, JWT sign-in and registration (email or username), password reset, user scan history and disease info (`/disease-info`), shared footer with screening disclaimer, LAN-friendly API host resolution and CORS options for mobile testing, and the sysadmin dashboard (including a user directory backed by `/api/v1/admin/users`). Implementation detail: [`frontend-web/README.md`](frontend-web/README.md), design tokens: [`frontend-web/DESIGN.md`](frontend-web/DESIGN.md).
-- `mobile-ios/NativeApp`: Native Swift / SwiftUI host app. Owns lifecycle, authentication (JWT), dashboard, scan history, disease info, settings, and REST networking. Unity AR embeds as a library for capture; see [`docs/mobile-ios-unity-integration.md`](docs/mobile-ios-unity-integration.md).
-- `mobile-ios/UnityProject`: Unity AR Foundation project. In the hybrid architecture, Unity is embedded as a library inside the native Swift app and only activated on demand for the AR skin-scan capture step. Networking remains in Swift.
+- `mobile-ios/NativeApp`: Native Swift / SwiftUI host app. Owns lifecycle, authentication (JWT), dashboard, scan history, disease info, settings, and REST networking. Unity AR embeds as a library for capture and **Live AR verify polling**; see [`docs/mobile-ios-unity-integration.md`](docs/mobile-ios-unity-integration.md).
+- `mobile-ios/UnityProject`: Unity AR Foundation project. Mode menu (**Live AR Scan** vs **AR Capturing**), shared guidance UI, static JPEG handoff to Swift; live path calls `/scans/verify` from Unity using JWT passed from Swift. See [`mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md`](mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md).
 - `docs`: product, setup, testing, Docker, training, and roadmap documentation.
 - `assets`: sample scan assets used for local validation.
 - `postman`: API request collections for manual and smoke testing.
@@ -44,13 +44,11 @@ Training and evaluation details: `docs/training-runs/run-004-seeded-optuna-all-i
 ## Application Flow
 
 1. A user registers or signs in (native Swift on iOS, React on web).
-2. Inside the iOS app, the user opens the Scan tab; the native Swift host hands control to the embedded Unity AR module only at this point.
-3. The Unity AR module renders distance, lighting, and flashlight guidance, then captures the image and returns it to Swift.
-4. The user selects the **body part** (face, trunk, legs/feet, etc.) in a post-capture picker.
-5. Swift posts the image and `body_part` to `POST /api/v1/scans/verify` using a JWT bearer token.
-6. The backend preprocesses to 224×224, runs EfficientNet-B0 inference (`run004.weights.h5`), applies **anatomical Bayesian priors**, and generates a **Grad-CAM** overlay.
-7. The service returns adjusted and raw predictions, top-3 classes, low-confidence flag, and `gradcam_image_base64`.
-8. Persisted scan results (including `body_part`) are available through user history (iOS detail view) and admin views.
+2. Inside the iOS app, the user opens the Scan tab; Swift loads the embedded Unity AR module and shows a **mode menu**.
+3. **AR Capturing (static):** Unity renders distance, lighting, and torch guidance, captures a photo (or gallery pick), and returns JPEG to Swift → body-part picker → Swift `POST /api/v1/scans/verify` with anatomical priors + Grad-CAM result UI.
+4. **AR Live Scan:** Unity uses the same guidance UI, polls `/scans/verify` every ~2 s **without** `body_part` (raw model), then **Stop & Save** persists the best frame via `POST /api/v1/scans/live-session`.
+5. The backend preprocesses to 224×224, runs EfficientNet-B0 inference (`run004.weights.h5`); static path applies **anatomical Bayesian priors** and Grad-CAM overlay.
+6. Persisted scan results (`scan_mode`: `static_capture` or `live_ar`) are available through user history (iOS detail view) and admin views.
 
 ## Documentation
 
@@ -58,6 +56,7 @@ Start here for project planning and implementation context:
 
 - Application TODO and roadmap: `docs/TODO-list.md` (includes a short **recent implementation progress** log)
 - **Anatomical prior filtering + Grad-CAM:** `docs/anatomical-prior-filtering.md`
+- **Live AR Scan (Unity):** `mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md`
 - Supervisor progress report: `docs/supervisor-progress-report.md`
 - Full documentation index: `docs/README.md`
 - Backend setup and local API work: `backend/README.md`

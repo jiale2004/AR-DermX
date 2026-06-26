@@ -96,10 +96,20 @@ Ensure `backend/models/run004.weights.h5` exists locally and `H5_WEIGHTS_FILE=ru
 
 - `"model_ready": true`
 - `predicted_label` (after prior) and `raw_predicted_label` (before prior)
-- `confidence (%)` (adjusted) and `raw confidence (%)` (raw softmax, no prior)
-- Live session save: `POST /api/v1/scans/live-session` with JWT (`scan_mode` stored on `scan_records`)
+- `confidence (%)` (adjusted) and `raw confidence (%)` (raw softmax; identical when `body_part` omitted)
 - `top_predictions` (top-3), `low_confidence`, `anatomical_prior_applied`
 - `gradcam_image_base64` when Grad-CAM generation succeeds
+
+**Live AR session save** (Unity Stop & Save, JWT required):
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/scans/live-session" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"predicted_label":"Acne and Rosacea","confidence_percent":88.5,"mode":"live_ar","session_frame_count":8}'
+```
+
+Persists `scan_mode=live_ar` on `scan_records` (no image file; marker path `(live-ar-session)`). Static authenticated verify saves use `scan_mode=static_capture`.
 
 Key modules: `app/ml/anatomical_priors.py`, `app/ml/gradcam.py`, `app/services/scan_verification_service.py`.
 

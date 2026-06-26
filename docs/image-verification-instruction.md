@@ -191,3 +191,21 @@ curl -X POST "http://localhost:8000/api/v1/scans/verify" \
   - MySQL not running / DB connection failed; fix DB and retry preflight health checks.
 - `gradcam_image_base64` always null with `model_ready: true`:
   - check Uvicorn logs for Grad-CAM exceptions; confirm TensorFlow loads and weights match Run 004 architecture.
+
+## 8) Live AR session save (Unity Stop & Save)
+
+Used by the iOS **Live AR Scan** path — not a multipart image upload. Requires JWT (same token as authenticated verify).
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/scans/live-session" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "predicted_label": "Acne and Rosacea",
+    "confidence_percent": 88.5,
+    "mode": "live_ar",
+    "session_frame_count": 8
+  }'
+```
+
+Response includes `scan_id` and `scan_mode: "live_ar"`. No image or Grad-CAM is stored for live sessions in the current release. See [`LIVE_SCAN.md`](../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md).

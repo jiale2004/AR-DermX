@@ -35,7 +35,7 @@ Approaches **not** used in this release:
 - **Approach 2** — Multi-input Keras model (image + one-hot body part) requires HPC retraining and body-site labels on training data.
 - **Approach 3** — Mixture-of-experts per body zone quadruples memory and fragments the dataset.
 
-See supervisor rationale in [`supervisor-progress-report.md`](supervisor-progress-report.md) (Week 6, 8–14 Jun 2026).
+See supervisor rationale in [`supervisor-progress-report.md`](supervisor-progress-report.md) (Week 6, 8–25 Jun 2026).
 
 ---
 
@@ -57,8 +57,10 @@ Prior matrix: `backend/app/ml/anatomical_priors.py` (`_ZONE_PRIOR_OVERRIDES`). T
 
 ## End-to-end flow
 
+### Static capture (anatomical priors applied)
+
 ```text
-Unity AR capture → JPEG to Swift
+Unity AR Capturing → JPEG to Swift
        ↓
 User selects body part (BodyPartSelectionView)
        ↓
@@ -75,7 +77,11 @@ Grad-CAM on adjusted top class → gradcam_image_base64
 iOS ScanResultView: original image, Grad-CAM overlay, diagnosis, top-3, warning
 ```
 
-Authenticated uploads also persist `body_part` on `scan_records`.
+Authenticated uploads persist `body_part` and `scan_mode=static_capture` on `scan_records`.
+
+### Live AR Scan (raw model only — no priors)
+
+For supervisor demonstrations of Run 004 **without** body-zone context, Unity **Live AR Scan** polls verify every ~2 s with **image only** (no `body_part`). The API returns identical raw and adjusted fields when priors are not applied. **Stop & Save** persists the session best via `POST /api/v1/scans/live-session` (`scan_mode=live_ar`, no image file). See [`LIVE_SCAN.md`](../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md).
 
 ---
 

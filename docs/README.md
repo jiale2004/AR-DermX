@@ -3,11 +3,12 @@
 Use these guides for local setup and verification:
 
 - Application TODO / roadmap: [`TODO-list.md`](TODO-list.md) (rolling **recent implementation progress** at top)
-- **Weekly logbook / supervisor progress report:** [`supervisor-progress-report.md`](supervisor-progress-report.md) — narrative account of work done each week (from 4 May 2026 through **14 Jun 2026**), including rationale, technical decisions, and cumulative status
+- **Weekly logbook / supervisor progress report:** [`supervisor-progress-report.md`](supervisor-progress-report.md) — narrative account of work done each week (from 4 May 2026 through **25 Jun 2026**), including rationale, technical decisions, and cumulative status
 - **Training run log:** [`training-runs/README.md`](training-runs/README.md) — Run 004 is current production baseline (`run004.weights.h5`)
 - Web app (routes, auth, UI stack): [`frontend-web/README.md`](../frontend-web/README.md)
 - Web design system (colors, typography, shells): [`frontend-web/DESIGN.md`](../frontend-web/DESIGN.md)
 - iOS + Unity integration: [`mobile-ios-unity-integration.md`](mobile-ios-unity-integration.md)
+- **Live AR Scan (Unity):** [`../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md`](../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md)
 - Installation (macOS + Windows WSL2 GPU): [`install-instruction.md`](install-instruction.md)
 - Model training (WSL2 / Lumiere HPC): [`training-instructions.md`](training-instructions.md)
 - Docker Compose local stack: [`docker-instruction.md`](docker-instruction.md)
