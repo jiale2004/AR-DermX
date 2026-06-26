@@ -83,6 +83,23 @@ namespace ARDermX.UnityBridge
                 m_networkConfig = new LiveScanNetworkConfig();
             }
 
+            ApplyStoredLiveScanNetworkConfig();
+        }
+
+        /// <summary>
+        /// Pushes the Swift-provided API URL and JWT to live-scan managers once the scene exists.
+        /// Safe to call multiple times (ConfigureLiveScanNetwork runs before SkinScanScene loads).
+        /// </summary>
+        public void ApplyStoredLiveScanNetworkConfig()
+        {
+            if (string.IsNullOrWhiteSpace(m_networkConfig.apiBaseUrl))
+            {
+                return;
+            }
+
+            var networkManager = FindAnyObjectByType<LiveNetworkManager>();
+            networkManager?.Configure(m_networkConfig.apiBaseUrl, m_networkConfig.bearerToken);
+
             var liveManager = FindAnyObjectByType<ARLiveScanManager>();
             liveManager?.ConfigureNetwork(
                 m_networkConfig.apiBaseUrl,
@@ -160,6 +177,7 @@ namespace ARDermX.UnityBridge
             }
 
             selector.ReturnToModeSelection();
+            ApplyStoredLiveScanNetworkConfig();
         }
 
         private IEnumerator BeginCaptureFlowCoroutine()
@@ -219,6 +237,7 @@ namespace ARDermX.UnityBridge
                 return;
             }
 
+            ApplyStoredLiveScanNetworkConfig();
             liveManager.StartLiveScan();
         }
     }

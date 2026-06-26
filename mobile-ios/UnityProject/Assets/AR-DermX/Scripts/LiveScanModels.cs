@@ -47,9 +47,19 @@ namespace ARDermX.UnityBridge
                 return false;
             }
 
-            if (!TryReadString(json, "predicted_label", out predictedLabel))
+            if (!TryReadString(json, "raw_predicted_label", out predictedLabel))
+            {
+                TryReadString(json, "predicted_label", out predictedLabel);
+            }
+
+            if (string.IsNullOrWhiteSpace(predictedLabel))
             {
                 return false;
+            }
+
+            if (TryReadNumber(json, "raw confidence (%)", out confidencePercent))
+            {
+                return true;
             }
 
             if (TryReadNumber(json, "confidence (%)", out confidencePercent))

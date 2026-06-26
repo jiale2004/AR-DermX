@@ -72,6 +72,8 @@ namespace ARDermX.UnityBridge
                 return;
             }
 
+            SwiftBridgeHost.Instance?.ApplyStoredLiveScanNetworkConfig();
+
             m_networkManager.ClearSession();
             m_uiManager.SetStatusText("Scanning...");
             m_uiManager.SetStopButtonInteractable(true);
@@ -124,24 +126,28 @@ namespace ARDermX.UnityBridge
 
         private IEnumerator FramePollLoopCoroutine()
         {
+            yield return new WaitForSeconds(0.5f);
+
             while (m_isRunning)
             {
-                yield return new WaitForSeconds(FramePollIntervalSeconds);
-
                 if (!m_isRunning || m_requestInFlight)
                 {
+                    yield return new WaitForSeconds(FramePollIntervalSeconds);
                     continue;
                 }
 
                 if (!LiveCpuImageEncoder.TryEncodeLatestFrame(m_cameraManager, out var jpegBytes))
                 {
                     m_uiManager?.ShowNetworkError("camera frame unavailable");
+                    yield return new WaitForSeconds(FramePollIntervalSeconds);
                     continue;
                 }
 
                 m_requestInFlight = true;
                 yield return m_networkManager.PostVerifyFrameCoroutine(jpegBytes, null, null);
                 m_requestInFlight = false;
+
+                yield return new WaitForSeconds(FramePollIntervalSeconds);
             }
         }
 

@@ -158,6 +158,16 @@ final class UnityRuntimeController: NSObject, UnityFrameworkListener {
         )
     }
 
+    /// View controller used to present native overlays above the embedded Unity player.
+    var embeddedPresentationViewController: UIViewController? {
+        guard let framework = unityFramework else { return nil }
+        if let root = framework.appController()?.rootViewController {
+            return root
+        }
+
+        return framework.appController()?.window?.rootViewController
+    }
+
     func shutdown() {
         guard let framework = unityFramework, isRunning else { return }
         restoreHostApplicationWindows()

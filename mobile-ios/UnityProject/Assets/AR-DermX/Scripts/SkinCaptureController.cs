@@ -58,7 +58,7 @@ namespace ARDermX.UnityBridge
 
         private void Start()
         {
-            EnsureGalleryButtonWired();
+            NotifyPresentationApplied();
         }
 
         private static void ConfigureDistanceIndicator()
@@ -217,6 +217,16 @@ namespace ARDermX.UnityBridge
             SetLiveScanStatus($"Scanning... → {result.PredictedClass}: {result.ConfidencePercent:F0}%");
         }
 
+        public void NotifyPresentationApplied()
+        {
+            m_galleryButton = null;
+            m_galleryButtonRoot = null;
+            AutoWireReferences();
+            WireButtonHandlers();
+            ApplyGalleryAndDisclaimerVisibility(m_uiMode);
+            ApplyModeSpecificChrome(m_uiMode);
+        }
+
         private void ApplyGuidanceSession(CaptureGuidancePayload guidance, ScanGuidanceUiMode mode)
         {
             AutoWireReferences();
@@ -263,6 +273,21 @@ namespace ARDermX.UnityBridge
 
         private void ConfigureUiForMode(ScanGuidanceUiMode mode)
         {
+            ScanCaptureUiStyler.SetPresentationMode(mode);
+
+            var styler = ScanSceneUiLookup.Find("ScanGuidanceUI")?.GetComponent<ScanCaptureUiStyler>();
+            if (styler != null && mode != ScanGuidanceUiMode.Inactive)
+            {
+                styler.Apply();
+                return;
+            }
+
+            ApplyGalleryAndDisclaimerVisibility(mode);
+            ApplyModeSpecificChrome(mode);
+        }
+
+        private void ApplyGalleryAndDisclaimerVisibility(ScanGuidanceUiMode mode)
+        {
             CacheOptionalUiRoots();
 
             if (m_galleryButtonRoot != null)
@@ -274,7 +299,10 @@ namespace ARDermX.UnityBridge
             {
                 m_disclaimerPanelRoot.SetActive(mode == ScanGuidanceUiMode.StaticCapture);
             }
+        }
 
+        private void ApplyModeSpecificChrome(ScanGuidanceUiMode mode)
+        {
             if (mode == ScanGuidanceUiMode.LiveScan)
             {
                 EnsureLiveStatusLabel();
@@ -283,12 +311,12 @@ namespace ARDermX.UnityBridge
                 {
                     m_captureButton.interactable = true;
                 }
+
+                return;
             }
-            else
-            {
-                HideLiveStatusLabel();
-                RestoreCaptureButtonAppearance();
-            }
+
+            HideLiveStatusLabel();
+            RestoreCaptureButtonAppearance();
         }
 
         private void EnsureLiveStatusLabel()
@@ -476,22 +504,13 @@ namespace ARDermX.UnityBridge
             return 0f;
         }
 
-        private void EnsureGalleryButtonWired()
-        {
-            if (m_galleryButton != null)
-            {
-                return;
-            }
-
-            m_galleryButton = FindUiComponent<Button>("GalleryButton");
-            if (m_galleryButton != null)
-            {
-                m_galleryButton.onClick.AddListener(OnGalleryPressed);
-            }
-        }
-
         private void WireButtonHandlers()
         {
+            m_captureButton = FindUiComponent<Button>("Capture");
+            m_torchButton = FindUiComponent<Button>("TorchButton");
+            m_galleryButton = FindUiComponent<Button>("GalleryButton");
+            m_cancelButton = FindUiComponent<Button>("Cancel");
+
             if (m_captureButton != null)
             {
                 m_captureButton.onClick.RemoveListener(OnCapturePressed);
@@ -560,9 +579,14 @@ namespace ARDermX.UnityBridge
 
         private void OnGalleryPressed()
         {
-            if (!m_isActive)
+            if (!m_isActive || m_uiMode != ScanGuidanceUiMode.StaticCapture)
             {
                 return;
+            }
+
+            if (m_galleryButton == null)
+            {
+                WireButtonHandlers();
             }
 
             StartCoroutine(RequestGalleryPickerCoroutine());

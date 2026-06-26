@@ -59,13 +59,17 @@ namespace ARDermX.UnityBridge
 
             modeSelector.Bind(modeSelectionRoot, staticCaptureRoot, liveButton, staticButton);
 
-            // Keep the static guidance UI reference resolvable even if it loads later.
-            if (networkManager != null)
+            systemsObject.SetActive(true);
+
+            var bridgeHost = SwiftBridgeHost.Instance;
+            if (bridgeHost != null)
+            {
+                bridgeHost.ApplyStoredLiveScanNetworkConfig();
+            }
+            else if (networkManager != null)
             {
                 networkManager.Configure(ResolveApiBaseUrl(), string.Empty);
             }
-
-            systemsObject.SetActive(true);
         }
 
         private static string ResolveApiBaseUrl()

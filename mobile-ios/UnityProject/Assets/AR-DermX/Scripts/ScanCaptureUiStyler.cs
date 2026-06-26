@@ -28,6 +28,15 @@ namespace ARDermX.UnityBridge
         [SerializeField] private Color m_captureButtonColor = new Color(0.67f, 0.53f, 0.43f, 0.96f);
         [SerializeField] private Color m_secondaryButtonColor = new Color(0.12f, 0.12f, 0.12f, 0.82f);
 
+        private static ScanGuidanceUiMode s_presentationMode = ScanGuidanceUiMode.Inactive;
+
+        public static ScanGuidanceUiMode PresentationMode => s_presentationMode;
+
+        public static void SetPresentationMode(ScanGuidanceUiMode mode)
+        {
+            s_presentationMode = mode;
+        }
+
 #if UNITY_EDITOR
         private static double s_lastEditorApplyTime;
 #endif
@@ -65,12 +74,35 @@ namespace ARDermX.UnityBridge
             ApplyDistanceGuidanceBelowFrame();
             ApplyDisclaimerTextAlignment();
             ConfigureDistanceIndicator();
-            EnsureGalleryButton();
+            ApplyBottomButtonRow();
 
-            ApplyBottomAnchoredLayout(
-                "GalleryButton",
-                new Vector2(-320f, 170f),
-                s_secondaryButtonSize);
+            var captureController = Object.FindAnyObjectByType<SkinCaptureController>();
+            captureController?.NotifyPresentationApplied();
+        }
+
+        private void ApplyBottomButtonRow()
+        {
+            var includeGallery = s_presentationMode == ScanGuidanceUiMode.StaticCapture;
+
+            if (includeGallery)
+            {
+                EnsureGalleryButton();
+                ApplyBottomAnchoredLayout(
+                    "GalleryButton",
+                    new Vector2(-320f, 170f),
+                    s_secondaryButtonSize);
+                StyleCircleButton(
+                    "GalleryButton",
+                    ScanUiSpriteFactory.GetGalleryIconSprite(),
+                    m_secondaryButtonColor,
+                    s_secondaryButtonSize,
+                    hideLabel: true);
+            }
+            else
+            {
+                SetGalleryButtonVisible(false);
+            }
+
             ApplyBottomAnchoredLayout(
                 "TorchButton",
                 new Vector2(-160f, 170f),
@@ -84,10 +116,18 @@ namespace ARDermX.UnityBridge
                 new Vector2(0f, 170f),
                 s_captureButtonSize);
 
-            StyleCircleButton("GalleryButton", ScanUiSpriteFactory.GetGalleryIconSprite(), m_secondaryButtonColor, s_secondaryButtonSize, hideLabel: true);
             StyleCircleButton("TorchButton", ScanUiSpriteFactory.GetTorchIconSprite(), m_secondaryButtonColor, s_secondaryButtonSize, hideLabel: true);
             StyleCircleButton("Capture", ScanUiSpriteFactory.GetCaptureIconSprite(), m_captureButtonColor, s_captureButtonSize, hideLabel: true);
             StyleCircleButton("Cancel", ScanUiSpriteFactory.GetCancelIconSprite(), m_secondaryButtonColor, s_secondaryButtonSize, hideLabel: true);
+        }
+
+        private static void SetGalleryButtonVisible(bool visible)
+        {
+            var galleryButton = ScanSceneUiLookup.Find("GalleryButton");
+            if (galleryButton != null)
+            {
+                galleryButton.SetActive(visible);
+            }
         }
 
         private static void ApplyLightingGuidanceAtTop()
@@ -263,12 +303,12 @@ namespace ARDermX.UnityBridge
 
         private static void EnsureGalleryButton()
         {
-            if (GameObject.Find("GalleryButton") != null)
+            if (ScanSceneUiLookup.Find("GalleryButton") != null)
             {
                 return;
             }
 
-            var torchButton = GameObject.Find("TorchButton");
+            var torchButton = ScanSceneUiLookup.Find("TorchButton") ?? GameObject.Find("TorchButton");
             if (torchButton == null)
             {
                 return;
@@ -308,6 +348,8 @@ namespace ARDermX.UnityBridge
                 galleryButton.transition = torchButtonComponent.transition;
                 galleryButton.targetGraphic = galleryImage;
             }
+
+            Object.FindAnyObjectByType<SkinCaptureController>()?.NotifyPresentationApplied();
         }
 
         private static void ApplyDisclaimerTextAlignment()

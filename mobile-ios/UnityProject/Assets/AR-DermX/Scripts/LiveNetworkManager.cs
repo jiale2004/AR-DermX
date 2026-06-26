@@ -66,6 +66,8 @@ namespace ARDermX.UnityBridge
             }
 
             var verifyUrl = BuildUrl(m_verifyPath);
+            Debug.Log($"[LiveNetworkManager] POST {verifyUrl} ({jpegBytes.Length} bytes)");
+
             var form = new List<IMultipartFormSection>
             {
                 new MultipartFormFileSection(
@@ -86,21 +88,32 @@ namespace ARDermX.UnityBridge
                 var detail = string.IsNullOrWhiteSpace(request.error)
                     ? $"HTTP {(long)request.responseCode}"
                     : request.error;
+                var body = request.downloadHandler?.text;
+                if (!string.IsNullOrWhiteSpace(body))
+                {
+                    detail = $"{detail}: {body}";
+                }
+
+                Debug.LogWarning($"[LiveNetworkManager] Verify request failed: {detail}");
                 RequestFailed?.Invoke(detail);
                 onError?.Invoke(detail);
                 yield break;
             }
 
+            var responseJson = request.downloadHandler.text;
             if (!LiveVerifyResponseParser.TryParse(
-                    request.downloadHandler.text,
+                    responseJson,
                     out var predictedLabel,
                     out var confidencePercent))
             {
                 const string parseError = "Unable to parse verify response JSON.";
+                Debug.LogWarning($"[LiveNetworkManager] {parseError} Body: {responseJson}");
                 RequestFailed?.Invoke(parseError);
                 onError?.Invoke(parseError);
                 yield break;
             }
+
+            Debug.Log($"[LiveNetworkManager] Live result: {predictedLabel} ({confidencePercent:F1}%)");
 
             var result = new LiveScanResult(predictedLabel, confidencePercent, DateTime.UtcNow);
             m_sessionResults.Add(result);

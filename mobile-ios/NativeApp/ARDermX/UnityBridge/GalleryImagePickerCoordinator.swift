@@ -34,7 +34,7 @@ final class GalleryImagePickerCoordinator: NSObject, PHPickerViewControllerDeleg
         let picker = PHPickerViewController(configuration: configuration)
         picker.delegate = self
 
-        guard let presenter = Self.topViewController() else {
+        guard let presenter = Self.presentationViewController() else {
             resumeUnityIfNeeded()
             completion?(.failure(GalleryPickerError.presenterUnavailable))
             completion = nil
@@ -92,6 +92,16 @@ final class GalleryImagePickerCoordinator: NSObject, PHPickerViewControllerDeleg
         #if canImport(UnityFramework)
         UnityRuntimeController.shared.resumeAfterNativeOverlay()
         #endif
+    }
+
+    private static func presentationViewController() -> UIViewController? {
+        #if canImport(UnityFramework)
+        if let unityPresenter = UnityRuntimeController.shared.embeddedPresentationViewController {
+            return topMostViewController(from: unityPresenter)
+        }
+        #endif
+
+        return topViewController()
     }
 
     private static func topViewController() -> UIViewController? {
