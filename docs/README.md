@@ -16,6 +16,7 @@ Use these guides for local setup and verification:
 - Connectivity and auth testing: [`connectivity-testing.md`](connectivity-testing.md)
 - Image verification testing: [`image-verification-instruction.md`](image-verification-instruction.md)
 - **Anatomical prior filtering + Grad-CAM (flagship triage feature):** [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md)
+- **Weekly docs automation (Sunday 23:59 MYT):** [`automation/weekly-docs-logbook-automation.md`](automation/weekly-docs-logbook-automation.md)
 
 ## Quick Start
 
