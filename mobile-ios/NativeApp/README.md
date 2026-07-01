@@ -159,7 +159,7 @@ machine's IP and confirm Uvicorn is bound with `--host 0.0.0.0`. See
 1. **Start AR capture** — Unity guidance (distance, lighting, torch).
 2. **Body-part picker** — `BodyPartSelectionView` after capture (`face`, `trunk`, `legs_feet`, etc.).
 3. **Upload** — `ScanCoordinator` sends multipart `image` + `body_part` (authenticated).
-4. **Results** — `ScanResultView`: original image, Grad-CAM explainability, adjusted label, top-3, low-confidence banner.
+4. **Results** — `ScanResultView`: original image, Grad-CAM explainability, adjusted label (and raw label when priors apply), top-3, low-confidence banner.
 5. **History** — `ScanHistoryView` lists `/me/scans`; tap a row for **`UserScanDetailView`** (metadata + disclaimer). Grad-CAM replay requires backend saved-media paths.
 
 Technical reference: [`docs/anatomical-prior-filtering.md`](../../docs/anatomical-prior-filtering.md)

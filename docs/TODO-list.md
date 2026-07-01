@@ -6,6 +6,12 @@ This TODO list treats AR-DermX as a full application, not only an ML experiment.
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
 
+### Scan result transparency — raw vs adjusted confidence (15–16 Jun 2026)
+
+- **Backend API** — `ScanVerifyResponse` adds `raw confidence (%)` alongside adjusted `confidence (%)`; both map to their respective top labels (`raw_predicted_label` vs `predicted_label`).
+- **iOS scan result UI** — When anatomical priors apply, `ScanResultView` shows dual diagnosis cards: adjusted “Screening result (with body area)” and “Raw model (no body area)”, each with disease name and confidence.
+- **Contract docs** — `image-verification-instruction.md`, `anatomical-prior-filtering.md`, `backend/README.md`, and Postman scan-verify tests updated for the new field.
+
 ### Unity integration, AR distance guidance, and scan history (9–14 Jun 2026)
 
 - **Unity build pipeline** — `build-unity-framework.sh` warns when C# scripts are newer than the last iOS export; codesign recovery and IL2CPP verification; `prepare-unity-integration.sh` connection fixes.
@@ -46,7 +52,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 ### Mobile iOS (`mobile-ios/NativeApp` + `UnityProject`)
 
 - **Hybrid architecture live**: Swift/SwiftUI host; Unity embedded as library for AR capture only; Swift owns JWT + `POST /api/v1/scans/verify` with `body_part` metadata.
-- **Scan result UX**: post-capture body-part picker, Grad-CAM explainability image, top-3 alternatives, low-confidence professional-review banner.
+- **Scan result UX**: post-capture body-part picker, Grad-CAM explainability image, top-3 alternatives, low-confidence professional-review banner, **raw vs adjusted diagnosis cards** when anatomical priors apply.
 - **Scan history**: list from `/me/scans` with drill-down **`UserScanDetailView`** (metadata + disclaimer; Grad-CAM replay when backend exposes saved paths).
 - **Unity bridge**: `UnityBridgeFactory`, `UnityFrameworkBridge`, `UnityRuntimeController`, Obj-C/Swift native bridge; conditional **`UnityFramework`** Pod when `../Builds/iOS` exists.
 - **Unity AR module**: `SkinCaptureController`, `NativeCaptureBridge`, `SkinScanScene`, iOS plugin `ARDermXNativeBridge.mm`; integration guide [`mobile-ios-unity-integration.md`](mobile-ios-unity-integration.md).
@@ -118,7 +124,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] Generate the local `.xcodeproj` via XcodeGen (`project.yml` / `project.unity.yml`); iOS 15 deployment target; Info.plist keys in spec. Duplicate numbered `.xcodeproj` folders are gitignored — regenerate on each machine.
 - [x] Wire `ScanCoordinator` against `UnityBridgeFactory` (`UnityFrameworkBridge` when Unity export present, else `NoOpUnityBridge`).
 - [x] Post-capture **body-part selection** and multipart upload with anatomical prior metadata.
-- [x] Scan result UI: Grad-CAM overlay, top-3 alternatives, low-confidence warning, body-area metadata row.
+- [x] Scan result UI: Grad-CAM overlay, top-3 alternatives, low-confidence warning, body-area metadata row, raw vs adjusted diagnosis cards.
 - [ ] Add Camera / `AVFoundation` permission prompt copy and graceful denial UX.
 - [ ] Persist authenticated-only scan history (depends on backend scan persistence).
 - [x] Scan history list with **detail view** for past result metadata (`UserScanDetailView`); Grad-CAM/image replay pending `visualization_records` API.

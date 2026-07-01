@@ -35,7 +35,7 @@ Approaches **not** used in this release:
 - **Approach 2** — Multi-input Keras model (image + one-hot body part) requires HPC retraining and body-site labels on training data.
 - **Approach 3** — Mixture-of-experts per body zone quadruples memory and fragments the dataset.
 
-See supervisor rationale in [`supervisor-progress-report.md`](supervisor-progress-report.md) (Week 6, 8–14 Jun 2026).
+See supervisor rationale in [`supervisor-progress-report.md`](supervisor-progress-report.md) (Week 6, 8–14 Jun 2026; Week 7 transparency update, 15–16 Jun 2026).
 
 ---
 

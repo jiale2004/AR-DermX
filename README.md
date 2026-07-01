@@ -49,7 +49,7 @@ Training and evaluation details: `docs/training-runs/run-004-seeded-optuna-all-i
 4. The user selects the **body part** (face, trunk, legs/feet, etc.) in a post-capture picker.
 5. Swift posts the image and `body_part` to `POST /api/v1/scans/verify` using a JWT bearer token.
 6. The backend preprocesses to 224×224, runs EfficientNet-B0 inference (`run004.weights.h5`), applies **anatomical Bayesian priors**, and generates a **Grad-CAM** overlay.
-7. The service returns adjusted and raw predictions, top-3 classes, low-confidence flag, and `gradcam_image_base64`.
+7. The service returns adjusted and raw predictions (label + confidence), top-3 classes, low-confidence flag, and `gradcam_image_base64`.
 8. Persisted scan results (including `body_part`) are available through user history (iOS detail view) and admin views.
 
 ## Documentation
