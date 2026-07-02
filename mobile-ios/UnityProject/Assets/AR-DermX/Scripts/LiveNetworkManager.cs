@@ -83,7 +83,30 @@ namespace ARDermX.UnityBridge
             request.SetRequestHeader(LiveScanPollHeaderName, "1");
             request.timeout = Mathf.CeilToInt(m_requestTimeoutSeconds);
 
-            yield return request.SendWebRequest();
+            var asyncOp = request.SendWebRequest();
+            var timeoutSeconds = Mathf.Max(1f, m_requestTimeoutSeconds);
+            var startedAtRealtime = Time.realtimeSinceStartup;
+            var forcedTimeout = false;
+
+            while (!asyncOp.isDone)
+            {
+                if (Time.realtimeSinceStartup - startedAtRealtime >= timeoutSeconds)
+                {
+                    forcedTimeout = true;
+                    Debug.LogWarning(
+                        $"[LiveNetworkManager] Verify watchdog timeout after {timeoutSeconds:F1}s. Aborting request.");
+                    request.Abort();
+                    break;
+                }
+
+                yield return null;
+            }
+
+            if (forcedTimeout && request.result == UnityWebRequest.Result.InProgress)
+            {
+                // Give Unity one frame to finalize result/error after Abort().
+                yield return null;
+            }
 
             Debug.Log(
                 $"[LiveNetworkManager] Verify HTTP {(long)request.responseCode} " +
@@ -91,7 +114,9 @@ namespace ARDermX.UnityBridge
 
             if (request.result != UnityWebRequest.Result.Success)
             {
-                var detail = string.IsNullOrWhiteSpace(request.error)
+                var detail = forcedTimeout
+                    ? $"Client timeout after {timeoutSeconds:F1}s"
+                    : string.IsNullOrWhiteSpace(request.error)
                     ? $"HTTP {(long)request.responseCode}"
                     : request.error;
                 var body = request.downloadHandler?.text;

@@ -35,15 +35,28 @@ struct ScanHistoryView: View {
                 .padding()
                 .foregroundColor(BrandColors.primaryInk.opacity(0.7))
         } else {
-            List(scans) { scan in
-                NavigationLink {
-                    UserScanDetailView(scan: scan)
-                } label: {
-                    UserScanRow(scan: scan)
+            ScrollView {
+                LazyVStack(spacing: 12) {
+                    ForEach(scans) { scan in
+                        NavigationLink {
+                            UserScanDetailView(scan: scan)
+                        } label: {
+                            UserScanRow(scan: scan)
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 12)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(BrandColors.primarySurface)
+                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .stroke(BrandColors.secondaryNeutral, lineWidth: 1)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
+                .padding(20)
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
         }
     }
 
