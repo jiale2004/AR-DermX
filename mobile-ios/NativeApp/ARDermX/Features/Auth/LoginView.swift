@@ -115,7 +115,7 @@ struct LoginView: View {
             .disabled(session.isWorking || identifier.isEmpty || password.isEmpty)
             .opacity(session.isWorking || identifier.isEmpty || password.isEmpty ? 0.6 : 1)
         }
-        .liquidGlassPanel()
+        .clinicalPanel()
     }
 
     private var footerLinks: some View {

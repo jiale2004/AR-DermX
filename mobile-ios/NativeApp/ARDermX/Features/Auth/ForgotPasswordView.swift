@@ -68,7 +68,7 @@ struct ForgotPasswordView: View {
                         .disabled(isWorking || email.isEmpty)
                         .opacity(isWorking || email.isEmpty ? 0.6 : 1)
                     }
-                    .liquidGlassPanel()
+                    .clinicalPanel()
                     .padding(24)
                 }
             }

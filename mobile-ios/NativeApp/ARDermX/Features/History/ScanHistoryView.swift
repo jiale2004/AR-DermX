@@ -10,13 +10,11 @@ struct ScanHistoryView: View {
 
     var body: some View {
         NavigationView {
-            ZStack {
-                BrandColors.primary.ignoresSafeArea()
-                content
-            }
-            .navigationTitle("History")
-            .task { await load() }
-            .refreshable { await load() }
+            content
+                .appScreenBackground()
+                .navigationTitle("History")
+                .task { await load() }
+                .refreshable { await load() }
         }
         .navigationViewStyle(.stack)
     }
@@ -45,7 +43,7 @@ struct ScanHistoryView: View {
                 }
             }
             .listStyle(.plain)
-            .background(BrandColors.primary)
+            .scrollContentBackground(.hidden)
         }
     }
 

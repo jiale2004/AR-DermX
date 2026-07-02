@@ -10,29 +10,27 @@ struct DiseaseInfoView: View {
 
     var body: some View {
         NavigationView {
-            ZStack {
-                BrandColors.primary.ignoresSafeArea()
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
-                        Text("Disease info")
-                            .font(.system(size: 26, weight: .bold))
-                            .foregroundColor(BrandColors.primaryInk)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("Disease info")
+                        .font(.system(size: 26, weight: .bold))
+                        .foregroundColor(BrandColors.primaryInk)
 
-                        Text(
-                            "Reference notes for the ten classifier categories. "
-                                + "Overviews paraphrase WHO or NIH public guidance. "
-                                + "AR-DermX is screening support only."
-                        )
-                        .font(.callout)
-                        .foregroundColor(BrandColors.primaryInk.opacity(0.75))
+                    Text(
+                        "Reference notes for the ten classifier categories. "
+                            + "Overviews paraphrase WHO or NIH public guidance. "
+                            + "AR-DermX is screening support only."
+                    )
+                    .font(.callout)
+                    .foregroundColor(BrandColors.muted)
 
-                        ForEach(entries) { entry in
-                            entryCard(entry)
-                        }
+                    ForEach(entries) { entry in
+                        entryCard(entry)
                     }
-                    .padding(20)
                 }
+                .padding(20)
             }
+            .appScreenBackground()
             .navigationTitle("Info")
             .navigationBarHidden(true)
         }
@@ -40,10 +38,7 @@ struct DiseaseInfoView: View {
     }
 
     private func entryCard(_ entry: DiseaseInfoEntry) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(entry.name)
-                .font(.headline)
-                .foregroundColor(BrandColors.primaryInk)
+        ClinicalLayerCard(title: entry.name) {
             Text(entry.category)
                 .font(.caption)
                 .fontWeight(.semibold)
@@ -73,7 +68,7 @@ struct DiseaseInfoView: View {
                 .foregroundColor(BrandColors.primaryInk.opacity(0.85))
                 .padding(10)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(BrandColors.primary.opacity(0.55))
+                .background(BrandColors.insetSurface)
                 .clipShape(RoundedRectangle(cornerRadius: 8))
 
             Link(
@@ -85,10 +80,6 @@ struct DiseaseInfoView: View {
                 }
             )
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(BrandColors.primarySurface)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 }
 

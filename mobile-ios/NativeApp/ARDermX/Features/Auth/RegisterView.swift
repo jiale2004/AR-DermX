@@ -86,7 +86,7 @@ struct RegisterView: View {
                         .disabled(!canSubmit || session.isWorking)
                         .opacity(!canSubmit || session.isWorking ? 0.6 : 1)
                     }
-                    .liquidGlassPanel()
+                    .clinicalPanel()
                     .padding(24)
                 }
             }

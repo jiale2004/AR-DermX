@@ -27,12 +27,12 @@ struct AuthFormField: View {
             .autocorrectionDisabled()
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
-            .background(BrandColors.primarySurface)
+            .background(BrandColors.insetSurface)
             .foregroundColor(BrandColors.primaryInk)
             .clipShape(RoundedRectangle(cornerRadius: 10))
             .overlay(
                 RoundedRectangle(cornerRadius: 10)
-                    .stroke(BrandColors.secondaryNeutral.opacity(0.6), lineWidth: 1)
+                    .stroke(BrandColors.secondaryNeutral, lineWidth: 1)
             )
         }
     }

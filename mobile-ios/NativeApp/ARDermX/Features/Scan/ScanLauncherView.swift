@@ -10,45 +10,38 @@ struct ScanLauncherView: View {
 
     var body: some View {
         NavigationView {
-            ZStack {
-                BrandColors.primary.ignoresSafeArea()
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
-                        Text("AR skin scan")
-                            .font(.system(size: 26, weight: .bold))
-                            .foregroundColor(BrandColors.primaryInk)
-                        Text("AR-DermX will guide your camera distance and lighting before capturing the image.")
-                            .font(.callout)
-                            .foregroundColor(BrandColors.primaryInk.opacity(0.75))
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("AR skin scan")
+                        .font(.system(size: 26, weight: .bold))
+                        .foregroundColor(BrandColors.primaryInk)
+                    Text("AR-DermX will guide your camera distance and lighting before capturing the image.")
+                        .font(.callout)
+                        .foregroundColor(BrandColors.muted)
 
-                        guidanceCard
-
-                        if let coordinator = coordinator {
-                            ScanLauncherContent(coordinator: coordinator)
-                        } else {
-                            ProgressView()
+                    ClinicalLayerCard(title: "Before you scan") {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Label("Distance: 12–20 cm", systemImage: "ruler")
+                            Label("Lighting: even, no harsh shadows", systemImage: "sun.max")
+                            Label("Hold still while the AR guide locks", systemImage: "hand.raised")
                         }
+                        .font(.callout)
+                        .foregroundColor(BrandColors.primaryInk)
                     }
-                    .padding(20)
+
+                    if let coordinator = coordinator {
+                        ScanLauncherContent(coordinator: coordinator)
+                    } else {
+                        ProgressView()
+                    }
                 }
+                .padding(20)
             }
+            .appScreenBackground()
             .navigationTitle("Scan")
             .onAppear { ensureCoordinator() }
         }
         .navigationViewStyle(.stack)
-    }
-
-    private var guidanceCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label("Distance: 12–20 cm", systemImage: "ruler")
-            Label("Lighting: even, no harsh shadows", systemImage: "sun.max")
-            Label("Hold still while the AR guide locks", systemImage: "hand.raised")
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(BrandColors.primarySurface)
-        .foregroundColor(BrandColors.primaryInk)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
     private func ensureCoordinator() {
@@ -103,14 +96,10 @@ private struct ScanLauncherContent: View {
     }
 
     private var unityUnavailableCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label("AR capture unavailable", systemImage: "exclamationmark.triangle")
-                .font(.headline)
-                .foregroundColor(BrandColors.primaryInk)
-
+        ClinicalLayerCard(title: "AR capture unavailable", headerTint: Color.orange.opacity(0.25)) {
             Text("This build does not include the embedded Unity AR module. On your Mac:")
                 .font(.callout)
-                .foregroundColor(BrandColors.primaryInk.opacity(0.8))
+                .foregroundColor(BrandColors.primaryInk.opacity(0.85))
 
             VStack(alignment: .leading, spacing: 6) {
                 Text("1. Run mobile-ios/NativeApp/scripts/prepare-unity-integration.sh")
@@ -119,16 +108,16 @@ private struct ScanLauncherContent: View {
                 Text("4. In Unity-iPhone, set Data folder target membership to UnityFramework only")
             }
             .font(.caption)
-            .foregroundColor(BrandColors.primaryInk.opacity(0.75))
+            .foregroundColor(BrandColors.muted)
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(BrandColors.insetSurface)
+            .clipShape(RoundedRectangle(cornerRadius: 8))
 
             Text("Settings → Backend shows “Unity AR available: Yes” when the build is correct.")
                 .font(.caption)
                 .foregroundColor(BrandColors.accent)
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(BrandColors.primarySurface)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
     private var startButton: some View {

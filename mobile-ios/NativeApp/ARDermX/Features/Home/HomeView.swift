@@ -35,51 +35,50 @@ struct HomeDashboardView: View {
 
     var body: some View {
         NavigationView {
-            ZStack {
-                BrandColors.primary.ignoresSafeArea()
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
-                        if let user = session.currentUser {
-                            Text("Welcome back, \(user.id).")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundColor(BrandColors.accent)
-                        }
-                        Text("AR-assisted skin screening")
-                            .font(.system(size: 28, weight: .bold))
-                            .foregroundColor(BrandColors.primaryInk)
-                        Text("Use the Scan tab to capture a guided AR image of your skin. AR-DermX returns a model-assisted screening signal — it is not a diagnosis.")
-                            .font(.body)
-                            .foregroundColor(BrandColors.primaryInk.opacity(0.8))
-
-                        infoCard(
-                            title: "What AR-DermX is",
-                            body: "An AR-assisted screening companion across the eight supported skin condition categories. Results help you decide whether to seek a clinician."
-                        )
-                        infoCard(
-                            title: "Capture works best when",
-                            body: "Lighting is even, your camera is 12–20 cm from the skin, and the area is centred. The Scan tab will guide you."
-                        )
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    if let user = session.currentUser {
+                        Text("Welcome back, \(user.id).")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundColor(BrandColors.accent)
                     }
-                    .padding(20)
+                    Text("AR-assisted skin screening")
+                        .font(.system(size: 28, weight: .bold))
+                        .foregroundColor(BrandColors.primaryInk)
+                    Text("Use the Scan tab to capture a guided AR image of your skin. AR-DermX returns a model-assisted screening signal — it is not a diagnosis.")
+                        .font(.body)
+                        .foregroundColor(BrandColors.muted)
+
+                    ClinicalLayerCard(title: "What AR-DermX is") {
+                        Text("An AR-assisted screening companion across the eight supported skin condition categories. Results help you decide whether to seek a clinician.")
+                            .font(.callout)
+                            .foregroundColor(BrandColors.primaryInk.opacity(0.85))
+                    }
+
+                    ClinicalLayerCard(title: "Capture works best when", headerTint: BrandColors.insetSurface) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            guidanceRow("Distance: 12–20 cm")
+                            guidanceRow("Lighting: even, no harsh shadows")
+                            guidanceRow("Hold still while the AR guide locks")
+                        }
+                    }
                 }
+                .padding(20)
             }
+            .appScreenBackground()
             .navigationTitle("Home")
         }
         .navigationViewStyle(.stack)
     }
 
-    private func infoCard(title: String, body: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-                .font(.headline)
-                .foregroundColor(BrandColors.primaryInk)
-            Text(body)
+    private func guidanceRow(_ text: String) -> some View {
+        HStack(spacing: 8) {
+            Circle()
+                .fill(BrandColors.accent)
+                .frame(width: 6, height: 6)
+            Text(text)
                 .font(.callout)
-                .foregroundColor(BrandColors.primaryInk.opacity(0.75))
+                .foregroundColor(BrandColors.primaryInk.opacity(0.85))
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(BrandColors.primarySurface)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 }
