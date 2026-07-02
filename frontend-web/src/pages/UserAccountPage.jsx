@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import AppFooter from "../components/AppFooter.jsx";
+import AppShell from "../components/AppShell.jsx";
 import UserHeader from "../components/UserHeader.jsx";
 import { api } from "../lib/api.js";
 import { useAuth } from "../lib/auth.jsx";
@@ -46,7 +47,7 @@ export default function UserAccountPage() {
   }, [token]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-primary text-primary-ink">
+    <AppShell className="min-h-screen">
       <UserHeader title="My account" />
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 md:px-8">
@@ -124,6 +125,6 @@ export default function UserAccountPage() {
 
       </main>
       <AppFooter compact />
-    </div>
+    </AppShell>
   );
 }

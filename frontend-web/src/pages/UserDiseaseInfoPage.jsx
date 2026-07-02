@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 
 import AppFooter from "../components/AppFooter.jsx";
+import AppShell from "../components/AppShell.jsx";
 import DiseaseEncyclopedia from "../components/DiseaseEncyclopedia.jsx";
 import UserHeader from "../components/UserHeader.jsx";
 
@@ -10,7 +11,7 @@ export default function UserDiseaseInfoPage() {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-primary text-primary-ink">
+    <AppShell className="min-h-screen">
       <UserHeader title="Disease info" />
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 md:px-8">
@@ -30,6 +31,6 @@ export default function UserDiseaseInfoPage() {
       </main>
 
       <AppFooter compact />
-    </div>
+    </AppShell>
   );
 }

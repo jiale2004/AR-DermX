@@ -9,10 +9,11 @@ const USER_NAV_ITEMS = [
 
 function navClass(isActive) {
   return (
-    "rounded-md border px-3 py-1.5 font-body text-sm transition " +
+    "inline-flex min-h-11 items-center rounded-md border px-3 py-2 font-body text-sm " +
+    "font-semibold transition focus:outline-none focus:ring-2 focus:ring-accent-500 " +
     (isActive
-      ? "border-accent bg-primary-50 text-accent-700"
-      : "border-secondary-200 text-secondary-800 hover:bg-primary-50")
+      ? "border-accent bg-primary-50 text-accent"
+      : "border-secondary-100 text-secondary-800 hover:bg-primary-50")
   );
 }
 
@@ -21,11 +22,11 @@ export default function UserHeader({ title }) {
   const location = useLocation();
 
   return (
-    <header className="border-b border-secondary-100 bg-primary-surface">
+    <header className="border-b border-secondary-100 bg-primary-surface/95 backdrop-blur-sm">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-4 md:px-8">
         <div>
-          <p className="font-body text-xs uppercase tracking-widest text-secondary-500">
-            <Link to="/" className="hover:text-accent-600">
+          <p className="font-body text-xs font-semibold uppercase tracking-widest text-secondary-500">
+            <Link to="/" className="hover:text-accent">
               AR-DermX
             </Link>
           </p>

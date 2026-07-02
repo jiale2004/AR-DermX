@@ -69,8 +69,10 @@ class ScanVerificationService:
         filename: str,
         content_type: str | None,
         body_part: str | None = None,
+        *,
+        live_poll: bool = False,
     ) -> ScanVerifyResponse:
-        """Run decode, inference, and Grad-CAM on uploaded bytes (blocking)."""
+        """Run decode, inference, and optional Grad-CAM on uploaded bytes (blocking)."""
         self.ensure_model_loaded()
         selected_body_part = BodyPart.from_value(body_part)
 
@@ -105,20 +107,29 @@ class ScanVerificationService:
         top_predictions = self._build_top_predictions(adjusted_predictions)
         low_confidence = adjusted_top.confidence < _LOW_CONFIDENCE_THRESHOLD
 
-        heatmap = self._gradcam_generator.heatmap(
-            preprocessing_result.model_input_batch,
-            class_index=adjusted_top.class_index,
-        )
-        heatmap_summary = HeatmapSummary(
-            shape=[int(d) for d in heatmap.shape],
-            min_value=float(np.min(heatmap)),
-            max_value=float(np.max(heatmap)),
-            mean_value=float(np.mean(heatmap)),
-        )
-        gradcam_image_base64 = GradCamGenerator.overlay_jpeg_base64(
-            preprocessing_result.original_image,
-            heatmap,
-        )
+        if live_poll:
+            heatmap_summary = HeatmapSummary(
+                shape=[224, 224],
+                min_value=0.0,
+                max_value=0.0,
+                mean_value=0.0,
+            )
+            gradcam_image_base64 = None
+        else:
+            heatmap = self._gradcam_generator.heatmap(
+                preprocessing_result.model_input_batch,
+                class_index=adjusted_top.class_index,
+            )
+            heatmap_summary = HeatmapSummary(
+                shape=[int(d) for d in heatmap.shape],
+                min_value=float(np.min(heatmap)),
+                max_value=float(np.max(heatmap)),
+                mean_value=float(np.mean(heatmap)),
+            )
+            gradcam_image_base64 = GradCamGenerator.overlay_jpeg_base64(
+                preprocessing_result.original_image,
+                heatmap,
+            )
 
         return ScanVerifyResponse(
             status="ok",

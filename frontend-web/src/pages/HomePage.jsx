@@ -11,21 +11,21 @@ export default function HomePage() {
 
   return (
     <MarketingShell className="text-primary-ink">
-      <header className="sticky top-0 z-10 border-b border-accent/30 bg-primary-surface/85 backdrop-blur-sm">
+      <header className="site-header-dark">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 md:px-8">
-          <Link to="/" className="font-heading text-xl text-secondary-900">
+          <Link to="/" className="font-heading text-xl text-secondary-ink">
             AR-DermX
           </Link>
           <nav aria-label="Site" className="flex items-center gap-4 md:gap-6">
             <Link
               to="/login"
-              className="font-body text-sm text-secondary-700 transition hover:text-accent-600"
+              className="inline-flex min-h-11 items-center font-body text-sm font-semibold text-secondary-ink/85 transition hover:text-secondary-ink"
             >
               Sign in
             </Link>
             <Link
               to="/register"
-              className="btn-accent py-2 text-sm px-4"
+              className="btn-accent px-4 py-2 text-sm"
             >
               Create account
             </Link>
@@ -39,7 +39,7 @@ export default function HomePage() {
           className="mx-auto flex w-full max-w-6xl flex-1 items-center justify-center px-4 py-16 md:px-8 md:py-24"
         >
           <div className="home-hero-panel mx-auto w-full max-w-3xl p-6 md:p-8">
-            <p className="font-body text-sm font-medium uppercase tracking-widest text-accent-700">
+            <p className="font-body text-sm font-semibold uppercase tracking-widest text-accent">
               Screening & triage
             </p>
             <h1
@@ -65,7 +65,7 @@ export default function HomePage() {
               </a>
               <Link
                 to="/register"
-                className="inline-flex justify-center rounded-md border border-accent/40 bg-primary-surface/90 px-6 py-3 font-body font-medium text-secondary-800 shadow-sm transition hover:border-accent-500 hover:bg-primary-surface hover:text-accent-700"
+                className="inline-flex min-h-11 items-center justify-center rounded-md border border-secondary-100 bg-primary-surface px-6 py-3 font-body font-semibold text-secondary-800 shadow-sm transition hover:border-accent hover:text-accent"
               >
                 View past results on the web
               </Link>
@@ -79,7 +79,7 @@ export default function HomePage() {
 
         <section
           aria-labelledby="how-heading"
-          className="border-y border-accent/25 bg-secondary-200/45 py-16 backdrop-blur-[1px] md:py-20"
+          className="border-y border-secondary-100 bg-primary-surface/80 py-16 md:py-20"
         >
           <div className="mx-auto max-w-6xl px-4 md:px-8">
             <h2

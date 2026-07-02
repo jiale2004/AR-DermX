@@ -17,7 +17,8 @@ namespace ARDermX.UnityBridge
         [SerializeField] private string m_apiBaseUrl = "http://localhost:8000/api/v1";
         [SerializeField] private string m_verifyPath = "scans/verify";
         [SerializeField] private string m_savePath = "scans/live-session";
-        [SerializeField] private float m_requestTimeoutSeconds = 12f;
+        [SerializeField] private float m_requestTimeoutSeconds = 30f;
+        private const string LiveScanPollHeaderName = "X-Live-Scan-Poll";
         [SerializeField] private string m_bearerToken = string.Empty;
 
         private readonly List<LiveScanResult> m_sessionResults = new List<LiveScanResult>();
@@ -66,22 +67,27 @@ namespace ARDermX.UnityBridge
             }
 
             var verifyUrl = BuildUrl(m_verifyPath);
+            var filename = $"live-{DateTime.UtcNow:yyyyMMdd-HHmmss-fff}.jpg";
             Debug.Log($"[LiveNetworkManager] POST {verifyUrl} ({jpegBytes.Length} bytes)");
 
-            var form = new List<IMultipartFormSection>
-            {
-                new MultipartFormFileSection(
-                    "image",
-                    jpegBytes,
-                    $"live-{DateTime.UtcNow:yyyyMMdd-HHmmss-fff}.jpg",
-                    "image/jpeg")
-            };
+            // Raw multipart upload matches the Swift APIClient format and avoids
+            // UnityWebRequest.Post(List<IMultipartFormSection>) stalls on embedded iOS.
+            var boundary = "ardermx-" + Guid.NewGuid().ToString("N");
+            var multipartBody = BuildVerifyMultipartBody(boundary, jpegBytes, filename);
 
-            using var request = UnityWebRequest.Post(verifyUrl, form);
+            using var request = new UnityWebRequest(verifyUrl, UnityWebRequest.kHttpVerbPOST);
+            request.uploadHandler = new UploadHandlerRaw(multipartBody);
+            request.downloadHandler = new DownloadHandlerBuffer();
+            request.SetRequestHeader("Content-Type", $"multipart/form-data; boundary={boundary}");
+            request.SetRequestHeader("Accept", "application/json");
+            request.SetRequestHeader(LiveScanPollHeaderName, "1");
             request.timeout = Mathf.CeilToInt(m_requestTimeoutSeconds);
-            ApplyAuthHeader(request);
 
             yield return request.SendWebRequest();
+
+            Debug.Log(
+                $"[LiveNetworkManager] Verify HTTP {(long)request.responseCode} " +
+                $"result={request.result} error={request.error}");
 
             if (request.result != UnityWebRequest.Result.Success)
             {
@@ -207,6 +213,29 @@ namespace ARDermX.UnityBridge
                    + "\"mode\":\"live_ar\","
                    + "\"session_frame_count\":" + sessionFrameCount
                    + "}";
+        }
+
+        private static byte[] BuildVerifyMultipartBody(string boundary, byte[] jpegBytes, string filename)
+        {
+            var header = new StringBuilder();
+            header.Append("--").Append(boundary).Append("\r\n");
+            header.Append("Content-Disposition: form-data; name=\"image\"; filename=\"")
+                .Append(filename)
+                .Append("\"\r\n");
+            header.Append("Content-Type: image/jpeg\r\n\r\n");
+
+            var headerBytes = Encoding.UTF8.GetBytes(header.ToString());
+            var footerBytes = Encoding.UTF8.GetBytes("\r\n--" + boundary + "--\r\n");
+            var body = new byte[headerBytes.Length + jpegBytes.Length + footerBytes.Length];
+            Buffer.BlockCopy(headerBytes, 0, body, 0, headerBytes.Length);
+            Buffer.BlockCopy(jpegBytes, 0, body, headerBytes.Length, jpegBytes.Length);
+            Buffer.BlockCopy(
+                footerBytes,
+                0,
+                body,
+                headerBytes.Length + jpegBytes.Length,
+                footerBytes.Length);
+            return body;
         }
     }
 }

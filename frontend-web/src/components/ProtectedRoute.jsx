@@ -1,5 +1,6 @@
 import { Navigate, useLocation } from "react-router-dom";
 
+import AppShell from "./AppShell.jsx";
 import { useAuth } from "../lib/auth.jsx";
 
 export default function ProtectedRoute({ children, loginPath = "/login" }) {
@@ -8,13 +9,15 @@ export default function ProtectedRoute({ children, loginPath = "/login" }) {
 
   if (status === "loading") {
     return (
-      <main
-        role="status"
-        aria-live="polite"
-        className="min-h-screen flex items-center justify-center bg-primary text-secondary-700"
-      >
-        <p className="font-body text-base">Verifying session…</p>
-      </main>
+      <AppShell>
+        <main
+          role="status"
+          aria-live="polite"
+          className="flex flex-1 items-center justify-center text-secondary-700"
+        >
+          <p className="font-body text-base">Verifying session…</p>
+        </main>
+      </AppShell>
     );
   }
 

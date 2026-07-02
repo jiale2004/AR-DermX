@@ -2,7 +2,7 @@
 
 import asyncio
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Header, UploadFile
 from sqlalchemy.orm import Session
 
 from app.api.v1.auth import get_optional_current_user
@@ -53,17 +53,20 @@ async def verify_scan(
     ),
     current_user: User | None = Depends(get_optional_current_user),
     db: Session = Depends(get_db),
+    x_live_scan_poll: str | None = Header(default=None, alias="X-Live-Scan-Poll"),
 ) -> ScanVerifyResponse:
     image_bytes = await image.read()
     filename = image.filename or "uploaded-image"
+    live_poll = _is_live_scan_poll_header(x_live_scan_poll)
     response = await asyncio.to_thread(
         _scan_service.verify_upload,
         image_bytes,
         filename,
         image.content_type,
         body_part,
+        live_poll=live_poll,
     )
-    if current_user is not None:
+    if current_user is not None and body_part is not None and not live_poll:
         _persistence_service.persist_verified_scan(
             db,
             user_id=current_user.id,
@@ -111,4 +114,10 @@ async def save_live_session(
         confidence_percent=payload.confidence_percent,
         scan_mode=record.scan_mode or payload.mode,
     )
+
+
+def _is_live_scan_poll_header(value: str | None) -> bool:
+    if value is None:
+        return False
+    return value.strip().lower() in {"1", "true", "yes"}
 

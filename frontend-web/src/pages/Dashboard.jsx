@@ -11,64 +11,18 @@ import {
 } from "recharts";
 
 import AppFooter from "../components/AppFooter.jsx";
+import AppShell from "../components/AppShell.jsx";
 import DiseaseEncyclopedia from "../components/DiseaseEncyclopedia.jsx";
 import { api } from "../lib/api.js";
 import { useAuth } from "../lib/auth.jsx";
 
 const NAV_ITEMS = [
   { id: "overview", label: "Overview" },
-  { id: "model-report", label: "Model report" },
-  { id: "scans", label: "Scan Records" },
   { id: "users", label: "Users" },
   { id: "diseases", label: "Disease Info" },
 ];
 
-/** Static asset under Vite ``public/docs/`` — filename must match the file on disk. */
-const MODEL_EVALUATION_FILENAME = "Evaluation_Report_b0(8).pdf";
-const MODEL_EVALUATION_PDF_PATH = `/docs/${encodeURIComponent(MODEL_EVALUATION_FILENAME)}`;
-
 const ADMIN_DISPLAY_TIME_ZONE = "Asia/Hong_Kong";
-
-function ModelEvaluationReportSection() {
-  return (
-    <section
-      aria-labelledby="model-report-heading"
-      className="mt-6 card overflow-hidden"
-    >
-      <div
-        className="flex flex-col gap-3 border-b border-secondary-100 bg-primary-50 px-4 py-4
-          sm:flex-row sm:items-center sm:justify-between md:px-6"
-      >
-        <div>
-          <h3
-            id="model-report-heading"
-            className="text-lg md:text-xl text-secondary-900"
-          >
-            EfficientNet-B0 evaluation report
-          </h3>
-          <p className="mt-1 font-body text-sm text-secondary-500">
-            Generated from the latest training run (metrics, confusion matrix, and
-            class-wise performance).
-          </p>
-        </div>
-        <a
-          href={MODEL_EVALUATION_PDF_PATH}
-          download={MODEL_EVALUATION_FILENAME}
-          className="inline-flex shrink-0 items-center justify-center rounded-md border
-            border-accent bg-accent px-4 py-2 font-body text-sm font-medium text-accent-ink
-            transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-accent-500"
-        >
-          Download PDF
-        </a>
-      </div>
-      <iframe
-        title="EfficientNet-B0 evaluation report PDF"
-        src={`${MODEL_EVALUATION_PDF_PATH}#view=FitH`}
-        className="h-[min(75vh,900px)] w-full border-0 bg-secondary-50"
-      />
-    </section>
-  );
-}
 
 function formatDateTime(value) {
   if (!value) return "—";
@@ -77,11 +31,6 @@ function formatDateTime(value) {
     timeStyle: "short",
     timeZone: ADMIN_DISPLAY_TIME_ZONE,
   }).format(new Date(value));
-}
-
-function formatConfidence(value) {
-  if (typeof value !== "number" || Number.isNaN(value)) return "—";
-  return `${(value * 100).toFixed(1)}%`;
 }
 
 function StatCard({ label, value, hint, onClick }) {
@@ -116,13 +65,13 @@ function StatCard({ label, value, hint, onClick }) {
 
 function AdminUsersSection({ users, status, errorMessage }) {
   return (
-    <section aria-labelledby="users-heading" className="mt-6 card p-4 md:p-6">
+    <section aria-labelledby="users-heading" className="mt-6 w-full card p-4 md:p-6">
       <h3 id="users-heading" className="text-lg md:text-xl text-secondary-900">
         User details
       </h3>
       <p className="mt-1 font-body text-sm text-secondary-500">
-        Sysadmin-only user directory with stored password hashes and scan
-        records for audit and debugging.
+        Sysadmin-only user directory with stored password hashes for audit and
+        debugging.
       </p>
 
       {status === "loading" ? (
@@ -146,9 +95,9 @@ function AdminUsersSection({ users, status, errorMessage }) {
             users.map((user) => (
               <article
                 key={user.username}
-                className="rounded-lg border border-secondary-100 bg-primary-surface p-4"
+                className="w-full rounded-lg border border-secondary-100 bg-primary-surface p-4 md:p-5"
               >
-                <div className="grid gap-3 md:grid-cols-2">
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   <div>
                     <p className="font-body text-xs uppercase tracking-wide text-secondary-500">
                       Username
@@ -190,56 +139,6 @@ function AdminUsersSection({ users, status, errorMessage }) {
                   <p className="mt-1 break-all rounded-md bg-secondary-50 px-3 py-2 font-mono text-xs text-secondary-800">
                     {user.encrypted_password}
                   </p>
-                </div>
-
-                <div className="mt-4">
-                  <p className="font-body text-sm font-semibold text-secondary-900">
-                    Scan records ({user.scan_records.length})
-                  </p>
-                  {user.scan_records.length === 0 ? (
-                    <p className="mt-1 font-body text-sm text-secondary-500">
-                      No scan records yet.
-                    </p>
-                  ) : (
-                    <div className="mt-2 overflow-x-auto rounded-md border border-secondary-100">
-                      <table className="min-w-full divide-y divide-secondary-100 font-body text-xs">
-                        <thead className="bg-primary-50 text-left text-secondary-600">
-                          <tr>
-                            <th scope="col" className="px-3 py-2 font-medium">
-                              ID
-                            </th>
-                            <th scope="col" className="px-3 py-2 font-medium">
-                              Disease
-                            </th>
-                            <th scope="col" className="px-3 py-2 font-medium">
-                              Confidence
-                            </th>
-                            <th scope="col" className="px-3 py-2 font-medium">
-                              Image path
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-secondary-100 text-secondary-700">
-                          {user.scan_records.map((scan) => (
-                            <tr key={scan.id}>
-                              <td className="px-3 py-2 tabular-nums">
-                                {scan.id}
-                              </td>
-                              <td className="px-3 py-2">
-                                {scan.disease_name || scan.disease_code}
-                              </td>
-                              <td className="px-3 py-2 tabular-nums">
-                                {formatConfidence(scan.confidence_score)}
-                              </td>
-                              <td className="px-3 py-2">
-                                {scan.original_image_path}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
                 </div>
               </article>
             ))
@@ -313,24 +212,26 @@ export default function Dashboard() {
   }));
 
   return (
-    <div className="min-h-screen bg-primary text-primary-ink">
-      <header className="bg-secondary-900 text-secondary-ink">
+    <AppShell className="min-h-screen">
+      <header className="sticky top-0 z-10 border-b border-secondary-100 bg-primary-surface/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 md:px-8">
           <div>
-            <p className="font-body text-xs tracking-widest uppercase text-secondary-100/70">
+            <p className="font-body text-xs font-semibold uppercase tracking-wide text-secondary-500">
               AR-DermX
             </p>
-            <h1 className="font-heading text-xl md:text-2xl">Admin Console</h1>
+            <h1 className="font-heading text-xl text-secondary-900 md:text-2xl">
+              Admin Console
+            </h1>
           </div>
           <div className="flex items-center gap-3 md:gap-4">
             <Link
               to="/"
-              className="hidden font-body text-sm text-secondary-100/80 underline-offset-2 hover:underline sm:inline"
+              className="hidden font-body text-sm text-accent underline-offset-2 hover:underline sm:inline"
             >
               Site home
             </Link>
             <span
-              className="hidden md:inline font-body text-sm text-secondary-100/80"
+              className="hidden font-body text-sm text-secondary-600 md:inline"
               aria-label="Signed in user"
             >
               {user?.id ? `${user.id}` : "—"}
@@ -339,9 +240,9 @@ export default function Dashboard() {
             <button
               type="button"
               onClick={logout}
-              className="rounded-md border border-secondary-100/30 px-3 py-1.5 font-body
-                text-sm text-secondary-ink transition hover:bg-secondary-700
-                focus:outline-none focus:ring-2 focus:ring-accent-500"
+              className="inline-flex min-h-11 items-center rounded-md border border-secondary-100
+                px-3 py-2 font-body text-sm font-semibold text-secondary-800 transition
+                hover:bg-primary-50 focus:outline-none focus:ring-2 focus:ring-accent-500"
             >
               Sign out
             </button>
@@ -349,10 +250,10 @@ export default function Dashboard() {
         </div>
       </header>
 
-      <div className="mx-auto flex max-w-7xl flex-col md:flex-row">
+      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col md:flex-row">
         <nav
           aria-label="Primary"
-          className="bg-secondary-50 md:w-60 md:min-h-[calc(100vh-4rem)] border-b md:border-b-0 md:border-r border-secondary-100"
+          className="shrink-0 bg-secondary-50 md:w-60 md:min-h-[calc(100vh-4rem)] border-b md:border-b-0 md:border-r border-secondary-100"
         >
           <ul className="flex md:block overflow-x-auto md:overflow-visible">
             {NAV_ITEMS.map((item) => {
@@ -381,7 +282,7 @@ export default function Dashboard() {
 
         <main
           id="main-content"
-          className="flex-1 px-4 py-6 md:px-8 md:py-10"
+          className="min-w-0 w-full flex-1 px-4 py-6 md:px-8 md:py-10"
           aria-labelledby="dashboard-heading"
         >
           <section aria-labelledby="dashboard-heading">
@@ -394,17 +295,11 @@ export default function Dashboard() {
             <p className="mt-1 font-body text-secondary-500">
               {activeSection === "overview"
                 ? "System-wide counts refreshed from the backend on every sign-in."
-                : activeSection === "model-report"
-                  ? "Embedded copy of the current EfficientNet-B0 training evaluation artifact."
-                  : activeSection === "diseases"
-                    ? "Clinical reference notes for the supported classifier categories."
-                    : "These sections will list scan records and user accounts."}
+                : activeSection === "diseases"
+                  ? "Clinical reference notes for the supported classifier categories."
+                  : "Registered user accounts and credential metadata."}
             </p>
           </section>
-
-          {activeSection === "model-report" ? (
-            <ModelEvaluationReportSection />
-          ) : null}
 
           {activeSection === "overview" ? (
             <>
@@ -467,10 +362,10 @@ export default function Dashboard() {
                     data={chartData}
                     margin={{ top: 8, right: 12, left: 0, bottom: 8 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E8E2DE" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E1E5E8" />
                     <XAxis
                       dataKey="disease"
-                      tick={{ fontSize: 12, fill: "#6E5E54" }}
+                      tick={{ fontSize: 12, fill: "#6B7280" }}
                       interval={0}
                       angle={-20}
                       textAnchor="end"
@@ -478,17 +373,17 @@ export default function Dashboard() {
                     />
                     <YAxis
                       allowDecimals={false}
-                      tick={{ fontSize: 12, fill: "#6E5E54" }}
+                      tick={{ fontSize: 12, fill: "#6B7280" }}
                     />
                     <Tooltip
                       contentStyle={{
                         borderRadius: 6,
-                        border: "1px solid #E8E2DE",
+                        border: "1px solid #E1E5E8",
                         fontFamily:
                           '"Source Sans Pro", system-ui, sans-serif',
                       }}
                     />
-                    <Bar dataKey="scans" fill="#AB886D" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="scans" fill="#0057B7" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
@@ -529,6 +424,6 @@ export default function Dashboard() {
         </main>
       </div>
       <AppFooter compact />
-    </div>
+    </AppShell>
   );
 }

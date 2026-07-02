@@ -6,7 +6,7 @@
   html {
     font-family: theme("fontFamily.body");
     color: theme("colors.primary.ink");
-    background-color: theme("colors.primary.DEFAULT");
+    background-color: theme("colors.primary.surface");
     -webkit-font-smoothing: antialiased;
   }
 
@@ -36,91 +36,86 @@
 }
 
 @layer components {
-  .home-flow-gradient {
-    background:
+  .app-shell {
+    @apply overflow-x-hidden;
+    background-color: theme("colors.primary.surface");
+  }
+
+  .app-fluid-background {
+    @apply pointer-events-none fixed inset-0 z-0 h-full w-full;
+    background-color: #e8ecef;
+    background-image:
       radial-gradient(
-        circle at 12% 18%,
-        rgba(248, 196, 150, 0.82),
-        transparent 27%
+        ellipse 80% 60% at 15% 20%,
+        color-mix(in srgb, #00796b 5%, transparent),
+        transparent 55%
       ),
       radial-gradient(
-        circle at 85% 10%,
-        rgba(238, 167, 145, 0.62),
-        transparent 30%
+        ellipse 70% 55% at 85% 75%,
+        color-mix(in srgb, #b2dfdb 5%, transparent),
+        transparent 50%
       ),
       radial-gradient(
-        circle at 78% 80%,
-        rgba(171, 136, 109, 0.58),
-        transparent 32%
-      ),
-      radial-gradient(
-        circle at 25% 92%,
-        rgba(111, 160, 153, 0.34),
-        transparent 30%
+        ellipse 90% 70% at 50% 100%,
+        color-mix(in srgb, #00796b 4%, transparent),
+        transparent 60%
       ),
       linear-gradient(
-        135deg,
-        #e4e0e1 0%,
-        #fff0d7 24%,
-        #d6c0b3 48%,
-        #f2b79f 72%,
-        #e4e0e1 100%
+        145deg,
+        #e8ecef 0%,
+        color-mix(in srgb, #d5dde2 55%, #e8ecef) 50%,
+        #e3e8ec 100%
       );
-    background-size: 230% 230%;
-    animation: home-gradient-flow 14s ease-in-out infinite alternate;
-  }
-
-  .home-hero-panel {
-    @apply rounded-2xl border border-accent/25 bg-primary-surface/70 shadow-lg
-      shadow-secondary-900/10 backdrop-blur-md;
-  }
-
-  .home-feature-card {
-    @apply rounded-lg border border-accent/20 bg-primary-surface/80 shadow-sm
-      shadow-secondary-900/10 backdrop-blur-sm transition hover:-translate-y-0.5
-      hover:border-accent/40 hover:shadow-md;
-  }
-
-  .btn-accent {
-    @apply inline-flex items-center justify-center rounded-md bg-accent px-4 py-2
-      text-accent-ink font-medium shadow-sm transition
-      hover:bg-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500
-      focus:ring-offset-2 focus:ring-offset-primary disabled:opacity-60 disabled:cursor-not-allowed;
   }
 
   .card {
-    @apply bg-primary-surface border border-secondary-100 rounded-lg shadow-sm;
+    @apply rounded-lg border shadow-sm;
+    border-color: theme("colors.primary.200");
+    background-color: #f8f9fa;
+    box-shadow:
+      0 1px 2px 0 rgb(47 53 58 / 0.06),
+      0 1px 3px 0 rgb(47 53 58 / 0.08);
   }
 
-  .marketing-shell {
-    @apply overflow-x-hidden bg-[#9AB17A];
+  .triage-card {
+    @apply card;
   }
 
-  .fluid-background-canvas {
-    @apply pointer-events-none fixed inset-0 z-0 h-full w-full;
+  .btn-accent {
+    @apply inline-flex min-h-11 items-center justify-center rounded-md px-4 py-2.5
+      font-body text-sm font-semibold shadow-sm transition
+      focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed
+      disabled:opacity-60;
+    background-color: theme("colors.accent.DEFAULT");
+    color: theme("colors.accent.ink");
+    --tw-ring-color: theme("colors.accent.DEFAULT");
   }
 
-  .film-grain-overlay {
-    @apply pointer-events-none fixed inset-0 z-0 h-full w-full opacity-[0.08];
-  }
-}
-
-@keyframes home-gradient-flow {
-  0% {
-    background-position: 0% 50%;
+  .btn-accent:hover {
+    background-color: theme("colors.accent.600");
   }
 
-  50% {
-    background-position: 100% 35%;
+  .triage-btn-primary {
+    @apply btn-accent;
   }
 
-  100% {
-    background-position: 40% 100%;
+  .home-hero-panel {
+    @apply card p-6 backdrop-blur-sm md:p-8;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .home-flow-gradient {
-    animation: none;
+  .home-feature-card {
+    @apply card p-6 transition hover:-translate-y-0.5 hover:shadow-md;
+  }
+
+  .site-header-dark {
+    @apply sticky top-0 z-10 border-b backdrop-blur-sm;
+    background-color: theme("colors.secondary.900");
+    border-color: rgb(255 255 255 / 0.12);
+  }
+
+  .site-footer-dark {
+    @apply mt-auto border-t;
+    background-color: theme("colors.secondary.900");
+    border-color: rgb(255 255 255 / 0.12);
   }
 }
