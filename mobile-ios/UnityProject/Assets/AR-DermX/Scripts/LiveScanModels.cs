@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace ARDermX.UnityBridge
 {
@@ -37,6 +38,8 @@ namespace ARDermX.UnityBridge
     /// </summary>
     public static class LiveVerifyResponseParser
     {
+        private static readonly RegexOptions s_regexOptions = RegexOptions.CultureInvariant;
+
         public static bool TryParse(string json, out string predictedLabel, out float confidencePercent)
         {
             predictedLabel = string.Empty;
@@ -47,9 +50,9 @@ namespace ARDermX.UnityBridge
                 return false;
             }
 
-            if (!TryReadString(json, "raw_predicted_label", out predictedLabel))
+            if (!TryReadString(json, "predicted_label", out predictedLabel))
             {
-                TryReadString(json, "predicted_label", out predictedLabel);
+                TryReadString(json, "raw_predicted_label", out predictedLabel);
             }
 
             if (string.IsNullOrWhiteSpace(predictedLabel))
@@ -67,73 +70,57 @@ namespace ARDermX.UnityBridge
                 return true;
             }
 
+            if (TryReadNumber(json, "confidence_percent", out confidencePercent))
+            {
+                return true;
+            }
+
             return TryReadNumber(json, "confidence", out confidencePercent);
         }
 
         private static bool TryReadString(string json, string key, out string value)
         {
             value = string.Empty;
-            var token = $"\"{key}\":";
-            var index = json.IndexOf(token, StringComparison.Ordinal);
-            if (index < 0)
+            var match = Regex.Match(
+                json,
+                BuildStringPattern(key),
+                s_regexOptions);
+            if (!match.Success || match.Groups.Count < 2)
             {
                 return false;
             }
 
-            index += token.Length;
-            while (index < json.Length && char.IsWhiteSpace(json[index]))
-            {
-                index++;
-            }
-
-            if (index >= json.Length || json[index] != '"')
-            {
-                return false;
-            }
-
-            index++;
-            var end = json.IndexOf('"', index);
-            if (end < 0)
-            {
-                return false;
-            }
-
-            value = json.Substring(index, end - index);
+            value = Regex.Unescape(match.Groups[1].Value);
             return !string.IsNullOrWhiteSpace(value);
         }
 
         private static bool TryReadNumber(string json, string key, out float value)
         {
             value = 0f;
-            var token = $"\"{key}\":";
-            var index = json.IndexOf(token, StringComparison.Ordinal);
-            if (index < 0)
-            {
-                return false;
-            }
-
-            index += token.Length;
-            while (index < json.Length && char.IsWhiteSpace(json[index]))
-            {
-                index++;
-            }
-
-            var end = index;
-            while (end < json.Length && "0123456789.-".IndexOf(json[end]) >= 0)
-            {
-                end++;
-            }
-
-            if (end <= index)
+            var match = Regex.Match(
+                json,
+                BuildNumberPattern(key),
+                s_regexOptions);
+            if (!match.Success || match.Groups.Count < 2)
             {
                 return false;
             }
 
             return float.TryParse(
-                json.Substring(index, end - index),
+                match.Groups[1].Value,
                 NumberStyles.Float,
                 CultureInfo.InvariantCulture,
                 out value);
+        }
+
+        private static string BuildStringPattern(string key)
+        {
+            return "\\\"" + Regex.Escape(key) + "\\\"\\s*:\\s*\\\"((?:\\\\.|[^\\\"\\\\])*)\\\"";
+        }
+
+        private static string BuildNumberPattern(string key)
+        {
+            return "\\\"" + Regex.Escape(key) + "\\\"\\s*:\\s*([-+]?\\d*\\.?\\d+(?:[eE][-+]?\\d+)?)";
         }
         public static bool TryParseSaveResponse(string json, out bool saved, out string detail, out int? scanId)
         {

@@ -60,13 +60,30 @@ if [[ ! -d "${UNITY_PROJECT}" ]]; then
   exit 1
 fi
 
-UNITY_SOURCE="${MOBILE_IOS_DIR}/UnityProject/Assets/AR-DermX/Scripts/SkinCaptureController.cs"
 UNITY_EXPORT_STAMP="${MOBILE_IOS_DIR}/Builds/iOS/Data/Managed/Metadata/global-metadata.dat"
-if [[ -f "${UNITY_SOURCE}" && -f "${UNITY_EXPORT_STAMP}" ]]; then
-  if [[ "${UNITY_SOURCE}" -nt "${UNITY_EXPORT_STAMP}" ]]; then
+UNITY_SCRIPTS_DIR="${MOBILE_IOS_DIR}/UnityProject/Assets/AR-DermX/Scripts"
+if [[ -d "${UNITY_SCRIPTS_DIR}" && -f "${UNITY_EXPORT_STAMP}" ]]; then
+  latest_unity_script="$(
+    python3 - <<'PY' "${UNITY_SCRIPTS_DIR}"
+import pathlib
+import sys
+
+scripts_dir = pathlib.Path(sys.argv[1])
+latest = None
+for path in scripts_dir.rglob("*.cs"):
+    stat = path.stat()
+    if latest is None or stat.st_mtime > latest[0]:
+        latest = (stat.st_mtime, path)
+if latest is not None:
+    print(latest[1])
+PY
+  )"
+
+  if [[ -n "${latest_unity_script}" && "${latest_unity_script}" -nt "${UNITY_EXPORT_STAMP}" ]]; then
     echo "WARNING: Unity C# scripts are newer than the last iOS export."
+    echo "Newest script: ${latest_unity_script}"
     echo "Re-export from Unity Editor (File -> Build Settings -> Build) to mobile-ios/Builds/iOS"
-    echo "before relying on script changes such as distance guidance fixes."
+    echo "before relying on recent Unity script changes."
   fi
 fi
 

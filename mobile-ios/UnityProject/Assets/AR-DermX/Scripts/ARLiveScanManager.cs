@@ -11,6 +11,7 @@ namespace ARDermX.UnityBridge
     public sealed class ARLiveScanManager : MonoBehaviour
     {
         private const float FramePollIntervalSeconds = 2.0f;
+        private const float VerifyWaitSlackSeconds = 2.0f;
 
         [SerializeField] private ARCameraManager m_cameraManager;
         [SerializeField] private LiveNetworkManager m_networkManager;
@@ -144,10 +145,44 @@ namespace ARDermX.UnityBridge
                 }
 
                 m_requestInFlight = true;
-                yield return m_networkManager.PostVerifyFrameCoroutine(jpegBytes, null, null);
+                yield return WaitForVerifyWithHardTimeout(jpegBytes);
                 m_requestInFlight = false;
 
                 yield return new WaitForSeconds(FramePollIntervalSeconds);
+            }
+        }
+
+        private IEnumerator WaitForVerifyWithHardTimeout(byte[] jpegBytes)
+        {
+            if (m_networkManager == null)
+            {
+                yield break;
+            }
+
+            var verifyFinished = false;
+            var timeoutSeconds = m_networkManager.RequestTimeoutSeconds + VerifyWaitSlackSeconds;
+            var startedAt = Time.realtimeSinceStartup;
+            var verifyCoroutine = StartCoroutine(m_networkManager.PostVerifyFrameCoroutine(
+                jpegBytes,
+                _ => { verifyFinished = true; },
+                _ => { verifyFinished = true; }));
+
+            while (!verifyFinished && m_isRunning)
+            {
+                if (Time.realtimeSinceStartup - startedAt >= timeoutSeconds)
+                {
+                    Debug.LogWarning(
+                        $"[ARLiveScanManager] Verify coroutine timeout after {timeoutSeconds:F1}s. Continuing poll loop.");
+                    if (verifyCoroutine != null)
+                    {
+                        StopCoroutine(verifyCoroutine);
+                    }
+
+                    m_uiManager?.ShowNetworkError($"verify timeout after {timeoutSeconds:F1}s");
+                    yield break;
+                }
+
+                yield return null;
             }
         }
 

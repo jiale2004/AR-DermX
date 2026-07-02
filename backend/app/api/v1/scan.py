@@ -2,7 +2,7 @@
 
 import asyncio
 
-from fastapi import APIRouter, Depends, File, Form, Header, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Request, UploadFile
 from sqlalchemy.orm import Session
 
 from app.api.v1.auth import get_optional_current_user
@@ -67,6 +67,47 @@ async def verify_scan(
         live_poll=live_poll,
     )
     if current_user is not None and body_part is not None and not live_poll:
+        _persistence_service.persist_verified_scan(
+            db,
+            user_id=current_user.id,
+            image_bytes=image_bytes,
+            filename=filename,
+            predicted_label=response.predicted_label,
+            confidence_percent=response.confidence,
+            body_part=response.body_part,
+        )
+    return response
+
+
+@router.post(
+    "/verify-raw",
+    response_model=ScanVerifyResponse,
+    response_model_by_alias=True,
+    summary="Verify a raw JPEG payload and return prediction metadata",
+)
+async def verify_scan_raw(
+    request: Request,
+    current_user: User | None = Depends(get_optional_current_user),
+    db: Session = Depends(get_db),
+    x_live_scan_poll: str | None = Header(default=None, alias="X-Live-Scan-Poll"),
+    x_upload_filename: str | None = Header(default=None, alias="X-Upload-Filename"),
+) -> ScanVerifyResponse:
+    image_bytes = await request.body()
+    if not image_bytes:
+        raise HTTPException(status_code=400, detail="Empty image payload.")
+
+    filename = (x_upload_filename or "uploaded-image.jpg").strip() or "uploaded-image.jpg"
+    content_type = request.headers.get("content-type")
+    live_poll = _is_live_scan_poll_header(x_live_scan_poll)
+    response = await asyncio.to_thread(
+        _scan_service.verify_upload,
+        image_bytes,
+        filename,
+        content_type,
+        None,
+        live_poll=live_poll,
+    )
+    if current_user is not None and not live_poll:
         _persistence_service.persist_verified_scan(
             db,
             user_id=current_user.id,

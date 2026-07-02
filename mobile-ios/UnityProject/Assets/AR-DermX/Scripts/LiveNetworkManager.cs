@@ -15,7 +15,7 @@ namespace ARDermX.UnityBridge
     public sealed class LiveNetworkManager : MonoBehaviour
     {
         [SerializeField] private string m_apiBaseUrl = "http://localhost:8000/api/v1";
-        [SerializeField] private string m_verifyPath = "scans/verify";
+        [SerializeField] private string m_verifyPath = "scans/verify-raw";
         [SerializeField] private string m_savePath = "scans/live-session";
         [SerializeField] private float m_requestTimeoutSeconds = 30f;
         private const string LiveScanPollHeaderName = "X-Live-Scan-Poll";
@@ -24,6 +24,7 @@ namespace ARDermX.UnityBridge
         private readonly List<LiveScanResult> m_sessionResults = new List<LiveScanResult>();
 
         public IReadOnlyList<LiveScanResult> SessionResults => m_sessionResults;
+        public float RequestTimeoutSeconds => Mathf.Max(1f, m_requestTimeoutSeconds);
 
         public event Action<LiveScanResult> ResultReceived;
         public event Action<string> RequestFailed;
@@ -70,17 +71,16 @@ namespace ARDermX.UnityBridge
             var filename = $"live-{DateTime.UtcNow:yyyyMMdd-HHmmss-fff}.jpg";
             Debug.Log($"[LiveNetworkManager] POST {verifyUrl} ({jpegBytes.Length} bytes)");
 
-            // Raw multipart upload matches the Swift APIClient format and avoids
-            // UnityWebRequest.Post(List<IMultipartFormSection>) stalls on embedded iOS.
-            var boundary = "ardermx-" + Guid.NewGuid().ToString("N");
-            var multipartBody = BuildVerifyMultipartBody(boundary, jpegBytes, filename);
-
             using var request = new UnityWebRequest(verifyUrl, UnityWebRequest.kHttpVerbPOST);
-            request.uploadHandler = new UploadHandlerRaw(multipartBody);
+            request.uploadHandler = new UploadHandlerRaw(jpegBytes);
             request.downloadHandler = new DownloadHandlerBuffer();
-            request.SetRequestHeader("Content-Type", $"multipart/form-data; boundary={boundary}");
+            request.chunkedTransfer = false;
+            request.SetRequestHeader("Content-Type", "image/jpeg");
             request.SetRequestHeader("Accept", "application/json");
             request.SetRequestHeader(LiveScanPollHeaderName, "1");
+            request.SetRequestHeader("X-Upload-Filename", filename);
+            request.SetRequestHeader("Expect", string.Empty);
+            request.SetRequestHeader("Connection", "close");
             request.timeout = Mathf.CeilToInt(m_requestTimeoutSeconds);
 
             var asyncOp = request.SendWebRequest();
@@ -144,7 +144,9 @@ namespace ARDermX.UnityBridge
                 yield break;
             }
 
-            Debug.Log($"[LiveNetworkManager] Live result: {predictedLabel} ({confidencePercent:F1}%)");
+            Debug.Log(
+                $"[LiveNetworkManager] Live result: {predictedLabel} ({confidencePercent:F1}%). " +
+                $"Body: {responseJson}");
 
             var result = new LiveScanResult(predictedLabel, confidencePercent, DateTime.UtcNow);
             m_sessionResults.Add(result);
@@ -240,27 +242,5 @@ namespace ARDermX.UnityBridge
                    + "}";
         }
 
-        private static byte[] BuildVerifyMultipartBody(string boundary, byte[] jpegBytes, string filename)
-        {
-            var header = new StringBuilder();
-            header.Append("--").Append(boundary).Append("\r\n");
-            header.Append("Content-Disposition: form-data; name=\"image\"; filename=\"")
-                .Append(filename)
-                .Append("\"\r\n");
-            header.Append("Content-Type: image/jpeg\r\n\r\n");
-
-            var headerBytes = Encoding.UTF8.GetBytes(header.ToString());
-            var footerBytes = Encoding.UTF8.GetBytes("\r\n--" + boundary + "--\r\n");
-            var body = new byte[headerBytes.Length + jpegBytes.Length + footerBytes.Length];
-            Buffer.BlockCopy(headerBytes, 0, body, 0, headerBytes.Length);
-            Buffer.BlockCopy(jpegBytes, 0, body, headerBytes.Length, jpegBytes.Length);
-            Buffer.BlockCopy(
-                footerBytes,
-                0,
-                body,
-                headerBytes.Length + jpegBytes.Length,
-                footerBytes.Length);
-            return body;
-        }
     }
 }
