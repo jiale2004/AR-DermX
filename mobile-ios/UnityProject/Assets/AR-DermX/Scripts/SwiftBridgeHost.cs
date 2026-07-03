@@ -155,6 +155,14 @@ namespace ARDermX.UnityBridge
             NativeCaptureBridge.DeliverCancel();
         }
 
+        /// <summary>
+        /// Receives native iOS URLSession verify responses from the Swift host.
+        /// </summary>
+        public void OnNativeLiveVerifyResponse(string json)
+        {
+            NativeLiveVerifyBridge.HandleResponse(json);
+        }
+
         private IEnumerator BeginScanSceneCoroutine()
         {
             yield return PrepareCaptureEnvironmentOnce();

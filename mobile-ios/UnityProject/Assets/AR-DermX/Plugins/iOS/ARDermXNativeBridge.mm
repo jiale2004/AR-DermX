@@ -5,6 +5,7 @@ static NSString* const kCaptureCompleteNotification = @"ARDermX.CaptureComplete"
 static NSString* const kCaptureCancelledNotification = @"ARDermX.CaptureCancelled";
 static NSString* const kLightingFailedNotification = @"ARDermX.LightingFailed";
 static NSString* const kGalleryRequestedNotification = @"ARDermX.GalleryRequested";
+static NSString* const kLiveVerifyRequestedNotification = @"ARDermX.LiveVerifyRequested";
 
 static void ARDermXPostCaptureNotification(NSString* name, NSData* payload, NSString* filename) {
     dispatch_async(dispatch_get_main_queue(), ^{
@@ -52,6 +53,33 @@ void ARDermXRequestGalleryPicker(void) {
                                                                 object:nil
                                                               userInfo:nil];
         });
+}
+
+void ARDermXRequestLiveVerify(
+    const char* url,
+    const char* filename,
+    const uint8_t* data,
+    int length,
+    int requestId) {
+    if (url == NULL || data == NULL || length <= 0) {
+        return;
+    }
+
+    NSData* payload = [NSData dataWithBytes:data length:(NSUInteger)length];
+    NSString* resolvedUrl = [NSString stringWithUTF8String:url];
+    NSString* resolvedFilename = filename != NULL
+        ? [NSString stringWithUTF8String:filename]
+        : @"live.jpg";
+
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [[NSNotificationCenter defaultCenter] postNotificationName:kLiveVerifyRequestedNotification
+                                                            object:payload
+                                                          userInfo:@{
+                                                              @"url": resolvedUrl,
+                                                              @"filename": resolvedFilename,
+                                                              @"requestId": @(requestId)
+                                                          }];
+    });
 }
 
 bool ARDermXSetDeviceTorch(bool enabled) {

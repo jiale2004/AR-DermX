@@ -56,6 +56,32 @@ enum UnityCaptureNotificationBridge {
 
         observerTokens.append(
             center.addObserver(
+                forName: Notification.Name("ARDermX.LiveVerifyRequested"),
+                object: nil,
+                queue: .main
+            ) { notification in
+                guard let jpegData = notification.object as? Data else { return }
+                let userInfo = notification.userInfo ?? [:]
+                let url = userInfo["url"] as? String ?? ""
+                let filename = userInfo["filename"] as? String ?? "live.jpg"
+                let requestId = userInfo["requestId"] as? Int ?? 0
+                guard !url.isEmpty, requestId > 0 else { return }
+
+                Task { @MainActor in
+                    #if canImport(UnityFramework)
+                    UnityLiveVerifyService.postVerify(
+                        urlString: url,
+                        filename: filename,
+                        jpegData: jpegData,
+                        requestId: requestId
+                    )
+                    #endif
+                }
+            }
+        )
+
+        observerTokens.append(
+            center.addObserver(
                 forName: Notification.Name("ARDermX.GalleryRequested"),
                 object: nil,
                 queue: .main

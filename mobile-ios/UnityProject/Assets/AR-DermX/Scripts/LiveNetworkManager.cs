@@ -69,6 +69,18 @@ namespace ARDermX.UnityBridge
 
             var verifyUrl = BuildUrl(m_verifyPath);
             var filename = $"live-{DateTime.UtcNow:yyyyMMdd-HHmmss-fff}.jpg";
+
+            if (NativeLiveVerifyBridge.IsSupported)
+            {
+                yield return PostVerifyViaNativeBridgeCoroutine(
+                    verifyUrl,
+                    filename,
+                    jpegBytes,
+                    onSuccess,
+                    onError);
+                yield break;
+            }
+
             Debug.Log($"[LiveNetworkManager] POST {verifyUrl} ({jpegBytes.Length} bytes)");
 
             using var request = new UnityWebRequest(verifyUrl, UnityWebRequest.kHttpVerbPOST);
@@ -132,6 +144,71 @@ namespace ARDermX.UnityBridge
             }
 
             var responseJson = request.downloadHandler.text;
+            if (!LiveVerifyResponseParser.TryParse(
+                    responseJson,
+                    out var predictedLabel,
+                    out var confidencePercent))
+            {
+                const string parseError = "Unable to parse verify response JSON.";
+                Debug.LogWarning($"[LiveNetworkManager] {parseError} Body: {responseJson}");
+                RequestFailed?.Invoke(parseError);
+                onError?.Invoke(parseError);
+                yield break;
+            }
+
+            Debug.Log(
+                $"[LiveNetworkManager] Live result: {predictedLabel} ({confidencePercent:F1}%). " +
+                $"Body: {responseJson}");
+
+            var result = new LiveScanResult(predictedLabel, confidencePercent, DateTime.UtcNow);
+            m_sessionResults.Add(result);
+            ResultReceived?.Invoke(result);
+            onSuccess?.Invoke(result);
+        }
+
+        private IEnumerator PostVerifyViaNativeBridgeCoroutine(
+            string verifyUrl,
+            string filename,
+            byte[] jpegBytes,
+            Action<LiveScanResult> onSuccess,
+            Action<string> onError)
+        {
+            var requestId = NativeLiveVerifyBridge.BeginRequest();
+            NativeLiveVerifyBridge.PostVerify(verifyUrl, filename, jpegBytes, requestId);
+
+            var timeoutSeconds = Mathf.Max(1f, m_requestTimeoutSeconds);
+            var startedAtRealtime = Time.realtimeSinceStartup;
+
+            while (!NativeLiveVerifyBridge.TryTakeResult(
+                       requestId,
+                       out var success,
+                       out var responseJson,
+                       out var nativeError))
+            {
+                if (Time.realtimeSinceStartup - startedAtRealtime >= timeoutSeconds)
+                {
+                    NativeLiveVerifyBridge.CancelRequest(requestId);
+                    var timeoutDetail = $"Client timeout after {timeoutSeconds:F1}s";
+                    Debug.LogWarning($"[LiveNetworkManager] Native verify timeout: {timeoutDetail}");
+                    RequestFailed?.Invoke(timeoutDetail);
+                    onError?.Invoke(timeoutDetail);
+                    yield break;
+                }
+
+                yield return null;
+            }
+
+            if (!success)
+            {
+                var detail = string.IsNullOrWhiteSpace(nativeError) ? "Native verify failed." : nativeError;
+                Debug.LogWarning($"[LiveNetworkManager] Native verify failed: {detail}");
+                RequestFailed?.Invoke(detail);
+                onError?.Invoke(detail);
+                yield break;
+            }
+
+            Debug.Log($"[LiveNetworkManager] Native verify HTTP 200 result=Success");
+
             if (!LiveVerifyResponseParser.TryParse(
                     responseJson,
                     out var predictedLabel,
