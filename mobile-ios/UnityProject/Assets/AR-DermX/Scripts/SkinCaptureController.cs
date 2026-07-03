@@ -173,6 +173,7 @@ namespace ARDermX.UnityBridge
         {
             ApplyGuidanceSession(guidance, ScanGuidanceUiMode.LiveScan);
             ConfigureUiForMode(ScanGuidanceUiMode.LiveScan);
+            EnsureLiveDetectionOverlay()?.Clear();
             SetLiveScanStatus("Scanning...");
         }
 
@@ -190,6 +191,7 @@ namespace ARDermX.UnityBridge
             m_uiMode = ScanGuidanceUiMode.Inactive;
             m_torchController?.SetEnabled(false);
             ScanTargetingFrame.Instance?.SetInstructionOverlayVisible(false);
+            EnsureLiveDetectionOverlay()?.Clear();
             SetCaptureEnabled(false);
             ConfigureUiForMode(ScanGuidanceUiMode.Inactive);
         }
@@ -210,11 +212,32 @@ namespace ARDermX.UnityBridge
         {
             if (result == null)
             {
+                EnsureLiveDetectionOverlay()?.Clear();
                 SetLiveScanStatus("Scanning...");
                 return;
             }
 
+            var overlay = EnsureLiveDetectionOverlay();
+            overlay?.ShowPredictions(result.TopPredictions);
+
+            if (result.TopPredictions.Count > 1)
+            {
+                SetLiveScanStatus($"Scanning... → {result.TopPredictions.Count} possible findings");
+                return;
+            }
+
             SetLiveScanStatus($"Scanning... → {result.PredictedClass}: {result.ConfidencePercent:F0}%");
+        }
+
+        private LiveDetectionOverlay EnsureLiveDetectionOverlay()
+        {
+            var frame = ScanTargetingFrame.Instance;
+            if (frame == null)
+            {
+                return null;
+            }
+
+            return LiveDetectionOverlay.EnsureOnFrame(frame.GetComponent<RectTransform>());
         }
 
         public void NotifyPresentationApplied()
