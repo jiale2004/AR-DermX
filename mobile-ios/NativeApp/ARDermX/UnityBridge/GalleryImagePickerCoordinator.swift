@@ -14,7 +14,7 @@ struct GalleryPickedImage {
 @MainActor
 final class GalleryImagePickerCoordinator: NSObject, PHPickerViewControllerDelegate {
 
-    static let maximumSelectionCount = 20
+    static let maximumSelectionCount = 100
 
     static let shared = GalleryImagePickerCoordinator()
 

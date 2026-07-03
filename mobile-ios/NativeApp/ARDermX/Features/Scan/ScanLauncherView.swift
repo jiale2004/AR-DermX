@@ -173,6 +173,6 @@ private struct ScanLauncherContent: View {
             )
             .clipShape(RoundedRectangle(cornerRadius: 10))
         }
-        .accessibilityLabel("Upload up to 20 images from gallery")
+        .accessibilityLabel("Upload up to 100 images from gallery")
     }
 }

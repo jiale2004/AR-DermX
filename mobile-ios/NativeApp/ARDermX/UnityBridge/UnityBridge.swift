@@ -16,7 +16,7 @@ protocol UnityBridge: AnyObject {
     ///   - guidance: Capture guidance for the static photo flow.
     ///   - hostConfig: API base URL and JWT for Unity live scan requests.
     /// - Returns: One or more captured images when the user completes static capture
-    ///   or confirms a gallery selection (up to 20 images).
+    ///   or confirms a gallery selection (up to 100 images).
     /// - Throws: `UnityCaptureError` on cancellation or failure.
     func captureSkinImage(
         guidance: UnityCaptureGuidance,
