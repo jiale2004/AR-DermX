@@ -25,7 +25,8 @@ RECOMMENDED_MIN_TRIALS = 100
 
 # Single value => fixed batch (no categorical suggest). Avoids Optuna "dynamic value space"
 # errors when resuming a study that was created with a different batch_size choice list.
-OPTUNA_BATCH_SIZE_CHOICES: tuple[int, ...] = (64,)
+# Run 005 (local RTX 5060 Ti): fixed batch 32 to avoid OOM with MixUp.
+OPTUNA_BATCH_SIZE_CHOICES: tuple[int, ...] = (32,)
 
 
 def _resolve_batch_size(trial: optuna.Trial) -> int:
@@ -65,8 +66,8 @@ def objective(trial: optuna.Trial, *, seed: int = TRAINING_SEED) -> float:
             fine_tune_lr=fine_tune_lr,
             phase2_epochs=budget.phase2_epochs,
             phase3_epochs=budget.phase3_epochs,
-            unfreeze_top_n=trial.suggest_int("unfreeze_top_n", 20, 80),
-            dropout_after_gap=trial.suggest_float("dropout_after_gap", 0.2, 0.55),
+            unfreeze_top_n=trial.suggest_int("unfreeze_top_n", 20, 50),
+            dropout_after_gap=trial.suggest_float("dropout_after_gap", 0.25, 0.45),
             dropout_before_softmax=trial.suggest_float("dropout_before_softmax", 0.15, 0.45),
             dense_units=trial.suggest_categorical("dense_units", [128, 256, 384]),
             l2_reg=trial.suggest_float("l2_reg", 1e-5, 5e-3, log=True),
@@ -76,18 +77,18 @@ def objective(trial: optuna.Trial, *, seed: int = TRAINING_SEED) -> float:
             reduce_lr_patience_phase3=base.reduce_lr_patience_phase3,
             lr_schedule=base.lr_schedule,
             focal_loss_enabled=trial.suggest_categorical("focal_loss_enabled", [True, False]),
-            focal_gamma=trial.suggest_float("focal_gamma", 1.5, 3.0),
+            focal_gamma=trial.suggest_float("focal_gamma", 1.8, 3.0),
             focal_alpha=trial.suggest_float("focal_alpha", 0.2, 0.5),
             validation_metric_frequency=0,
             weak_class_weight_multiplier=trial.suggest_float(
                 "weak_class_weight_multiplier",
-                1.0,
-                1.35,
+                1.20,
+                1.50,
             ),
             batch_size=batch_size,
-            mixup_alpha=trial.suggest_float("mixup_alpha", 0.0, 0.4),
+            mixup_alpha=trial.suggest_float("mixup_alpha", 0.0, 0.2),
             warmup_epochs=trial.suggest_int("warmup_epochs", 0, 5),
-            rotation_range=trial.suggest_categorical("rotation_range", [30.0, 45.0, 60.0, 90.0]),
+            rotation_range=trial.suggest_categorical("rotation_range", [45.0, 60.0, 90.0]),
             vertical_flip=trial.suggest_categorical("vertical_flip", [False, True]),
         )
 
