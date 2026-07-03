@@ -22,7 +22,7 @@ final class UnityFrameworkBridge: UnityBridge {
     func captureSkinImage(
         guidance: UnityCaptureGuidance,
         hostConfig: UnityScanHostConfig
-    ) async throws -> UnityScanCapture {
+    ) async throws -> [UnityScanCapture] {
         guard UIDevice.current.userInterfaceIdiom == .phone else {
             throw UnityCaptureError.unsupportedDevice
         }
