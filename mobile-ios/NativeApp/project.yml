@@ -1,6 +1,8 @@
 # XcodeGen specification — run `xcodegen generate` inside this folder to
 # produce ARDermX.xcodeproj. Do not edit the generated project file by hand;
 # update this YAML instead so the project remains reproducible.
+#
+# Unity embed builds must use: xcodegen generate --spec project.unity.yml
 
 name: ARDermX
 

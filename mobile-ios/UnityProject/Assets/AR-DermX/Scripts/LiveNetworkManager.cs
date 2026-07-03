@@ -178,12 +178,15 @@ namespace ARDermX.UnityBridge
 
             var timeoutSeconds = Mathf.Max(1f, m_requestTimeoutSeconds);
             var startedAtRealtime = Time.realtimeSinceStartup;
+            var success = false;
+            var responseJson = string.Empty;
+            var nativeError = string.Empty;
 
             while (!NativeLiveVerifyBridge.TryTakeResult(
                        requestId,
-                       out var success,
-                       out var responseJson,
-                       out var nativeError))
+                       out success,
+                       out responseJson,
+                       out nativeError))
             {
                 if (Time.realtimeSinceStartup - startedAtRealtime >= timeoutSeconds)
                 {
