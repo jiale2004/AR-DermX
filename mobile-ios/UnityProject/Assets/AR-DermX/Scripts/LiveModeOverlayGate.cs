@@ -64,7 +64,7 @@ namespace ARDermX.UnityBridge
 
         public void SetMode(OverlayMode mode)
         {
-            var overlayInputEnabled = mode != OverlayMode.StaticCapture;
+            var overlayInputEnabled = mode == OverlayMode.ModeMenu;
 
             if (m_canvas != null)
             {
@@ -76,7 +76,7 @@ namespace ARDermX.UnityBridge
                 m_raycaster.enabled = overlayInputEnabled;
             }
 
-            if (mode == OverlayMode.StaticCapture)
+            if (mode == OverlayMode.StaticCapture || mode == OverlayMode.LiveScan)
             {
                 RaiseStaticCaptureCanvas();
             }

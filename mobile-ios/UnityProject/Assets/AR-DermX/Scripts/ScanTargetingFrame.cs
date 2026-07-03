@@ -80,6 +80,19 @@ namespace ARDermX.UnityBridge
             }
         }
 
+        /// <summary>
+        /// Hides the centered targeting chrome during full-screen live scan.
+        /// </summary>
+        public void SetFrameChromeVisible(bool visible)
+        {
+            if (m_frameRoot == null)
+            {
+                m_frameRoot = GetComponent<RectTransform>();
+            }
+
+            gameObject.SetActive(visible);
+        }
+
         private void OnDestroy()
         {
             if (s_instance == this)

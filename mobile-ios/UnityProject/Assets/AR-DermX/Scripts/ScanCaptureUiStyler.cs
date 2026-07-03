@@ -15,6 +15,7 @@ namespace ARDermX.UnityBridge
     {
         private const float TopSafeAreaPadding = 12f;
         private const float GuidanceGapBelowFrame = 20f;
+        private const float LiveDistanceGuidanceBottomOffset = 248f;
         private const float GuidanceHorizontalPadding = 48f;
         private const string LightingPanelName = "LightingPanel";
         private const string DistancePanelName = "GuidancePanel";
@@ -65,7 +66,7 @@ namespace ARDermX.UnityBridge
             {
                 canvasRoot = GameObject.Find("ScanGuidanceUI")?.GetComponent<RectTransform>();
             }
-            if (canvasRoot != null)
+            if (canvasRoot != null && s_presentationMode != ScanGuidanceUiMode.LiveScan)
             {
                 ScanTargetingFrame.EnsureExists(canvasRoot);
             }
@@ -111,13 +112,33 @@ namespace ARDermX.UnityBridge
                 "Cancel",
                 new Vector2(160f, 170f),
                 s_secondaryButtonSize);
-            ApplyBottomAnchoredLayout(
-                "Capture",
-                new Vector2(0f, 170f),
-                s_captureButtonSize);
+
+            var isLiveScan = s_presentationMode == ScanGuidanceUiMode.LiveScan;
+            if (isLiveScan)
+            {
+                ApplyBottomAnchoredLayout(
+                    "Capture",
+                    new Vector2(0f, 170f),
+                    new Vector2(280f, 88f));
+            }
+            else
+            {
+                ApplyBottomAnchoredLayout(
+                    "Capture",
+                    new Vector2(0f, 170f),
+                    s_captureButtonSize);
+            }
 
             StyleCircleButton("TorchButton", ScanUiSpriteFactory.GetTorchIconSprite(), m_secondaryButtonColor, s_secondaryButtonSize, hideLabel: true);
-            StyleCircleButton("Capture", ScanUiSpriteFactory.GetCaptureIconSprite(), m_captureButtonColor, s_captureButtonSize, hideLabel: true);
+            if (isLiveScan)
+            {
+                StyleStopSaveButton("Capture", m_captureButtonColor);
+            }
+            else
+            {
+                StyleCircleButton("Capture", ScanUiSpriteFactory.GetCaptureIconSprite(), m_captureButtonColor, s_captureButtonSize, hideLabel: true);
+            }
+
             StyleCircleButton("Cancel", ScanUiSpriteFactory.GetCancelIconSprite(), m_secondaryButtonColor, s_secondaryButtonSize, hideLabel: true);
         }
 
@@ -180,21 +201,31 @@ namespace ARDermX.UnityBridge
                 distanceSlider.transform.SetParent(panel, false);
             }
 
-            var frameRect = ScanTargetingFrame.Instance?.GetComponent<RectTransform>();
-            if (frameRect != null)
+            if (s_presentationMode == ScanGuidanceUiMode.LiveScan)
             {
-                var frameBottom = frameRect.anchoredPosition.y - frameRect.sizeDelta.y * 0.5f;
-                panel.anchorMin = new Vector2(0.5f, 0.5f);
-                panel.anchorMax = new Vector2(0.5f, 0.5f);
-                panel.pivot = new Vector2(0.5f, 1f);
-                panel.anchoredPosition = new Vector2(0f, frameBottom - GuidanceGapBelowFrame);
+                panel.anchorMin = new Vector2(0.5f, 0f);
+                panel.anchorMax = new Vector2(0.5f, 0f);
+                panel.pivot = new Vector2(0.5f, 0f);
+                panel.anchoredPosition = new Vector2(0f, LiveDistanceGuidanceBottomOffset);
             }
             else
             {
-                panel.anchorMin = new Vector2(0.5f, 0.5f);
-                panel.anchorMax = new Vector2(0.5f, 0.5f);
-                panel.pivot = new Vector2(0.5f, 1f);
-                panel.anchoredPosition = new Vector2(0f, -220f);
+                var frameRect = ScanTargetingFrame.Instance?.GetComponent<RectTransform>();
+                if (frameRect != null)
+                {
+                    var frameBottom = frameRect.anchoredPosition.y - frameRect.sizeDelta.y * 0.5f;
+                    panel.anchorMin = new Vector2(0.5f, 0.5f);
+                    panel.anchorMax = new Vector2(0.5f, 0.5f);
+                    panel.pivot = new Vector2(0.5f, 1f);
+                    panel.anchoredPosition = new Vector2(0f, frameBottom - GuidanceGapBelowFrame);
+                }
+                else
+                {
+                    panel.anchorMin = new Vector2(0.5f, 0.5f);
+                    panel.anchorMax = new Vector2(0.5f, 0.5f);
+                    panel.pivot = new Vector2(0.5f, 1f);
+                    panel.anchoredPosition = new Vector2(0f, -220f);
+                }
             }
 
             panel.sizeDelta = s_distanceGuidanceSize;
@@ -403,6 +434,55 @@ namespace ARDermX.UnityBridge
             if (handle != null)
             {
                 handle.enabled = false;
+            }
+        }
+
+        private void StyleStopSaveButton(string objectName, Color backgroundColor)
+        {
+            var buttonObject = GameObject.Find(objectName);
+            if (buttonObject == null)
+            {
+                return;
+            }
+
+            var image = buttonObject.GetComponent<Image>();
+            if (image != null)
+            {
+                image.sprite = ScanUiSpriteFactory.GetCircleSprite();
+                image.type = Image.Type.Simple;
+                image.color = backgroundColor;
+                image.preserveAspect = true;
+                image.raycastTarget = true;
+            }
+
+            var captureIcon = buttonObject.transform.Find("CaptureIcon")?.GetComponent<Image>();
+            if (captureIcon != null)
+            {
+                captureIcon.enabled = false;
+            }
+
+            foreach (var legacyText in buttonObject.GetComponentsInChildren<Text>(true))
+            {
+                if (legacyText.gameObject.name == "CaptureActionLabel")
+                {
+                    legacyText.gameObject.SetActive(true);
+                    legacyText.text = "Stop & Save";
+                    continue;
+                }
+
+                legacyText.gameObject.SetActive(false);
+            }
+
+            foreach (var tmpText in buttonObject.GetComponentsInChildren<TextMeshProUGUI>(true))
+            {
+                if (tmpText.gameObject.name == "CaptureActionLabel")
+                {
+                    tmpText.gameObject.SetActive(true);
+                    tmpText.text = "Stop & Save";
+                    continue;
+                }
+
+                tmpText.gameObject.SetActive(false);
             }
         }
 

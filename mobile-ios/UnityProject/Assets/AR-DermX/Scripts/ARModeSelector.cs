@@ -84,7 +84,7 @@ namespace ARDermX.UnityBridge
 
         public void SelectLiveScanMode()
         {
-            LiveModeOverlayGate.Instance?.SetMode(LiveModeOverlayGate.OverlayMode.StaticCapture);
+            LiveModeOverlayGate.Instance?.SetMode(LiveModeOverlayGate.OverlayMode.LiveScan);
 
             SetRootActive(m_modeSelectionRoot, false);
             SetRootActive(m_staticCaptureRoot, true);

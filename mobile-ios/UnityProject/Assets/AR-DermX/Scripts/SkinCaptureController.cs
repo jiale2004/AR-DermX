@@ -40,6 +40,7 @@ namespace ARDermX.UnityBridge
         private bool m_captureButtonColorCached;
         private GameObject m_galleryButtonRoot;
         private GameObject m_disclaimerPanelRoot;
+        private ARLiveScanManager m_liveScanManager;
 
         private void Awake()
         {
@@ -155,6 +156,7 @@ namespace ARDermX.UnityBridge
         public void BeginCapture(CaptureGuidancePayload guidance)
         {
             ApplyGuidanceSession(guidance, ScanGuidanceUiMode.StaticCapture);
+            ScanTargetingFrame.Instance?.SetFrameChromeVisible(true);
             ConfigureUiForMode(ScanGuidanceUiMode.StaticCapture);
             SetCaptureEnabled(true);
 
@@ -172,7 +174,12 @@ namespace ARDermX.UnityBridge
         public void BeginLiveGuidance(CaptureGuidancePayload guidance)
         {
             ApplyGuidanceSession(guidance, ScanGuidanceUiMode.LiveScan);
+            m_liveScanManager = FindAnyObjectByType<ARLiveScanManager>();
             ConfigureUiForMode(ScanGuidanceUiMode.LiveScan);
+            ScanTargetingFrame.Instance?.SetInstructionOverlayVisible(false);
+            ScanTargetingFrame.Instance?.SetFrameChromeVisible(false);
+            EnsureLiveDetectionOverlay()?.Clear();
+            SetCaptureEnabled(true);
             SetLiveScanStatus("Scanning...");
         }
 
@@ -190,6 +197,8 @@ namespace ARDermX.UnityBridge
             m_uiMode = ScanGuidanceUiMode.Inactive;
             m_torchController?.SetEnabled(false);
             ScanTargetingFrame.Instance?.SetInstructionOverlayVisible(false);
+            ScanTargetingFrame.Instance?.SetFrameChromeVisible(true);
+            EnsureLiveDetectionOverlay()?.Clear();
             SetCaptureEnabled(false);
             ConfigureUiForMode(ScanGuidanceUiMode.Inactive);
         }
@@ -210,11 +219,32 @@ namespace ARDermX.UnityBridge
         {
             if (result == null)
             {
+                EnsureLiveDetectionOverlay()?.Clear();
                 SetLiveScanStatus("Scanning...");
                 return;
             }
 
+            var overlay = EnsureLiveDetectionOverlay();
+            overlay?.ShowPredictions(result.TopPredictions);
+
+            if (result.TopPredictions.Count > 1)
+            {
+                SetLiveScanStatus($"Scanning... → {result.TopPredictions.Count} possible findings");
+                return;
+            }
+
             SetLiveScanStatus($"Scanning... → {result.PredictedClass}: {result.ConfidencePercent:F0}%");
+        }
+
+        private LiveDetectionOverlay EnsureLiveDetectionOverlay()
+        {
+            var canvasRoot = ScanSceneUiLookup.Find("ScanGuidanceUI")?.GetComponent<RectTransform>();
+            if (canvasRoot == null)
+            {
+                return null;
+            }
+
+            return LiveDetectionOverlay.EnsureOnCanvas(canvasRoot);
         }
 
         public void NotifyPresentationApplied()
@@ -279,6 +309,14 @@ namespace ARDermX.UnityBridge
             if (styler != null && mode != ScanGuidanceUiMode.Inactive)
             {
                 styler.Apply();
+                ApplyGalleryAndDisclaimerVisibility(mode);
+                ApplyModeSpecificChrome(mode);
+                if (mode == ScanGuidanceUiMode.LiveScan)
+                {
+                    SetCaptureEnabled(true);
+                    RaiseInteractiveButtons();
+                }
+
                 return;
             }
 
@@ -305,6 +343,8 @@ namespace ARDermX.UnityBridge
         {
             if (mode == ScanGuidanceUiMode.LiveScan)
             {
+                ScanTargetingFrame.Instance?.SetInstructionOverlayVisible(false);
+                ScanTargetingFrame.Instance?.SetFrameChromeVisible(false);
                 EnsureLiveStatusLabel();
                 ConfigureCaptureButtonAsStopSave();
                 if (m_captureButton != null)
@@ -312,6 +352,7 @@ namespace ARDermX.UnityBridge
                     m_captureButton.interactable = true;
                 }
 
+                RaiseInteractiveButtons();
                 return;
             }
 
@@ -365,6 +406,22 @@ namespace ARDermX.UnityBridge
             if (m_liveStatusLabel != null)
             {
                 m_liveStatusLabel.gameObject.SetActive(false);
+            }
+        }
+
+        private void RaiseInteractiveButtons()
+        {
+            RaiseButton("TorchButton");
+            RaiseButton("Cancel");
+            RaiseButton("Capture");
+        }
+
+        private static void RaiseButton(string objectName)
+        {
+            var buttonObject = ScanSceneUiLookup.Find(objectName);
+            if (buttonObject != null)
+            {
+                buttonObject.transform.SetAsLastSibling();
             }
         }
 
@@ -466,6 +523,12 @@ namespace ARDermX.UnityBridge
 
         private void UpdateCaptureAvailability()
         {
+            if (m_uiMode == ScanGuidanceUiMode.LiveScan)
+            {
+                SetCaptureEnabled(true);
+                return;
+            }
+
             SetCaptureEnabled(m_isActive);
         }
 
@@ -540,7 +603,18 @@ namespace ARDermX.UnityBridge
         {
             if (m_uiMode == ScanGuidanceUiMode.LiveScan)
             {
-                FindAnyObjectByType<ARLiveScanManager>()?.RequestStopAndSave();
+                if (m_liveScanManager == null)
+                {
+                    m_liveScanManager = FindAnyObjectByType<ARLiveScanManager>();
+                }
+
+                if (m_liveScanManager == null)
+                {
+                    Debug.LogWarning("[SkinCaptureController] Stop & Save pressed but ARLiveScanManager was not found.");
+                    return;
+                }
+
+                m_liveScanManager.RequestStopAndSave();
                 return;
             }
 
@@ -638,8 +712,13 @@ namespace ARDermX.UnityBridge
             UpdateDistanceLabel(m_distanceAcceptable, distanceCm);
         }
 
-        private static Vector2 ResolveDistanceSamplePoint()
+        private Vector2 ResolveDistanceSamplePoint()
         {
+            if (m_uiMode == ScanGuidanceUiMode.LiveScan)
+            {
+                return new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+            }
+
             var frame = ScanTargetingFrame.Instance;
             if (frame != null)
             {
