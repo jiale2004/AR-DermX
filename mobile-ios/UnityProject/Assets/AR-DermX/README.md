@@ -20,6 +20,8 @@ Assets/
 │   │   ├── ARModeSelector.cs
 │   │   ├── ARLiveScanManager.cs
 │   │   ├── LiveNetworkManager.cs
+│   │   ├── NativeLiveVerifyBridge.cs
+│   │   ├── LiveDetectionOverlay.cs
 │   │   ├── LiveCpuImageEncoder.cs
 │   │   ├── LiveModeOverlayGate.cs
 │   │   ├── ScanSceneUiLookup.cs

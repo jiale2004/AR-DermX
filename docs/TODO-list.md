@@ -6,6 +6,16 @@ This TODO list treats AR-DermX as a full application, not only an ML experiment.
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
 
+### Live AR YOLO overlay, native verify bridge, batch gallery upload, and iOS UI refresh (29 Jun–4 Jul 2026)
+
+- **Live AR reliability** — `POST /api/v1/scans/verify-raw` accepts raw JPEG body; native iOS **URLSession** bridge (`UnityLiveVerifyService`, `NativeLiveVerifyBridge`) replaces UnityWebRequest for live polls; verify watchdog timeout and forced abort on hung requests; `X-Live-Scan-Poll` header skips persistence on live polls.
+- **YOLO detection overlay** — Backend `YoloDetectionService` (Ultralytics) returns normalized `detections[]` on live verify when enabled (`YOLO_DETECTION_ENABLED`, default weights `runs/detect/train/weights/best.pt`); Unity **`LiveDetectionOverlay`** renders server boxes/labels; oversized pseudo-label boxes clamped for display (65% max side, 42% max area).
+- **Grad-CAM → YOLO pseudo-label pipeline** — `gradcam_bbox.py` + `pseudo_label_yolo.py` for detection training data; initial HPC run (`yolo_pseudo`).
+- **iOS batch gallery upload** — Select up to **100 images** from photo library; concurrent uploads with `BatchUploadProgressView` + `BatchScanResultsView`; body-part priors apply per image.
+- **iOS clinical card UI** — Removed Metal fluid backdrop; layered **`ClinicalCard`** surfaces aligned with Figma mobile designs (`DESIGN.md`).
+- **Run 005 Optuna** — Local GPU tuning (batch 32) for class **07** recall focus.
+- **Docs automation** — [`automation/weekly-docs-logbook-automation.md`](automation/weekly-docs-logbook-automation.md) for scheduled Sunday logbook sync.
+
 ### Unity integration, AR distance guidance, scan history, and Live AR Scan (9–25 Jun 2026)
 
 - **Live AR Scan (Unity)** — Mode menu (`ARModeSelector`); **shared `ScanGuidanceUI`** for live + static (distance, lighting, torch, targeting frame); 2 s raw-model polling (`ARLiveScanManager` + `LiveCpuImageEncoder`); centre **Stop & Save**; gallery hidden in live mode. Runtime bootstrap: `LiveScanSceneBootstrap`, `LiveModeOverlayGate`, `ScanSceneUiLookup`. See [`mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md`](../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md).
@@ -93,6 +103,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [ ] Add rate limiting and upload limits for image verification.
 - [x] Add `body_part` to scan records for anatomical-context audit.
 - [ ] Add structured audit fields to scan records: `created_at`, model version, preprocessing version, raw vs adjusted labels, and client source.
+- [x] Add YOLO detection to live verify response (`detections[]`) with optional Ultralytics weights preload.
 - [ ] Add consistent error response schemas for auth, validation, scan upload, and ML failures.
 
 ## P1: ML Inference And Explainability
@@ -101,6 +112,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] Document Grad-CAM target layer beside EfficientNet-B0 — `GRADCAM_LAYER_NAME` in `classifier_constants.py`; see [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md).
 - [x] Implement anatomical prior filtering (Approach 1) — `anatomical_priors.py`, `body_part` on verify endpoint, no weight changes.
 - [ ] Calibrate body-zone prior multipliers from production scan logs (`raw_predicted_label` vs adjusted).
+- [ ] Train and evaluate YOLO detector on Grad-CAM pseudo labels; tune display clamp thresholds from field QA.
 - [ ] Persist Grad-CAM JPEG paths to `visualization_records` (disk paths only in MySQL).
 - [ ] Verify that inference architecture exactly matches training architecture, including Optuna hyperparameters and layer names. Run 004 uses fixed hparams in `training_scripts/hparams/run_004_triage10_hparams.json`; copy to `backend/models/active_training_hparams.json` locally when deploying.
 - [ ] Add a startup health indicator for model readiness and weights path, without exposing sensitive filesystem details in production.
@@ -126,6 +138,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] Post-capture **body-part selection** and multipart upload with anatomical prior metadata (static capture path).
 - [x] Scan result UI: Grad-CAM overlay, top-3 alternatives, low-confidence warning, body-area metadata row.
 - [x] **Live AR Scan** mode in Unity with JWT/API config from Swift; history shows live vs static `scan_mode`.
+- [x] **Gallery batch upload** — up to 100 images with progress UI and aggregated results (`BatchScanResultsView`).
 - [ ] Add Camera / `AVFoundation` permission prompt copy and graceful denial UX.
 - [ ] Persist authenticated-only scan history (depends on backend scan persistence).
 - [x] Scan history list with **detail view** for past result metadata (`UserScanDetailView`); Grad-CAM/image replay pending `visualization_records` API.
@@ -137,6 +150,8 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 - [x] Build AR-DermX-specific Unity scripts (`SkinCaptureController`, `NativeCaptureBridge`, `SwiftBridgeHost`, live-scan managers, iOS plugin). Removed reliance on starter Mobile AR template assets.
 - [x] **Live AR Scan** — mode menu, shared guidance UI, 2 s verify polling, live-session save (`LIVE_SCAN.md`).
+- [x] **Live AR YOLO overlay** — server-side detections in verify response; `LiveDetectionOverlay` renders boxes on device.
+- [x] **Native iOS live verify bridge** — URLSession path for `/scans/verify-raw` (bypasses UnityWebRequest stalls).
 - [x] Export path and Podfile hook documented; `UnityFramework` links automatically when `mobile-ios/Builds/iOS/` exists. Local export required (~2 GB, gitignored).
 - [ ] Add an `ARStateManager` singleton (optional refactor; capture state currently in `SkinCaptureController` + `ScanSceneBootstrap`).
 - [x] ARKit raycast-based **camera-to-skin distance guidance** in `SkinCaptureController` via **`SkinDistanceEstimator`** (depth + raycast fallback, 3–80 cm band aligned with `UnityCaptureGuidance`).

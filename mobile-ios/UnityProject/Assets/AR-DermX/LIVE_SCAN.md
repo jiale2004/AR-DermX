@@ -1,6 +1,6 @@
 # Live AR Scan (Unity)
 
-Continuous **raw-model** inference mode for AR-DermX. Demonstrates EfficientNet-B0 (Run 004) **without** body-part priors — one frame every ~2 seconds via `POST /api/v1/scans/verify` (multipart `image` only, no `body_part` field).
+Continuous **raw-model** inference mode for AR-DermX. Demonstrates EfficientNet-B0 (Run 004) **without** body-part priors — one frame every ~2 seconds via `POST /api/v1/scans/verify-raw` (raw JPEG body, no `body_part` field). When YOLO is enabled on the backend, responses include normalized **`detections[]`** boxes rendered by **`LiveDetectionOverlay`**.
 
 Static **AR Capturing** remains the anatomical-prior path: Unity returns a JPEG to Swift → body-part picker → Swift uploads with `body_part`.
 
@@ -10,10 +10,12 @@ Static **AR Capturing** remains the anatomical-prior path: Unity returns a JPEG 
 |--------|------|
 | `ARModeSelector.cs` | Mode menu: **AR Live Scan** vs **AR Capturing** |
 | `ARLiveScanManager.cs` | Frame poller (~2 s), coordinates encoder + network + UI |
-| `LiveNetworkManager.cs` | `UnityWebRequest` verify + in-memory session + `live-session` save |
+| `LiveNetworkManager.cs` | Verify via native bridge + in-memory session + `live-session` save |
+| `NativeLiveVerifyBridge.cs` | P/Invoke to Swift `UnityLiveVerifyService` (URLSession) |
+| `LiveDetectionOverlay.cs` | Renders server YOLO boxes and disease labels on live view |
 | `LiveScanUIManager.cs` | Routes status text to shared `ScanGuidanceUI` |
 | `LiveCpuImageEncoder.cs` | `XRCpuImage` → 224×224 JPEG |
-| `LiveScanModels.cs` | `LiveScanResult` + FastAPI JSON parsers (`raw_predicted_label`, `raw confidence (%)`) |
+| `LiveScanModels.cs` | `LiveScanResult` + FastAPI JSON parsers (`raw_predicted_label`, `raw confidence (%)`, `detections`) |
 | `LiveScanNetworkConfig.cs` | Host config DTO (`apiBaseUrl`, `bearerToken`) |
 | `LiveScanSceneBootstrap.cs` | Builds mode menu + wires managers at runtime |
 | `LiveModeOverlayGate.cs` | Disables overlay canvas during static capture (input routing) |
@@ -31,6 +33,7 @@ Live AR reuses **`ScanGuidanceUI`** from `SkinScanScene` (not a separate minimal
 | Targeting frame + instruction | Yes | Yes |
 | Distance + lighting guidance | Yes | Yes |
 | Torch | Yes | Yes |
+| YOLO detection boxes | Yes (when backend returns `detections`) | No |
 | Cancel | Yes (returns to mode menu) | Yes (returns to Swift) |
 | Gallery | **Hidden** | Yes (photo library → Swift) |
 | Centre button | **Stop & Save** (red) | Capture (shutter) |
@@ -57,7 +60,7 @@ When the user taps **Start AR scan**:
 2. Swift sends **`ConfigureLiveScanNetwork`** (JWT + API base URL) — may arrive **before** scene load; Unity stores and re-applies when managers exist.
 3. Swift sends **`ApplyGuidance`** + **`BeginScanScene`**.
 4. Unity shows the **mode menu**.
-5. **AR Live Scan** — shared guidance UI + 2 s verify polling (raw model).
+5. **AR Live Scan** — shared guidance UI + 2 s verify polling (raw model + optional YOLO overlay).
 6. **AR Capturing** — static capture UI; JPEG returns to Swift for body-part upload.
 7. **Cancel** (mode menu) — `NativeCaptureBridge.DeliverCancel()`.
 
@@ -65,10 +68,17 @@ Swift files:
 
 - `UnityScanHostConfig.swift`, `UnityLiveScanNetworkConfigPayload.swift`
 - `UnityFrameworkBridge.swift`, `ScanCoordinator.swift`
+- `UnityLiveVerifyService.swift` — native URLSession verify (bypasses UnityWebRequest on device)
 
 ## API contract
 
-**Verify (every ~2 s):** `POST {baseUrl}/scans/verify` — multipart field `image` only. Response fields used: `raw_predicted_label`, `raw confidence (%)` (falls back to adjusted fields when identical).
+**Verify (every ~2 s):** `POST {baseUrl}/scans/verify-raw`
+
+- **Body:** raw JPEG bytes (`Content-Type: image/jpeg`)
+- **Headers:** `Authorization: Bearer <jwt>`, `X-Live-Scan-Poll: 1`, `X-Upload-Filename: live-frame.jpg`, `Accept: application/json`
+- **Response fields used:** `raw_predicted_label`, `raw confidence (%)`, `detections[]` (normalized box coords on 224×224 frame), `top_predictions` (when present)
+
+Static multipart verify remains at `POST {baseUrl}/scans/verify` (multipart `image` + optional `body_part`).
 
 **Save (on Stop & Save):** `POST {baseUrl}/scans/live-session` — JSON:
 
@@ -85,13 +95,25 @@ Requires JWT. Persists to `scan_records` with `scan_mode = live_ar` and `origina
 
 Static captures saved via authenticated `/scans/verify` use `scan_mode = static_capture`.
 
+## YOLO detections (backend)
+
+Enable in `backend/.env`:
+
+```env
+YOLO_DETECTION_ENABLED=true
+# YOLO_WEIGHTS_PATH=runs/detect/train/weights/best.pt  # default when unset
+PRELOAD_YOLO_AT_STARTUP=true
+```
+
+Requires `ultralytics` (`pip install ultralytics`). When weights are missing or disabled, live verify still returns classifier output; Unity overlay stays empty.
+
 ## Device verification
 
-1. Backend running with `run004.weights.h5`, bound `0.0.0.0:8000`.
+1. Backend running with `run004.weights.h5`, optional YOLO weights, bound `0.0.0.0:8000`.
 2. Re-export Unity → `./scripts/build-unity-framework.sh`.
 3. Scheme **ARDermX-Unity** on a physical iPhone; `ARDERMX_API_BASE_URL` = Mac LAN IP.
 4. Sign in → Scan → **Start AR scan** → **AR Live Scan**.
-5. Point at skin; status updates (~0.5 s first poll, then every ~2 s): `Scanning... → {label}: {confidence}%`.
+5. Point at skin; status updates (~0.5 s first poll, then every ~2 s): `Scanning... → {label}: {confidence}%`; YOLO box appears when detections returned.
 6. **Stop & Save** → History shows **Live AR Scan**.
 
 ## Troubleshooting
@@ -99,10 +121,13 @@ Static captures saved via authenticated `/scans/verify` use `scan_mode = static_
 | Symptom | Likely cause |
 |---------|----------------|
 | Stuck on `Scanning...` | API URL still `localhost` — rebuild after network-config fix; confirm Settings API URL |
-| `Scanning... (waiting: …)` | Network/auth/backend error — check Xcode console `[LiveNetworkManager]` logs |
+| `Scanning... (waiting: …)` | Network/auth/backend error — check Xcode console `[LiveNetworkManager]` / `[UnityLiveVerifyService]` logs |
+| Verify hangs then aborts | Watchdog timeout (30 s) — backend slow or unreachable; check Uvicorn logs |
+| No detection boxes | YOLO disabled or weights missing — check `YOLO_DETECTION_ENABLED` and `runs/detect/train/weights/best.pt` |
+| Oversized boxes clipped | Expected — display clamp (65% max side) keeps pseudo-label boxes readable |
 | Static buttons dead after mode pick | Stale Unity export — re-export + `build-unity-framework.sh` |
 | Gallery visible in live mode | Stale export — `ScanCaptureUiStyler` presentation mode fix |
 
 ## Editor-only testing
 
-Play `SkinScanScene` in Unity Editor: mode menu appears; live verify defaults to `http://localhost:8000/api/v1` unless `ARDERMX_API_BASE_URL` is set in the environment.
+Play `SkinScanScene` in Unity Editor: mode menu appears; live verify defaults to `http://localhost:8000/api/v1` unless `ARDERMX_API_BASE_URL` is set in the environment. Native URLSession bridge is iOS-only; Editor falls back to UnityWebRequest.
