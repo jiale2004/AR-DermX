@@ -28,6 +28,7 @@ _LOW_CONFIDENCE_THRESHOLD = 0.45
 
 # Number of classes surfaced in the response ``top_predictions`` list.
 _TOP_K = 3
+_LIVE_TOP_K = 1
 
 
 @dataclass(frozen=True)
@@ -111,7 +112,8 @@ class ScanVerificationService:
         adjusted_top = self._resolve_top_prediction(adjusted_predictions)
 
         prior_applied = selected_body_part is not BodyPart.UNSPECIFIED
-        top_predictions = self._build_top_predictions(adjusted_predictions)
+        top_k = _LIVE_TOP_K if live_poll else _TOP_K
+        top_predictions = self._build_top_predictions(adjusted_predictions, top_k=top_k)
         low_confidence = adjusted_top.confidence < _LOW_CONFIDENCE_THRESHOLD
 
         if live_poll:
@@ -203,11 +205,13 @@ class ScanVerificationService:
     @staticmethod
     def _build_top_predictions(
         predictions: list[tuple[str, float]],
+        top_k: int = _TOP_K,
     ) -> list[PredictionItem]:
         ranked = sorted(predictions, key=lambda item: float(item[1]), reverse=True)
+        limit = max(1, top_k)
         return [
             PredictionItem(label=label, confidence=round(prob * 100.0, 3))
-            for label, prob in ranked[:_TOP_K]
+            for label, prob in ranked[:limit]
         ]
 
     def _run_live_detections(self, image_rgb: np.ndarray) -> list[DetectionItem]:

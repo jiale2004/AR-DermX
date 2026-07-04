@@ -65,6 +65,41 @@ namespace ARDermX.UnityBridge
             Math.Max(0f, Math.Min(1f, ConfidencePercent / 100f));
 
         public bool HasValidBox => Width > 0f && Height > 0f;
+
+        /// <summary>
+        /// Shrinks oversized pseudo-label boxes so live AR overlays stay localized.
+        /// </summary>
+        public LiveDetectionItem ClampedForDisplay(
+            float maxSideFraction = 0.65f,
+            float maxAreaFraction = 0.42f)
+        {
+            if (!HasValidBox)
+            {
+                return this;
+            }
+
+            var width = Math.Min(Width, maxSideFraction);
+            var height = Math.Min(Height, maxSideFraction);
+            var area = width * height;
+            if (area > maxAreaFraction && maxAreaFraction > 0f)
+            {
+                var scale = (float)Math.Sqrt(maxAreaFraction / area);
+                width *= scale;
+                height *= scale;
+            }
+
+            var halfWidth = width * 0.5f;
+            var halfHeight = height * 0.5f;
+            var xCenter = Math.Max(halfWidth, Math.Min(1f - halfWidth, XCenter));
+            var yCenter = Math.Max(halfHeight, Math.Min(1f - halfHeight, YCenter));
+            return new LiveDetectionItem(
+                Label,
+                ConfidencePercent,
+                xCenter,
+                yCenter,
+                width,
+                height);
+        }
     }
 
     /// <summary>
@@ -103,10 +138,10 @@ namespace ARDermX.UnityBridge
 
         public DateTime CapturedAtUtc { get; }
 
-        /// <summary>Ranked disease hypotheses returned by the backend (up to top 3).</summary>
+        /// <summary>Top disease hypothesis returned by the backend (single item for live AR).</summary>
         public IReadOnlyList<LivePredictionItem> TopPredictions { get; }
 
-        /// <summary>YOLO bounding boxes on the analysed frame (up to 3).</summary>
+        /// <summary>YOLO bounding box on the analysed frame (at most one for live AR).</summary>
         public IReadOnlyList<LiveDetectionItem> Detections { get; }
 
         public override string ToString()

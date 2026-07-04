@@ -6,12 +6,12 @@ using UnityEngine.UI;
 namespace ARDermX.UnityBridge
 {
     /// <summary>
-    /// Draws YOLO bounding boxes and disease labels across the full live scan view.
-    /// Uses server-side detections when present; falls back to ranked top_predictions bands.
+    /// Draws YOLO bounding boxes and disease labels on the live scan view.
+    /// Only real server-side detections are rendered; no placeholder band layout.
     /// </summary>
     public sealed class LiveDetectionOverlay : MonoBehaviour
     {
-        private const int MaxLabels = 3;
+        private const int MaxLabels = 1;
         private const float LabelHeight = 34f;
         private const float LabelMinWidth = 180f;
         private const float LabelMaxWidth = 360f;
@@ -139,6 +139,7 @@ namespace ARDermX.UnityBridge
             m_overlayRoot.gameObject.SetActive(true);
             ScanTargetingFrame.Instance?.SetInstructionOverlayVisible(false);
 
+            var shownCount = 0;
             var count = Mathf.Min(detections.Count, MaxLabels);
             for (var i = 0; i < count; i++)
             {
@@ -148,13 +149,14 @@ namespace ARDermX.UnityBridge
                     continue;
                 }
 
-                var color = s_boxColors[i % s_boxColors.Length];
+                var color = s_boxColors[shownCount % s_boxColors.Length];
                 var band = GetNormalizedBand(detection);
-                ConfigureSubBox(m_subBoxes[i], band, color);
-                ConfigureLabelForDetection(m_labelViews[i], detection, band, color);
+                ConfigureSubBox(m_subBoxes[shownCount], band, color);
+                ConfigureLabelForDetection(m_labelViews[shownCount], detection, band, color);
+                shownCount++;
             }
 
-            HideUnusedVisuals(count);
+            HideUnusedVisuals(shownCount);
         }
 
         private void HideUnusedVisuals(int count)

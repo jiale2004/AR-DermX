@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -35,9 +36,6 @@ namespace ARDermX.UnityBridge
         private CameraTorchController m_torchController;
         private SkinDistanceEstimator m_distanceEstimator;
         private TextMeshProUGUI m_liveStatusLabel;
-        private TextMeshProUGUI m_captureActionLabel;
-        private Color m_captureButtonDefaultColor = new Color(0.67f, 0.53f, 0.43f, 0.96f);
-        private bool m_captureButtonColorCached;
         private GameObject m_galleryButtonRoot;
         private GameObject m_disclaimerPanelRoot;
         private ARLiveScanManager m_liveScanManager;
@@ -206,6 +204,7 @@ namespace ARDermX.UnityBridge
         public void SetLiveScanStatus(string message)
         {
             EnsureLiveStatusLabel();
+            PositionLiveStatusLabelAboveDistanceGuidance();
             if (m_liveStatusLabel == null)
             {
                 return;
@@ -225,19 +224,14 @@ namespace ARDermX.UnityBridge
             }
 
             var overlay = EnsureLiveDetectionOverlay();
-            if (result.Detections.Count > 0)
+            var displayDetection = PrepareDetectionForDisplay(result.Detections);
+            if (displayDetection != null)
             {
-                overlay?.ShowDetections(result.Detections);
+                overlay?.ShowDetections(new[] { displayDetection });
             }
             else
             {
-                overlay?.ShowPredictions(result.TopPredictions);
-            }
-
-            if (result.TopPredictions.Count > 1)
-            {
-                SetLiveScanStatus($"Scanning... → {result.TopPredictions.Count} possible findings");
-                return;
+                overlay?.Clear();
             }
 
             SetLiveScanStatus($"Scanning... → {result.PredictedClass}: {result.ConfidencePercent:F0}%");
@@ -353,7 +347,7 @@ namespace ARDermX.UnityBridge
                 ScanTargetingFrame.Instance?.SetInstructionOverlayVisible(false);
                 ScanTargetingFrame.Instance?.SetFrameChromeVisible(false);
                 EnsureLiveStatusLabel();
-                ConfigureCaptureButtonAsStopSave();
+                PositionLiveStatusLabelAboveDistanceGuidance();
                 if (m_captureButton != null)
                 {
                     m_captureButton.interactable = true;
@@ -364,7 +358,6 @@ namespace ARDermX.UnityBridge
             }
 
             HideLiveStatusLabel();
-            RestoreCaptureButtonAppearance();
         }
 
         private void EnsureLiveStatusLabel()
@@ -392,8 +385,8 @@ namespace ARDermX.UnityBridge
             rect.anchorMin = new Vector2(0.5f, 0f);
             rect.anchorMax = new Vector2(0.5f, 0f);
             rect.pivot = new Vector2(0.5f, 0f);
-            rect.anchoredPosition = new Vector2(0f, 320f);
-            rect.sizeDelta = new Vector2(960f, 96f);
+            rect.anchoredPosition = new Vector2(0f, ScanCaptureUiStyler.LiveScanStatusBottomOffset);
+            rect.sizeDelta = new Vector2(920f, 72f);
 
             m_liveStatusLabel = labelObject.GetComponent<TextMeshProUGUI>();
             m_liveStatusLabel.fontSize = 34f;
@@ -416,6 +409,26 @@ namespace ARDermX.UnityBridge
             }
         }
 
+        private static void PositionLiveStatusLabelAboveDistanceGuidance()
+        {
+            var statusObject = ScanSceneUiLookup.Find("LiveScanStatusLabel");
+            if (statusObject == null)
+            {
+                return;
+            }
+
+            var rect = statusObject.GetComponent<RectTransform>();
+            if (rect == null)
+            {
+                return;
+            }
+
+            rect.anchorMin = new Vector2(0.5f, 0f);
+            rect.anchorMax = new Vector2(0.5f, 0f);
+            rect.pivot = new Vector2(0.5f, 0f);
+            rect.anchoredPosition = new Vector2(0f, ScanCaptureUiStyler.LiveScanStatusBottomOffset);
+        }
+
         private void RaiseInteractiveButtons()
         {
             RaiseButton("TorchButton");
@@ -432,90 +445,26 @@ namespace ARDermX.UnityBridge
             }
         }
 
-        private void ConfigureCaptureButtonAsStopSave()
+        private static LiveDetectionItem PrepareDetectionForDisplay(
+            IReadOnlyList<LiveDetectionItem> detections)
         {
-            if (m_captureButton == null)
+            if (detections == null || detections.Count == 0)
             {
-                return;
+                return null;
             }
 
-            var image = m_captureButton.GetComponent<Image>();
-            if (image != null)
+            for (var i = 0; i < detections.Count; i++)
             {
-                if (!m_captureButtonColorCached)
+                var detection = detections[i];
+                if (detection == null || !detection.HasValidBox)
                 {
-                    m_captureButtonDefaultColor = image.color;
-                    m_captureButtonColorCached = true;
+                    continue;
                 }
 
-                image.color = new Color(0.78f, 0.27f, 0.27f, 0.96f);
+                return detection.ClampedForDisplay();
             }
 
-            var icon = m_captureButton.transform.Find("CaptureIcon")?.GetComponent<Image>();
-            if (icon != null)
-            {
-                icon.enabled = false;
-            }
-
-            var actionLabel = GetOrCreateCaptureActionLabel();
-            actionLabel.text = "Stop & Save";
-            actionLabel.gameObject.SetActive(true);
-        }
-
-        private void RestoreCaptureButtonAppearance()
-        {
-            if (m_captureButton == null)
-            {
-                return;
-            }
-
-            var image = m_captureButton.GetComponent<Image>();
-            if (image != null && m_captureButtonColorCached)
-            {
-                image.color = m_captureButtonDefaultColor;
-            }
-
-            var icon = m_captureButton.transform.Find("CaptureIcon")?.GetComponent<Image>();
-            if (icon != null)
-            {
-                icon.enabled = true;
-            }
-
-            if (m_captureActionLabel != null)
-            {
-                m_captureActionLabel.gameObject.SetActive(false);
-            }
-        }
-
-        private TextMeshProUGUI GetOrCreateCaptureActionLabel()
-        {
-            if (m_captureActionLabel != null)
-            {
-                return m_captureActionLabel;
-            }
-
-            var labelObject = new GameObject(
-                "CaptureActionLabel",
-                typeof(RectTransform),
-                typeof(CanvasRenderer),
-                typeof(TextMeshProUGUI));
-            labelObject.transform.SetParent(m_captureButton.transform, false);
-            labelObject.layer = LayerMask.NameToLayer("UI");
-
-            var rect = labelObject.GetComponent<RectTransform>();
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = new Vector2(12f, 12f);
-            rect.offsetMax = new Vector2(-12f, -12f);
-
-            m_captureActionLabel = labelObject.GetComponent<TextMeshProUGUI>();
-            m_captureActionLabel.fontSize = 24f;
-            m_captureActionLabel.fontStyle = FontStyles.Bold;
-            m_captureActionLabel.alignment = TextAlignmentOptions.Center;
-            m_captureActionLabel.color = Color.white;
-            m_captureActionLabel.enableWordWrapping = true;
-            m_captureActionLabel.raycastTarget = false;
-            return m_captureActionLabel;
+            return null;
         }
 
         private void Update()

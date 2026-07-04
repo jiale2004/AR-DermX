@@ -14,8 +14,11 @@ from app.core.config import get_settings
 
 logger = logging.getLogger(__name__)
 
-_MAX_DETECTIONS = 3
+_MAX_DETECTIONS = 1
 _DEFAULT_CONFIDENCE = 0.25
+# Pseudo-label boxes often span most of the frame; clamp for live AR display.
+_MAX_DISPLAY_SIDE_FRACTION = 0.65
+_MAX_DISPLAY_AREA_FRACTION = 0.42
 
 
 @dataclass(frozen=True)
@@ -147,7 +150,31 @@ class YoloDetectionService:
             )
 
         detections.sort(key=lambda item: item.confidence, reverse=True)
-        return detections[:_MAX_DETECTIONS]
+        clamped = [_clamp_box_for_display(item) for item in detections[:_MAX_DETECTIONS]]
+        return [item for item in clamped if item.width > 0.0 and item.height > 0.0]
+
+
+def _clamp_box_for_display(detection: YoloDetection) -> YoloDetection:
+    width = min(detection.width, _MAX_DISPLAY_SIDE_FRACTION)
+    height = min(detection.height, _MAX_DISPLAY_SIDE_FRACTION)
+    area = width * height
+    if area > _MAX_DISPLAY_AREA_FRACTION > 0.0:
+        scale = (_MAX_DISPLAY_AREA_FRACTION / area) ** 0.5
+        width *= scale
+        height *= scale
+
+    half_width = width * 0.5
+    half_height = height * 0.5
+    x_center = max(half_width, min(1.0 - half_width, detection.x_center))
+    y_center = max(half_height, min(1.0 - half_height, detection.y_center))
+    return YoloDetection(
+        label=detection.label,
+        confidence=detection.confidence,
+        x_center=_clamp01(x_center),
+        y_center=_clamp01(y_center),
+        width=_clamp01(width),
+        height=_clamp01(height),
+    )
 
 
 def _clamp01(value: float) -> float:

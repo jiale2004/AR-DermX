@@ -16,6 +16,9 @@ namespace ARDermX.UnityBridge
         private const float TopSafeAreaPadding = 12f;
         private const float GuidanceGapBelowFrame = 20f;
         private const float LiveDistanceGuidanceBottomOffset = 248f;
+        private const float LiveScanStatusGapAboveDistance = 16f;
+        public const float LiveScanStatusBottomOffset =
+            LiveDistanceGuidanceBottomOffset + 150f + LiveScanStatusGapAboveDistance;
         private const float GuidanceHorizontalPadding = 48f;
         private const string LightingPanelName = "LightingPanel";
         private const string DistancePanelName = "GuidancePanel";
