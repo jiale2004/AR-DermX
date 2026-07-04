@@ -68,21 +68,36 @@ private struct ScanLauncherContent: View {
         switch coordinator.state {
         case .idle:
             if environment.unityBridge.isAvailable {
-                startButton
+                VStack(spacing: 12) {
+                    startButton
+                    uploadButton
+                }
             } else {
-                unityUnavailableCard
+                VStack(spacing: 12) {
+                    unityUnavailableCard
+                    uploadButton
+                }
             }
         case .launchingUnity, .capturing:
             ProgressView("Opening AR camera…")
-        case .selectingBodyPart(let capture):
-            BodyPartSelectionView(preview: capture.preview) { bodyPart in
+        case .selectingBodyPart(let captures):
+            BodyPartSelectionView(
+                preview: captures.first?.preview,
+                imageCount: captures.count
+            ) { bodyPart in
                 coordinator.submitBodyPart(bodyPart)
             }
-        case .uploading:
-            ProgressView("Uploading…")
+        case .uploading(let current, let total):
+            BatchUploadProgressView(current: current, total: total)
         case .result(let response, let preview):
             VStack(alignment: .leading, spacing: 12) {
                 ScanResultView(response: response, preview: preview)
+                Button("Scan again") { coordinator.retryScan() }
+                    .foregroundColor(BrandColors.accent)
+            }
+        case .batchResult(let items):
+            VStack(alignment: .leading, spacing: 12) {
+                BatchScanResultsView(items: items)
                 Button("Scan again") { coordinator.retryScan() }
                     .foregroundColor(BrandColors.accent)
             }
@@ -124,17 +139,47 @@ private struct ScanLauncherContent: View {
         Button {
             coordinator.startScan()
         } label: {
-                HStack(spacing: 8) {
-                    Spacer()
-                    Image(systemName: "camera.viewfinder")
-                    Text("Start AR scan")
-                        .font(.system(size: 17, weight: .bold))
-                    Spacer()
-                }
+            HStack(spacing: 8) {
+                Spacer()
+                Image(systemName: "camera.viewfinder")
+                Text("Start AR scan")
+                    .font(.system(size: 17, weight: .bold))
+                Spacer()
+            }
             .padding(.vertical, 14)
             .background(BrandColors.accent)
             .foregroundColor(BrandColors.accentInk)
             .clipShape(RoundedRectangle(cornerRadius: 10))
+        }
+    }
+
+    private var uploadButton: some View {
+        VStack(spacing: 8) {
+            Button {
+                coordinator.startGalleryUpload()
+            } label: {
+                HStack(spacing: 8) {
+                    Spacer()
+                    Image(systemName: "photo.on.rectangle.angled")
+                    Text("Upload from gallery")
+                        .font(.system(size: 17, weight: .semibold))
+                    Spacer()
+                }
+                .padding(.vertical, 14)
+                .background(BrandColors.primarySurface)
+                .foregroundColor(BrandColors.primaryInk)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10)
+                        .stroke(BrandColors.accent.opacity(0.45), lineWidth: 1.5)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+            }
+            .accessibilityLabel("Upload up to 100 images from gallery")
+
+            Text("You can select multiple images. Larger batches may take several minutes to upload and process.")
+                .font(.caption)
+                .foregroundColor(BrandColors.muted)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

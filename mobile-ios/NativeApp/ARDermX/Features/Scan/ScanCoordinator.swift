@@ -1,5 +1,4 @@
 import Foundation
-import SwiftUI
 import UIKit
 
 /// Orchestrates: Unity capture -> backend upload -> result display.
@@ -9,13 +8,20 @@ import UIKit
 @MainActor
 final class ScanCoordinator: ObservableObject {
 
+    struct BatchScanResultItem: Identifiable {
+        let id = UUID()
+        let response: ScanVerifyResponse
+        let preview: UIImage?
+    }
+
     enum State {
         case idle
         case launchingUnity
         case capturing
-        case selectingBodyPart(UnityScanCapture)
-        case uploading(Data)
+        case selectingBodyPart([UnityScanCapture])
+        case uploading(current: Int, total: Int)
         case result(ScanVerifyResponse, UIImage?)
+        case batchResult([BatchScanResultItem])
         case failure(String)
     }
 
@@ -43,6 +49,12 @@ final class ScanCoordinator: ObservableObject {
         }
     }
 
+    func startGalleryUpload() {
+        Task {
+            await runGalleryUploadFlow()
+        }
+    }
+
     func reset() {
         state = .idle
     }
@@ -54,12 +66,12 @@ final class ScanCoordinator: ObservableObject {
         startScan(guidance: guidance)
     }
 
-    /// Upload the captured image with the user-selected anatomical zone, which
+    /// Upload the captured image(s) with the user-selected anatomical zone, which
     /// the backend uses to apply an anatomical prior to the raw model output.
     func submitBodyPart(_ bodyPart: BodyPart) {
-        guard case .selectingBodyPart(let capture) = state else { return }
+        guard case .selectingBodyPart(let captures) = state else { return }
         Task {
-            await upload(capture: capture, bodyPart: bodyPart)
+            await upload(captures: captures, bodyPart: bodyPart)
         }
     }
 
@@ -67,33 +79,123 @@ final class ScanCoordinator: ObservableObject {
         state = .launchingUnity
         do {
             state = .capturing
-            let capture = try await unityBridge.captureSkinImage(
+            let captures = try await unityBridge.captureSkinImage(
                 guidance: guidance,
                 hostConfig: hostConfigProvider()
             )
-            state = .selectingBodyPart(capture)
+            guard !captures.isEmpty else {
+                state = .idle
+                return
+            }
+            state = .selectingBodyPart(captures)
         } catch let error as UnityCaptureError {
+            if case .userCancelled = error {
+                state = .idle
+                return
+            }
             state = .failure(error.localizedDescription)
         } catch {
             state = .failure(error.localizedDescription)
         }
     }
 
-    private func upload(capture: UnityScanCapture, bodyPart: BodyPart) async {
-        state = .uploading(capture.imageData)
+    private func runGalleryUploadFlow() async {
         do {
-            let response: ScanVerifyResponse = try await apiClient.upload(
-                path: "scans/verify",
-                fileFieldName: "image",
-                fileName: capture.suggestedFilename,
-                mimeType: "image/jpeg",
-                fileData: capture.imageData,
-                fields: ["body_part": bodyPart.rawValue],
-                authenticated: true
-            )
-            state = .result(response, capture.preview)
+            let images = try await GalleryImagePickerCoordinator.shared.pickImages()
+            guard !images.isEmpty else { return }
+
+            let captures = images.map { image in
+                let preview = UIImage(data: image.data)
+                return UnityScanCapture(
+                    imageData: image.data,
+                    suggestedFilename: image.suggestedFilename,
+                    pixelSize: preview?.size ?? .zero,
+                    preview: preview
+                )
+            }
+            state = .selectingBodyPart(captures)
+        } catch let error as GalleryPickerError {
+            if case .presenterUnavailable = error {
+                state = .failure(error.localizedDescription)
+            }
         } catch {
             state = .failure(error.localizedDescription)
         }
+    }
+
+    private func upload(captures: [UnityScanCapture], bodyPart: BodyPart) async {
+        let total = captures.count
+        state = .uploading(current: 0, total: total)
+
+        do {
+            let results = try await performConcurrentUploads(
+                captures: captures,
+                bodyPart: bodyPart,
+                maxConcurrent: min(Self.maxConcurrentUploads, total)
+            )
+
+            if results.count == 1, let only = results.first {
+                state = .result(only.response, only.preview)
+            } else {
+                state = .batchResult(results)
+            }
+        } catch {
+            state = .failure(error.localizedDescription)
+        }
+    }
+
+    private static let maxConcurrentUploads = 3
+
+    private func performConcurrentUploads(
+        captures: [UnityScanCapture],
+        bodyPart: BodyPart,
+        maxConcurrent: Int
+    ) async throws -> [BatchScanResultItem] {
+        let total = captures.count
+        var orderedResults = [BatchScanResultItem?](repeating: nil, count: total)
+        var completedCount = 0
+
+        try await withThrowingTaskGroup(of: (Int, BatchScanResultItem).self) { group in
+            var nextIndex = 0
+
+            func enqueueNext() {
+                guard nextIndex < total else { return }
+                let index = nextIndex
+                nextIndex += 1
+                let capture = captures[index]
+
+                group.addTask {
+                    let response: ScanVerifyResponse = try await self.apiClient.upload(
+                        path: "scans/verify",
+                        fileFieldName: "image",
+                        fileName: capture.suggestedFilename,
+                        mimeType: "image/jpeg",
+                        fileData: capture.imageData,
+                        fields: ["body_part": bodyPart.rawValue],
+                        authenticated: true
+                    )
+                    return (
+                        index,
+                        BatchScanResultItem(response: response, preview: capture.preview)
+                    )
+                }
+            }
+
+            for _ in 0..<maxConcurrent {
+                enqueueNext()
+            }
+
+            while let (index, item) = try await group.next() {
+                orderedResults[index] = item
+                completedCount += 1
+                state = .uploading(current: completedCount, total: total)
+
+                if nextIndex < total {
+                    enqueueNext()
+                }
+            }
+        }
+
+        return orderedResults.compactMap { $0 }
     }
 }

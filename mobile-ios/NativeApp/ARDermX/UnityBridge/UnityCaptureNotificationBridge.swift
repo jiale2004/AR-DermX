@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 /// Observes Unity native-plugin notifications and resumes the active capture continuation.
 @MainActor
@@ -90,14 +91,10 @@ enum UnityCaptureNotificationBridge {
                     try? await Task.sleep(nanoseconds: 50_000_000)
                     GalleryImagePickerCoordinator.shared.present { result in
                         switch result {
-                        case .success(let imageData):
-                            let formatter = DateFormatter()
-                            formatter.dateFormat = "yyyyMMdd-HHmmss"
-                            let filename = "gallery-\(formatter.string(from: Date())).jpg"
-                            UnityCaptureCallback.shared.deliverCapture(
-                                imageData: imageData,
-                                suggestedFilename: filename
-                            )
+                        case .success(let images):
+                            guard !images.isEmpty else { return }
+                            let captures = images.map(Self.makeCapture(from:))
+                            UnityCaptureCallback.shared.deliverCaptures(captures)
                         case .failure(let error as GalleryPickerError):
                             if case .presenterUnavailable = error {
                                 UnityCaptureCallback.shared.deliverFailure(
@@ -116,6 +113,17 @@ enum UnityCaptureNotificationBridge {
                     }
                 }
             }
+        )
+    }
+
+    private static func makeCapture(from image: GalleryPickedImage) -> UnityScanCapture {
+        let preview = UIImage(data: image.data)
+        let pixelSize = preview?.size ?? .zero
+        return UnityScanCapture(
+            imageData: image.data,
+            suggestedFilename: image.suggestedFilename,
+            pixelSize: pixelSize,
+            preview: preview
         )
     }
 }

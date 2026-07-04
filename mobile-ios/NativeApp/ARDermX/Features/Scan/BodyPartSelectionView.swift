@@ -10,7 +10,18 @@ import UIKit
 struct BodyPartSelectionView: View {
 
     let preview: UIImage?
+    let imageCount: Int
     let onSelect: (BodyPart) -> Void
+
+    init(
+        preview: UIImage?,
+        imageCount: Int = 1,
+        onSelect: @escaping (BodyPart) -> Void
+    ) {
+        self.preview = preview
+        self.imageCount = max(imageCount, 1)
+        self.onSelect = onSelect
+    }
 
     private let columns = [
         GridItem(.flexible(), spacing: 12),
@@ -23,9 +34,29 @@ struct BodyPartSelectionView: View {
                 .font(.system(size: 20, weight: .bold))
                 .foregroundColor(BrandColors.primaryInk)
 
-            Text("This helps AR-DermX rule out conditions that are unlikely for that area. It does not change the photo.")
-                .font(.footnote)
-                .foregroundColor(BrandColors.primaryInk.opacity(0.75))
+            if imageCount > 1 {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("\(imageCount) images selected. The same body area will apply to all uploads.")
+                        .font(.footnote)
+                        .foregroundColor(BrandColors.primaryInk.opacity(0.75))
+
+                    HStack(alignment: .top, spacing: 8) {
+                        Image(systemName: "clock")
+                            .foregroundColor(BrandColors.accent)
+                        Text("Uploading multiple images may take some time. Please keep the app open and wait.")
+                            .font(.footnote)
+                            .foregroundColor(BrandColors.primaryInk.opacity(0.8))
+                    }
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(BrandColors.insetSurface)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                }
+            } else {
+                Text("This helps AR-DermX rule out conditions that are unlikely for that area. It does not change the photo.")
+                    .font(.footnote)
+                    .foregroundColor(BrandColors.primaryInk.opacity(0.75))
+            }
 
             if let preview = preview {
                 Image(uiImage: preview)

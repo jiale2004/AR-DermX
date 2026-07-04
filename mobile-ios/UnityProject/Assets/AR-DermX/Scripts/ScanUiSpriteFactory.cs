@@ -99,11 +99,17 @@ namespace ARDermX.UnityBridge
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
             Clear(texture);
 
-            DrawRing(texture, new Vector2(30f, 48f), 14f, 4f, Color.white);
-            DrawRing(texture, new Vector2(58f, 48f), 14f, 4f, Color.white);
-            FillRect(texture, 40, 40, 16, 16, Color.white);
-            DrawRay(texture, new Vector2(24f, 30f), new Vector2(72f, 30f), Color.white, 4);
-            DrawRay(texture, new Vector2(24f, 66f), new Vector2(72f, 66f), Color.white, 4);
+            var lineColor = Color.white;
+
+            // Back card (stacked photos hint).
+            DrawRoundedRectOutline(texture, new Rect(30f, 22f, 52f, 40f), 6f, 3f, lineColor);
+            DrawRoundedRectOutline(texture, new Rect(24f, 28f, 52f, 40f), 6f, 3f, lineColor);
+
+            // Front landscape frame.
+            DrawRoundedRectOutline(texture, new Rect(18f, 34f, 60f, 44f), 6f, 4f, lineColor);
+            FillCircle(texture, new Vector2(68f, 44f), 5f, lineColor);
+            DrawRay(texture, new Vector2(24f, 70f), new Vector2(52f, 52f), lineColor, 4);
+            DrawRay(texture, new Vector2(52f, 52f), new Vector2(72f, 62f), lineColor, 4);
 
             texture.Apply();
             s_galleryIconSprite = CreateSprite(texture);
@@ -253,6 +259,48 @@ namespace ARDermX.UnityBridge
                     }
                 }
             }
+        }
+
+        private static void DrawRoundedRectOutline(
+            Texture2D texture,
+            Rect rect,
+            float cornerRadius,
+            float thickness,
+            Color color)
+        {
+            var minX = Mathf.Max(0, Mathf.FloorToInt(rect.xMin));
+            var maxX = Mathf.Min(texture.width - 1, Mathf.CeilToInt(rect.xMax));
+            var minY = Mathf.Max(0, Mathf.FloorToInt(rect.yMin));
+            var maxY = Mathf.Min(texture.height - 1, Mathf.CeilToInt(rect.yMax));
+            var halfThickness = thickness * 0.5f;
+
+            for (var y = minY; y <= maxY; y++)
+            {
+                for (var x = minX; x <= maxX; x++)
+                {
+                    var point = new Vector2(x + 0.5f, y + 0.5f);
+                    var distance = SignedDistanceToRoundedRect(point, rect, cornerRadius);
+                    if (Mathf.Abs(distance) <= halfThickness)
+                    {
+                        texture.SetPixel(x, y, color);
+                    }
+                }
+            }
+        }
+
+        private static float SignedDistanceToRoundedRect(Vector2 point, Rect rect, float radius)
+        {
+            var clampedRadius = Mathf.Min(radius, rect.width * 0.5f, rect.height * 0.5f);
+            var center = rect.center;
+            var halfSize = new Vector2(rect.width * 0.5f, rect.height * 0.5f) - new Vector2(clampedRadius, clampedRadius);
+            var offset = new Vector2(
+                Mathf.Abs(point.x - center.x) - halfSize.x,
+                Mathf.Abs(point.y - center.y) - halfSize.y);
+
+            var outside = new Vector2(Mathf.Max(offset.x, 0f), Mathf.Max(offset.y, 0f));
+            var outsideDistance = outside.magnitude;
+            var insideDistance = Mathf.Min(Mathf.Max(offset.x, offset.y), 0f);
+            return outsideDistance + insideDistance - clampedRadius;
         }
 
         private static void DrawRay(

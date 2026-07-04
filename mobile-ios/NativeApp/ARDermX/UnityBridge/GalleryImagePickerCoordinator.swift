@@ -1,19 +1,33 @@
 import PhotosUI
 import UIKit
 
-/// Presents the system photo picker when Unity requests a gallery upload.
+/// A JPEG image selected from the system photo library.
+struct GalleryPickedImage {
+    let data: Data
+    let suggestedFilename: String
+}
+
+/// Presents the system photo picker when Unity or the Scan tab requests a gallery upload.
+///
+/// When `selectionLimit` is greater than one, iOS shows the built-in multi-select UI
+/// with an **Add** confirmation button in the navigation bar.
 @MainActor
 final class GalleryImagePickerCoordinator: NSObject, PHPickerViewControllerDelegate {
 
+    static let maximumSelectionCount = 100
+
     static let shared = GalleryImagePickerCoordinator()
 
-    private var completion: ((Result<Data, Error>) -> Void)?
+    private var completion: ((Result<[GalleryPickedImage], Error>) -> Void)?
 
     private override init() {
         super.init()
     }
 
-    func present(completion: @escaping (Result<Data, Error>) -> Void) {
+    func present(
+        selectionLimit: Int = maximumSelectionCount,
+        completion: @escaping (Result<[GalleryPickedImage], Error>) -> Void
+    ) {
         self.completion = completion
 
         Task { @MainActor in
@@ -22,14 +36,23 @@ final class GalleryImagePickerCoordinator: NSObject, PHPickerViewControllerDeleg
             #if canImport(UnityFramework)
             UnityRuntimeController.shared.prepareForNativeOverlay()
             #endif
-            self.presentPicker()
+            self.presentPicker(selectionLimit: selectionLimit)
         }
     }
 
-    private func presentPicker() {
+    func pickImages(maxCount: Int = maximumSelectionCount) async throws -> [GalleryPickedImage] {
+        let clampedLimit = min(max(maxCount, 1), Self.maximumSelectionCount)
+        return try await withCheckedThrowingContinuation { continuation in
+            present(selectionLimit: clampedLimit) { result in
+                continuation.resume(with: result)
+            }
+        }
+    }
+
+    private func presentPicker(selectionLimit: Int) {
         var configuration = PHPickerConfiguration(photoLibrary: .shared())
         configuration.filter = .images
-        configuration.selectionLimit = 1
+        configuration.selectionLimit = min(max(selectionLimit, 1), Self.maximumSelectionCount)
 
         let picker = PHPickerViewController(configuration: configuration)
         picker.delegate = self
@@ -54,32 +77,55 @@ final class GalleryImagePickerCoordinator: NSObject, PHPickerViewControllerDeleg
         guard let completion else { return }
         self.completion = nil
 
-        guard let result = results.first else {
+        guard !results.isEmpty else {
             return
         }
 
-        let provider = result.itemProvider
-        guard provider.canLoadObject(ofClass: UIImage.self) else {
-            completion(.failure(GalleryPickerError.unsupportedAsset))
-            return
-        }
-
-        provider.loadObject(ofClass: UIImage.self) { object, error in
-            Task { @MainActor in
-                if let error {
-                    completion(.failure(error))
-                    return
-                }
-
-                guard let image = object as? UIImage,
-                      let data = Self.jpegData(from: image) else {
-                    completion(.failure(GalleryPickerError.encodingFailed))
-                    return
-                }
-
-                completion(.success(data))
+        Task { @MainActor in
+            do {
+                let images = try await Self.loadImages(from: results)
+                completion(.success(images))
+            } catch {
+                completion(.failure(error))
             }
         }
+    }
+
+    private static func loadImages(from results: [PHPickerResult]) async throws -> [GalleryPickedImage] {
+        var pickedImages: [GalleryPickedImage] = []
+        pickedImages.reserveCapacity(results.count)
+
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyyMMdd-HHmmss"
+        let timestamp = formatter.string(from: Date())
+
+        for (index, result) in results.enumerated() {
+            let provider = result.itemProvider
+            guard provider.canLoadObject(ofClass: UIImage.self) else {
+                throw GalleryPickerError.unsupportedAsset
+            }
+
+            let object: NSItemProviderReading? = try await withCheckedThrowingContinuation { continuation in
+                provider.loadObject(ofClass: UIImage.self) { object, error in
+                    if let error {
+                        continuation.resume(throwing: error)
+                        return
+                    }
+
+                    continuation.resume(returning: object)
+                }
+            }
+
+            guard let image = object as? UIImage,
+                  let data = jpegData(from: image) else {
+                throw GalleryPickerError.encodingFailed
+            }
+
+            let filename = "gallery-\(timestamp)-\(index + 1).jpg"
+            pickedImages.append(GalleryPickedImage(data: data, suggestedFilename: filename))
+        }
+
+        return pickedImages
     }
 
     private static func jpegData(from image: UIImage) -> Data? {

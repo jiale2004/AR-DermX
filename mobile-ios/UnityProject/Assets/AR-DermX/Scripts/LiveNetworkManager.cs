@@ -147,7 +147,8 @@ namespace ARDermX.UnityBridge
             if (!LiveVerifyResponseParser.TryParse(
                     responseJson,
                     out var predictedLabel,
-                    out var confidencePercent))
+                    out var confidencePercent,
+                    out var topPredictions))
             {
                 const string parseError = "Unable to parse verify response JSON.";
                 Debug.LogWarning($"[LiveNetworkManager] {parseError} Body: {responseJson}");
@@ -160,7 +161,7 @@ namespace ARDermX.UnityBridge
                 $"[LiveNetworkManager] Live result: {predictedLabel} ({confidencePercent:F1}%). " +
                 $"Body: {responseJson}");
 
-            var result = new LiveScanResult(predictedLabel, confidencePercent, DateTime.UtcNow);
+            var result = new LiveScanResult(predictedLabel, confidencePercent, DateTime.UtcNow, topPredictions);
             m_sessionResults.Add(result);
             ResultReceived?.Invoke(result);
             onSuccess?.Invoke(result);
@@ -215,7 +216,8 @@ namespace ARDermX.UnityBridge
             if (!LiveVerifyResponseParser.TryParse(
                     responseJson,
                     out var predictedLabel,
-                    out var confidencePercent))
+                    out var confidencePercent,
+                    out var topPredictions))
             {
                 const string parseError = "Unable to parse verify response JSON.";
                 Debug.LogWarning($"[LiveNetworkManager] {parseError} Body: {responseJson}");
@@ -228,7 +230,7 @@ namespace ARDermX.UnityBridge
                 $"[LiveNetworkManager] Live result: {predictedLabel} ({confidencePercent:F1}%). " +
                 $"Body: {responseJson}");
 
-            var result = new LiveScanResult(predictedLabel, confidencePercent, DateTime.UtcNow);
+            var result = new LiveScanResult(predictedLabel, confidencePercent, DateTime.UtcNow, topPredictions);
             m_sessionResults.Add(result);
             ResultReceived?.Invoke(result);
             onSuccess?.Invoke(result);

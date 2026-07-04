@@ -1,9 +1,31 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace ARDermX.UnityBridge
 {
+    /// <summary>
+    /// One ranked disease hypothesis from a verify response.
+    /// </summary>
+    [Serializable]
+    public sealed class LivePredictionItem
+    {
+        public LivePredictionItem(string label, float confidencePercent)
+        {
+            Label = label ?? string.Empty;
+            ConfidencePercent = confidencePercent;
+        }
+
+        public string Label { get; }
+
+        /// <summary>Model confidence on a 0–100 scale.</summary>
+        public float ConfidencePercent { get; }
+
+        public float ConfidenceFraction =>
+            Math.Max(0f, Math.Min(1f, ConfidencePercent / 100f));
+    }
+
     /// <summary>
     /// One inference result captured during a live AR session.
     /// Maps to a single POST /api/v1/scans/verify response (no body_part — raw model only).
@@ -11,11 +33,20 @@ namespace ARDermX.UnityBridge
     [Serializable]
     public sealed class LiveScanResult
     {
-        public LiveScanResult(string predictedClass, float confidencePercent, DateTime capturedAtUtc)
+        private static readonly LivePredictionItem[] s_emptyPredictions = Array.Empty<LivePredictionItem>();
+
+        public LiveScanResult(
+            string predictedClass,
+            float confidencePercent,
+            DateTime capturedAtUtc,
+            IReadOnlyList<LivePredictionItem> topPredictions = null)
         {
             PredictedClass = predictedClass ?? string.Empty;
             ConfidencePercent = confidencePercent;
             CapturedAtUtc = capturedAtUtc;
+            TopPredictions = topPredictions == null || topPredictions.Count == 0
+                ? s_emptyPredictions
+                : topPredictions;
         }
 
         /// <summary>Top predicted disease label from the backend.</summary>
@@ -25,6 +56,9 @@ namespace ARDermX.UnityBridge
         public float ConfidencePercent { get; }
 
         public DateTime CapturedAtUtc { get; }
+
+        /// <summary>Ranked disease hypotheses returned by the backend (up to top 3).</summary>
+        public IReadOnlyList<LivePredictionItem> TopPredictions { get; }
 
         public override string ToString()
         {
@@ -42,8 +76,18 @@ namespace ARDermX.UnityBridge
 
         public static bool TryParse(string json, out string predictedLabel, out float confidencePercent)
         {
+            return TryParse(json, out predictedLabel, out confidencePercent, out _);
+        }
+
+        public static bool TryParse(
+            string json,
+            out string predictedLabel,
+            out float confidencePercent,
+            out List<LivePredictionItem> topPredictions)
+        {
             predictedLabel = string.Empty;
             confidencePercent = 0f;
+            topPredictions = new List<LivePredictionItem>();
 
             if (string.IsNullOrWhiteSpace(json))
             {
@@ -60,22 +104,106 @@ namespace ARDermX.UnityBridge
                 return false;
             }
 
+            var parsedConfidence = false;
             if (TryReadNumber(json, "raw confidence (%)", out confidencePercent))
             {
-                return true;
+                parsedConfidence = true;
             }
-
-            if (TryReadNumber(json, "confidence (%)", out confidencePercent))
+            else if (TryReadNumber(json, "confidence (%)", out confidencePercent))
             {
-                return true;
+                parsedConfidence = true;
             }
-
-            if (TryReadNumber(json, "confidence_percent", out confidencePercent))
+            else if (TryReadNumber(json, "confidence_percent", out confidencePercent))
             {
-                return true;
+                parsedConfidence = true;
+            }
+            else
+            {
+                parsedConfidence = TryReadNumber(json, "confidence", out confidencePercent);
             }
 
-            return TryReadNumber(json, "confidence", out confidencePercent);
+            TryParseTopPredictions(json, topPredictions);
+            return parsedConfidence;
+        }
+
+        public static bool TryParseTopPredictions(string json, List<LivePredictionItem> predictions)
+        {
+            predictions.Clear();
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                return false;
+            }
+
+            var arrayToken = "\"top_predictions\"";
+            var arrayStart = json.IndexOf(arrayToken, StringComparison.Ordinal);
+            if (arrayStart < 0)
+            {
+                return false;
+            }
+
+            var bracketStart = json.IndexOf('[', arrayStart);
+            if (bracketStart < 0)
+            {
+                return false;
+            }
+
+            var bracketEnd = FindMatchingBracket(json, bracketStart);
+            if (bracketEnd <= bracketStart)
+            {
+                return false;
+            }
+
+            var arrayBody = json.Substring(bracketStart + 1, bracketEnd - bracketStart - 1);
+            var itemPattern = new Regex(
+                "\"label\"\\s*:\\s*\"((?:\\\\.|[^\"\\\\])*)\"\\s*,\\s*\"confidence \\(%\\)\"\\s*:\\s*([-+]?\\d*\\.?\\d+(?:[eE][-+]?\\d+)?)",
+                s_regexOptions);
+
+            foreach (Match match in itemPattern.Matches(arrayBody))
+            {
+                if (!match.Success || match.Groups.Count < 3)
+                {
+                    continue;
+                }
+
+                var label = Regex.Unescape(match.Groups[1].Value);
+                if (!float.TryParse(
+                        match.Groups[2].Value,
+                        NumberStyles.Float,
+                        CultureInfo.InvariantCulture,
+                        out var confidence))
+                {
+                    continue;
+                }
+
+                if (!string.IsNullOrWhiteSpace(label))
+                {
+                    predictions.Add(new LivePredictionItem(label, confidence));
+                }
+            }
+
+            return predictions.Count > 0;
+        }
+
+        private static int FindMatchingBracket(string json, int openIndex)
+        {
+            var depth = 0;
+            for (var i = openIndex; i < json.Length; i++)
+            {
+                if (json[i] == '[')
+                {
+                    depth++;
+                }
+                else if (json[i] == ']')
+                {
+                    depth--;
+                    if (depth == 0)
+                    {
+                        return i;
+                    }
+                }
+            }
+
+            return -1;
         }
 
         private static bool TryReadString(string json, string key, out string value)
