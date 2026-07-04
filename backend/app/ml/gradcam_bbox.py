@@ -17,6 +17,7 @@ import numpy as np
 
 class BboxExtractionStatus(str, Enum):
     OK = "ok"
+    CLAMPED = "clamped"
     EMPTY_HEATMAP = "empty_heatmap"
     BELOW_MIN_AREA = "below_min_area"
     FALLBACK_CENTER = "fallback_center"
@@ -55,7 +56,8 @@ class GradCamBoundingBoxExtractor:
     """
     Converts a 2D Grad-CAM heatmap into a single detection box per image.
 
-    Pipeline: threshold → morphology → largest contour → padded axis-aligned rect.
+    Pipeline: threshold → morphology → largest contour → padded axis-aligned rect
+    → optional size clamp for tighter pseudo-labels.
     """
 
     def __init__(
@@ -65,11 +67,17 @@ class GradCamBoundingBoxExtractor:
         min_area_fraction: float = 0.01,
         padding_fraction: float = 0.06,
         fallback_box_fraction: float = 0.72,
+        max_box_side_fraction: float = 1.0,
+        max_box_area_fraction: float = 1.0,
+        shrink_mask_iterations: int = 0,
     ) -> None:
         self._threshold_fraction = threshold_fraction
         self._min_area_fraction = min_area_fraction
         self._padding_fraction = padding_fraction
         self._fallback_box_fraction = fallback_box_fraction
+        self._max_box_side_fraction = max_box_side_fraction
+        self._max_box_area_fraction = max_box_area_fraction
+        self._shrink_mask_iterations = max(0, shrink_mask_iterations)
 
     def extract(
         self,
@@ -111,13 +119,20 @@ class GradCamBoundingBoxExtractor:
 
         padded = self._apply_padding(x, y, box_w, box_h, width, height)
         x_center, y_center, norm_w, norm_h = self._pixel_rect_to_yolo(padded, width, height)
+        clamped_center, clamped_size, was_clamped = self._clamp_normalized_box(
+            x_center,
+            y_center,
+            norm_w,
+            norm_h,
+        )
+        status = BboxExtractionStatus.CLAMPED if was_clamped else BboxExtractionStatus.OK
         return YoloBoundingBox(
             class_index=class_index,
-            x_center=x_center,
-            y_center=y_center,
-            width=norm_w,
-            height=norm_h,
-            status=BboxExtractionStatus.OK,
+            x_center=clamped_center[0],
+            y_center=clamped_center[1],
+            width=clamped_size[0],
+            height=clamped_size[1],
+            status=status,
         )
 
     @staticmethod
@@ -157,6 +172,8 @@ class GradCamBoundingBoxExtractor:
         mask = (normalized >= threshold).astype(np.uint8) * 255
         kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
         mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel, iterations=1)
+        if self._shrink_mask_iterations > 0:
+            mask = cv2.erode(mask, kernel, iterations=self._shrink_mask_iterations)
         return mask
 
     @staticmethod
@@ -202,14 +219,44 @@ class GradCamBoundingBoxExtractor:
         status: BboxExtractionStatus,
     ) -> YoloBoundingBox:
         side = self._fallback_box_fraction
+        clamped_center, clamped_size, was_clamped = self._clamp_normalized_box(0.5, 0.5, side, side)
         return YoloBoundingBox(
             class_index=class_index,
-            x_center=0.5,
-            y_center=0.5,
-            width=side,
-            height=side,
-            status=status,
+            x_center=clamped_center[0],
+            y_center=clamped_center[1],
+            width=clamped_size[0],
+            height=clamped_size[1],
+            status=BboxExtractionStatus.CLAMPED if was_clamped else status,
         )
+
+    def _clamp_normalized_box(
+        self,
+        x_center: float,
+        y_center: float,
+        width: float,
+        height: float,
+    ) -> tuple[tuple[float, float], tuple[float, float], bool]:
+        original_width = width
+        original_height = height
+        width = min(width, self._max_box_side_fraction)
+        height = min(height, self._max_box_side_fraction)
+
+        area = width * height
+        if area > self._max_box_area_fraction and self._max_box_area_fraction > 0.0:
+            scale = float(np.sqrt(self._max_box_area_fraction / area))
+            width *= scale
+            height *= scale
+
+        half_width = width * 0.5
+        half_height = height * 0.5
+        x_center = float(np.clip(x_center, half_width, 1.0 - half_width))
+        y_center = float(np.clip(y_center, half_height, 1.0 - half_height))
+
+        was_clamped = (
+            abs(width - original_width) > 1e-6 or abs(height - original_height) > 1e-6
+        )
+
+        return (x_center, y_center), (width, height), was_clamped
 
 
 def pixel_rect_from_yolo(

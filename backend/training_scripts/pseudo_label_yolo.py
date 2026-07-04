@@ -13,6 +13,11 @@ Example (quick smoke test on the local test split):
 Full export (long-running; use GPU machine):
 
     python pseudo_label_yolo.py --split all --source final_split
+
+Tighter pseudo-labels for localized YOLO boxes (re-export before retrain):
+
+    python pseudo_label_yolo.py --split all --source final_split --tight --no-resume \\
+        --output-dir ../dataset/yolo_pseudo_tight
 """
 
 from __future__ import annotations
@@ -70,11 +75,16 @@ class PseudoLabelJobConfig:
     source: str = "final_split"
     split: str = "test"
     output_dir: Path = field(default_factory=lambda: _BACKEND_DIR / "dataset" / "yolo_pseudo")
+    label_preset: str = "default"
     max_per_class: Optional[int] = None
     preview_count: int = 30
     threshold_fraction: float = 0.25
     min_area_fraction: float = 0.01
     padding_fraction: float = 0.06
+    fallback_box_fraction: float = 0.72
+    max_box_side_fraction: float = 1.0
+    max_box_area_fraction: float = 1.0
+    shrink_mask_iterations: int = 0
     allow_fallback: bool = True
     symlink_images: bool = True
     seed: int = 1337
@@ -101,6 +111,10 @@ class PseudoLabelYoloExporter:
             threshold_fraction=config.threshold_fraction,
             min_area_fraction=config.min_area_fraction,
             padding_fraction=config.padding_fraction,
+            fallback_box_fraction=config.fallback_box_fraction,
+            max_box_side_fraction=config.max_box_side_fraction,
+            max_box_area_fraction=config.max_box_area_fraction,
+            shrink_mask_iterations=config.shrink_mask_iterations,
         )
         self._stats = PseudoLabelStats()
         self._preview_written = 0
@@ -326,6 +340,16 @@ class PseudoLabelYoloExporter:
             "generated_at_utc": datetime.now(timezone.utc).isoformat(),
             "source": self._config.source,
             "split": self._config.split,
+            "label_preset": self._config.label_preset,
+            "bbox_params": {
+                "threshold_fraction": self._config.threshold_fraction,
+                "min_area_fraction": self._config.min_area_fraction,
+                "padding_fraction": self._config.padding_fraction,
+                "fallback_box_fraction": self._config.fallback_box_fraction,
+                "max_box_side_fraction": self._config.max_box_side_fraction,
+                "max_box_area_fraction": self._config.max_box_area_fraction,
+                "shrink_mask_iterations": self._config.shrink_mask_iterations,
+            },
             "weights": self._service.weights_path,
             "output_dir": str(self._config.output_dir.resolve()),
             "class_names": list(SKIN_CLASS_LABELS),
@@ -351,6 +375,20 @@ def _raw_folder_for_class_dir(class_dir_name: str) -> Optional[str]:
     if not folders:
         return None
     return folders[0]
+
+
+def _apply_tight_preset(args: argparse.Namespace) -> None:
+    """Override bbox settings for smaller, off-center pseudo-labels."""
+    args.label_preset = "tight"
+    args.threshold_fraction = 0.42
+    args.min_area_fraction = 0.004
+    args.padding_fraction = 0.02
+    args.fallback_box_fraction = 0.32
+    args.max_box_side_fraction = 0.50
+    args.max_box_area_fraction = 0.28
+    args.shrink_mask_iterations = 1
+    if args.output_dir == _BACKEND_DIR / "dataset" / "yolo_pseudo":
+        args.output_dir = _BACKEND_DIR / "dataset" / "yolo_pseudo_tight"
 
 
 def _build_arg_parser() -> argparse.ArgumentParser:
@@ -386,6 +424,49 @@ def _build_arg_parser() -> argparse.ArgumentParser:
         type=int,
         default=30,
         help="Number of side-by-side preview images to write under previews/.",
+    )
+    parser.add_argument(
+        "--tight",
+        action="store_true",
+        help=(
+            "Use tighter Grad-CAM boxes (higher threshold, less padding, size caps). "
+            "Defaults output to dataset/yolo_pseudo_tight."
+        ),
+    )
+    parser.add_argument(
+        "--padding",
+        type=float,
+        default=0.06,
+        dest="padding_fraction",
+        help="Padding added around the heatmap contour as a fraction of box size.",
+    )
+    parser.add_argument(
+        "--fallback-box",
+        type=float,
+        default=0.72,
+        dest="fallback_box_fraction",
+        help="Center fallback box side length when heatmap is empty (normalized).",
+    )
+    parser.add_argument(
+        "--max-box-side",
+        type=float,
+        default=1.0,
+        dest="max_box_side_fraction",
+        help="Maximum normalized width/height for any pseudo box (1.0 = no cap).",
+    )
+    parser.add_argument(
+        "--max-box-area",
+        type=float,
+        default=1.0,
+        dest="max_box_area_fraction",
+        help="Maximum normalized box area (1.0 = no cap).",
+    )
+    parser.add_argument(
+        "--shrink-mask",
+        type=int,
+        default=0,
+        dest="shrink_mask_iterations",
+        help="Erosion iterations applied to the heatmap mask before boxing.",
     )
     parser.add_argument(
         "--threshold",
@@ -433,14 +514,25 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
     if args.source == "raw" and args.split == "all":
         logger.warning("Raw source has no built-in splits; exporting into train/ only.")
 
+    if not hasattr(args, "label_preset"):
+        args.label_preset = "default"
+    if args.tight:
+        _apply_tight_preset(args)
+
     config = PseudoLabelJobConfig(
         source=args.source,
         split=args.split,
         output_dir=args.output_dir,
+        label_preset=args.label_preset,
         max_per_class=args.max_per_class,
         preview_count=args.preview_count,
         threshold_fraction=args.threshold_fraction,
         min_area_fraction=args.min_area_fraction,
+        padding_fraction=args.padding_fraction,
+        fallback_box_fraction=args.fallback_box_fraction,
+        max_box_side_fraction=args.max_box_side_fraction,
+        max_box_area_fraction=args.max_box_area_fraction,
+        shrink_mask_iterations=args.shrink_mask_iterations,
         allow_fallback=not args.no_fallback,
         symlink_images=not args.copy_images,
         seed=args.seed,
