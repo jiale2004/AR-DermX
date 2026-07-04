@@ -40,6 +40,11 @@ class Settings(BaseSettings):
     h5_weights_file: str = "run004.weights.h5"
     #: Warm TensorFlow weights in a background thread at startup (non-blocking).
     preload_scan_model_at_startup: bool = True
+    #: Relative to backend/ unless absolute. Empty uses repo runs/detect/train/weights/best.pt.
+    yolo_weights_path: str = ""
+    yolo_detection_enabled: bool = True
+    yolo_confidence_threshold: float = 0.25
+    preload_yolo_at_startup: bool = True
 
     #: When True, `POST /auth/forgot-password` includes `debug_reset_token` in the JSON
     #: response so local frontends can complete reset without SMTP. Never enable in production.

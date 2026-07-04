@@ -6,8 +6,8 @@ using UnityEngine.UI;
 namespace ARDermX.UnityBridge
 {
     /// <summary>
-    /// Draws YOLO-style bounding boxes and disease labels across the full live scan view.
-    /// Uses ranked top_predictions from verify responses; the camera frame is the analysed region.
+    /// Draws YOLO bounding boxes and disease labels across the full live scan view.
+    /// Uses server-side detections when present; falls back to ranked top_predictions bands.
     /// </summary>
     public sealed class LiveDetectionOverlay : MonoBehaviour
     {
@@ -121,9 +121,44 @@ namespace ARDermX.UnityBridge
                 var color = s_boxColors[i % s_boxColors.Length];
                 var band = GetVerticalBand(count, i);
                 ConfigureSubBox(m_subBoxes[i], band, color);
-                ConfigureLabel(m_labelViews[i], predictions[i], band, color);
+                ConfigureLabelForPrediction(m_labelViews[i], predictions[i], band, color);
             }
 
+            HideUnusedVisuals(count);
+        }
+
+        public void ShowDetections(IReadOnlyList<LiveDetectionItem> detections)
+        {
+            if (m_overlayRoot == null || detections == null || detections.Count == 0)
+            {
+                Clear();
+                return;
+            }
+
+            EnsureVisuals();
+            m_overlayRoot.gameObject.SetActive(true);
+            ScanTargetingFrame.Instance?.SetInstructionOverlayVisible(false);
+
+            var count = Mathf.Min(detections.Count, MaxLabels);
+            for (var i = 0; i < count; i++)
+            {
+                var detection = detections[i];
+                if (!detection.HasValidBox)
+                {
+                    continue;
+                }
+
+                var color = s_boxColors[i % s_boxColors.Length];
+                var band = GetNormalizedBand(detection);
+                ConfigureSubBox(m_subBoxes[i], band, color);
+                ConfigureLabelForDetection(m_labelViews[i], detection, band, color);
+            }
+
+            HideUnusedVisuals(count);
+        }
+
+        private void HideUnusedVisuals(int count)
+        {
             for (var i = count; i < m_labelViews.Count; i++)
             {
                 m_labelViews[i].Root.SetActive(false);
@@ -246,38 +281,67 @@ namespace ARDermX.UnityBridge
             box.Configure(band, color, BorderThickness);
         }
 
-        private void ConfigureLabel(
+        private void ConfigureLabelForPrediction(
             DetectionLabelView view,
             LivePredictionItem prediction,
             VerticalBand band,
             Color color)
         {
+            ConfigureLabel(view, $"{ShortenLabel(prediction.Label)} {prediction.ConfidenceFraction:F2}", band, color);
+        }
+
+        private void ConfigureLabelForDetection(
+            DetectionLabelView view,
+            LiveDetectionItem detection,
+            VerticalBand band,
+            Color color)
+        {
+            ConfigureLabel(view, $"{ShortenLabel(detection.Label)} {detection.ConfidenceFraction:F2}", band, color);
+        }
+
+        private void ConfigureLabel(
+            DetectionLabelView view,
+            string text,
+            VerticalBand band,
+            Color color)
+        {
             view.Root.SetActive(true);
             view.Background.color = color;
-            view.Label.text = $"{ShortenLabel(prediction.Label)} {prediction.ConfidenceFraction:F2}";
+            view.Label.text = text;
 
             var preferredWidth = Mathf.Clamp(
                 view.Label.preferredWidth + 24f,
                 LabelMinWidth,
                 LabelMaxWidth);
-            view.Rect.anchorMin = new Vector2(0f, band.MaxY);
-            view.Rect.anchorMax = new Vector2(0f, band.MaxY);
+            view.Rect.anchorMin = new Vector2(band.MinX, band.MaxY);
+            view.Rect.anchorMax = new Vector2(band.MinX, band.MaxY);
             view.Rect.pivot = new Vector2(0f, 1f);
             view.Rect.anchoredPosition = new Vector2(0f, 2f);
             view.Rect.sizeDelta = new Vector2(preferredWidth, LabelHeight);
+        }
+
+        private static VerticalBand GetNormalizedBand(LiveDetectionItem detection)
+        {
+            var halfWidth = detection.Width * 0.5f;
+            var halfHeight = detection.Height * 0.5f;
+            var minX = Mathf.Clamp01(detection.XCenter - halfWidth);
+            var maxX = Mathf.Clamp01(detection.XCenter + halfWidth);
+            var minY = Mathf.Clamp01(1f - (detection.YCenter + halfHeight));
+            var maxY = Mathf.Clamp01(1f - (detection.YCenter - halfHeight));
+            return new VerticalBand(minX, maxX, minY, maxY);
         }
 
         private static VerticalBand GetVerticalBand(int count, int index)
         {
             if (count <= 1)
             {
-                return new VerticalBand(0f, 1f);
+                return new VerticalBand(0f, 1f, 0f, 1f);
             }
 
             var slice = 1f / count;
             var minY = 1f - slice * (index + 1);
             var maxY = 1f - slice * index;
-            return new VerticalBand(minY, maxY);
+            return new VerticalBand(0f, 1f, minY, maxY);
         }
 
         private static string ShortenLabel(string label)
@@ -301,12 +365,16 @@ namespace ARDermX.UnityBridge
 
         private readonly struct VerticalBand
         {
-            public VerticalBand(float minY, float maxY)
+            public VerticalBand(float minX, float maxX, float minY, float maxY)
             {
+                MinX = minX;
+                MaxX = maxX;
                 MinY = minY;
                 MaxY = maxY;
             }
 
+            public float MinX { get; }
+            public float MaxX { get; }
             public float MinY { get; }
             public float MaxY { get; }
         }
@@ -361,8 +429,8 @@ namespace ARDermX.UnityBridge
             public void Configure(VerticalBand band, Color color, float thickness)
             {
                 var rootRect = Root.GetComponent<RectTransform>();
-                rootRect.anchorMin = new Vector2(0f, band.MinY);
-                rootRect.anchorMax = new Vector2(1f, band.MaxY);
+                rootRect.anchorMin = new Vector2(band.MinX, band.MinY);
+                rootRect.anchorMax = new Vector2(band.MaxX, band.MaxY);
                 rootRect.offsetMin = Vector2.zero;
                 rootRect.offsetMax = Vector2.zero;
 

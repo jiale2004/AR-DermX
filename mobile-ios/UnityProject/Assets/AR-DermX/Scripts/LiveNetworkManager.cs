@@ -148,7 +148,8 @@ namespace ARDermX.UnityBridge
                     responseJson,
                     out var predictedLabel,
                     out var confidencePercent,
-                    out var topPredictions))
+                    out var topPredictions,
+                    out var detections))
             {
                 const string parseError = "Unable to parse verify response JSON.";
                 Debug.LogWarning($"[LiveNetworkManager] {parseError} Body: {responseJson}");
@@ -161,7 +162,12 @@ namespace ARDermX.UnityBridge
                 $"[LiveNetworkManager] Live result: {predictedLabel} ({confidencePercent:F1}%). " +
                 $"Body: {responseJson}");
 
-            var result = new LiveScanResult(predictedLabel, confidencePercent, DateTime.UtcNow, topPredictions);
+            var result = new LiveScanResult(
+                predictedLabel,
+                confidencePercent,
+                DateTime.UtcNow,
+                topPredictions,
+                detections);
             m_sessionResults.Add(result);
             ResultReceived?.Invoke(result);
             onSuccess?.Invoke(result);
@@ -217,7 +223,8 @@ namespace ARDermX.UnityBridge
                     responseJson,
                     out var predictedLabel,
                     out var confidencePercent,
-                    out var topPredictions))
+                    out var topPredictions,
+                    out var detections))
             {
                 const string parseError = "Unable to parse verify response JSON.";
                 Debug.LogWarning($"[LiveNetworkManager] {parseError} Body: {responseJson}");
@@ -230,7 +237,12 @@ namespace ARDermX.UnityBridge
                 $"[LiveNetworkManager] Live result: {predictedLabel} ({confidencePercent:F1}%). " +
                 $"Body: {responseJson}");
 
-            var result = new LiveScanResult(predictedLabel, confidencePercent, DateTime.UtcNow, topPredictions);
+            var result = new LiveScanResult(
+                predictedLabel,
+                confidencePercent,
+                DateTime.UtcNow,
+                topPredictions,
+                detections);
             m_sessionResults.Add(result);
             ResultReceived?.Invoke(result);
             onSuccess?.Invoke(result);

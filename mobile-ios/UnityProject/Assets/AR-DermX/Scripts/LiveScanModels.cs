@@ -27,6 +27,47 @@ namespace ARDermX.UnityBridge
     }
 
     /// <summary>
+    /// One YOLO detection box returned during live AR polling.
+    /// Coordinates are normalized to the analysed 224×224 frame (YOLO top-left origin).
+    /// </summary>
+    [Serializable]
+    public sealed class LiveDetectionItem
+    {
+        public LiveDetectionItem(
+            string label,
+            float confidencePercent,
+            float xCenter,
+            float yCenter,
+            float width,
+            float height)
+        {
+            Label = label ?? string.Empty;
+            ConfidencePercent = confidencePercent;
+            XCenter = xCenter;
+            YCenter = yCenter;
+            Width = width;
+            Height = height;
+        }
+
+        public string Label { get; }
+
+        public float ConfidencePercent { get; }
+
+        public float XCenter { get; }
+
+        public float YCenter { get; }
+
+        public float Width { get; }
+
+        public float Height { get; }
+
+        public float ConfidenceFraction =>
+            Math.Max(0f, Math.Min(1f, ConfidencePercent / 100f));
+
+        public bool HasValidBox => Width > 0f && Height > 0f;
+    }
+
+    /// <summary>
     /// One inference result captured during a live AR session.
     /// Maps to a single POST /api/v1/scans/verify response (no body_part — raw model only).
     /// </summary>
@@ -34,12 +75,14 @@ namespace ARDermX.UnityBridge
     public sealed class LiveScanResult
     {
         private static readonly LivePredictionItem[] s_emptyPredictions = Array.Empty<LivePredictionItem>();
+        private static readonly LiveDetectionItem[] s_emptyDetections = Array.Empty<LiveDetectionItem>();
 
         public LiveScanResult(
             string predictedClass,
             float confidencePercent,
             DateTime capturedAtUtc,
-            IReadOnlyList<LivePredictionItem> topPredictions = null)
+            IReadOnlyList<LivePredictionItem> topPredictions = null,
+            IReadOnlyList<LiveDetectionItem> detections = null)
         {
             PredictedClass = predictedClass ?? string.Empty;
             ConfidencePercent = confidencePercent;
@@ -47,6 +90,9 @@ namespace ARDermX.UnityBridge
             TopPredictions = topPredictions == null || topPredictions.Count == 0
                 ? s_emptyPredictions
                 : topPredictions;
+            Detections = detections == null || detections.Count == 0
+                ? s_emptyDetections
+                : detections;
         }
 
         /// <summary>Top predicted disease label from the backend.</summary>
@@ -59,6 +105,9 @@ namespace ARDermX.UnityBridge
 
         /// <summary>Ranked disease hypotheses returned by the backend (up to top 3).</summary>
         public IReadOnlyList<LivePredictionItem> TopPredictions { get; }
+
+        /// <summary>YOLO bounding boxes on the analysed frame (up to 3).</summary>
+        public IReadOnlyList<LiveDetectionItem> Detections { get; }
 
         public override string ToString()
         {
@@ -76,7 +125,7 @@ namespace ARDermX.UnityBridge
 
         public static bool TryParse(string json, out string predictedLabel, out float confidencePercent)
         {
-            return TryParse(json, out predictedLabel, out confidencePercent, out _);
+            return TryParse(json, out predictedLabel, out confidencePercent, out _, out _);
         }
 
         public static bool TryParse(
@@ -85,9 +134,20 @@ namespace ARDermX.UnityBridge
             out float confidencePercent,
             out List<LivePredictionItem> topPredictions)
         {
+            return TryParse(json, out predictedLabel, out confidencePercent, out topPredictions, out _);
+        }
+
+        public static bool TryParse(
+            string json,
+            out string predictedLabel,
+            out float confidencePercent,
+            out List<LivePredictionItem> topPredictions,
+            out List<LiveDetectionItem> detections)
+        {
             predictedLabel = string.Empty;
             confidencePercent = 0f;
             topPredictions = new List<LivePredictionItem>();
+            detections = new List<LiveDetectionItem>();
 
             if (string.IsNullOrWhiteSpace(json))
             {
@@ -123,7 +183,70 @@ namespace ARDermX.UnityBridge
             }
 
             TryParseTopPredictions(json, topPredictions);
+            TryParseDetections(json, detections);
             return parsedConfidence;
+        }
+
+        public static bool TryParseDetections(string json, List<LiveDetectionItem> detections)
+        {
+            detections.Clear();
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                return false;
+            }
+
+            var arrayToken = "\"detections\"";
+            var arrayStart = json.IndexOf(arrayToken, StringComparison.Ordinal);
+            if (arrayStart < 0)
+            {
+                return false;
+            }
+
+            var bracketStart = json.IndexOf('[', arrayStart);
+            if (bracketStart < 0)
+            {
+                return false;
+            }
+
+            var bracketEnd = FindMatchingBracket(json, bracketStart);
+            if (bracketEnd <= bracketStart)
+            {
+                return false;
+            }
+
+            var arrayBody = json.Substring(bracketStart + 1, bracketEnd - bracketStart - 1);
+            var objectPattern = new Regex("\\{[^{}]*\\}", s_regexOptions);
+            foreach (Match objectMatch in objectPattern.Matches(arrayBody))
+            {
+                var itemJson = objectMatch.Value;
+                if (!TryReadString(itemJson, "label", out var label))
+                {
+                    continue;
+                }
+
+                if (!TryReadNumber(itemJson, "confidence (%)", out var confidence)
+                    && !TryReadNumber(itemJson, "confidence", out confidence))
+                {
+                    continue;
+                }
+
+                if (!TryReadNumber(itemJson, "x_center", out var xCenter)
+                    || !TryReadNumber(itemJson, "y_center", out var yCenter)
+                    || !TryReadNumber(itemJson, "width", out var width)
+                    || !TryReadNumber(itemJson, "height", out var height))
+                {
+                    continue;
+                }
+
+                if (string.IsNullOrWhiteSpace(label) || width <= 0f || height <= 0f)
+                {
+                    continue;
+                }
+
+                detections.Add(new LiveDetectionItem(label, confidence, xCenter, yCenter, width, height));
+            }
+
+            return detections.Count > 0;
         }
 
         public static bool TryParseTopPredictions(string json, List<LivePredictionItem> predictions)

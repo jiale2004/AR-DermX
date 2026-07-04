@@ -30,6 +30,31 @@ class PredictionItem(BaseModel):
         return round(value, 3)
 
 
+class DetectionItem(BaseModel):
+    """One YOLO detection box on the analysed 224×224 frame (normalized coords)."""
+
+    label: str = Field(..., description="Detected disease label.")
+    confidence: float = Field(
+        ...,
+        ge=0.0,
+        le=100.0,
+        serialization_alias="confidence (%)",
+        description="Detector confidence as a percentage (0–100).",
+    )
+    x_center: float = Field(..., ge=0.0, le=1.0, description="Normalized box center X.")
+    y_center: float = Field(..., ge=0.0, le=1.0, description="Normalized box center Y.")
+    width: float = Field(..., ge=0.0, le=1.0, description="Normalized box width.")
+    height: float = Field(..., ge=0.0, le=1.0, description="Normalized box height.")
+
+    @field_serializer("confidence")
+    def serialize_confidence(self, value: float) -> float:
+        return round(value, 3)
+
+    @field_serializer("x_center", "y_center", "width", "height")
+    def serialize_box_fields(self, value: float) -> float:
+        return round(value, 4)
+
+
 class ScanVerifyResponse(BaseModel):
     model_config = ConfigDict(protected_namespaces=())
 
@@ -89,6 +114,13 @@ class ScanVerifyResponse(BaseModel):
     top_predictions: list[PredictionItem] = Field(
         default_factory=list,
         description="Top classes after prior adjustment, highest confidence first.",
+    )
+    detections: list[DetectionItem] = Field(
+        default_factory=list,
+        description=(
+            "YOLO bounding boxes on the analysed frame (live AR poll). "
+            "Coordinates are normalized to the 224×224 input."
+        ),
     )
     heatmap_summary: HeatmapSummary
     gradcam_image_base64: str | None = Field(

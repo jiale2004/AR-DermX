@@ -29,13 +29,21 @@ def preload_scan_model() -> None:
     Failures are logged but do not block API startup — auth and health routes
     must remain available when TensorFlow or weights are unavailable locally.
     """
+    import logging
+
+    log = logging.getLogger(__name__)
     try:
         _scan_service.ensure_model_loaded()
     except Exception:
-        import logging
-
-        logging.getLogger(__name__).exception(
+        log.exception(
             "Scan model preload skipped; inference will retry on first /scans/verify call."
+        )
+
+    try:
+        _scan_service.ensure_yolo_loaded()
+    except Exception:
+        log.exception(
+            "YOLO preload skipped; live detections will retry on first live poll."
         )
 
 

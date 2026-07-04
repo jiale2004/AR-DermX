@@ -18,7 +18,8 @@ from app.ml.anatomical_priors import (
 )
 from app.ml.gradcam import GradCamGenerator
 from app.ml.inference_service import SkinInferenceService
-from app.schemas.scan import HeatmapSummary, PredictionItem, ScanVerifyResponse
+from app.ml.yolo_detection_service import YoloDetectionService
+from app.schemas.scan import DetectionItem, HeatmapSummary, PredictionItem, ScanVerifyResponse
 
 _TARGET_IMAGE_SIZE = (224, 224)
 
@@ -48,6 +49,7 @@ class ScanVerificationService:
 
     def __init__(self) -> None:
         self._inference_service = SkinInferenceService()
+        self._yolo_detection_service = YoloDetectionService()
         self._gradcam_generator = GradCamGenerator(self._inference_service)
         self._model_lock = threading.Lock()
 
@@ -62,6 +64,11 @@ class ScanVerificationService:
         with self._model_lock:
             if not self._inference_service.is_ready():
                 self._inference_service.load()
+
+    def ensure_yolo_loaded(self) -> None:
+        """Load YOLO weights when live detection is enabled."""
+        with self._model_lock:
+            self._yolo_detection_service.load()
 
     def verify_upload(
         self,
@@ -115,7 +122,9 @@ class ScanVerificationService:
                 mean_value=0.0,
             )
             gradcam_image_base64 = None
+            detections = self._run_live_detections(preprocessing_result.original_image)
         else:
+            detections = []
             heatmap = self._gradcam_generator.heatmap(
                 preprocessing_result.model_input_batch,
                 class_index=adjusted_top.class_index,
@@ -147,6 +156,7 @@ class ScanVerificationService:
             raw_predicted_label=raw_top.label,
             low_confidence=low_confidence,
             top_predictions=top_predictions,
+            detections=detections,
             heatmap_summary=heatmap_summary,
             gradcam_image_base64=gradcam_image_base64,
         )
@@ -198,6 +208,21 @@ class ScanVerificationService:
         return [
             PredictionItem(label=label, confidence=round(prob * 100.0, 3))
             for label, prob in ranked[:_TOP_K]
+        ]
+
+    def _run_live_detections(self, image_rgb: np.ndarray) -> list[DetectionItem]:
+        self.ensure_yolo_loaded()
+        raw_detections = self._yolo_detection_service.detect(image_rgb)
+        return [
+            DetectionItem(
+                label=item.label,
+                confidence=round(item.confidence * 100.0, 3),
+                x_center=item.x_center,
+                y_center=item.y_center,
+                width=item.width,
+                height=item.height,
+            )
+            for item in raw_detections
         ]
 
     @staticmethod

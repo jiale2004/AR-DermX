@@ -225,7 +225,14 @@ namespace ARDermX.UnityBridge
             }
 
             var overlay = EnsureLiveDetectionOverlay();
-            overlay?.ShowPredictions(result.TopPredictions);
+            if (result.Detections.Count > 0)
+            {
+                overlay?.ShowDetections(result.Detections);
+            }
+            else
+            {
+                overlay?.ShowPredictions(result.TopPredictions);
+            }
 
             if (result.TopPredictions.Count > 1)
             {
