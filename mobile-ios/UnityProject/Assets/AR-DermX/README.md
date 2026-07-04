@@ -47,7 +47,7 @@ Assets/
 
 | Location | Status | Action |
 |----------|--------|--------|
-| `AR-DermX/Scripts/` | OK — capture + live-scan managers | Re-export after C# edits |
+| `AR-DermX/Scripts/` | OK — capture, live-scan, YOLO overlay | Re-export after C# edits |
 | `AR-DermX/Plugins/iOS/` | OK — native bridge present | None |
 | `AR-DermX/Scenes/SkinScanScene.unity` | OK — active build scene | Open and verify in Play mode |
 | `AR-DermX/LIVE_SCAN.md` | Live AR feature doc | Keep updated with API/flow changes |
