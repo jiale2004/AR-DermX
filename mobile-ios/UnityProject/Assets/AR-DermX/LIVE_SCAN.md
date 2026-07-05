@@ -101,7 +101,7 @@ Enable in `backend/.env`:
 
 ```env
 YOLO_DETECTION_ENABLED=true
-# YOLO_WEIGHTS_PATH=runs/detect/train/weights/best.pt  # default when unset
+# YOLO_WEIGHTS_PATH=runs/detect/train_tight/weights/best.pt  # default when unset
 PRELOAD_YOLO_AT_STARTUP=true
 ```
 
@@ -123,7 +123,7 @@ Requires `ultralytics` (`pip install ultralytics`). When weights are missing or 
 | Stuck on `Scanning...` | API URL still `localhost` — rebuild after network-config fix; confirm Settings API URL |
 | `Scanning... (waiting: …)` | Network/auth/backend error — check Xcode console `[LiveNetworkManager]` / `[UnityLiveVerifyService]` logs |
 | Verify hangs then aborts | Watchdog timeout (30 s) — backend slow or unreachable; check Uvicorn logs |
-| No detection boxes | YOLO disabled or weights missing — check `YOLO_DETECTION_ENABLED` and `runs/detect/train/weights/best.pt` |
+| No detection boxes | YOLO disabled or weights missing — check `YOLO_DETECTION_ENABLED` and `runs/detect/train_tight/weights/best.pt` |
 | Oversized boxes clipped | Expected — display clamp (65% max side) keeps pseudo-label boxes readable |
 | Static buttons dead after mode pick | Stale Unity export — re-export + `build-unity-framework.sh` |
 | Gallery visible in live mode | Stale export — `ScanCaptureUiStyler` presentation mode fix |

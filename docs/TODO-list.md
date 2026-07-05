@@ -6,11 +6,18 @@ This TODO list treats AR-DermX as a full application, not only an ML experiment.
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
 
+### YOLO tight model deployed, logbook Week 9, and Figma doc refresh (5 Jul 2026)
+
+- **YOLO production weights** — Default live-detection model is `runs/detect/train_tight/weights/best.pt` (Grad-CAM pseudo-label tight train on HPC); override via `YOLO_WEIGHTS_PATH` for Roboflow or other Ultralytics exports.
+- **Smoke test** — `backend/yolo_live_smoke_test.py` validates direct YOLO inference and optional live verify HTTP path.
+- **Supervisor logbook** — Week 9 (29 Jun–5 Jul) added to [`supervisor-progress-report.md`](supervisor-progress-report.md); cumulative status through 5 Jul.
+- **Figma canonical file** — [`figma-instructions.md`](figma-instructions.md) points to AR-DermX Web UI Prototype (`j7UsoTFS7GbEXI0r7H8bLO`); web-first screen map for routes `/` through `/admin`.
+
 ### Live AR YOLO overlay, native verify bridge, batch gallery upload, and iOS UI refresh (29 Jun–4 Jul 2026)
 
 - **Live AR reliability** — `POST /api/v1/scans/verify-raw` accepts raw JPEG body; native iOS **URLSession** bridge (`UnityLiveVerifyService`, `NativeLiveVerifyBridge`) replaces UnityWebRequest for live polls; verify watchdog timeout and forced abort on hung requests; `X-Live-Scan-Poll` header skips persistence on live polls.
-- **YOLO detection overlay** — Backend `YoloDetectionService` (Ultralytics) returns normalized `detections[]` on live verify when enabled (`YOLO_DETECTION_ENABLED`, default weights `runs/detect/train/weights/best.pt`); Unity **`LiveDetectionOverlay`** renders server boxes/labels; oversized pseudo-label boxes clamped for display (65% max side, 42% max area).
-- **Grad-CAM → YOLO pseudo-label pipeline** — `gradcam_bbox.py` + `pseudo_label_yolo.py` for detection training data; initial HPC run (`yolo_pseudo`).
+- **YOLO detection overlay** — Backend `YoloDetectionService` (Ultralytics) returns normalized `detections[]` on live verify when enabled; default weights `runs/detect/train_tight/weights/best.pt`; Unity **`LiveDetectionOverlay`** renders server boxes/labels; oversized pseudo-label boxes clamped for display (65% max side, 42% max area).
+- **Grad-CAM → YOLO pseudo-label pipeline** — `gradcam_bbox.py` + `pseudo_label_yolo.py` for detection training data; HPC runs (`yolo_pseudo`, `train_tight`); production weights committed under `runs/detect/train_tight/weights/best.pt`.
 - **iOS batch gallery upload** — Select up to **100 images** from photo library; concurrent uploads with `BatchUploadProgressView` + `BatchScanResultsView`; body-part priors apply per image.
 - **iOS clinical card UI** — Removed Metal fluid backdrop; layered **`ClinicalCard`** surfaces aligned with Figma mobile designs (`DESIGN.md`).
 - **Run 005 Optuna** — Local GPU tuning (batch 32) for class **07** recall focus.
@@ -112,7 +119,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] Document Grad-CAM target layer beside EfficientNet-B0 — `GRADCAM_LAYER_NAME` in `classifier_constants.py`; see [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md).
 - [x] Implement anatomical prior filtering (Approach 1) — `anatomical_priors.py`, `body_part` on verify endpoint, no weight changes.
 - [ ] Calibrate body-zone prior multipliers from production scan logs (`raw_predicted_label` vs adjusted).
-- [ ] Train and evaluate YOLO detector on Grad-CAM pseudo labels; tune display clamp thresholds from field QA.
+- [ ] Train and evaluate YOLO detector on Grad-CAM pseudo labels; tune display clamp thresholds from field QA. **train_tight** weights deployed; next: multi-disease overlay on live screen.
 - [ ] Persist Grad-CAM JPEG paths to `visualization_records` (disk paths only in MySQL).
 - [ ] Verify that inference architecture exactly matches training architecture, including Optuna hyperparameters and layer names. Run 004 uses fixed hparams in `training_scripts/hparams/run_004_triage10_hparams.json`; copy to `backend/models/active_training_hparams.json` locally when deploying.
 - [ ] Add a startup health indicator for model readiness and weights path, without exposing sensitive filesystem details in production.

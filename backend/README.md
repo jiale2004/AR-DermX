@@ -113,6 +113,24 @@ Persists `scan_mode=live_ar` on `scan_records` (no image file; marker path `(liv
 
 Key modules: `app/ml/anatomical_priors.py`, `app/ml/gradcam.py`, `app/services/scan_verification_service.py`.
 
+### Live AR YOLO overlay (default model)
+
+Live scan polls (`X-Live-Scan-Poll: 1` on `POST /api/v1/scans/verify-raw`) return `detections[]` from Ultralytics YOLO instead of Grad-CAM. **The active default is the in-repo tight pseudo-label model:**
+
+```text
+runs/detect/train_tight/weights/best.pt
+```
+
+Smoke test (direct inference + live verify + optional HTTP):
+
+```bash
+cd backend
+python yolo_live_smoke_test.py
+python yolo_live_smoke_test.py --base-url http://localhost:8000
+```
+
+**Trying Roboflow or other pretrained YOLO later:** export as Ultralytics YOLOv8 `.pt`, copy into `backend/models/`, set `YOLO_WEIGHTS_PATH` in `.env`, and restart the API. No code changes required unless class names differ from AR-DermX triage labels (the overlay displays whatever label the weights report).
+
 More detailed instructions:
 
 - `docs/anatomical-prior-filtering.md` — full feature reference

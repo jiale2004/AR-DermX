@@ -1,0 +1,581 @@
+# AR-DermX Supervisor Progress Report
+
+Weekly logbook for supervisors and stakeholders. Reporting period: **22 Apr – 5 Jul 2026** (Weeks 1–9). Week 1 includes all foundation work completed before 4 May 2026.
+
+Related documents: [`TODO-list.md`](TODO-list.md) · [`README.md`](README.md)
+
+---
+
+## Week 1 — 4 May to 10 May 2026
+
+*Includes all work completed before 4 May 2026 (22 Apr – 3 May).*
+
+### Objectives for the week
+
+1. Establish the full AR-DermX application skeleton: FastAPI backend, MySQL database, React web portal, Unity AR project, and ML training pipeline.
+2. Set up development and testing infrastructure (Docker, Postman, documentation, WSL2 GPU environment).
+3. Deliver the first end-to-end scan verification path: upload an image via API and receive an EfficientNet-B0 prediction.
+4. Define the web design system and build the core authentication product flow (register, login, password reset, user account).
+
+### Activities completed
+
+**Foundation (22 Apr – 3 May 2026)**
+
+- Initialized the monorepo with backend, `frontend-web`, `mobile-ios`, `docs`, `assets`, and Postman collections.
+- Built the FastAPI backend with strict layer separation: routers, Pydantic schemas, SQLAlchemy ORM models (users, diseases, scans, visualizations), JWT security, Alembic scaffolding, and Docker Compose.
+- Added ML training scaffold under `backend/training_scripts/` (`config.py`, `dataset_manager.py`, `training_runner.py`) and sample scan assets.
+- Wrote testing documentation (`docs/testing-instruction.md`, `docs/connectivity-testing.md`) and a Postman API collection; added `connectivity_check.py` for scripted health checks.
+- Connected the React/Vite web portal to the backend; implemented auth endpoints and smoke tests (`auth_smoke_test.py`, `bootstrap_smoke_test.py`).
+- Configured the Unity AR Foundation project for iOS 15+ and created `docs/figma-instructions.md`.
+- Set up Windows WSL2 with GPU support for machine-learning training; updated `.gitignore` for Unity caches and model weights.
+
+**Week 1 deliverables (4–10 May 2026)**
+
+- Integrated Optuna hyperparameter tuning into the training pipeline.
+- Trained a new EfficientNet-B0 model iteration; produced `Evaluation_Report_b0(2).pdf`.
+- Implemented `POST /api/v1/scans/verify` with `ScanVerificationService` (224×224 preprocessing, EfficientNet inference, structured error logging).
+- Wrote `docs/image-verification-instruction.md` for Postman-based image testing.
+- Authored `frontend-web/DESIGN.md` (60-30-10 colour system, typography, clinical tone).
+- Built auth pages: Home, Login, Register, Forgot Password, Reset Password, User Account; added admin route protection and `/me` endpoints.
+- Embedded the EfficientNet-B0 evaluation report PDF in the admin dashboard; updated Tailwind and dashboard UI.
+- Stopped tracking runtime error logs; expanded `.gitignore` for Unity and ML artefacts.
+
+### Challenges encountered
+
+1. **Split development environments** — ML training requires GPU access unavailable on macOS; application development (backend, web, mobile) runs on macOS.
+2. **No inference path at project start** — Backend, database, and training scripts existed, but no API endpoint connected uploaded images to the model.
+3. **Unity repository bloat** — Unity generates large cache folders (`Library/`, `Temp/`) that must not be committed.
+4. **Runtime errors during first scan tests** — Early image verification attempts produced error logs that were accidentally tracked in git.
+5. **Design consistency** — Web UI had no documented colour, typography, or component standards before product pages were built.
+
+### Solution / Actions taken
+
+1. **Dual-environment workflow** — macOS for backend/frontend/mobile development; Windows WSL2 with CUDA for GPU training. Documented in `docs/install-instruction.md` and `docs/training-instructions.md`.
+2. **Scan verification service** — Built `ScanVerificationService`, scan router, Pydantic schemas, and Postman testing guide to close the upload-to-prediction gap.
+3. **Gitignore for Unity** — Added explicit ignore rules for Unity generated folders under `mobile-ios/UnityProject/`.
+4. **Error logging cleanup** — Introduced `error_logger.py` for structured logs; removed tracked error log files and updated `.gitignore`.
+5. **Design system document** — Created `frontend-web/DESIGN.md` and applied Tailwind tokens, Google Fonts, and component guidelines across auth pages.
+
+### Progress reflection
+
+Week 1 established a working full-stack foundation. A developer can now register, log in, upload a skin image through Postman, and receive a model prediction. The training pipeline produces weights and evaluation reports. The web portal has a documented design identity and complete auth flow. The main gap at week end is that scan results are not yet persisted to the database, and Grad-CAM explainability is not implemented.
+
+### Plans for next week
+
+1. Refactor inference into a production-shaped `SkinInferenceService` with shared class label constants between training and inference.
+2. Add a held-out test-set evaluation script (`evaluate_test_split.py`) with per-class metrics.
+3. Expand user accounts (username, register/login timestamps) and build the sysadmin user directory.
+4. Add user-facing product features: disease encyclopedia, shared navigation, screening disclaimers, and admin dashboard expansion.
+5. Document the Docker Compose workflow for local development.
+
+---
+
+## Week 2 — 11 May to 17 May 2026
+
+### Objectives for the week
+
+1. Move scan inference from a prototype endpoint to a production-shaped service loaded once at startup.
+2. Add independent test-set evaluation and standardise the scan verify API response contract.
+3. Expand backend user account metadata and admin visibility (user roster, login timestamps).
+4. Improve the web portal with disease education content, shared navigation, and a richer admin dashboard.
+5. Improve documentation and project process (README clarity, TODO backlog, commit conventions).
+
+### Activities completed
+
+**Backend — inference and evaluation**
+
+- Refactored scan verification into `SkinInferenceService` loading `best_weights_b0.weights.h5` at startup with shared labels from `backend/app/ml/classifier_constants.py`.
+- Added `model_ready` flag so clients degrade gracefully when weights are absent.
+- Created `evaluate_test_split.py` for held-out test accuracy, per-class precision/recall, and confidence statistics.
+- Standardised scan verify response: confidence returned as percentage (0–100) under JSON key `confidence (%)`.
+- Fixed Pyright/TensorFlow import compatibility in evaluation scripts.
+- Wrote `docs/docker-instruction.md` for the full Compose workflow.
+
+**Backend — user accounts and admin**
+
+- Extended registration to store chosen username, `register_date`, and `last_login_date`.
+- Added LAN-friendly CORS configuration for cross-device mobile QA.
+- Built `GET /api/v1/admin/users` sysadmin user directory with login metadata.
+- Normalised naive MySQL `DATETIME` values to explicit UTC in admin JSON responses.
+
+**Frontend web portal**
+
+- Added `DiseaseEncyclopedia` component and authenticated `/disease-info` route.
+- Introduced `AppFooter` (screening/legal disclaimer) and `UserHeader` navigation.
+- Expanded admin dashboard: user roster table, scan records section, richer console layout.
+- Restyled Login and Register pages.
+
+**Documentation and process**
+
+- Updated root and backend README files with clearer application overview.
+- Renamed roadmap to `docs/TODO-list.md`.
+- Created `docs/git-commit-messages.md` for commit message conventions.
+
+### Challenges encountered
+
+1. **Training/inference label mismatch risk** — Multi-class skin classifiers fail silently if Keras class order differs between training and inference.
+2. **IDE type-checking with TensorFlow** — Pyright reported missing imports for Keras and `ImageDataGenerator`, blocking clean static analysis.
+3. **Confidence scale inconsistency** — Scan verify returns 0–100 percentage, but account history UI expects 0–1; no single contract was defined yet.
+4. **MySQL datetime ambiguity** — `DATETIME` columns returned naive values from the driver, causing incorrect display on the admin dashboard.
+5. **Mobile QA blocked by CORS** — Testing from a phone on the same Wi-Fi network was rejected by default localhost-only CORS settings.
+
+### Solution / Actions taken
+
+1. **Shared classifier constants** — Created `backend/app/ml/classifier_constants.py` as the single source of truth for class directory names and user-facing labels; both training and inference import from it.
+2. **Pyright suppressions and import alignment** — Added targeted `# type: ignore` comments and aligned Keras imports with `dataset_manager.py`; ignored eval JSON output in `.gitignore`.
+3. **Documented contract drift** — Logged the confidence scale mismatch as a P0 item in `docs/TODO-list.md` for resolution in a future week.
+4. **UTC normalisation** — Admin endpoint converts naive MySQL datetimes to explicit UTC ISO strings before JSON serialisation.
+5. **LAN CORS regex** — Extended `CORSMiddleware` in `backend/main.py` to accept typical private-network IP ranges for local device testing.
+
+### Progress reflection
+
+Week 2 shifted the project from "prototype works locally" toward "production-shaped contracts." Inference is startup-loaded, evaluation is scriptable, and sysadmins can inspect registered users from the web portal. User-facing education content (disease encyclopedia, disclaimers) supports the screening mission. The confidence scale mismatch and missing scan persistence remain the highest-priority backend gaps.
+
+### Plans for next week
+
+1. Align the training data pipeline with DermNet's raw folder structure using a 10-class merge map and many-to-one filtering.
+2. Cap merged classes at a fixed image count with stratified, deterministic sampling before train/val/test split.
+3. Apply the full branded theme (gradients, glass panels) to the web portal and localise admin timestamps to Asia/Hong_Kong.
+4. Scaffold the native SwiftUI iOS app with hybrid Unity architecture and begin local backend connectivity testing on physical devices.
+5. Fix backend startup blocking when model weights are missing.
+
+---
+
+## Week 3 — 18 May to 24 May 2026
+
+### Objectives for the week
+
+1. Refine the ML data pipeline to handle DermNet's many raw folders and map them into the project's 10-class screening layout.
+2. Apply the full brand identity to the web portal and improve admin timestamp display.
+3. Scaffold the native iOS app (SwiftUI host) with a documented hybrid Unity architecture.
+4. Harden backend and training stability (non-blocking startup, corrupt image handling, config tuning).
+5. Prepare Unity for AR capture (`SkinScanScene`, app icons).
+
+### Activities completed
+
+**Machine learning and data pipeline**
+
+- Replaced single-folder mapping with `CLASS_RAW_FOLDERS` many-to-one merge map in `config.py` and `DatasetManager`.
+- Synced classifier labels, evaluation order checks, and weak-class weights across training and inference via `classifier_constants.py`.
+- Capped merged classes at 6,500 images with stratified, deterministic sampling (`SAMPLING_SEED = 1337`) before 70/20/10 split.
+- Produced `Evaluation_Report_b0(3).pdf`; iterated on `config.py` (learning rates, sampling parameters).
+- Added PIL-based corrupt image detection and pruning before training.
+
+**Frontend web — branding**
+
+- Applied branded theme: animated marketing/auth gradients, translucent glass panels, feature cards.
+- Updated `DESIGN.md`, Tailwind tokens, and `index.css` with the full 60-30-10 colour system.
+- Formatted admin register/login timestamps in Asia/Hong_Kong (GMT+8) on the dashboard.
+- Added `sample_scan_06(AD).png` for Atopic Dermatitis verification testing.
+
+**Mobile iOS — native Swift host**
+
+- Adopted hybrid architecture: Swift/SwiftUI owns lifecycle, auth, networking, and UI; Unity embedded only for scan capture.
+- Scaffolded `mobile-ios/NativeApp/`: `AppEnvironment`, `APIClient`, `KeychainStore`, `AuthService`, `AuthSession`, and full SwiftUI screen set.
+- Defined `UnityBridge` protocol with `NoOpUnityBridge` placeholder for pre-Unity development.
+- Added XcodeGen `project.yml` workflow; documented in `mobile-ios/NativeApp/README.md`.
+- Hardened local connectivity: normalised API base URLs, improved error parsing, displayed resolved API URL on login screen.
+- Fixed iOS 15 SwiftUI compatibility; added app icons for Unity and native Xcode targets.
+- Set `SkinScanScene` as the default Unity build target.
+
+**Backend — stability fixes**
+
+- Implemented non-blocking model preload so the API starts without weights.
+- Added hot-reload when weights become available on disk.
+- Fixed Starlette import for `Request` and `JSONResponse`.
+
+### Challenges encountered
+
+1. **DermNet folder granularity** — Raw dataset has dozens of fine-grained folders (e.g. separate Cellulitis, Impetigo, Ringworm folders) that must map into broader screening categories.
+2. **Severe class imbalance** — Some merged classes contain tens of thousands of images; others have far fewer, causing long epochs and biased training.
+3. **Xcode project merge conflicts** — Committing `.xcodeproj`/`pbxproj` files leads to frequent git conflicts and is impractical for a solo or small team.
+4. **iOS cannot reach `localhost`** — Physical iPhone testing requires the Mac's LAN IP; default API URL configuration pointed to `localhost`.
+5. **API blocked on missing weights** — Backend refused to start or hung when `best_weights_b0.weights.h5` was absent (fresh clone, CI, new developer setup).
+6. **Corrupt images in DermNet** — Undecodable PNG/JPG files caused TensorFlow data pipeline crashes during training.
+
+### Solution / Actions taken
+
+1. **Many-to-one merge map** — Defined `CLASS_RAW_FOLDERS` mapping raw DermNet folders to 10 prefixed merged classes (`01_Healthy` … `10_Pigmentation_Disorders`); numeric prefixes ensure stable Keras sort order matching inference constants.
+2. **Stratified sampling cap** — Sample up to 6,500 images per class, distributing quota proportionally across raw source folders with a fixed seed for reproducibility.
+3. **XcodeGen workflow** — Replaced committed `pbxproj` with `project.yml`; developers run `xcodegen generate` locally; generated project files are gitignored.
+4. **API URL normalisation** — `APIConfig` always includes `/api/v1`; endpoints built with `appendingPathComponent`; login screen shows resolved URL for debugging on simulator vs physical device.
+5. **Non-blocking preload + hot-reload** — Model loads asynchronously at startup; API serves immediately with `model_ready: false`; weights picked up automatically when added to `models/` without restart.
+6. **PIL validation pass** — `_is_valid_image()` in `DatasetManager` skips corrupt files before they enter the TensorFlow pipeline.
+
+### Progress reflection
+
+Week 3 addressed the two largest ML risks (folder mapping and class imbalance) and opened the mobile development track with a well-documented hybrid architecture. The web portal now has a cohesive clinical brand identity. The Swift app can be tested end-to-end against the real backend without Unity embedded yet. Grad-CAM explainability, scan persistence to MySQL, and Unity AR capture scripts remain the critical path items for the next phase.
+
+### Plans for next week
+
+1. Implement real Grad-CAM heatmap generation in the inference pipeline (currently a zero placeholder).
+2. Persist successful scan verifications to `scan_records` and store image/heatmap file paths on disk.
+3. Resolve the confidence scale contract drift between scan verify (0–100) and account history (0–1).
+4. Build Unity AR capture scripts: distance guidance, torch toggle, lighting score, and image handoff to Swift via `UnityBridge`.
+5. Export Unity iOS build, embed via CocoaPods, and replace `NoOpUnityBridge` with the real Unity framework integration.
+6. Continue model training iterations with the refined 10-class pipeline and evaluate per-class performance on clinically sensitive categories (e.g. Malignant).
+
+---
+
+## Week 4 — 25 May to 31 May 2026
+
+### Objectives for the week
+
+1. Execute and document multiple EfficientNet-B0 training runs on HPC (Lumiere L4 GPU) to improve validation and test accuracy beyond the Week 3 baseline.
+2. Fix inference architecture mismatches so deployed scan verification loads the same model graph as training.
+3. Establish a reproducible, logged training experiment workflow (run logs, seeds, hyperparameter files, evaluation reports).
+4. Advance iOS Unity integration from scaffold to real embedded capture bridge.
+5. Prepare Run 004: pivot to 10 triage-aligned raw DermNet folders (one folder = one class) with all valid images and seeded Optuna search.
+
+### Activities completed
+
+**Machine learning — training runs 002 and 003 (HPC)**
+
+- Completed **Run 002** with hand-tuned hyperparameters (`hparams/run_002_hparams.json`): focal loss on, MixUp α=0.3, rotation ±60°, weak-class multiplier 1.25×. Achieved **81.52% val accuracy** and **77.12% test accuracy** — best model to date; weights promoted to `best_weights_b0.weights.h5`.
+- Completed **Run 003** (polish attempt): lower MixUp, fewer epochs, adjusted focal gamma. **Regressed** to 78.15% val / 74.03% test — discarded; Run 002 retained as production weights.
+- Updated `mixup_generator.py` for Keras directory-flow training batches.
+- Edited `training_hyperparameters` and removed worker count from config to simplify HPC execution.
+
+**Machine learning — reproducibility and experiment logging**
+
+- Created **`docs/training-runs/`** folder with run log template, index (`README.md`), and per-run markdown files (Runs 001–004).
+- Added **`seed_manager.py`** (`TrainingSeedManager`) to set Python, NumPy, and TensorFlow seeds consistently (`TRAINING_SEED = 1337`).
+- Added reproducible test-set evaluation reports via `visualize.py` and `evaluate_test_split.py` updates.
+- Introduced **`active_training_hparams.json`** written after each successful training run; inference reads this file so the deployed model graph matches training architecture (dropout, dense units, L2).
+- Authored **`docs/training-runs/meeting.md`** — ML expert meeting brief with run history, hyperparameter tables, and open questions.
+- Planned **Run 004**: 120-trial seeded Optuna on 10 triage-aligned raw folders, all valid images (no 6,500 cap), documented in `run-004-seeded-optuna-all-images.md`.
+
+**Machine learning — data pipeline (Run 004 prep)**
+
+- Refactored `config.py` to **`RAW_CLASS_FOLDERS`** tuple (10 WHO/triage-aligned DermNet folders, one folder = one class).
+- Updated `dataset_manager.py`: removed `os.link` usage (cross-filesystem failures on Mac/HPC), switched to `shutil.copy2`, added `--skip-prune-invalid-images` flag to `start_process.py`.
+- Iterated `tune_optuna.py` for Run 004 Optuna study configuration (120 trials, batch sizes 32/64, TPE sampler seed).
+
+**Backend — inference fix**
+
+- Fixed image verification model loading in `SkinInferenceService` and `ScanVerificationService` to read `active_training_hparams.json` for architecture parity with Run 002 weights.
+- Added Postman **`scan-verify.request.yaml`** and corrected auth login request fixtures.
+
+**Mobile iOS — Unity integration**
+
+- Replaced `NoOpUnityBridge`-only workflow with real Unity bridge components:
+  - `UnityFrameworkBridge`, `UnityRuntimeController`, `UnityCaptureCallback`
+  - `UnityCaptureNotificationBridge` for native-plugin capture/cancel/lighting-failure events
+  - `UnityScanCapture`, `UnityCaptureGuidance` for distance and lighting payload
+- Aligned iOS Unity integration with the hybrid architecture documented in Week 3.
+
+**Housekeeping**
+
+- Removed accidental `pypdf` temp install from repo; added to `.gitignore`.
+- Added evaluation report `Evaluation_Report_b0(7).pdf` (Run 003).
+
+### Challenges encountered
+
+1. **Optuna did not beat hand-tuning** — Run 001 (120-trial Optuna) scored 76.12% val, worse than the 76.82% baseline; automated search alone was insufficient.
+2. **Architecture mismatch at inference** — Scan verify failed or returned wrong results when inference built a different EfficientNet head layout than the weights file (Optuna vs hand-tuned hparams).
+3. **Run 003 regression** — Attempting to improve test accuracy by lowering MixUp and shortening fine-tune epochs reduced both val and test metrics; no free improvement from minor hparam tweaks alone.
+4. **Cross-platform dataset prep** — `os.link` hardlinks failed when raw data and processed output lived on different filesystems (Mac local vs HPC upload).
+5. **Class layout pivot** — Week 3's many-to-one merged 10-class layout did not map cleanly to triage-aligned single-folder classes; Run 004 required a config and `classifier_constants.py` realignment.
+6. **Unity-to-Swift handoff complexity** — Captured frames must cross the Unity native plugin boundary with cancel, failure, and lighting events handled asynchronously in Swift.
+
+### Solution / Actions taken
+
+1. **Hand-tuned Run 002 recipe** — Enabled focal loss, stronger MixUp (0.3), milder augmentation (60° rotation, no vertical flip), and targeted weak-class weighting; documented in `run-002-focal-mixup-mild-aug.md`.
+2. **`active_training_hparams.json`** — Training runner now persists the hparams used for each successful run; `SkinInferenceService` reads this file first (fallback: `optuna_best_hparams.json`) to rebuild the identical Keras graph before loading weights.
+3. **Discarded Run 003 weights** — Kept Run 002 as production; logged regression analysis in `run-003-polish.md` to avoid repeating the same changes.
+4. **`shutil.copy2` in DatasetManager** — Replaced hardlinks with file copies for reliable Mac → HPC dataset upload workflow.
+5. **Run 004 class layout** — Defined 10 triage-aligned raw folders in `RAW_CLASS_FOLDERS`; auto-generates prefixed directory names; syncs with `classifier_constants.py` for inference.
+6. **Unity bridge protocol** — Implemented notification-based capture callback (`UnityCaptureNotificationBridge`) so Swift resumes scan flow on capture, cancel, or lighting failure without blocking the main thread.
+
+### Progress reflection
+
+Week 4 was dominated by disciplined ML experimentation. The project now has a best production model (Run 002: 81.52% val / 77.12% test), a documented experiment log, and inference that matches training architecture. Run 003 confirmed that not every tuning hypothesis improves metrics — the regression is captured and the production artifact is unchanged. Run 004 preparation represents a strategic pivot to triage-aligned single-folder classes with full dataset usage. iOS moved from scaffold to real Unity bridge wiring, though end-to-end device capture still needs validation. Grad-CAM and scan persistence remain open from Week 3 plans.
+
+### Plans for next week
+
+1. Execute **Run 004** on Lumiere: 120-trial seeded Optuna, 10 triage classes, all valid images, evaluate against Run 002 baseline.
+2. Implement real **Grad-CAM** heatmap generation (currently a zero placeholder in `GradCamGenerator`).
+3. **Persist scan verifications** to `scan_records` and store image/heatmap paths on disk.
+4. Resolve **confidence scale** contract drift (scan verify 0–100 vs account history 0–1).
+5. Complete **Unity AR capture scripts** (distance guidance, torch, lighting score) and validate Swift handoff on a physical iPhone.
+6. Align deployed **`classifier_constants.py`** with Run 004 class layout if Run 004 becomes the new production model.
+
+---
+
+## Week 5 — 1 Jun to 7 Jun 2026
+
+### Objectives for the week
+
+1. Execute **Run 004** on HPC: 10 triage-aligned raw-folder classes, uncapped data, fixed Run 002-style hyperparameters, seed 1337.
+2. Promote Run 004 weights and align inference (`classifier_constants.py`, `training_run_manifest.json`) with the new class layout.
+3. Harden the training pipeline with run-scoped artifacts, resume support, and manifest-based weight loading.
+4. Build Unity AR capture scripts and complete the Unity ↔ Xcode ↔ backend integration path.
+5. Apply a shared fluid marketing backdrop (WebGL on web, Metal on iOS) across auth and landing surfaces.
+6. Plan **Run 005** to improve class 07 (Psoriasis/Lichen) recall without regressing melanoma performance.
+
+### Activities completed
+
+**Machine learning — Run 004 completed (HPC)**
+
+- Trained **Run 004** on Lumiere (`gpu-24c-l4-4g`) with `run_004_triage10_hparams.json`: 10 triage raw-folder classes, all valid images (53,251 train / 15,211 val / 7,618 test), no per-class cap, seed 1337, no Optuna.
+- Achieved **96.77% validation accuracy** and **~96.94% test accuracy** (~96.70% macro F1). Weights saved as `run004.weights.h5`; evaluation report `Evaluation_Report_b0(8).pdf`.
+- Weakest class: **07 Psoriasis/Lichen** at 82.95% test recall; melanoma (10) at 99.35% recall.
+- Added **resume training** support in `training_runner.py` for OOM recovery between Phase 2 and Phase 3.
+- Created **`run_artifacts.py`**, **`run_manifest.py`**, and **`training_job.py`** for run-scoped weights, history, and manifest metadata (`training_run_manifest.json`).
+- Updated inference to load weights from manifest when present; aligned `classifier_constants.py` with Run 004 directory names and labels.
+- Added **`report_labels.py`** for consistent evaluation report class labels.
+- Planned **Run 005** (focused 20-trial Optuna to lift class 07 recall) in `run-005-optuna-class07-focus.md`.
+
+**Frontend web — fluid marketing backdrop**
+
+- Added **WebGL fluid background** with film grain overlay on Home, Login, Register, Forgot Password, and Reset Password pages.
+- New components: `FluidBackground.jsx`, `FilmGrainOverlay.jsx`, `MarketingShell.jsx`, `FluidBackgroundRenderer.js`.
+- Updated `frontend-web/README.md` with design implementation notes.
+
+**Mobile iOS — fluid backdrop and Unity AR capture**
+
+- Mirrored web marketing aesthetic on iOS: **Metal fluid background**, film grain texture, liquid glass panels (`FluidBackgroundView.swift`, `FilmGrainOverlay.swift`, `MarketingBackground.swift`, `LiquidGlass.swift`).
+- Added `mobile-ios/NativeApp/DESIGN.md` for native design tokens.
+- Built AR-DermX Unity scripts under `Assets/AR-DermX/`:
+  - `SkinCaptureController`, `ScanSceneBootstrap`, `NativeCaptureBridge`, `SwiftBridgeHost`
+  - `CameraTorchController`, `ArCaptureEnvironmentPreparer`, `CaptureGuidancePayload`
+  - `ScanCaptureUiStyler`, `ScanUiSpriteFactory`
+  - Native plugin `ARDermXNativeBridge.mm`
+- Configured **Unity ↔ Xcode ↔ backend** connection: `project.unity.yml`, build scripts (`build-unity-framework.sh`, `prepare-unity-integration.sh`, `repair-unity-arkit-linking.sh`), bridging header, `UnitySwiftBridge.mm`.
+- Fixed Unity errors, Xcode build errors, and **AR Mobile black screen** issue on device.
+- Added `GalleryImagePickerCoordinator` for fallback image selection; updated `ScanCoordinator` and `ScanLauncherView`.
+
+**Housekeeping**
+
+- Updated `training-instructions.md`, `docs/training-runs/README.md`, and Run 004 documentation with final metrics and deployment notes.
+- Iterated Optuna batch size and training hyperparameter files for Run 004/005 prep.
+
+### Challenges encountered
+
+1. **HPC OOM during Run 004** — Uncapped 10-class dataset (~76k images) exceeded memory on smaller nodes; Phase 2/3 training required a 192 GB RAM node and resume support.
+2. **Non-comparable metrics across runs** — Run 002 (merged 10-class, 6,500 cap) and Run 004 (raw-folder triage layout, uncapped) use different class definitions; val/test numbers cannot be compared directly.
+3. **Class 07 weak recall** — Psoriasis/Lichen merged folder remains the main error source at 82.95% test recall despite 96%+ overall accuracy.
+4. **Unity/Xcode integration complexity** — Multiple build failures across UnityFramework embedding, ARKit linking, bridging headers, and duplicate xcodeproj iterations before a stable build.
+5. **AR black screen on device** — Unity AR session rendered a black camera feed until scene bootstrap, environment prep, and Info.plist camera permissions were corrected.
+6. **Xcode project proliferation** — Repeated Xcode project copies (`ARDermX 2.xcodeproj` … `12.xcodeproj`) during integration debugging created repo noise.
+
+### Solution / Actions taken
+
+1. **Resume training + larger node** — Added warm-start resume in `training_runner.py`; documented OOM recovery steps in Run 004 log; used `gpu-24c-l4-4g` with batch size 32 and MixUp disabled.
+2. **Run-scoped manifest** — `training_run_manifest.json` records `run_id`, seed, weights path, and hparams so inference loads the correct artifact without manual config edits.
+3. **Run 005 plan** — Focused 20-trial Optuna targeting class 07 weak-class multiplier, focal gamma, and augmentation — not a full 120-trial sweep.
+4. **Integration scripts** — Shell scripts automate UnityFramework build, ARKit linking repair, and data membership fixes; `project.unity.yml` separates Unity-enabled Xcode target from native-only target.
+5. **Scene bootstrap + environment prep** — `ScanSceneBootstrap` and `ArCaptureEnvironmentPreparer` initialise AR session and camera before capture UI renders; fixed black screen on physical device.
+6. **AR-DermX asset layout** — Documented owned vs template assets in `Assets/AR-DermX/README.md`; SkinScanScene remains sole iOS build scene.
+
+### Progress reflection
+
+Week 5 delivered the strongest model to date (Run 004: ~97% test accuracy) on the correct triage-aligned class layout, and moved mobile from bridge scaffolding to working Unity AR capture with device fixes. The web and iOS apps now share a fluid marketing visual language. Training infrastructure is mature enough for reproducible, resumable HPC runs with manifest-based deployment. Class 07 recall and Grad-CAM/scan persistence remain the main open items. Run 004 is ready for production deployment; Run 005 is optional refinement.
+
+### Plans for next week
+
+1. Deploy **`run004.weights.h5`** as the production inference artifact and verify scan verify responses against the new 10-class labels.
+2. Execute **Run 005** (optional): focused Optuna to improve class 07 recall while holding melanoma recall ≥ 98%.
+3. Implement real **Grad-CAM** heatmap generation in the inference pipeline.
+4. **Persist scan verifications** to `scan_records` with on-disk image and heatmap paths.
+5. End-to-end **device validation**: Swift login → Unity AR capture → backend verify → result display on physical iPhone.
+6. Resolve **confidence scale** contract drift between scan verify and account history UI.
+
+---
+
+## Week 6 — 8 Jun to 25 Jun 2026
+
+### Objectives for the week
+
+1. Reduce anatomically implausible scan results (notably **Fungal Ringworm** over-prediction on inappropriate body sites) without retraining Run 004.
+2. Implement **Grad-CAM explainability** end-to-end (backend generation, API payload, iOS result display).
+3. Ship **body-part-aware triage** on iOS with post-capture zone selection and backend Bayesian prior filtering.
+4. Align disease education content with the **10 Run 004 classifier labels** and WHO/NIH references.
+5. Harden the **Unity ↔ Xcode ↔ Swift** integration path and fix **AR distance guidance** on physical devices.
+6. Add **scan history detail** navigation so authenticated users can review past screening results from the History tab.
+
+### Activities completed
+
+**Anatomical prior filtering (flagship triage feature — Approach 1)**
+
+- Added `backend/app/ml/anatomical_priors.py`: six user-selectable zones (`face`, `scalp`, `trunk`, `arms_hands`, `legs_feet`, `groin`) plus `unspecified`.
+- Applied soft Bayesian multipliers to raw softmax: `posterior ∝ likelihood × prior`, renormalised. **Melanoma (class 10) never suppressed.**
+- Extended `POST /api/v1/scans/verify` with optional `body_part` form field; response includes `raw_predicted_label`, `anatomical_prior_applied`, `top_predictions` (top-3), `low_confidence` (threshold 45%).
+- Persisted `body_part` on `scan_records`; startup column migration in `init_db.py`.
+- Authored [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md) as the canonical technical reference.
+
+**Grad-CAM explainability**
+
+- Replaced zero-placeholder `GradCamGenerator` with real saliency maps targeting EfficientNet-B0 spatial output (`top_activation`, 7×7×1280).
+- Fixed gradient wiring: shared backbone forward pass + **pre-softmax logits** (softmax gradients vanish; nested Keras layer outputs fail to connect).
+- API returns `gradcam_image_base64` (JPEG overlay) and non-zero `heatmap_summary`; Grad-CAM class index follows **adjusted** top prediction.
+
+**Mobile iOS scan flow**
+
+- `BodyPartSelectionView`: post-capture anatomical zone picker (“Where on the body is this?”).
+- `ScanCoordinator` state machine: capture → body-part selection → upload with `body_part` multipart field.
+- `ScanResultView`: original scan, Grad-CAM explainability image, top-3 “Other possibilities”, low-confidence professional-review banner.
+- Fixed Swift JSON decoding: `gradcamImageBase64` must use implicit `CodingKeys` with `convertFromSnakeCase`.
+
+**Web and content**
+
+- Disease encyclopedia aligned to 10 Run 004 labels with WHO/NIH source links (`frontend-web/src/data/diseaseEncyclopedia.js`).
+- iOS disease info merged into `DiseaseInfoView.swift` (Xcode target membership fix).
+- Safari WebGL fluid background crash fix (`FluidBackgroundRenderer` — removed `loseContext()` on StrictMode remount).
+
+**Unity ↔ Xcode integration and AR distance guidance (9–11 Jun 2026)**
+
+- Hardened **`build-unity-framework.sh`**: stale-export warning when Unity C# scripts are newer than the last iOS export; codesign recovery via clean staging copy; IL2CPP archive verification before linking.
+- Fixed Unity ↔ Swift connection reliability in **`prepare-unity-integration.sh`** (integration path and export repair ordering).
+- Introduced **`SkinDistanceEstimator`**: environment depth via `AROcclusionManager` when available, with throttled AR raycast fallback at the targeting-frame centre; plausible range clamped to **3–80 cm**.
+- Added **`ArScreenCoordinateMapper`** for UI-to-raycast coordinate conversion; refactored **`SkinCaptureController`** distance loop and **`ScanTargetingFrame`** sampling point.
+- Fixed bogus distance readings (e.g. **40297 cm**) caused by stale Unity exports and incorrect screen-to-raycast mapping; documented re-export requirement in [`mobile-ios-unity-integration.md`](mobile-ios-unity-integration.md).
+
+**Mobile iOS scan history (11 Jun 2026)**
+
+- Extended **`ScanHistoryView`**: list rows navigate to **`UserScanDetailView`** with disease name, confidence percentage, scan ID, disease code, and screening disclaimer.
+- Detail view notes that original images and Grad-CAM overlays remain available only immediately post-capture until the backend exposes saved scan media paths.
+
+**Live AR Scan — continuous raw-model inference (15–25 Jun 2026)**
+
+- **Supervisor-driven feature** — Demonstrate Run 004 classifier strength **without** body-part priors: continuous inference every **2 s** from the AR camera feed, separate from static photo capture + anatomical adjustment.
+- **Unity mode menu** — `ARModeSelector` at scene entry: **AR Live Scan** vs **AR Capturing** (existing static flow). Runtime UI built by `LiveScanSceneBootstrap` (no manual scene YAML edits).
+- **Shared capture UI** — Live mode reuses **`ScanGuidanceUI`**: targeting frame, distance/lighting labels, torch, cancel; centre button becomes red **Stop & Save**; gallery hidden in live mode. Static capture unchanged (gallery + body-part upload in Swift).
+- **Unity networking (live only)** — `LiveNetworkManager` posts JPEG frames to `POST /api/v1/scans/verify` (no `body_part`); parses `raw_predicted_label` / `raw confidence (%)`. **Stop & Save** calls `POST /api/v1/scans/live-session` with session best result.
+- **Swift JWT handoff** — `UnityScanHostConfig` + `ConfigureLiveScanNetwork` pass API base URL and bearer token before `BeginScanScene`. `ApplyStoredLiveScanNetworkConfig()` re-applies config after scene load (fixes early message arriving before managers exist).
+- **Backend persistence** — `scan_mode` column on `scan_records` (`live_ar` | `static_capture`); live sessions stored without image blob (`original_image_path = "(live-ar-session)"`).
+- **iOS history labels** — History rows distinguish **Live AR Scan** vs **Photo Capture** via `scan_mode`.
+- **Integration fixes (device QA)** — `LiveModeOverlayGate` + `ScanSceneUiLookup` restore static-capture button input blocked by overlay canvas; gallery picker presents from Unity root view controller; bootstrap ensures `SkinCaptureController` wires before mode menu hides UI.
+
+### Challenges encountered
+
+1. **Ringworm bias in live captures** — Run 004 test metrics show 100% ringworm F1 on DermNet; field bias is **domain shift** (phone/AR) plus **missing anatomical context**, not a training failure.
+2. **Grad-CAM initially empty** — Nested `top_activation.output` disconnected from model input; softmax produced `None` gradients.
+3. **iOS Grad-CAM not visible despite API success** — Explicit `CodingKeys = "gradcam_image_base64"` conflicted with `convertFromSnakeCase`, decoding field as `nil`.
+4. **Unity `il2cpp.a` linker error** — Building `UnityFramework` inside ARDermX workspace DerivedData instead of using prebuilt framework from `build-unity-framework.sh`.
+5. **Bogus AR distance readings** — Stale Unity iOS exports and incorrect UI-to-raycast mapping produced implausible values (e.g. 40297 cm), blocking capture gating even when the user held the phone at a sensible distance.
+6. **History lacks explainability replay** — `/me/scans` returns metadata only; Grad-CAM and original images are not yet served from disk for past scans.
+7. **Live AR network config timing** — Swift sent JWT/API URL before `SkinScanScene` loaded; Unity kept bootstrap `localhost` default and live verify failed on device.
+8. **Static capture buttons unresponsive after mode menu** — Overlay canvas and bootstrap race (`GameObject.Find` on inactive UI) left capture controls unwired.
+9. **Gallery in live mode / picker not opening** — UI styler recreated gallery after wiring; photo picker needed Unity's embedded view controller as presenter.
+
+### Solution / Actions taken
+
+1. **Approach 1 (not retrain)** — Application-layer priors tunable without HPC; raw and adjusted labels both returned for calibration.
+2. **Grad-CAM architecture fix** — `efficientnetb0(inputs)` spatial map + Lambda logits head; clip heatmap to [0,1] after resize.
+3. **Swift decode fix** — Implicit camelCase key for `gradcamImageBase64`.
+4. **Unity build workflow** — Documented: `./scripts/build-unity-framework.sh` then scheme **ARDermX-Unity** only; do not rebuild UnityFramework from workspace.
+5. **Dedicated distance estimator** — `SkinDistanceEstimator` prefers LiDAR/environment depth, falls back to throttled centre raycast, and clamps to 3–80 cm; build script warns when C# changes outdate the export.
+6. **History detail navigation** — `UserScanDetailView` gives users a dedicated result screen from the History tab; media replay deferred until `visualization_records` paths are exposed by the API.
+7. **Deferred live-network apply** — `SwiftBridgeHost.ApplyStoredLiveScanNetworkConfig()` on scene ready and live-scan start; JSON parser reads raw model fields; first poll after 0.5 s warm-up.
+8. **Input and wiring fixes** — `ScanSceneUiLookup` finds inactive UI; `LiveModeOverlayGate` disables overlay during static capture; `ScanCaptureUiStyler` respects `ScanGuidanceUiMode` for gallery visibility.
+9. **Gallery picker presenter** — `GalleryImagePickerCoordinator` presents PHPicker from `UnityRuntimeController.embeddedPresentationViewController`.
+
+### Progress reflection
+
+Week 6 delivered the project's most clinically meaningful triage enhancement since Run 004 deployment: users now tag body location, the backend favours anatomically plausible conditions, and Grad-CAM provides visual explainability on device. The feature preserves frozen Run 004 weights (dissertation-friendly separation: CNN likelihood + Bayesian anatomical prior). By 14 Jun, the mobile stack also has a more reliable Unity build pipeline, credible AR distance guidance on device, and scan history drill-down for authenticated users.
+
+By **25 Jun**, **Live AR Scan** completes the supervisor's request for a raw-model demonstration path: same AR guidance chrome as static capture, continuous verify polling, and authenticated session save — without body-part priors. Remaining work: calibrate prior multipliers from production logs, persist Grad-CAM files to `visualization_records` (and surface them in history), add matching UX on the web portal, and optional field calibration of live-scan UX (e.g. show rolling top-3, throttle on poor distance/lighting).
+
+### Plans for next week
+
+1. **Calibrate** `_ZONE_PRIOR_OVERRIDES` from logged `raw_predicted_label` vs adjusted outcomes per `body_part`.
+2. **Persist** Grad-CAM JPEGs to disk and `visualization_records` table paths; expose saved media in `/me/scans` for history replay.
+3. Execute **Run 005** (optional) for class 07 psoriasis/lichen recall.
+4. Add **frontend-web** scan upload + explainability display (parity with iOS).
+5. Resolve **confidence scale** contract drift (verify 0–100 vs history 0–1).
+6. **Mobile capture fine-tuning** dataset planning to address domain shift.
+7. Add a persistent **non-diagnostic disclaimer** on the Unity capture screen.
+8. **Live AR polish** — optional gating of verify posts when distance/lighting poor; expose live-session Grad-CAM summary in history if persisted.
+
+---
+
+## Week 9 — 29 Jun to 5 Jul 2026
+
+### Objectives for the week
+
+1. Stabilise **Live AR Scan** verify polling on physical iOS devices (transport, timeouts, persistence semantics).
+2. Add **server-side YOLO detection overlay** on live AR frames so users see bounding boxes and disease labels with confidence on the AR view.
+3. Build a **Grad-CAM → YOLO pseudo-label** training path and deploy a tighter detector for field use.
+4. Extend iOS with **batch gallery upload** and a **clinical card UI** aligned with Figma mobile designs.
+5. Continue **Run 005** Optuna tuning for class 07 recall; automate weekly documentation sync.
+
+### Activities completed
+
+**Live AR transport and reliability**
+
+- Added **`POST /api/v1/scans/verify-raw`** — raw JPEG body (no multipart) for high-frequency live polls.
+- Native iOS **URLSession** bridge (`UnityLiveVerifyService`, `NativeLiveVerifyBridge`) bypasses UnityWebRequest stalls on device.
+- Verify **watchdog timeout** (30 s) with forced abort on hung requests; `X-Live-Scan-Poll: 1` skips DB persistence on live polls.
+- Switched live verify from multipart to raw endpoint; fast poll path after 0.5 s warm-up.
+
+**YOLO detection overlay (live AR)**
+
+- Backend **`YoloDetectionService`** (Ultralytics) returns normalised `detections[]` on live verify when enabled.
+- Unity **`LiveDetectionOverlay`** renders server boxes and disease labels on the AR camera feed.
+- Oversized pseudo-label boxes **clamped for display** (65% max side, 42% max area) instead of hidden.
+- **Grad-CAM → YOLO pseudo-label pipeline** — `gradcam_bbox.py`, `pseudo_label_yolo.py`; HPC training runs (`yolo_pseudo`, `train_tight`).
+- Deployed **tight pseudo-label weights** at `runs/detect/train_tight/weights/best.pt` as production default; added **`yolo_live_smoke_test.py`** for direct inference and HTTP verification.
+
+**Mobile iOS — batch upload and UI**
+
+- **Gallery batch upload** — select up to **100 images** from photo library; concurrent uploads with `BatchUploadProgressView` + `BatchScanResultsView`; body-part priors per image.
+- **Clinical card UI** — removed Metal fluid backdrop; layered **`ClinicalCard`** surfaces aligned with Figma mobile designs (`DESIGN.md`).
+
+**Machine learning**
+
+- **Run 005 Optuna** — local GPU tuning (batch 32) targeting class **07** Psoriasis/Lichen recall.
+
+**Documentation and automation**
+
+- Authored weekly docs automation guide; scheduled Sunday logbook sync.
+- Merged automation branch docs onto `main`; fixed automation to push directly to `main` (`workOnCurrentBranch`).
+- Updated Figma canonical file reference (`AR-DermX Web UI Prototype`, MCP file key `j7UsoTFS7GbEXI0r7H8bLO`).
+
+### Challenges encountered
+
+1. **UnityWebRequest hangs on iOS** — Live verify POST never completed on device despite backend receiving requests in some runs.
+2. **YOLO pseudo-label box scale** — Grad-CAM-derived training boxes often covered most of the frame, producing unreadable overlays until display clamping.
+3. **Automation pushed to `cursor/` branch** — Cloud agent default created feature branches instead of committing to `main`.
+4. **Logbook gap** — First automation run updated READMEs/TODO but skipped `supervisor-progress-report.md`.
+
+### Solution / Actions taken
+
+1. **Native URLSession bridge** — Swift performs live verify HTTP; Unity receives JSON via P/Invoke callback; Editor retains UnityWebRequest fallback.
+2. **Display clamp in overlay** — `LiveDetectionOverlay` caps box dimensions for legibility while preserving classifier labels from the weights.
+3. **Automation git config** — Set `workOnCurrentBranch: true`, `autoCreatePR: false`, explicit `git push origin main` in prompt.
+4. **Manual merge + Week 9 logbook** — Recovered orphaned docs commits; this entry closes the supervisor logbook gap.
+
+### Progress reflection
+
+Week 9 completes the supervisor's live AR demonstration path with visible detection overlays and reliable device transport. The tight YOLO model is trained, deployed, and smoke-tested alongside Run 004 classification. iOS now supports high-volume gallery screening and a calmer clinical visual language. Remaining work: show **all top disease hypotheses** on the live overlay (not only the top detection), persist YOLO/Grad-CAM artifacts for history replay, and calibrate prior multipliers from production logs.
+
+### Plans for next week
+
+1. **Live overlay UX** — flag all plausible diseases on one screen with per-class confidence (multi-box or ranked label stack).
+2. **Persist** Grad-CAM and detection metadata to `visualization_records`; expose in `/me/scans` history replay.
+3. **Calibrate** anatomical prior multipliers from logged `raw_predicted_label` vs adjusted outcomes.
+4. Execute or conclude **Run 005**; evaluate class 07 recall vs Run 004 baseline.
+5. Add **frontend-web** scan upload + explainability display (parity with iOS).
+6. Resolve **confidence scale** contract drift (verify 0–100 vs history 0–1).
+
+---
+
+## Cumulative status (as of 5 Jul 2026)
+
+| Component | Status |
+|-----------|--------|
+| FastAPI backend + MySQL | Auth, admin, scan verify with **anatomical priors**, Grad-CAM, top-3, low-confidence flag; **`POST /scans/verify-raw`** for live polls; **`YoloDetectionService`** on live verify; `body_part` + **`scan_mode`** on `scan_records`; **`POST /scans/live-session`** |
+| EfficientNet-B0 ML | **Run 004 production** (~96.94% test); anatomical prior layer (no retrain); Run 005 Optuna in progress for class 07 |
+| YOLO detection | **train_tight** pseudo-label model deployed (`runs/detect/train_tight/weights/best.pt`); live `detections[]` overlay; `yolo_live_smoke_test.py` |
+| Explainability | **Grad-CAM live** on static scans — `gradcam_image_base64` + heatmap summary; live path uses YOLO boxes; disk persistence pending |
+| React web portal | Branded UI, fluid backdrop, auth, admin, 10-class disease encyclopedia; scan upload UI pending |
+| Unity AR project | Mode menu + **Live AR Scan** (2 s raw verify + **YOLO overlay**); native iOS verify bridge; shared **`ScanGuidanceUI`**; `SkinDistanceEstimator` |
+| Native iOS (SwiftUI) | Body-part picker, Grad-CAM result view, **batch gallery upload (100)**, clinical card UI, history detail + **live vs static labels**; native URLSession live verify |
+| Documentation | [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md), [`LIVE_SCAN.md`](../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md), Figma web prototype doc, Week 9 log through **5 Jul** |
+
+For the full task backlog, see [`TODO-list.md`](TODO-list.md). For training experiment details, see [`training-runs/README.md`](training-runs/README.md).
+
+---
+
+*Last updated: 5 Jul 2026*

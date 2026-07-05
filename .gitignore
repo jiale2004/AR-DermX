@@ -44,7 +44,11 @@ build/
 .cursorrules
 .idea/
 .vscode/
-.cursor
+# Cursor local state (track automations config only)
+.cursor/**
+!.cursor/
+!.cursor/automations/
+!.cursor/automations/**
 *.swp
 *.swo
 
@@ -57,7 +61,6 @@ backend/models/*.h5
 
 # Local planning / meeting notes
 docs/git-commit-messages.md
-docs/supervisor-progress-report.md
 
 # AR-DermX — large local datasets
 backend/data/

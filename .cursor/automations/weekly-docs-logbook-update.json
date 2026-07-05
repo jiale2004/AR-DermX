@@ -1,0 +1,28 @@
+{
+  "name": "Weekly docs & logbook update",
+  "description": "Every Sunday 23:59 MYT: refresh supervisor logbook, TODO, and related READMEs from git progress; commit and push to AR-DermX.",
+  "workflow": {
+    "triggers": [
+      {
+        "cron": {
+          "cron": "59 15 * * 0"
+        }
+      }
+    ],
+    "actions": [],
+    "prompts": [
+      "You are maintaining AR-DermX documentation on a scheduled weekly run.\n\n## Goal\nUpdate all related docs from this week's repository progress, including the supervisor logbook, then commit and push.\n\n## Schedule context\nThis run is the weekly Sunday 23:59 MYT sync. Use today's date (Asia/Kuala_Lumpur) in logbook headers and the commit message.\n\n## Step 1 — Discover changes\n- Run: git fetch origin\n- Run: git status, git log --since=\"7 days ago\" --oneline, git diff origin/main...HEAD (adjust if branch differs)\n- Read recent commits and changed files under backend/, mobile-ios/, frontend-web/, docs/\n\n## Step 2 — Update supervisor logbook\nEdit docs/supervisor-progress-report.md:\n- Extend the current week section OR add a new week if the calendar week changed\n- Include: objectives, activities completed, challenges, solutions, progress reflection, plans for next week\n- Update the cumulative status table and \"Last updated\" footer\n- Match tone and structure of existing weeks\n\n## Step 3 — Update TODO and indexes\n- docs/TODO-list.md: refresh \"Recent implementation progress\" at top; check off completed items; add new backlog if commits introduced gaps\n- docs/README.md: ensure doc index dates and links are current\n\n## Step 4 — Sync related READMEs (only if commits touched those areas)\n- README.md (root application flow and components)\n- backend/README.md (API, scan verify, live-session)\n- docs/mobile-ios-unity-integration.md\n- docs/anatomical-prior-filtering.md\n- docs/image-verification-instruction.md\n- mobile-ios/NativeApp/README.md\n- mobile-ios/UnityProject/Assets/AR-DermX/README.md\n- mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md\n\n## Step 5 — Git commit and push directly to main\nCRITICAL: Commit and push to `main`. Do NOT create a cursor/ feature branch. Do NOT open a pull request.\n- `git checkout main && git pull --rebase origin main`\n- Stage only documentation files (docs/**, README.md, backend/README.md, mobile-ios/**/README.md, mobile-ios/**/LIVE_SCAN.md, .cursor/automations/**)\n- NEVER stage: .env, credentials, *.weights.h5, backend/models/*, Unity Library/\n- If no doc changes are needed after review, still update logbook \"Last updated\" with a one-line \"no code changes\" note OR skip commit if truly unchanged\n- Commit message:\n  docs: weekly logbook and progress sync (YYYY-MM-DD)\n- Push: `git push origin main`\n- Verify: `git branch --show-current` must be `main` before and after push\n\n## Rules\n- Reuse existing doc structure; do not refactor unrelated code\n- Professional tone, no emojis\n- OOP and project conventions per .cursorrules\n- If push fails (auth), report the error clearly in the automation output"
+    ],
+    "model": "",
+    "agentOptions": {
+      "skipInstall": false
+    },
+    "memoryEnabled": true,
+    "workOnCurrentBranch": true,
+    "autoCreatePR": false,
+    "gitConfig": {
+      "repo": "jiale2004/AR-DermX",
+      "branch": "main"
+    }
+  }
+}
