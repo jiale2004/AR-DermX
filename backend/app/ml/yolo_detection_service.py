@@ -53,7 +53,7 @@ class YoloDetectionService:
             return str(candidate)
 
         repo_root = Path(__file__).resolve().parents[3]
-        return str(repo_root / "runs" / "detect" / "train" / "weights" / "best.pt")
+        return str(repo_root / "runs" / "detect" / "train_tight" / "weights" / "best.pt")
 
     def load(self) -> None:
         """Load Ultralytics weights when enabled and the file exists."""

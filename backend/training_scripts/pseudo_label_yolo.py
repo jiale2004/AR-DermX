@@ -18,6 +18,14 @@ Tighter pseudo-labels for localized YOLO boxes (re-export before retrain):
 
     python pseudo_label_yolo.py --split all --source final_split --tight --no-resume \\
         --output-dir ../dataset/yolo_pseudo_tight
+
+If GPU Conv2D fails with a CuDNN version mismatch on HPC, either upgrade CuDNN in the venv:
+
+    pip install --upgrade "nvidia-cudnn-cu12>=9.3.0"
+
+or run on CPU (slower but stable):
+
+    python pseudo_label_yolo.py --split all --source final_split --tight --no-resume --cpu
 """
 
 from __future__ import annotations
@@ -25,6 +33,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import random
 import sys
 from collections import Counter, defaultdict
@@ -87,6 +96,7 @@ class PseudoLabelJobConfig:
     shrink_mask_iterations: int = 0
     allow_fallback: bool = True
     symlink_images: bool = True
+    use_cpu: bool = False
     seed: int = 1337
     resume: bool = True
 
@@ -341,6 +351,7 @@ class PseudoLabelYoloExporter:
             "source": self._config.source,
             "split": self._config.split,
             "label_preset": self._config.label_preset,
+            "compute_device": "cpu" if self._config.use_cpu else "gpu",
             "bbox_params": {
                 "threshold_fraction": self._config.threshold_fraction,
                 "min_area_fraction": self._config.min_area_fraction,
@@ -375,6 +386,15 @@ def _raw_folder_for_class_dir(class_dir_name: str) -> Optional[str]:
     if not folders:
         return None
     return folders[0]
+
+
+def _configure_compute_device(use_cpu: bool) -> None:
+    """Must run before TensorFlow is first imported."""
+    if use_cpu:
+        os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
+        logging.getLogger(__name__).info(
+            "Running on CPU (--cpu). Slower but avoids CuDNN/GPU runtime mismatches."
+        )
 
 
 def _apply_tight_preset(args: argparse.Namespace) -> None:
@@ -497,6 +517,11 @@ def _build_arg_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Reprocess images even when label files already exist.",
     )
+    parser.add_argument(
+        "--cpu",
+        action="store_true",
+        help="Force TensorFlow on CPU (use when CuDNN/GPU errors occur on HPC nodes).",
+    )
     parser.add_argument("--seed", type=int, default=1337)
     parser.add_argument("-v", "--verbose", action="store_true")
     return parser
@@ -510,6 +535,8 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
         level=logging.DEBUG if args.verbose else logging.INFO,
         format="%(asctime)s - %(levelname)s - %(message)s",
     )
+
+    _configure_compute_device(args.cpu)
 
     if args.source == "raw" and args.split == "all":
         logger.warning("Raw source has no built-in splits; exporting into train/ only.")
@@ -535,6 +562,7 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
         shrink_mask_iterations=args.shrink_mask_iterations,
         allow_fallback=not args.no_fallback,
         symlink_images=not args.copy_images,
+        use_cpu=args.cpu,
         seed=args.seed,
         resume=not args.no_resume,
     )
