@@ -1,0 +1,11 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1783161808.621940  104577 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+I0000 00:00:1783161817.518768  104577 gpu_device.cc:2043] Created device /job:localhost/replica:0/task:0/device:GPU:0 with 20846 MB memory:  -> device: 0, name: NVIDIA L4, pci bus id: 0000:35:00.0, compute capability: 8.9
+2026-07-04 18:43:39,788 - INFO - Loaded skin classifier weights from /home/user/22059034/AR-DermX/backend/models/run004.weights.h5
+I0000 00:00:1783161823.561307  104577 cuda_dnn.cc:461] Loaded cuDNN version 92400
+2026-07-05 03:02:54,779 - INFO - Pseudo-labeling complete: processed=76080 skipped=0 decode_failures=0 statuses={'clamped': 60124, 'ok': 15955, 'empty_heatmap': 1}
+{
+  "processed": 76080,
+  "output_dir": "/home/user/22059034/AR-DermX/backend/dataset/yolo_pseudo_tight"
+}
