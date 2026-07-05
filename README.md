@@ -6,11 +6,11 @@ The application combines a FastAPI backend, MySQL persistence, an EfficientNet-B
 
 ## What The Application Does
 
-- Guides users through AR-assisted skin image capture (**static photo** or **Live AR Scan** continuous raw-model inference on iOS).
+- Guides users through AR-assisted skin image capture (**static photo**, **Live AR Scan** with YOLO detection overlay, or **batch gallery upload** on iOS).
 - Sends captured images to the backend for ML-based screening.
 - Classifies images across **10 triage-aligned condition labels** (Run 004 layout; see `backend/app/ml/classifier_constants.py`).
 - Applies **anatomical prior filtering** when the user tags the body zone (face, trunk, legs, etc.) — favours clinically plausible conditions without retraining the model.
-- Returns prediction confidence, **top-3 alternatives**, low-confidence triage flags, and **Grad-CAM** explainability overlays.
+- Returns prediction confidence, **top-3 alternatives**, low-confidence triage flags, **Grad-CAM** explainability overlays, and (live AR) **YOLO bounding-box detections** when enabled.
 - Stores authenticated user scan history when persistence is enabled; iOS History tab supports **detail drill-down** for past results.
 - Gives sysadmins visibility into aggregate scan and disease statistics.
 - Provides web and mobile surfaces for account access, results, and operational review.
@@ -46,9 +46,10 @@ Training and evaluation details: `docs/training-runs/run-004-seeded-optuna-all-i
 1. A user registers or signs in (native Swift on iOS, React on web).
 2. Inside the iOS app, the user opens the Scan tab; Swift loads the embedded Unity AR module and shows a **mode menu**.
 3. **AR Capturing (static):** Unity renders distance, lighting, and torch guidance, captures a photo (or gallery pick), and returns JPEG to Swift → body-part picker → Swift `POST /api/v1/scans/verify` with anatomical priors + Grad-CAM result UI.
-4. **AR Live Scan:** Unity uses the same guidance UI, polls `/scans/verify` every ~2 s **without** `body_part` (raw model), then **Stop & Save** persists the best frame via `POST /api/v1/scans/live-session`.
-5. The backend preprocesses to 224×224, runs EfficientNet-B0 inference (`run004.weights.h5`); static path applies **anatomical Bayesian priors** and Grad-CAM overlay.
-6. Persisted scan results (`scan_mode`: `static_capture` or `live_ar`) are available through user history (iOS detail view) and admin views.
+4. **AR Live Scan:** Unity uses the same guidance UI, polls `/scans/verify-raw` every ~2 s via native iOS URLSession (**without** `body_part`; raw model + optional YOLO detections), then **Stop & Save** persists the best frame via `POST /api/v1/scans/live-session`.
+5. **Gallery batch (iOS):** User selects up to 100 photos; Swift uploads each with body-part priors and shows aggregated results.
+6. The backend preprocesses to 224×224, runs EfficientNet-B0 inference (`run004.weights.h5`); static path applies **anatomical Bayesian priors** and Grad-CAM overlay; live polls optionally run YOLO detection.
+7. Persisted scan results (`scan_mode`: `static_capture` or `live_ar`) are available through user history (iOS detail view) and admin views.
 
 ## Documentation
 
