@@ -1,0 +1,78 @@
+<mxfile host="app.diagrams.net" modified="2026-07-06T09:00:00.000Z" agent="AR-DermX" version="24.7.17" type="device">
+  <diagram id="sample-erd" name="AR-DermX ERD (Sample)">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="AR-DermX &amp;mdash; Database Entity-Relationship Diagram (Sample)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="200" y="20" width="760" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="subtitle" value="MySQL persistence layer &amp;bull; image and heatmap binaries stored on disk (path references only)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=11;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="200" y="48" width="760" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- users -->
+        <mxCell id="users" value="&lt;b&gt;users&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div align=&quot;left&quot;&gt;&lt;font style=&quot;font-size: 10px&quot;&gt;&lt;b&gt;PK&lt;/b&gt; id : VARCHAR(64)&lt;br&gt;email : VARCHAR(255) UNIQUE&lt;br&gt;hashed_password : VARCHAR(255)&lt;br&gt;is_sysadmin : BOOLEAN&lt;br&gt;register_date : DATETIME(TZ)&lt;br&gt;last_login_date : DATETIME(TZ)&lt;/font&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=top;fillColor=#f5f5f5;strokeColor=#333333;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="120" width="220" height="150" as="geometry" />
+        </mxCell>
+
+        <!-- password_reset_tokens -->
+        <mxCell id="pwd_tokens" value="&lt;b&gt;password_reset_tokens&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div align=&quot;left&quot;&gt;&lt;font style=&quot;font-size: 10px&quot;&gt;&lt;b&gt;PK&lt;/b&gt; id : INT AUTO_INCREMENT&lt;br&gt;&lt;b&gt;FK&lt;/b&gt; user_id &amp;rarr; users.id&lt;br&gt;token_hash : VARCHAR(64) UNIQUE&lt;br&gt;expires_at : DATETIME(TZ)&lt;br&gt;used_at : DATETIME(TZ) NULL&lt;/font&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=top;fillColor=#f5f5f5;strokeColor=#333333;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="380" width="220" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- disease_info -->
+        <mxCell id="disease_info" value="&lt;b&gt;disease_info&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div align=&quot;left&quot;&gt;&lt;font style=&quot;font-size: 10px&quot;&gt;&lt;b&gt;PK&lt;/b&gt; disease_code : VARCHAR(64)&lt;br&gt;disease_name : VARCHAR(255)&lt;br&gt;description : TEXT&lt;br&gt;clinical_advice : TEXT&lt;/font&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=top;fillColor=#f5f5f5;strokeColor=#333333;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="720" y="100" width="220" height="120" as="geometry" />
+        </mxCell>
+
+        <!-- scan_records -->
+        <mxCell id="scan_records" value="&lt;b&gt;scan_records&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div align=&quot;left&quot;&gt;&lt;font style=&quot;font-size: 10px&quot;&gt;&lt;b&gt;PK&lt;/b&gt; id : INT AUTO_INCREMENT&lt;br&gt;&lt;b&gt;FK&lt;/b&gt; user_id &amp;rarr; users.id&lt;br&gt;&lt;b&gt;FK&lt;/b&gt; disease_code &amp;rarr; disease_info&lt;br&gt;original_image_path : VARCHAR(1024)&lt;br&gt;confidence_score : FLOAT&lt;br&gt;body_part : VARCHAR(32) NULL&lt;br&gt;scan_mode : VARCHAR(32) NULL&lt;br&gt;&lt;i&gt;(live_ar | static_capture)&lt;/i&gt;&lt;/font&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=top;fillColor=#f5f5f5;strokeColor=#333333;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="420" y="260" width="260" height="180" as="geometry" />
+        </mxCell>
+
+        <!-- visualization_records -->
+        <mxCell id="viz_records" value="&lt;b&gt;visualization_records&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div align=&quot;left&quot;&gt;&lt;font style=&quot;font-size: 10px&quot;&gt;&lt;b&gt;PK&lt;/b&gt; id : INT AUTO_INCREMENT&lt;br&gt;&lt;b&gt;FK&lt;/b&gt; scan_id &amp;rarr; scan_records.id UNIQUE&lt;br&gt;heatmap_path : VARCHAR(1024)&lt;br&gt;overlay_json_data : JSON NULL&lt;/font&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=top;fillColor=#f5f5f5;strokeColor=#333333;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="720" y="480" width="240" height="120" as="geometry" />
+        </mxCell>
+
+        <!-- users -> password_reset_tokens (1:N) -->
+        <mxCell id="e1" style="edgeStyle=entityRelationEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;startArrow=ERone;endFill=0;startFill=0;strokeColor=#333333;" edge="1" parent="1" source="users" target="pwd_tokens">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- users -> scan_records (1:N) -->
+        <mxCell id="e2" style="edgeStyle=entityRelationEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;startArrow=ERone;endFill=0;startFill=0;strokeColor=#333333;" edge="1" parent="1" source="users" target="scan_records">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- disease_info -> scan_records (1:N) -->
+        <mxCell id="e3" style="edgeStyle=entityRelationEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;startArrow=ERone;endFill=0;startFill=0;strokeColor=#333333;" edge="1" parent="1" source="disease_info" target="scan_records">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- scan_records -> visualization_records (1:0..1) -->
+        <mxCell id="e4" style="edgeStyle=entityRelationEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERzeroToOne;startArrow=ERone;endFill=0;startFill=0;strokeColor=#333333;" edge="1" parent="1" source="scan_records" target="viz_records">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Legend -->
+        <mxCell id="legend_box" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="560" width="300" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_title" value="Legend" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="90" y="568" width="80" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_text" value="PK = primary key&amp;nbsp;&amp;nbsp;|&amp;nbsp;&amp;nbsp;FK = foreign key&amp;nbsp;&amp;nbsp;|&amp;nbsp;&amp;nbsp;Crow&amp;rsquo;s foot = cardinality&lt;br&gt;1:N = one user, many scans/tokens&amp;nbsp;&amp;nbsp;|&amp;nbsp;&amp;nbsp;1:0..1 = scan may have zero or one visualization row" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=10;fontColor=#444444;" vertex="1" parent="1">
+          <mxGeometry x="90" y="590" width="280" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="source_note" value="Source: backend/app/db/models.py (SQLAlchemy ORM)" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontSize=9;fontColor=#888888;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="640" y="620" width="320" height="20" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

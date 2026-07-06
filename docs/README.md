@@ -18,6 +18,7 @@ Use these guides for local setup and verification:
 - Image verification testing: [`image-verification-instruction.md`](image-verification-instruction.md)
 - **Anatomical prior filtering + Grad-CAM (flagship triage feature):** [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md)
 - **Weekly docs automation (Sunday 23:59 MYT):** [`automation/weekly-docs-logbook-automation.md`](automation/weekly-docs-logbook-automation.md)
+- **Final-report diagrams (draw.io):** [`diagrams/README.md`](diagrams/README.md) — ERD, use case, component, deployment, class, sequence, activity, state, ML pipeline (Word export guide included)
 
 ## Quick Start
 

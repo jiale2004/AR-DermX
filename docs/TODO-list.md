@@ -6,6 +6,11 @@ This TODO list treats AR-DermX as a full application, not only an ML experiment.
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
 
+### Final-report diagrams (6 Jul 2026)
+
+- Added draw.io sources under [`diagrams/`](diagrams/) for dissertation: use case, component, deployment, ERD, backend/mobile class, static + live AR sequence, activity, state machine, ML pipeline.
+- Word export guide and suggested figure captions in [`diagrams/README.md`](diagrams/README.md).
+
 ### YOLO tight model deployed, logbook Week 9, and Figma doc refresh (5 Jul 2026)
 
 - **YOLO production weights** — Default live-detection model is `runs/detect/train_tight/weights/best.pt` (Grad-CAM pseudo-label tight train on HPC); override via `YOLO_WEIGHTS_PATH` for Roboflow or other Ultralytics exports.
@@ -171,16 +176,16 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 ## P1: Diagrams And Figma
 
-- [ ] Create a system architecture diagram showing React web, Unity iOS, FastAPI, MySQL, model artifacts, file storage, and external deployment boundaries.
-- [ ] Create an API request-flow diagram for registration, login, scan upload, inference, Grad-CAM generation, scan persistence, and history retrieval.
-- [ ] Create a database ERD for users, password reset tokens, disease info, scan records, and visualization records.
-- [ ] Create an ML pipeline diagram showing raw dataset, filtering, train/validation/test split, EfficientNet-B0 training, Optuna tuning, evaluation, weights export, and inference loading.
-- [ ] Create a Unity AR capture flow diagram showing permissions, AR session startup, distance guidance, capture, upload, loading state, and result overlay.
+- [x] Create a system architecture diagram showing React web, Unity iOS, FastAPI, MySQL, model artifacts, file storage, and external deployment boundaries — [`diagrams/02-component.drawio`](diagrams/02-component.drawio).
+- [x] Create an API request-flow diagram for registration, login, scan upload, inference, Grad-CAM generation, scan persistence, and history retrieval — [`diagrams/07-sequence-static-scan.drawio`](diagrams/07-sequence-static-scan.drawio), [`diagrams/08-sequence-live-ar.drawio`](diagrams/08-sequence-live-ar.drawio).
+- [x] Create a database ERD for users, password reset tokens, disease info, scan records, and visualization records — [`diagrams/04-erd.drawio`](diagrams/04-erd.drawio).
+- [x] Create an ML pipeline diagram showing raw dataset, filtering, train/validation/test split, EfficientNet-B0 training, Optuna tuning, evaluation, weights export, and inference loading — [`diagrams/11-ml-pipeline.drawio`](diagrams/11-ml-pipeline.drawio).
+- [x] Create a Unity AR capture flow diagram showing permissions, AR session startup, distance guidance, capture, upload, loading state, and result overlay — [`diagrams/09-activity-scan-journey.drawio`](diagrams/09-activity-scan-journey.drawio), [`diagrams/10-state-scan-coordinator.drawio`](diagrams/10-state-scan-coordinator.drawio).
 - [ ] Create or update Figma screens for public landing, registration, login, password reset, user account/history, scan upload/result, admin dashboard, and mobile AR result state.
 - [ ] Create Figma components for shared buttons, cards, form fields, alerts, navigation, metric cards, chart containers, and result/confidence displays.
 - [ ] Define Figma design tokens for colors, typography, spacing, radius, and clinical warning states, then map them to `frontend-web` Tailwind tokens and Unity UI styling.
 - [ ] Add Figma handoff notes for responsive web breakpoints, iOS safe areas, accessibility states, empty states, error states, and loading states.
-- [ ] Keep diagrams in version-controlled docs format where practical, and link to Figma source files from the relevant docs.
+- [x] Keep diagrams in version-controlled docs format where practical, and link to Figma source files from the relevant docs — [`diagrams/README.md`](diagrams/README.md).
 
 ## P2: Security, Privacy, And Compliance
 
@@ -218,7 +223,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 - [ ] Update `docs/README.md` to include this TODO file, Docker instructions, connectivity testing, and image verification.
 - [ ] Consolidate overlapping setup instructions between `README.md`, `docs/README.md`, `docs/install-instruction.md`, and `docs/docker-instruction.md`.
-- [ ] Add an architecture overview showing web, mobile, backend, MySQL, model artifacts, and storage.
+- [ ] Add an architecture overview showing web, mobile, backend, MySQL, model artifacts, and storage — see [`diagrams/02-component.drawio`](diagrams/02-component.drawio) and [`diagrams/03-deployment.drawio`](diagrams/03-deployment.drawio).
 - [ ] Add an API contract document since public OpenAPI UIs are disabled.
 - [ ] Add a database schema document for users, diseases, scans, password reset tokens, and visualizations.
 - [ ] Add a product workflow document for registration, scan capture, inference, history, admin review, and model retraining.
