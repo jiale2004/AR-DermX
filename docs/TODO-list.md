@@ -6,6 +6,12 @@ This TODO list treats AR-DermX as a full application, not only an ML experiment.
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
 
+### Live AR two-stage pipeline and UX clarity (7 Jul 2026)
+
+- **YOLO localizes, EfficientNet classifies** — Live verify (`live_poll=true`) now uses YOLO only for box geometry; `detections[].label` and `confidence (%)` come from **EfficientNet-B0 on each YOLO crop** (`ScanVerificationService._run_live_detections`). Status line shows **full-frame** raw classifier; overlay shows **in-box** classifier.
+- **Unity live AR labels** — Status: `Full image: {label} {n}%`; box: `In box: {label} {n}%`; confidence shown as percent (not 0–1 fraction).
+- **P1 execution focus** — Contract drift (P0) deferred; next sprint targets Grad-CAM/`visualization_records` persistence, `disease_info` seed (10 classes), lifespan model preload, and iOS history replay.
+
 ### Final-report diagrams (6 Jul 2026)
 
 - Added draw.io sources under [`diagrams/`](diagrams/) for dissertation: use case, component, deployment, ERD, backend/mobile class, static + live AR sequence, activity, state machine, ML pipeline.
@@ -69,7 +75,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - Registration stores **chosen username**, **register_date**, and **last_login_date** on auth.
 - CORS + LAN regex for Vite / device testing; admin user list normalizes MySQL `DATETIME` to UTC; web admin displays **Asia/Hong_Kong**.
 - Scan verify: EfficientNet-B0, 10-class softmax, anatomical prior filtering (optional), real Grad-CAM overlays, top-3 predictions, low-confidence triage flag.
-- Live AR session save: `POST /api/v1/scans/live-session` (JWT, `scan_mode=live_ar`, no image file).
+- Live AR: two-stage `detections[]` (YOLO box + EfficientNet crop classify); session save via `POST /api/v1/scans/live-session` (JWT, `scan_mode=live_ar`).
 
 ### Mobile iOS (`mobile-ios/NativeApp` + `UnityProject`)
 
@@ -107,8 +113,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 ## P1: Backend Application Work
 
 - [x] Persist authenticated scan verifications into `scan_records` (image path, disease code, confidence, `body_part`).
-- [ ] Store Grad-CAM heatmap artifacts on disk and link via `visualization_records` (paths only in MySQL). (Remove this)
-- [ ] Seed `disease_info` with all eight supported disease categories and user-facing clinical advice.
+- [ ] Seed `disease_info` with all **10** Run 004 disease categories and user-facing clinical advice.
 - [ ] Replace `Base.metadata.create_all()` startup schema creation with Alembic migrations for application environments.
 - [ ] Move scan service initialization into the FastAPI lifespan so model loading is explicit and testable.
 - [ ] Add API endpoints for admin scan records, users, and disease metadata, or remove placeholder sections from the admin dashboard until implemented.
@@ -124,7 +129,8 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] Document Grad-CAM target layer beside EfficientNet-B0 — `GRADCAM_LAYER_NAME` in `classifier_constants.py`; see [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md).
 - [x] Implement anatomical prior filtering (Approach 1) — `anatomical_priors.py`, `body_part` on verify endpoint, no weight changes.
 - [ ] Calibrate body-zone prior multipliers from production scan logs (`raw_predicted_label` vs adjusted).
-- [ ] Train and evaluate YOLO detector on Grad-CAM pseudo labels; tune display clamp thresholds from field QA. **train_tight** weights deployed; next: multi-disease overlay on live screen.
+- [x] Live AR two-stage detection — YOLO box geometry + EfficientNet crop classification in `detections[]` (Jul 2026).
+- [ ] Tune YOLO display clamp thresholds from field QA; optional multi-region overlay when multiple boxes are returned.
 - [ ] Persist Grad-CAM JPEG paths to `visualization_records` (disk paths only in MySQL).
 - [ ] Verify that inference architecture exactly matches training architecture, including Optuna hyperparameters and layer names. Run 004 uses fixed hparams in `training_scripts/hparams/run_004_triage10_hparams.json`; copy to `backend/models/active_training_hparams.json` locally when deploying.
 - [ ] Add a startup health indicator for model readiness and weights path, without exposing sensitive filesystem details in production.
@@ -152,7 +158,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] **Live AR Scan** mode in Unity with JWT/API config from Swift; history shows live vs static `scan_mode`.
 - [x] **Gallery batch upload** — up to 100 images with progress UI and aggregated results (`BatchScanResultsView`).
 - [ ] Add Camera / `AVFoundation` permission prompt copy and graceful denial UX.
-- [ ] Persist authenticated-only scan history (depends on backend scan persistence).
+- [x] Persist authenticated scan history via `POST /scans/verify` (JWT) and `POST /scans/live-session`; Grad-CAM/image replay pending `visualization_records` API.
 - [x] Scan history list with **detail view** for past result metadata (`UserScanDetailView`); Grad-CAM/image replay pending `visualization_records` API.
 - [ ] Add unit tests for `APIClient` using `URLProtocol` stubs, and SwiftUI snapshot tests for Login / Home / History.
 - [ ] Add an in-app build/version footer in Settings that reads `CFBundleShortVersionString` and the API base URL.
@@ -162,7 +168,8 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 - [x] Build AR-DermX-specific Unity scripts (`SkinCaptureController`, `NativeCaptureBridge`, `SwiftBridgeHost`, live-scan managers, iOS plugin). Removed reliance on starter Mobile AR template assets.
 - [x] **Live AR Scan** — mode menu, shared guidance UI, 2 s verify polling, live-session save (`LIVE_SCAN.md`).
-- [x] **Live AR YOLO overlay** — server-side detections in verify response; `LiveDetectionOverlay` renders boxes on device.
+- [x] **Live AR YOLO overlay** — YOLO box + EfficientNet crop label in `detections[]`; `LiveDetectionOverlay` renders boxes on device.
+- [x] **Live AR dual readout UX** — status line shows full-image classifier; overlay shows in-box classifier (`Full image` / `In box` labels).
 - [x] **Native iOS live verify bridge** — URLSession path for `/scans/verify-raw` (bypasses UnityWebRequest stalls).
 - [x] Export path and Podfile hook documented; `UnityFramework` links automatically when `mobile-ios/Builds/iOS/` exists. Local export required (~2 GB, gitignored).
 - [ ] Add an `ARStateManager` singleton (optional refactor; capture state currently in `SkinCaptureController` + `ScanSceneBootstrap`).
@@ -221,9 +228,9 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 ## P3: Documentation Cleanup
 
-- [ ] Update `docs/README.md` to include this TODO file, Docker instructions, connectivity testing, and image verification.
+- [x] Update `docs/README.md` to include this TODO file, Docker instructions, connectivity testing, and image verification.
 - [ ] Consolidate overlapping setup instructions between `README.md`, `docs/README.md`, `docs/install-instruction.md`, and `docs/docker-instruction.md`.
-- [ ] Add an architecture overview showing web, mobile, backend, MySQL, model artifacts, and storage — see [`diagrams/02-component.drawio`](diagrams/02-component.drawio) and [`diagrams/03-deployment.drawio`](diagrams/03-deployment.drawio).
+- [x] Add an architecture overview showing web, mobile, backend, MySQL, model artifacts, and storage — [`diagrams/02-component.drawio`](diagrams/02-component.drawio) and [`diagrams/03-deployment.drawio`](diagrams/03-deployment.drawio).
 - [ ] Add an API contract document since public OpenAPI UIs are disabled.
 - [ ] Add a database schema document for users, diseases, scans, password reset tokens, and visualizations.
 - [ ] Add a product workflow document for registration, scan capture, inference, history, admin review, and model retraining.
@@ -233,11 +240,11 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 ## Suggested Execution Order
 
 1. ~~Implement anatomical prior filtering and Grad-CAM explainability~~ (done — calibrate priors from field data next).
-2. Fix API and documentation contract drift for auth, confidence, preprocessing, and scan persistence behaviour.
-3. Persist Grad-CAM files to `visualization_records`; expose scan results + explainability on frontend-web.
-4. Produce architecture, API, database, ML, and AR flow diagrams before expanding implementation scope.
-4. Create or update Figma screens and components so web and mobile UI work from the same design source.
-5. Add tests and CI around the stabilized backend contracts.
-6. Complete the web upload or account-history experience.
-7. ~~Build the Unity AR client integration against the stabilized API.~~ (static + live AR paths on device; polish and web parity remain).
-8. Harden security, privacy, deployment, and operational processes before any external users test the app.
+2. **P1 (current):** Persist Grad-CAM to `visualization_records`; seed `disease_info` (10 classes); FastAPI lifespan model preload; expose viz paths for iOS history replay.
+3. Fix API and documentation contract drift for auth, confidence, preprocessing, and scan persistence behaviour (P0 — deferred).
+4. ~~Produce architecture, API, database, ML, and AR flow diagrams~~ (done — [`diagrams/`](diagrams/); Figma screens remain).
+5. Create or update Figma screens and components so web and mobile UI work from the same design source.
+6. Add tests and CI around the stabilized backend contracts.
+7. Complete the web upload or account-history experience.
+8. ~~Build the Unity AR client integration against the stabilized API.~~ (static + live AR paths on device; polish and web parity remain).
+9. Harden security, privacy, deployment, and operational processes before any external users test the app.

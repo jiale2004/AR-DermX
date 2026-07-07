@@ -16,7 +16,7 @@ ARDermX (Swift)  --loads-->  UnityFramework.framework
        +------------------------------+
 ```
 
-Swift owns networking for **static capture** (JPEG + body part → verify). Unity performs **live AR verify** polling using JWT/API URL passed from Swift (`LiveNetworkManager` → `/scans/verify` every ~2 s, no `body_part`; Stop & Save → `/scans/live-session`).
+Swift owns networking for **static capture** (JPEG + body part → verify). Unity performs **live AR verify** polling using JWT/API URL passed from Swift (`LiveNetworkManager` → `POST /scans/verify-raw` every ~2 s, `X-Live-Scan-Poll: 1`, no `body_part`). Live responses use a **two-stage** pipeline: YOLO localizes a box; EfficientNet classifies each crop (`detections[]`). Status line shows full-frame classifier; overlay shows in-box classifier. Stop & Save → `POST /scans/live-session`.
 
 ## Prerequisites
 

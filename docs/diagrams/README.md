@@ -24,7 +24,7 @@ Suggested chapter placement (adjust when structure is final):
 | — | `05-class-backend.drawio` | Class diagram of the backend scan verification and persistence services. |
 | — | `06-class-mobile.drawio` | Class diagram of the Swift host and Unity AR modules for static and live scan paths. |
 | — | `07-sequence-static-scan.drawio` | Sequence diagram of static AR capture: Unity capture, body-part selection, verify with anatomical priors and Grad-CAM. |
-| — | `08-sequence-live-ar.drawio` | Sequence diagram of Live AR Scan: 2 s polling via native URLSession, YOLO overlay, and live-session save. |
+| — | `08-sequence-live-ar.drawio` | Sequence diagram of Live AR Scan: 2 s polling via native URLSession, YOLO box + EfficientNet crop classify, and live-session save. |
 | — | `09-activity-scan-journey.drawio` | Activity diagram of the end-to-end user screening journey across static, live, and gallery paths. |
 | — | `10-state-scan-coordinator.drawio` | State machine diagrams for ScanCoordinator (Swift) and ARLiveScanManager (Unity). |
 | — | `11-ml-pipeline.drawio` | ML pipeline from DermNet preprocessing through Run 004 inference, Grad-CAM, and YOLO pseudo-label training. |
@@ -74,5 +74,6 @@ Replace figure numbers (`Figure X.X`) when the report chapter is known.
 ## Accuracy notes
 
 - **Persistence:** Static verify persists when JWT + `body_part` are present. Live polls (`X-Live-Scan-Poll: 1`) skip DB writes. Live session save uses `POST /scans/live-session`.
+- **Live AR `detections[]`:** YOLO supplies box coordinates; `label` and `confidence (%)` come from EfficientNet-B0 on each YOLO crop (Jul 2026). Unity shows **Full image** (status) vs **In box** (overlay).
 - **Confidence:** API returns 0–100; `scan_records.confidence_score` stores 0–1 (divide by 100 on persist).
-- **`visualization_records`:** Schema exists; Grad-CAM JPEG path persistence is planned (TODO), not yet wired in `ScanPersistenceService`.
+- **`visualization_records`:** Schema exists; Grad-CAM JPEG path persistence is planned (P1 TODO), not yet wired in `ScanPersistenceService`.
