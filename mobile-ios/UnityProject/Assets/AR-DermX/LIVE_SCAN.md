@@ -1,6 +1,6 @@
 # Live AR Scan (Unity)
 
-Continuous **raw-model** inference mode for AR-DermX. Demonstrates EfficientNet-B0 (Run 004) **without** body-part priors — one frame every ~2 seconds via `POST /api/v1/scans/verify-raw` (raw JPEG body, no `body_part` field). When YOLO is enabled on the backend, responses include normalized **`detections[]`** boxes rendered by **`LiveDetectionOverlay`**.
+Continuous **raw-model** inference mode for AR-DermX. Demonstrates EfficientNet-B0 (Run 004) **without** body-part priors — one frame every ~2 seconds via `POST /api/v1/scans/verify-raw` (raw JPEG body, no `body_part` field). When YOLO is enabled, the backend uses **YOLO for box localization** and **EfficientNet on each crop** for the overlay label; Unity renders boxes via **`LiveDetectionOverlay`**.
 
 Static **AR Capturing** remains the anatomical-prior path: Unity returns a JPEG to Swift → body-part picker → Swift uploads with `body_part`.
 
@@ -12,7 +12,7 @@ Static **AR Capturing** remains the anatomical-prior path: Unity returns a JPEG 
 | `ARLiveScanManager.cs` | Frame poller (~2 s), coordinates encoder + network + UI |
 | `LiveNetworkManager.cs` | Verify via native bridge + in-memory session + `live-session` save |
 | `NativeLiveVerifyBridge.cs` | P/Invoke to Swift `UnityLiveVerifyService` (URLSession) |
-| `LiveDetectionOverlay.cs` | Renders server YOLO boxes and disease labels on live view |
+| `LiveDetectionOverlay.cs` | Renders YOLO boxes with EfficientNet crop labels on live view |
 | `LiveScanUIManager.cs` | Routes status text to shared `ScanGuidanceUI` |
 | `LiveCpuImageEncoder.cs` | `XRCpuImage` → 224×224 JPEG |
 | `LiveScanModels.cs` | `LiveScanResult` + FastAPI JSON parsers (`raw_predicted_label`, `raw confidence (%)`, `detections`) |
@@ -33,7 +33,7 @@ Live AR reuses **`ScanGuidanceUI`** from `SkinScanScene` (not a separate minimal
 | Targeting frame + instruction | Yes | Yes |
 | Distance + lighting guidance | Yes | Yes |
 | Torch | Yes | Yes |
-| YOLO detection boxes | Yes (when backend returns `detections`) | No |
+| YOLO detection boxes | Yes (YOLO box + classifier label on crop) | No |
 | Cancel | Yes (returns to mode menu) | Yes (returns to Swift) |
 | Gallery | **Hidden** | Yes (photo library → Swift) |
 | Centre button | **Stop & Save** (red) | Capture (shutter) |
@@ -76,7 +76,7 @@ Swift files:
 
 - **Body:** raw JPEG bytes (`Content-Type: image/jpeg`)
 - **Headers:** `Authorization: Bearer <jwt>`, `X-Live-Scan-Poll: 1`, `X-Upload-Filename: live-frame.jpg`, `Accept: application/json`
-- **Response fields used:** `raw_predicted_label`, `raw confidence (%)`, `detections[]` (normalized box coords on 224×224 frame), `top_predictions` (when present)
+- **Response fields used:** `raw_predicted_label`, `raw confidence (%)` (full frame), `detections[]` (YOLO box coords + EfficientNet label/confidence on each crop), `top_predictions` (when present)
 
 Static multipart verify remains at `POST {baseUrl}/scans/verify` (multipart `image` + optional `body_part`).
 
@@ -95,7 +95,14 @@ Requires JWT. Persists to `scan_records` with `scan_mode = live_ar` and `origina
 
 Static captures saved via authenticated `/scans/verify` use `scan_mode = static_capture`.
 
-## YOLO detections (backend)
+## YOLO + classifier regions (backend)
+
+Live AR uses a **two-stage** pipeline on each poll:
+
+1. **YOLO** — finds where to look (normalized box on the 224×224 frame).
+2. **EfficientNet-B0** — crops that region, resizes to 224×224, and classifies **what is inside the box**.
+
+The status line shows the **full-image** classifier read. The orange overlay shows the **in-box** classifier read.
 
 Enable in `backend/.env`:
 
@@ -113,7 +120,7 @@ Requires `ultralytics` (`pip install ultralytics`). When weights are missing or 
 2. Re-export Unity → `./scripts/build-unity-framework.sh`.
 3. Scheme **ARDermX-Unity** on a physical iPhone; `ARDERMX_API_BASE_URL` = Mac LAN IP.
 4. Sign in → Scan → **Start AR scan** → **AR Live Scan**.
-5. Point at skin; status updates (~0.5 s first poll, then every ~2 s): `Scanning... → {label}: {confidence}%`; YOLO box appears when detections returned.
+5. Point at skin; status updates (~0.5 s first poll, then every ~2 s): `Scanning... → Full image: {label} {confidence}%`; when YOLO finds a region, overlay shows `In box: {label} {confidence}%`.
 6. **Stop & Save** → History shows **Live AR Scan**.
 
 ## Troubleshooting

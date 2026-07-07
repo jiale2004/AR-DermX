@@ -289,7 +289,7 @@ namespace ARDermX.UnityBridge
             VerticalBand band,
             Color color)
         {
-            ConfigureLabel(view, $"{ShortenLabel(prediction.Label)} {prediction.ConfidenceFraction:F2}", band, color);
+            ConfigureLabel(view, $"{ShortenLabel(prediction.Label)} {prediction.ConfidencePercent:F0}%", band, color);
         }
 
         private void ConfigureLabelForDetection(
@@ -298,7 +298,11 @@ namespace ARDermX.UnityBridge
             VerticalBand band,
             Color color)
         {
-            ConfigureLabel(view, $"{ShortenLabel(detection.Label)} {detection.ConfidenceFraction:F2}", band, color);
+            ConfigureLabel(
+                view,
+                $"In box: {ShortenLabel(detection.Label)} {detection.ConfidencePercent:F0}%",
+                band,
+                color);
         }
 
         private void ConfigureLabel(

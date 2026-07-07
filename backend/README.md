@@ -115,7 +115,12 @@ Key modules: `app/ml/anatomical_priors.py`, `app/ml/gradcam.py`, `app/services/s
 
 ### Live AR YOLO overlay (default model)
 
-Live scan polls (`X-Live-Scan-Poll: 1` on `POST /api/v1/scans/verify-raw`) return `detections[]` from Ultralytics YOLO instead of Grad-CAM. **The active default is the in-repo tight pseudo-label model:**
+Live scan polls (`X-Live-Scan-Poll: 1` on `POST /api/v1/scans/verify-raw`) skip Grad-CAM and return `detections[]` using a **two-stage** pipeline:
+
+1. **YOLO** localizes a region (box coordinates on the 224×224 frame).
+2. **EfficientNet-B0** classifies each YOLO crop; `detections[].label` and `confidence (%)` are from the classifier, not YOLO's class head.
+
+The response still includes a **full-frame** `raw_predicted_label` / `raw confidence (%)` for the status line. **The active default YOLO weights are the in-repo tight pseudo-label model:**
 
 ```text
 runs/detect/train_tight/weights/best.pt
@@ -129,7 +134,7 @@ python yolo_live_smoke_test.py
 python yolo_live_smoke_test.py --base-url http://localhost:8000
 ```
 
-**Trying Roboflow or other pretrained YOLO later:** export as Ultralytics YOLOv8 `.pt`, copy into `backend/models/`, set `YOLO_WEIGHTS_PATH` in `.env`, and restart the API. No code changes required unless class names differ from AR-DermX triage labels (the overlay displays whatever label the weights report).
+**Trying Roboflow or other pretrained YOLO later:** export as Ultralytics YOLOv8 `.pt`, copy into `backend/models/`, set `YOLO_WEIGHTS_PATH` in `.env`, and restart the API. Box geometry comes from YOLO; overlay labels always come from EfficientNet on the crop.
 
 More detailed instructions:
 

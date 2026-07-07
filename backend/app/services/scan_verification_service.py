@@ -215,19 +215,73 @@ class ScanVerificationService:
         ]
 
     def _run_live_detections(self, image_rgb: np.ndarray) -> list[DetectionItem]:
+        """YOLO localizes regions; EfficientNet classifies each cropped box."""
         self.ensure_yolo_loaded()
         raw_detections = self._yolo_detection_service.detect(image_rgb)
-        return [
-            DetectionItem(
-                label=item.label,
-                confidence=round(item.confidence * 100.0, 3),
-                x_center=item.x_center,
-                y_center=item.y_center,
-                width=item.width,
-                height=item.height,
+        detections: list[DetectionItem] = []
+        for item in raw_detections:
+            crop = self._crop_normalized_box(
+                image_rgb,
+                item.x_center,
+                item.y_center,
+                item.width,
+                item.height,
             )
-            for item in raw_detections
-        ]
+            if crop is None:
+                continue
+
+            region_top = self._resolve_top_prediction(
+                self._inference_service.predict(self._rgb_to_model_batch(crop))
+            )
+            detections.append(
+                DetectionItem(
+                    label=region_top.label,
+                    confidence=round(region_top.confidence * 100.0, 3),
+                    x_center=item.x_center,
+                    y_center=item.y_center,
+                    width=item.width,
+                    height=item.height,
+                )
+            )
+        return detections
+
+    @staticmethod
+    def _crop_normalized_box(
+        image_rgb: np.ndarray,
+        x_center: float,
+        y_center: float,
+        width: float,
+        height: float,
+        *,
+        min_crop_pixels: int = 8,
+    ) -> np.ndarray | None:
+        """Extract a pixel crop from a 224×224 RGB frame using normalized YOLO coords."""
+        frame_height, frame_width = image_rgb.shape[:2]
+        x1 = int((x_center - width / 2.0) * frame_width)
+        y1 = int((y_center - height / 2.0) * frame_height)
+        x2 = int((x_center + width / 2.0) * frame_width)
+        y2 = int((y_center + height / 2.0) * frame_height)
+
+        x1 = max(0, min(frame_width - 1, x1))
+        y1 = max(0, min(frame_height - 1, y1))
+        x2 = max(x1 + 1, min(frame_width, x2))
+        y2 = max(y1 + 1, min(frame_height, y2))
+
+        if (x2 - x1) < min_crop_pixels or (y2 - y1) < min_crop_pixels:
+            return None
+
+        return image_rgb[y1:y2, x1:x2]
+
+    @staticmethod
+    def _rgb_to_model_batch(image_rgb: np.ndarray) -> np.ndarray:
+        """Resize RGB uint8 to 224×224 and apply EfficientNet preprocess_input."""
+        resized_rgb = cv2.resize(image_rgb, _TARGET_IMAGE_SIZE, interpolation=cv2.INTER_AREA)
+        model_batch = np.expand_dims(resized_rgb.astype(np.float32), axis=0)
+        from tensorflow.keras.applications.efficientnet import (  # noqa: PLC0415
+            preprocess_input,
+        )
+
+        return preprocess_input(model_batch)
 
     @staticmethod
     def _resolve_top_prediction(predictions: list[tuple[str, float]]) -> _TopPrediction:

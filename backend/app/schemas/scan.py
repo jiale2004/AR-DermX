@@ -31,15 +31,18 @@ class PredictionItem(BaseModel):
 
 
 class DetectionItem(BaseModel):
-    """One YOLO detection box on the analysed 224×224 frame (normalized coords)."""
+    """One live-AR region: YOLO box geometry + EfficientNet label on the crop."""
 
-    label: str = Field(..., description="Detected disease label.")
+    label: str = Field(
+        ...,
+        description="Classifier top label for the YOLO-cropped region (raw softmax).",
+    )
     confidence: float = Field(
         ...,
         ge=0.0,
         le=100.0,
         serialization_alias="confidence (%)",
-        description="Detector confidence as a percentage (0–100).",
+        description="Classifier confidence for the cropped region (0–100).",
     )
     x_center: float = Field(..., ge=0.0, le=1.0, description="Normalized box center X.")
     y_center: float = Field(..., ge=0.0, le=1.0, description="Normalized box center Y.")
@@ -118,8 +121,8 @@ class ScanVerifyResponse(BaseModel):
     detections: list[DetectionItem] = Field(
         default_factory=list,
         description=(
-            "YOLO bounding boxes on the analysed frame (live AR poll). "
-            "Coordinates are normalized to the 224×224 input."
+            "Live AR regions: YOLO supplies normalized box coordinates on the 224×224 "
+            "frame; label and confidence come from EfficientNet on each crop."
         ),
     )
     heatmap_summary: HeatmapSummary

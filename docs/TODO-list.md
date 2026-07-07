@@ -107,7 +107,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 ## P1: Backend Application Work
 
 - [x] Persist authenticated scan verifications into `scan_records` (image path, disease code, confidence, `body_part`).
-- [ ] Store Grad-CAM heatmap artifacts on disk and link via `visualization_records` (paths only in MySQL).
+- [ ] Store Grad-CAM heatmap artifacts on disk and link via `visualization_records` (paths only in MySQL). (Remove this)
 - [ ] Seed `disease_info` with all eight supported disease categories and user-facing clinical advice.
 - [ ] Replace `Base.metadata.create_all()` startup schema creation with Alembic migrations for application environments.
 - [ ] Move scan service initialization into the FastAPI lifespan so model loading is explicit and testable.
@@ -137,7 +137,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 - [ ] Add a scan upload flow or explicitly make the web portal account-only. Currently the web API client has no `scans/verify` upload method.
 - [ ] Update account history to match the backend confidence contract.
-- [ ] Complete admin dashboard sections for scan records, users, and disease info; current navigation includes placeholders.
+- [ ] Complete admin dashboard sections for users, and disease info; current navigation includes placeholders.
 - [ ] Add user-facing clinical disclaimers around screening results and confidence values.
 - [ ] Improve auth token storage strategy. Current localStorage use is simple but raises XSS exposure risk.
 - [ ] Add frontend tests for protected routes, admin route gating, login/register/reset flows, and API error handling.
