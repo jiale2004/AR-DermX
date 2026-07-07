@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useEffect } from "react";
 
 import AppFooter from "../components/AppFooter.jsx";
+import HomeScanDemo from "../components/HomeScanDemo.jsx";
 import MarketingShell from "../components/MarketingShell.jsx";
 
 export default function HomePage() {
@@ -56,10 +57,16 @@ export default function HomePage() {
             </p>
             <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
               <a
+                href="#try-scan"
+                className="btn-accent inline-flex justify-center px-6 py-3 text-center"
+              >
+                Try sample scans
+              </a>
+              <a
                 href="https://apps.apple.com/"
                 rel="noopener noreferrer"
                 target="_blank"
-                className="btn-accent inline-flex justify-center px-6 py-3 text-center"
+                className="inline-flex min-h-11 items-center justify-center rounded-md border border-secondary-100 bg-primary-surface px-6 py-3 font-body font-semibold text-secondary-800 shadow-sm transition hover:border-accent hover:text-accent"
               >
                 Download for iOS
               </a>
@@ -71,11 +78,13 @@ export default function HomePage() {
               </Link>
             </div>
             <p className="mt-6 max-w-2xl font-body text-sm text-secondary-600">
-              The AR-DermX mobile app is the primary capture experience. Create
-              an account here to review history and manage your password.
+              Try four library photos on this page with no sign-in, or create an
+              account to upload your own images and review history.
             </p>
           </div>
         </section>
+
+        <HomeScanDemo />
 
         <section
           aria-labelledby="how-heading"

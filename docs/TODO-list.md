@@ -10,6 +10,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 - **YOLO localizes, EfficientNet classifies** — Live verify (`live_poll=true`) now uses YOLO only for box geometry; `detections[].label` and `confidence (%)` come from **EfficientNet-B0 on each YOLO crop** (`ScanVerificationService._run_live_detections`). Status line shows **full-frame** raw classifier; overlay shows **in-box** classifier.
 - **Unity live AR labels** — Status: `Full image: {label} {n}%`; box: `In box: {label} {n}%`; confidence shown as percent (not 0–1 fraction).
+- **Web scan upload** — Protected route `/scan` in `frontend-web`: multipart `POST /scans/verify` with body-part picker, Grad-CAM display, top-3 alternatives, low-confidence warning; `api.verifyScan()` + `ScanUploadPage.jsx`.
 - **P1 execution focus** — Contract drift (P0) deferred; next sprint targets Grad-CAM/`visualization_records` persistence, `disease_info` seed (10 classes), lifespan model preload, and iOS history replay.
 
 ### Final-report diagrams (6 Jul 2026)
@@ -68,6 +69,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - **`MarketingShell`**: WebGL fluid backdrop (`#012696` / `#A4E2C6`) + SVG film grain; auth/marketing pages restored after accidental empty-file regression.
 - Tailwind semantic palette; glass **`home-hero-panel`** cards on marketing and auth routes.
 - Landing, login, register, forgot/reset password, account, disease encyclopedia, admin dashboard (sysadmin user roster, HK timestamps).
+- **Scan upload (`/scan`)** — multipart verify with body-part prior, Grad-CAM overlay, top-3 list, low-confidence banner; persists to history when authenticated.
 - LAN-friendly API host resolution for mobile QA.
 
 ### Backend (recent)
@@ -141,13 +143,12 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 ## P1: Frontend Web Portal
 
-- [ ] Add a scan upload flow or explicitly make the web portal account-only. Currently the web API client has no `scans/verify` upload method.
+- [x] Add a scan upload flow or explicitly make the web portal account-only. Protected `/scan` route with multipart `api.verifyScan()`, body-part picker, Grad-CAM + top-3 result UI (`ScanUploadPage.jsx`).
 - [ ] Update account history to match the backend confidence contract.
 - [ ] Complete admin dashboard sections for users, and disease info; current navigation includes placeholders.
 - [ ] Add user-facing clinical disclaimers around screening results and confidence values.
 - [ ] Improve auth token storage strategy. Current localStorage use is simple but raises XSS exposure risk.
 - [ ] Add frontend tests for protected routes, admin route gating, login/register/reset flows, and API error handling.
-- [ ] Confirm the embedded model evaluation PDF filename is stable or replace it with a backend-served model report endpoint.
 
 ## P1: Mobile iOS — Native Swift Host (`mobile-ios/NativeApp`)
 

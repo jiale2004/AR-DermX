@@ -32,21 +32,22 @@ Prefer reduced motion: WebGL hides and a static blue-to-mint gradient is shown (
 
 | Path | Purpose |
 |------|---------|
-| `/` | Marketing / product introduction (Sign in / Create account in the header) |
+| `/` | Marketing home with **sample scan demo** (`#try-scan`) |
 | `/login` | Single sign-in for everyone (email or username + password); sysadmins are sent to `/admin` |
 | `/register` | Create account |
 | `/forgot-password` | Request password reset |
 | `/reset-password` | Set new password (token in query or form) |
 | `/account` | Authenticated user home / past results |
+| `/scan` | Upload a skin photo (`POST /scans/verify` — raw model + Grad-CAM) |
 | `/disease-info` | Disease encyclopedia (10 Run 004 classes, WHO/NIH sources) |
 | `/admin` | Sysadmin dashboard (authenticated sysadmin only) |
 
-Scan upload with **anatomical prior filtering** and **Grad-CAM** is implemented on **iOS** first; web scan UI is planned — see [`docs/anatomical-prior-filtering.md`](../docs/anatomical-prior-filtering.md).
+Authenticated users upload scans at **`/scan`**: multipart image only → raw Run 004 classifier (no anatomical prior), top-3 predictions, low-confidence flag, and Grad-CAM overlay. iOS static capture still supports optional body-part priors — see [`docs/anatomical-prior-filtering.md`](../docs/anatomical-prior-filtering.md).
 
 ## Environment
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `VITE_API_BASE_URL` | `http://127.0.0.1:8000/api/v1` | FastAPI backend base URL |
+| `VITE_API_BASE_URL` | `http://localhost:8000` | FastAPI host (API prefix `/api/v1` is appended in code) |
 
 See `.env.example` and [`DESIGN.md`](DESIGN.md) for the web design system.

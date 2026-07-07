@@ -1,0 +1,103 @@
+function formatPercent(value) {
+  if (typeof value !== "number" || Number.isNaN(value)) return "—";
+  return `${value.toFixed(1)}%`;
+}
+
+function readPredictionConfidence(item) {
+  if (!item || typeof item !== "object") return 0;
+  return Number(item["confidence (%)"] ?? item.confidence_percent ?? item.confidence ?? 0);
+}
+
+export default function ScanResultDisplay({ result, subtitle }) {
+  if (!result) {
+    return null;
+  }
+
+  const displayLabel = result.rawPredictedLabel || result.predictedLabel || "—";
+  const displayConfidence =
+    result.rawConfidencePercent ?? result.confidencePercent ?? 0;
+
+  return (
+    <div className="space-y-6">
+      <header>
+        <h3 className="font-subheading text-lg text-secondary-900">
+          Screening result
+        </h3>
+        <p className="mt-1 font-body text-sm text-secondary-600">
+          {result.filename ? `File: ${result.filename}` : null}
+          {subtitle ? ` · ${subtitle}` : " · Raw model output"}
+        </p>
+      </header>
+
+      {result.lowConfidence ? (
+        <p
+          role="status"
+          className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 font-body text-sm text-amber-900"
+        >
+          Low confidence — arrange professional review. This screening output is
+          not a diagnosis.
+        </p>
+      ) : (
+        <p className="rounded-md border border-secondary-100 bg-primary-50 px-4 py-3 font-body text-sm text-secondary-700">
+          Screening aid only — not a diagnosis. Consult a clinician for medical
+          decisions.
+        </p>
+      )}
+
+      <div className="rounded-lg border border-secondary-100 bg-primary-surface p-4">
+        <p className="font-body text-xs font-semibold uppercase tracking-wide text-secondary-500">
+          Model prediction
+        </p>
+        <p className="mt-2 font-heading text-2xl text-secondary-900">
+          {displayLabel}
+        </p>
+        <p className="mt-1 font-body text-sm text-secondary-600">
+          Confidence: {formatPercent(displayConfidence)}
+        </p>
+      </div>
+
+      {result.topPredictions.length > 0 ? (
+        <div>
+          <h4 className="font-subheading text-base text-secondary-900">
+            Other possibilities
+          </h4>
+          <ul className="mt-3 space-y-2 font-body text-sm text-secondary-800">
+            {result.topPredictions.map((item) => (
+              <li
+                key={item.label}
+                className="flex items-center justify-between rounded-md border border-secondary-100 px-3 py-2"
+              >
+                <span>{item.label}</span>
+                <span className="tabular-nums text-secondary-600">
+                  {formatPercent(readPredictionConfidence(item))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {result.gradcamBase64 ? (
+        <div>
+          <h4 className="font-subheading text-base text-secondary-900">
+            Grad-CAM explainability
+          </h4>
+          <p className="mt-1 font-body text-sm text-secondary-600">
+            Highlighted regions influenced the model&apos;s top prediction.
+          </p>
+          <img
+            src={`data:image/jpeg;base64,${result.gradcamBase64}`}
+            alt="Grad-CAM heatmap overlay on the scan"
+            className="mt-4 max-w-full rounded-md border border-secondary-100"
+          />
+        </div>
+      ) : null}
+
+      {!result.modelReady ? (
+        <p className="font-body text-sm text-red-800">
+          Model weights were not loaded on the server. Contact the administrator.
+        </p>
+      ) : null}
+    </div>
+  );
+}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 import AppFooter from "../components/AppFooter.jsx";
 import AppShell from "../components/AppShell.jsx";
@@ -59,8 +60,12 @@ export default function UserAccountPage() {
             Past scan results
           </h2>
           <p className="mt-1 font-body text-sm text-secondary-600">
-            Screening outputs stored for your user id. This is not a clinical
-            diagnosis. Use the iOS app to submit new captures when integrated.
+            Screening outputs stored for your account (iOS captures with body
+            area). This is not a clinical diagnosis.{" "}
+            <Link to="/scan" className="font-semibold text-accent hover:underline">
+              Run a web screening
+            </Link>{" "}
+            (raw model only) or use the iOS app for AR capture.
           </p>
 
           {errorMessage ? (
@@ -100,8 +105,12 @@ export default function UserAccountPage() {
                 ) : scans.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="px-4 py-8 text-center text-secondary-500">
-                      No scans yet. Complete a capture in the AR-DermX iOS app
-                      (when linked to your account) to see history here.
+                      No scans yet. Use the AR-DermX iOS app with body-area
+                      selection to save results here, or{" "}
+                      <Link to="/scan" className="font-semibold text-accent hover:underline">
+                        run a web screening
+                      </Link>{" "}
+                      (inference only).
                     </td>
                   </tr>
                 ) : (

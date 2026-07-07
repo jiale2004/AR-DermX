@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../lib/auth.jsx";
 
 const USER_NAV_ITEMS = [
+  { to: "/scan", label: "New scan" },
   { to: "/account", label: "My results" },
   { to: "/disease-info", label: "Disease info" },
 ];
