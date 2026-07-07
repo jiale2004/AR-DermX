@@ -59,6 +59,8 @@ Prior matrix: `backend/app/ml/anatomical_priors.py` (`_ZONE_PRIOR_OVERRIDES`). T
 
 ### Static capture (anatomical priors applied)
 
+> **iOS app (Jul 2026):** `ScanFeatureFlags.isBodyPartSelectionEnabled` is **`false`** — the picker is skipped and uploads omit `body_part` (raw model only). `BodyPartSelectionView` and prior logic remain in source for re-enable.
+
 ```text
 Unity AR Capturing → JPEG to Swift
        ↓

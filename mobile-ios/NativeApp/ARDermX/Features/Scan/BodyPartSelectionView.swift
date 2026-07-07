@@ -3,6 +3,9 @@ import UIKit
 
 /// Shown after AR capture so the user can tag the anatomical zone of the scan.
 ///
+/// Gated by `ScanFeatureFlags.isBodyPartSelectionEnabled` in `ScanCoordinator`.
+/// When disabled, this view is not presented but remains available for re-enable.
+///
 /// The selected `BodyPart` is sent to the backend, which applies an anatomical
 /// Bayesian prior to the raw model output (Approach 1 — anatomical prior
 /// filtering). Tagging the body part reduces anatomically implausible

@@ -17,7 +17,7 @@ skin scan.
 | Scan history, disease info, settings | **Swift / SwiftUI**  | `Features/History` (`ScanHistoryView` + `UserScanDetailView`), `Features/DiseaseInfo`, `Features/Settings` |
 | AR capture experience                | **Unity (embedded)** | Mode menu: **Live AR Scan** or **AR Capturing**; returns JPEG to Swift (static only). |
 | Live AR inference polling            | **Unity + Swift**    | `LiveNetworkManager` → `/scans/verify-raw` via native URLSession bridge (~2 s; JWT from Swift). |
-| Static upload + body part            | **Swift**            | After static capture or gallery batch, user picks body part; Swift posts image + `body_part`.         |
+| Static upload                        | **Swift**            | After static capture or gallery batch, uploads image (raw model when `ScanFeatureFlags.isBodyPartSelectionEnabled` is false). |
 | Gallery batch upload (up to 100)     | **Swift**            | `ScanCoordinator.startGalleryUpload()` — concurrent uploads, progress + aggregated results.          |
 | Anatomical prior + Grad-CAM display  | **Swift**            | `ScanResultView` (static path): adjusted diagnosis, top-3, Grad-CAM overlay.         |
 
@@ -156,18 +156,18 @@ machine's IP and confirm Uvicorn is bound with `--host 0.0.0.0`. See
 
 ## Scan flows
 
-### Static capture (anatomical priors + Grad-CAM)
+### Static capture (Grad-CAM; anatomical priors optional)
 
 1. **Start AR scan** — Unity mode menu → **AR Capturing** (distance, lighting, torch, gallery).
-2. **Body-part picker** — `BodyPartSelectionView` after capture (or after gallery batch selection).
-3. **Upload** — `ScanCoordinator` sends multipart `image` + `body_part` (authenticated); batch path uploads up to 100 images concurrently.
-4. **Results** — `ScanResultView` or `BatchScanResultsView`: original image, Grad-CAM, adjusted label, top-3, low-confidence banner.
+2. **Body-part picker** — `BodyPartSelectionView` when `ScanFeatureFlags.isBodyPartSelectionEnabled` is `true` (**disabled by default** — raw model upload only).
+3. **Upload** — `ScanCoordinator` sends multipart `image` (+ optional `body_part` when priors enabled); batch path uploads up to 100 images concurrently.
+4. **Results** — `ScanResultView` or `BatchScanResultsView`: original image, Grad-CAM, model label, top-3, low-confidence banner.
 5. **History** — `ScanHistoryView` → **`UserScanDetailView`**; labelled **Photo Capture** when `scan_mode=static_capture`.
 
 ### Gallery batch upload (Swift-only path)
 
 1. **Scan tab** → gallery picker (no Unity required when using `NoOpUnityBridge` for UI dev).
-2. Select up to **100** images → body-part picker → concurrent upload with progress UI.
+2. Select up to **100** images → uploads immediately when body-part selection is disabled.
 3. **Results** — `BatchScanResultsView` lists each image's screening outcome.
 
 ### Live AR Scan (raw model + YOLO overlay)
