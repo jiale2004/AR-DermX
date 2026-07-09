@@ -38,7 +38,7 @@ struct HomeDashboardView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     if let user = session.currentUser {
-                        Text("Welcome back, \(user.id).")
+                        Text("Welcome back, \(user.greetingName).")
                             .font(.system(size: 14, weight: .semibold))
                             .foregroundColor(BrandColors.accent)
                     }

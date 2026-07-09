@@ -195,3 +195,27 @@ export const DISEASE_ENCYCLOPEDIA = [
     },
   },
 ];
+
+/**
+ * Case-insensitive substring filter across name, category, overview,
+ * guidance, and common signs. Empty query returns all entries.
+ *
+ * @param {string} query
+ * @param {typeof DISEASE_ENCYCLOPEDIA} [entries=DISEASE_ENCYCLOPEDIA]
+ * @returns {typeof DISEASE_ENCYCLOPEDIA}
+ */
+export function filterEncyclopediaEntries(query, entries = DISEASE_ENCYCLOPEDIA) {
+  const needle = (query ?? "").trim().toLowerCase();
+  if (!needle) {
+    return entries;
+  }
+  return entries.filter((disease) => {
+    if (disease.name.toLowerCase().includes(needle)) return true;
+    if (disease.category.toLowerCase().includes(needle)) return true;
+    if (disease.overview.toLowerCase().includes(needle)) return true;
+    if (disease.guidance.toLowerCase().includes(needle)) return true;
+    return disease.commonSigns.some((sign) =>
+      sign.toLowerCase().includes(needle),
+    );
+  });
+}

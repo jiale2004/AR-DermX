@@ -6,6 +6,12 @@ This TODO list treats AR-DermX as a full application, not only an ML experiment.
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
 
+### Profile + encyclopedia search (9 Jul 2026)
+
+- **Profile (FR-13)** — `users.display_name` / `users.age`; `PATCH /api/v1/me/profile`; `MeResponse` extended; iOS Settings editor + Home greeting; web account Profile form.
+- **Encyclopedia search (FR-12)** — client-side filter on web (`filterEncyclopediaEntries`) and iOS (`.searchable` on `DiseaseInfoView`); offline on iOS.
+- **Find Doctor (FR-07)** — deferred pending instruction (Phase 3).
+
 ### Live AR two-stage pipeline and UX clarity (7 Jul 2026)
 
 - **YOLO localizes, EfficientNet classifies** — Live verify (`live_poll=true`) now uses YOLO only for box geometry; `detections[].label` and `confidence (%)` come from **EfficientNet-B0 on each YOLO crop** (`ScanVerificationService._run_live_detections`). Status line shows **full-frame** raw classifier; overlay shows **in-box** classifier.
@@ -115,6 +121,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 ## P1: Backend Application Work
 
 - [x] Persist authenticated scan verifications into `scan_records` (image path, disease code, confidence, `body_part`).
+- [x] Profile fields `display_name` / `age` on `users` + `PATCH /api/v1/me/profile` (FR-13).
 - [ ] Seed `disease_info` with all **10** Run 004 disease categories and user-facing clinical advice.
 - [ ] Replace `Base.metadata.create_all()` startup schema creation with Alembic migrations for application environments.
 - [ ] Move scan service initialization into the FastAPI lifespan so model loading is explicit and testable.
@@ -144,6 +151,8 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 ## P1: Frontend Web Portal
 
 - [x] Add a scan upload flow or explicitly make the web portal account-only. Protected `/scan` route with multipart `api.verifyScan()`, body-part picker, Grad-CAM + top-3 result UI (`ScanUploadPage.jsx`).
+- [x] Profile name/age edit on account page (`PATCH /me/profile`).
+- [x] Encyclopedia search filter on disease info page.
 - [ ] Update account history to match the backend confidence contract.
 - [ ] Complete admin dashboard sections for users, and disease info; current navigation includes placeholders.
 - [ ] Add user-facing clinical disclaimers around screening results and confidence values.
@@ -158,6 +167,8 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] Scan result UI: Grad-CAM overlay, top-3 alternatives, low-confidence warning, body-area metadata row.
 - [x] **Live AR Scan** mode in Unity with JWT/API config from Swift; history shows live vs static `scan_mode`.
 - [x] **Gallery batch upload** — up to 100 images with progress UI and aggregated results (`BatchScanResultsView`).
+- [x] Profile name/age editor in Settings; Home greeting uses `displayName` when set.
+- [x] Encyclopedia search via `.searchable` on `DiseaseInfoView` (offline bundled data).
 - [ ] Add Camera / `AVFoundation` permission prompt copy and graceful denial UX.
 - [x] Persist authenticated scan history via `POST /scans/verify` (JWT) and `POST /scans/live-session`; Grad-CAM/image replay pending `visualization_records` API.
 - [x] Scan history list with **detail view** for past result metadata (`UserScanDetailView`); Grad-CAM/image replay pending `visualization_records` API.

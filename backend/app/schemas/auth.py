@@ -41,6 +41,8 @@ class MeResponse(BaseModel):
     id: str
     email: str
     is_sysadmin: bool
+    display_name: Optional[str] = None
+    age: Optional[int] = None
 
 
 class ForgotPasswordRequest(BaseModel):

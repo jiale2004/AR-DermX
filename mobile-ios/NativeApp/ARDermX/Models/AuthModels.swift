@@ -38,6 +38,26 @@ struct MeResponse: Decodable {
     let id: String
     let email: String
     let isSysadmin: Bool
+    let displayName: String?
+    let age: Int?
+}
+
+/// Mirrors `backend/app/schemas/me.py::ProfileUpdateRequest`.
+/// Always encodes both keys (including JSON null) so the backend can clear fields.
+struct ProfileUpdateRequest: Encodable {
+    let displayName: String?
+    let age: Int?
+
+    enum CodingKeys: String, CodingKey {
+        case displayName
+        case age
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(displayName, forKey: .displayName)
+        try container.encode(age, forKey: .age)
+    }
 }
 
 /// Mirrors `backend/app/schemas/auth.py::ForgotPasswordRequest/Response`.

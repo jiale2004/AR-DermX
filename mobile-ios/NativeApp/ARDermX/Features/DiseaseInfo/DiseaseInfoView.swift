@@ -7,6 +7,11 @@ import SwiftUI
 struct DiseaseInfoView: View {
 
     private let entries: [DiseaseInfoEntry] = DiseaseInfoEntry.all
+    @State private var searchText: String = ""
+
+    private var filteredEntries: [DiseaseInfoEntry] {
+        DiseaseInfoEntry.filter(entries, matching: searchText)
+    }
 
     var body: some View {
         NavigationView {
@@ -24,15 +29,27 @@ struct DiseaseInfoView: View {
                     .font(.callout)
                     .foregroundColor(BrandColors.muted)
 
-                    ForEach(entries) { entry in
-                        entryCard(entry)
+                    if filteredEntries.isEmpty {
+                        Text("No conditions match “\(searchText)”.")
+                            .font(.callout)
+                            .foregroundColor(BrandColors.muted)
+                            .padding(.vertical, 12)
+                    } else {
+                        ForEach(filteredEntries) { entry in
+                            entryCard(entry)
+                        }
                     }
                 }
                 .padding(20)
             }
             .appScreenBackground()
             .navigationTitle("Info")
-            .navigationBarHidden(true)
+            .navigationBarTitleDisplayMode(.inline)
+            .searchable(
+                text: $searchText,
+                placement: .navigationBarDrawer(displayMode: .always),
+                prompt: "Search diseases"
+            )
         }
         .navigationViewStyle(.stack)
     }
@@ -99,6 +116,26 @@ private struct DiseaseInfoEntry: Identifiable, Equatable {
     let commonSigns: [String]
     let guidance: String
     let source: DiseaseInfoSource
+
+    func matches(_ query: String) -> Bool {
+        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if needle.isEmpty {
+            return true
+        }
+        if name.lowercased().contains(needle) { return true }
+        if category.lowercased().contains(needle) { return true }
+        if overview.lowercased().contains(needle) { return true }
+        if guidance.lowercased().contains(needle) { return true }
+        return commonSigns.contains { $0.lowercased().contains(needle) }
+    }
+
+    static func filter(_ entries: [DiseaseInfoEntry], matching query: String) -> [DiseaseInfoEntry] {
+        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        if needle.isEmpty {
+            return entries
+        }
+        return entries.filter { $0.matches(needle) }
+    }
 
     static let all: [DiseaseInfoEntry] = [
         DiseaseInfoEntry(

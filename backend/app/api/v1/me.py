@@ -7,9 +7,47 @@ from sqlalchemy.orm import Session
 from app.api.v1.auth import get_current_user
 from app.db.models import DiseaseInfo, ScanRecord, User
 from app.db.session import get_db
-from app.schemas.me import UserScanOut
+from app.schemas.auth import MeResponse
+from app.schemas.me import ProfileUpdateRequest, UserScanOut
 
 router = APIRouter(prefix="/me", tags=["me"])
+
+
+def _me_response(user: User) -> MeResponse:
+    return MeResponse(
+        id=user.id,
+        email=user.email,
+        is_sysadmin=user.is_sysadmin,
+        display_name=user.display_name,
+        age=user.age,
+    )
+
+
+@router.patch(
+    "/profile",
+    response_model=MeResponse,
+    summary="Update display name and/or age for the signed-in user",
+)
+def update_my_profile(
+    payload: ProfileUpdateRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> MeResponse:
+    """Persist optional profile fields. Username (`id`) and email are not editable here."""
+    fields_set = payload.model_dump(exclude_unset=True)
+    if "display_name" in fields_set:
+        raw_name = fields_set["display_name"]
+        if raw_name is None:
+            current_user.display_name = None
+        else:
+            trimmed = raw_name.strip()
+            current_user.display_name = trimmed if trimmed else None
+    if "age" in fields_set:
+        current_user.age = fields_set["age"]
+    db.add(current_user)
+    db.commit()
+    db.refresh(current_user)
+    return _me_response(current_user)
 
 
 @router.get(

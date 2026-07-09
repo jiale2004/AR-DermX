@@ -90,9 +90,46 @@ export function AuthProvider({ children }) {
     setStatus("anonymous");
   }, []);
 
+  const refreshUser = useCallback(async () => {
+    if (!token) return null;
+    const me = await api.me(token);
+    setUser(me);
+    return me;
+  }, [token]);
+
+  const updateProfile = useCallback(
+    async ({ displayName, age }) => {
+      if (!token) {
+        throw new Error("Not signed in.");
+      }
+      const me = await api.updateProfile(token, { displayName, age });
+      setUser(me);
+      return me;
+    },
+    [token],
+  );
+
   const value = useMemo(
-    () => ({ token, user, status, login, registerAndSignIn, logout }),
-    [token, user, status, login, registerAndSignIn, logout],
+    () => ({
+      token,
+      user,
+      status,
+      login,
+      registerAndSignIn,
+      logout,
+      refreshUser,
+      updateProfile,
+    }),
+    [
+      token,
+      user,
+      status,
+      login,
+      registerAndSignIn,
+      logout,
+      refreshUser,
+      updateProfile,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

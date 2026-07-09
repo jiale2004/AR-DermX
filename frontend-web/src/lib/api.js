@@ -111,6 +111,15 @@ export const api = {
       body: { token, new_password: newPassword },
     }),
   me: (token) => request("/auth/me", { token }),
+  updateProfile: (token, { displayName, age }) =>
+    request("/me/profile", {
+      method: "PATCH",
+      token,
+      body: {
+        display_name: displayName,
+        age,
+      },
+    }),
   getMyScans: (token) => request("/me/scans", { token }),
   verifyScan: (token, file) => {
     const formData = new FormData();
