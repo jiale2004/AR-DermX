@@ -111,13 +111,16 @@ export const api = {
       body: { token, new_password: newPassword },
     }),
   me: (token) => request("/auth/me", { token }),
-  updateProfile: (token, { displayName, age }) =>
+  updateProfile: (token, { displayName, age, sex, phone, city }) =>
     request("/me/profile", {
       method: "PATCH",
       token,
       body: {
         display_name: displayName,
         age,
+        sex,
+        phone,
+        city,
       },
     }),
   getMyScans: (token) => request("/me/scans", { token }),

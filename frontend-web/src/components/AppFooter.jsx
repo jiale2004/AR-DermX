@@ -12,26 +12,32 @@ export default function AppFooter({ compact = false }) {
         <div>
           <Link
             to="/"
-            className="font-heading text-lg text-secondary-ink transition hover:text-accent-200"
+            className="font-heading text-base font-bold text-white transition hover:text-figma-sky"
           >
             AR-DermX
           </Link>
-          <p className="mt-1 max-w-2xl font-body text-sm text-secondary-ink/75">
-            AR-DermX may make mistakes. Always seek professional medical advice. Use at your own risk.
+          <p className="mt-1 max-w-2xl font-body text-xs text-figma-lavender">
+            Screening aid only. Always seek professional medical advice.
           </p>
         </div>
 
         <nav
           aria-label="Footer"
-          className="flex flex-wrap gap-x-4 gap-y-2 font-body text-sm text-secondary-ink/85"
+          className="flex flex-wrap items-center gap-2"
         >
-          <Link to="/" className="transition hover:text-secondary-ink">
+          <Link to="/" className="btn-figma-secondary min-h-8 px-3 py-1.5 text-xs">
             Home
           </Link>
-          <Link to="/account" className="transition hover:text-secondary-ink">
+          <Link
+            to="/account"
+            className="btn-figma-secondary min-h-8 px-3 py-1.5 text-xs"
+          >
             My results
           </Link>
-          <Link to="/admin" className="transition hover:text-secondary-ink">
+          <Link
+            to="/admin"
+            className="btn-figma-secondary min-h-8 px-3 py-1.5 text-xs"
+          >
             Admin
           </Link>
         </nav>

@@ -20,10 +20,10 @@ export default function ScanResultDisplay({ result, subtitle }) {
   return (
     <div className="space-y-6">
       <header>
-        <h3 className="font-subheading text-lg text-secondary-900">
+        <h3 className="font-subheading text-lg font-semibold text-figma-navy">
           Screening result
         </h3>
-        <p className="mt-1 font-body text-sm text-secondary-600">
+        <p className="mt-1 font-body text-sm text-figma-lavender">
           {result.filename ? `File: ${result.filename}` : null}
           {subtitle ? ` · ${subtitle}` : " · Raw model output"}
         </p>
@@ -32,43 +32,43 @@ export default function ScanResultDisplay({ result, subtitle }) {
       {result.lowConfidence ? (
         <p
           role="status"
-          className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 font-body text-sm text-amber-900"
+          className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 font-body text-sm text-amber-900"
         >
           Low confidence — arrange professional review. This screening output is
           not a diagnosis.
         </p>
       ) : (
-        <p className="rounded-md border border-secondary-100 bg-primary-50 px-4 py-3 font-body text-sm text-secondary-700">
+        <p className="rounded-lg border border-figma-lavender bg-white/70 px-4 py-3 font-body text-sm text-figma-navy">
           Screening aid only — not a diagnosis. Consult a clinician for medical
           decisions.
         </p>
       )}
 
-      <div className="rounded-lg border border-secondary-100 bg-primary-surface p-4">
-        <p className="font-body text-xs font-semibold uppercase tracking-wide text-secondary-500">
+      <div className="figma-panel p-4">
+        <p className="font-body text-xs font-semibold uppercase tracking-wide text-figma-lavender">
           Model prediction
         </p>
-        <p className="mt-2 font-heading text-2xl text-secondary-900">
+        <p className="mt-2 font-heading text-2xl font-bold text-figma-navy">
           {displayLabel}
         </p>
-        <p className="mt-1 font-body text-sm text-secondary-600">
+        <p className="mt-1 font-body text-sm text-figma-lavender">
           Confidence: {formatPercent(displayConfidence)}
         </p>
       </div>
 
       {result.topPredictions.length > 0 ? (
         <div>
-          <h4 className="font-subheading text-base text-secondary-900">
+          <h4 className="font-subheading text-base font-semibold text-figma-navy">
             Other possibilities
           </h4>
-          <ul className="mt-3 space-y-2 font-body text-sm text-secondary-800">
+          <ul className="mt-3 space-y-2 font-body text-sm text-figma-navy">
             {result.topPredictions.map((item) => (
               <li
                 key={item.label}
-                className="flex items-center justify-between rounded-md border border-secondary-100 px-3 py-2"
+                className="flex items-center justify-between rounded-lg border border-figma-lavender bg-white/80 px-3 py-2"
               >
                 <span>{item.label}</span>
-                <span className="tabular-nums text-secondary-600">
+                <span className="tabular-nums text-figma-lavender">
                   {formatPercent(readPredictionConfidence(item))}
                 </span>
               </li>
@@ -79,16 +79,16 @@ export default function ScanResultDisplay({ result, subtitle }) {
 
       {result.gradcamBase64 ? (
         <div>
-          <h4 className="font-subheading text-base text-secondary-900">
+          <h4 className="font-subheading text-base font-semibold text-figma-navy">
             Grad-CAM explainability
           </h4>
-          <p className="mt-1 font-body text-sm text-secondary-600">
+          <p className="mt-1 font-body text-sm text-figma-lavender">
             Highlighted regions influenced the model&apos;s top prediction.
           </p>
           <img
             src={`data:image/jpeg;base64,${result.gradcamBase64}`}
             alt="Grad-CAM heatmap overlay on the scan"
-            className="mt-4 max-w-full rounded-md border border-secondary-100"
+            className="mt-4 max-w-full rounded-lg border border-figma-lavender"
           />
         </div>
       ) : null}

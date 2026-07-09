@@ -7,6 +7,16 @@ import UserHeader from "../components/UserHeader.jsx";
 import { api } from "../lib/api.js";
 import { useAuth } from "../lib/auth.jsx";
 
+const SEX_OPTIONS = [
+  { value: "", label: "Not set" },
+  { value: "female", label: "Female" },
+  { value: "male", label: "Male" },
+  { value: "other", label: "Other" },
+  { value: "prefer_not_to_say", label: "Prefer not to say" },
+];
+
+const PROFILE_INPUT_CLASS = "figma-input mt-1";
+
 function formatConfidence(value) {
   if (typeof value !== "number" || Number.isNaN(value)) return "—";
   return `${(value * 100).toFixed(1)}%`;
@@ -20,6 +30,9 @@ export default function UserAccountPage() {
 
   const [displayName, setDisplayName] = useState("");
   const [age, setAge] = useState("");
+  const [sex, setSex] = useState("");
+  const [phone, setPhone] = useState("");
+  const [city, setCity] = useState("");
   const [profileStatus, setProfileStatus] = useState("idle");
   const [profileMessage, setProfileMessage] = useState("");
 
@@ -31,6 +44,9 @@ export default function UserAccountPage() {
     if (!user) return;
     setDisplayName(user.display_name ?? "");
     setAge(user.age != null ? String(user.age) : "");
+    setSex(user.sex ?? "");
+    setPhone(user.phone ?? "");
+    setCity(user.city ?? "");
   }, [user]);
 
   useEffect(() => {
@@ -60,6 +76,10 @@ export default function UserAccountPage() {
 
   async function handleSaveProfile(event) {
     event.preventDefault();
+    if (typeof document !== "undefined" && document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+
     setProfileMessage("");
     setProfileStatus("saving");
 
@@ -76,10 +96,16 @@ export default function UserAccountPage() {
       ageValue = parsed;
     }
 
+    const phoneTrimmed = phone.trim();
+    const cityTrimmed = city.trim();
+
     try {
       await updateProfile({
         displayName: trimmedName === "" ? null : trimmedName,
         age: ageValue,
+        sex: sex === "" ? null : sex,
+        phone: phoneTrimmed === "" ? null : phoneTrimmed,
+        city: cityTrimmed === "" ? null : cityTrimmed,
       });
       setProfileStatus("saved");
       setProfileMessage("Profile saved.");
@@ -93,27 +119,27 @@ export default function UserAccountPage() {
     <AppShell className="min-h-screen">
       <UserHeader title="My account" />
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 md:px-8">
+      <main className="figma-page-content mx-auto w-full max-w-5xl flex-1 px-4 py-8 md:px-8">
         <section aria-labelledby="profile-heading" className="mb-10">
           <h2
             id="profile-heading"
-            className="font-subheading text-xl text-secondary-900"
+            className="font-subheading text-xl font-bold text-figma-navy"
           >
             Profile
           </h2>
-          <p className="mt-1 font-body text-sm text-secondary-600">
-            Update the name and age shown on your account. Username and email
-            stay fixed for login.
+          <p className="mt-1 font-body text-sm text-figma-lavender">
+            Optional details for your account. Username and email stay fixed for
+            login.
           </p>
 
           <form
             onSubmit={handleSaveProfile}
-            className="mt-4 max-w-md space-y-4 rounded-lg border border-secondary-100 bg-primary-surface p-4 shadow-sm"
+            className="figma-panel mt-4 max-w-md space-y-4 p-4"
           >
             {user ? (
-              <p className="font-body text-sm text-secondary-600">
+              <p className="font-body text-sm text-figma-lavender">
                 Signed in as{" "}
-                <span className="font-semibold text-secondary-900">
+                <span className="font-semibold text-figma-navy">
                   {user.id}
                 </span>
                 {user.email ? ` · ${user.email}` : null}
@@ -121,7 +147,7 @@ export default function UserAccountPage() {
             ) : null}
 
             <label className="block">
-              <span className="font-body text-sm font-medium text-secondary-800">
+              <span className="font-body text-sm font-medium text-figma-navy">
                 Display name
               </span>
               <input
@@ -130,13 +156,13 @@ export default function UserAccountPage() {
                 onChange={(event) => setDisplayName(event.target.value)}
                 maxLength={128}
                 autoComplete="name"
-                className="mt-1 w-full rounded-md border border-secondary-200 bg-white px-3 py-2 font-body text-sm text-secondary-900 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+                className={PROFILE_INPUT_CLASS}
                 placeholder="Name shown in the app"
               />
             </label>
 
             <label className="block">
-              <span className="font-body text-sm font-medium text-secondary-800">
+              <span className="font-body text-sm font-medium text-figma-navy">
                 Age
               </span>
               <input
@@ -146,8 +172,55 @@ export default function UserAccountPage() {
                 max={120}
                 value={age}
                 onChange={(event) => setAge(event.target.value)}
-                className="mt-1 w-full rounded-md border border-secondary-200 bg-white px-3 py-2 font-body text-sm text-secondary-900 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+                className={PROFILE_INPUT_CLASS}
                 placeholder="Optional, 1–120"
+              />
+            </label>
+
+            <label className="block">
+              <span className="font-body text-sm font-medium text-figma-navy">
+                Sex
+              </span>
+              <select
+                value={sex}
+                onChange={(event) => setSex(event.target.value)}
+                className={PROFILE_INPUT_CLASS}
+              >
+                {SEX_OPTIONS.map((option) => (
+                  <option key={option.value || "unset"} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="block">
+              <span className="font-body text-sm font-medium text-figma-navy">
+                Phone
+              </span>
+              <input
+                type="tel"
+                value={phone}
+                onChange={(event) => setPhone(event.target.value)}
+                maxLength={32}
+                autoComplete="tel"
+                className={PROFILE_INPUT_CLASS}
+                placeholder="Optional contact number"
+              />
+            </label>
+
+            <label className="block">
+              <span className="font-body text-sm font-medium text-figma-navy">
+                City
+              </span>
+              <input
+                type="text"
+                value={city}
+                onChange={(event) => setCity(event.target.value)}
+                maxLength={128}
+                autoComplete="address-level2"
+                className={PROFILE_INPUT_CLASS}
+                placeholder="Optional city or locality"
               />
             </label>
 
@@ -167,7 +240,7 @@ export default function UserAccountPage() {
             <button
               type="submit"
               disabled={profileStatus === "saving"}
-              className="rounded-md bg-accent px-4 py-2 font-body text-sm font-semibold text-white hover:bg-accent-600 disabled:opacity-60"
+              className="btn-accent px-4 py-2 text-sm"
             >
               {profileStatus === "saving" ? "Saving…" : "Save profile"}
             </button>
@@ -177,13 +250,12 @@ export default function UserAccountPage() {
         <section aria-labelledby="results-heading">
           <h2
             id="results-heading"
-            className="font-subheading text-xl text-secondary-900"
+            className="font-subheading text-2xl font-bold text-figma-navy"
           >
             Past scan results
           </h2>
-          <p className="mt-1 font-body text-sm text-secondary-600">
-            Screening outputs stored for your account (iOS captures with body
-            area). This is not a clinical diagnosis.{" "}
+          <p className="mt-1 font-body text-sm text-figma-lavender">
+            Screening outputs stored for your user id. Not a clinical diagnosis.{" "}
             <Link to="/scan" className="font-semibold text-accent hover:underline">
               Run a web screening
             </Link>{" "}
@@ -199,34 +271,34 @@ export default function UserAccountPage() {
             </p>
           ) : null}
 
-          <div className="mt-6 overflow-x-auto rounded-lg border border-secondary-100 bg-primary-surface shadow-sm">
-            <table className="min-w-full divide-y divide-secondary-100 font-body text-sm">
-              <thead className="bg-primary-50 text-left text-secondary-600">
+          <div className="figma-table-panel mt-6">
+            <table className="min-w-full divide-y divide-figma-lavender/40 font-body text-sm">
+              <thead className="text-left text-figma-lavender">
                 <tr>
-                  <th scope="col" className="px-4 py-3 font-medium">
+                  <th scope="col" className="px-4 py-3 text-[13px] font-semibold">
                     #
                   </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    Condition
+                  <th scope="col" className="px-4 py-3 text-[13px] font-semibold">
+                    Disease
                   </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
+                  <th scope="col" className="px-4 py-3 text-[13px] font-semibold">
                     Code
                   </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
+                  <th scope="col" className="px-4 py-3 text-[13px] font-semibold">
                     Confidence
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-secondary-100 text-secondary-800">
+              <tbody className="divide-y divide-figma-lavender/30 text-figma-navy">
                 {status === "loading" ? (
                   <tr>
-                    <td colSpan={4} className="px-4 py-8 text-center text-secondary-500">
+                    <td colSpan={4} className="px-4 py-8 text-center text-figma-lavender">
                       Loading…
                     </td>
                   </tr>
                 ) : scans.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="px-4 py-8 text-center text-secondary-500">
+                    <td colSpan={4} className="px-4 py-8 text-center text-figma-lavender">
                       No scans yet. Use the AR-DermX iOS app with body-area
                       selection to save results here, or{" "}
                       <Link to="/scan" className="font-semibold text-accent hover:underline">
@@ -240,7 +312,7 @@ export default function UserAccountPage() {
                     <tr key={row.id}>
                       <td className="px-4 py-3 tabular-nums">{row.id}</td>
                       <td className="px-4 py-3">{row.disease_name}</td>
-                      <td className="px-4 py-3 text-secondary-600">
+                      <td className="px-4 py-3 text-figma-lavender">
                         {row.disease_code}
                       </td>
                       <td className="px-4 py-3 tabular-nums">
@@ -251,6 +323,17 @@ export default function UserAccountPage() {
                 )}
               </tbody>
             </table>
+          </div>
+
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link to="/disease-info" className="btn-figma-secondary min-h-10 px-6">
+              Disease info
+            </Link>
+            {user?.is_sysadmin ? (
+              <Link to="/admin" className="btn-figma-secondary min-h-10 px-6">
+                Admin console
+              </Link>
+            ) : null}
           </div>
         </section>
       </main>

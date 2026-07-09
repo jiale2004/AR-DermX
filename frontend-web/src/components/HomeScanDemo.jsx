@@ -49,17 +49,17 @@ export default function HomeScanDemo() {
     <section
       id="try-scan"
       aria-labelledby="try-scan-heading"
-      className="border-y border-secondary-100 bg-primary-surface/90 py-16 md:py-20"
+      className="border-y border-figma-lavender/30 py-16 md:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 md:px-8">
         <div className="max-w-3xl">
           <h2
             id="try-scan-heading"
-            className="font-subheading text-2xl text-secondary-900 md:text-3xl"
+            className="font-subheading text-2xl font-bold text-white md:text-3xl"
           >
             Try the screening model
           </h2>
-          <p className="mt-3 font-body text-secondary-600">
+          <p className="mt-3 font-body text-figma-lavender">
             Tap a sample photo to run Run 004 inference on the live API. No
             sign-in required for demos; upload your own image after you create
             an account.
@@ -89,13 +89,13 @@ export default function HomeScanDemo() {
                     className="h-36 w-full object-cover"
                   />
                   <div className="p-4">
-                    <p className="font-subheading text-sm text-secondary-900">
+                    <p className="font-subheading text-sm font-semibold text-figma-navy">
                       {sample.title}
                     </p>
-                    <p className="mt-1 font-body text-xs text-secondary-600">
+                    <p className="mt-1 font-body text-xs text-figma-lavender">
                       {sample.description}
                     </p>
-                    <p className="mt-3 font-body text-xs font-semibold text-accent">
+                    <p className="mt-3 font-body text-xs font-semibold text-figma-cyan">
                       {isLoading ? "Analysing…" : "Try this sample"}
                     </p>
                   </div>
@@ -134,12 +134,12 @@ export default function HomeScanDemo() {
           </Link>
           <Link
             to="/register"
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-secondary-100 bg-primary-surface px-6 py-3 font-body font-semibold text-secondary-800 shadow-sm transition hover:border-accent hover:text-accent"
+            className="btn-figma-secondary inline-flex min-h-11 justify-center px-6 py-3"
           >
             Create account to save results
           </Link>
         </div>
-        <p className="mt-4 font-body text-xs text-secondary-500">
+        <p className="mt-4 font-body text-xs text-figma-lavender">
           Samples are from the AR-DermX library under{" "}
           <code className="text-secondary-700">assets/sample_scans/</code>.
           Web demos use raw model output only (no body-area prior).

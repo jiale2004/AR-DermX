@@ -1,6 +1,6 @@
 # AR-DermX Supervisor Progress Report
 
-Weekly logbook for supervisors and stakeholders. Reporting period: **22 Apr – 7 Jul 2026** (Weeks 1–10). Week 1 includes all foundation work completed before 4 May 2026.
+Weekly logbook for supervisors and stakeholders. Reporting period: **22 Apr – 9 Jul 2026** (Weeks 1–10). Week 1 includes all foundation work completed before 4 May 2026.
 
 Related documents: [`TODO-list.md`](TODO-list.md) · [`README.md`](README.md)
 
@@ -587,7 +587,7 @@ Week 9 completes the supervisor's live AR demonstration path with visible detect
 
 **Web scan upload**
 
-- Added protected **`/scan`** route in `frontend-web` with `api.verifyScan()` (multipart `FormData`), body-part picker, Grad-CAM display, top-3 alternatives, and low-confidence warning; results persist to `/account` when JWT + `body_part` are sent.
+- Added protected **`/scan`** route in `frontend-web` with `api.verifyScan()` (multipart `FormData`), Grad-CAM display, top-3 alternatives, and low-confidence warning (raw model; no body-part picker on web).
 
 ### Challenges encountered
 
@@ -602,7 +602,7 @@ Week 9 completes the supervisor's live AR demonstration path with visible detect
 
 ### Progress reflection
 
-Week 10 closes the conceptual gap between detection and classification in live AR and adds **web scan upload** parity with iOS static verify (priors + Grad-CAM). The dissertation diagram set is export-ready from draw.io. Remaining **P1** work: persist Grad-CAM JPEGs to `visualization_records`, seed `disease_info` for all 10 Run 004 classes, FastAPI lifespan preload, and iOS history replay of saved explainability artifacts.
+Week 10 closes the conceptual gap between detection and classification in live AR and adds **web scan upload** (raw model + Grad-CAM). The dissertation diagram set is export-ready from draw.io. Remaining **P1** work: persist Grad-CAM JPEGs to `visualization_records`, seed `disease_info` for all 10 Run 004 classes, FastAPI lifespan preload, and iOS history replay of saved explainability artifacts.
 
 ### Plans for next week
 
@@ -615,21 +615,67 @@ Week 10 closes the conceptual gap between detection and classification in live A
 
 ---
 
-## Cumulative status (as of 7 Jul 2026)
+## Week 10 (continued) — 8 to 9 Jul 2026
+
+### Objectives for the period
+
+1. Close **dissertation UAT gaps** for profile management (FR-13) and encyclopedia search (FR-12).
+2. Simplify **web and iOS screening** to raw Run 004 model for supervisor demos (anatomical prior UI disabled by default).
+3. Add a **public home demo** so visitors can try sample scans without registering.
+
+### Activities completed
+
+**Web portal**
+
+- **`HomeScanDemo`** on `/` (`#try-scan`) — four sample images from `public/samples/`; raw verify without login.
+- **`/scan`** — protected upload uses raw model only (no body-part picker); Grad-CAM + top-3 + low-confidence UI via `ScanResultDisplay`.
+- **Profile** — `/account` form for display name, age, sex, phone, city; `api.updateProfile()` → `PATCH /me/profile`.
+- **Encyclopedia search** — `filterEncyclopediaEntries()` + search input on `/disease-info`.
+
+**iOS native app**
+
+- **`ScanFeatureFlags.isBodyPartSelectionEnabled = false`** — skips `BodyPartSelectionView`; uploads omit `body_part` (source retained for re-enable).
+- **Settings profile editor** — display name, age, sex picker, phone, city; keyboard dismiss on save.
+- **Encyclopedia search** — `.searchable` on `DiseaseInfoView` (offline bundled data).
+- **Home greeting** — uses `displayName` when set.
+
+**Backend**
+
+- Extended `users` with `display_name`, `age`, `sex`, `phone`, `city`; startup column ensure in `init_db.py`.
+- `PATCH /api/v1/me/profile`; `MeResponse` includes all profile fields.
+
+**Deferred**
+
+- **Find Doctor** (FR-07) — Phase 3 held pending product instruction.
+
+### Progress reflection
+
+The app now satisfies technical test items **#4** (profile update) and **#7** (encyclopedia search) from the proposal test plan, with Find Doctor still outstanding. Raw-model-only uploads on web and iOS align live demos with Run 004 classifier behaviour without anatomical prior confusion.
+
+### Plans for next week
+
+1. **Find Doctor** (when approved) — medical alert + maps deep link on high-risk results.
+2. **Persist** Grad-CAM JPEGs to `visualization_records`; expose on `/me/scans` for history replay.
+3. **Seed** `disease_info` for all 10 Run 004 classes.
+4. **P0 contract** — confidence scale (`0–100` vs `0–1`) and auth API documentation alignment.
+
+---
+
+## Cumulative status (as of 9 Jul 2026)
 
 | Component | Status |
 |-----------|--------|
-| FastAPI backend + MySQL | Auth, admin, scan verify with **anatomical priors**, Grad-CAM, top-3, low-confidence flag; **`POST /scans/verify-raw`** for live polls; **two-stage live `detections[]`** (YOLO box + EfficientNet crop); `body_part` + **`scan_mode`** on `scan_records`; **`POST /scans/live-session`** |
+| FastAPI backend + MySQL | Auth, **profile** (`PATCH /me/profile`), admin, scan verify with **optional anatomical priors**, Grad-CAM, top-3, low-confidence; **`POST /scans/verify-raw`**; **two-stage live `detections[]`**; `body_part` + **`scan_mode`** on `scan_records`; **`POST /scans/live-session`** |
 | EfficientNet-B0 ML | **Run 004 production** (~96.94% test); anatomical prior layer (no retrain); Run 005 Optuna in progress for class 07 |
-| YOLO detection | **train_tight** pseudo-label model deployed (`runs/detect/train_tight/weights/best.pt`); YOLO **localizes** on live polls; labels on overlay from **EfficientNet crop**; `yolo_live_smoke_test.py` |
-| Explainability | **Grad-CAM live** on static scans — `gradcam_image_base64` + heatmap summary; live path uses YOLO boxes + crop classifier; disk persistence pending |
-| React web portal | Branded UI, fluid backdrop, auth, admin, 10-class disease encyclopedia; **`/scan` upload** with priors + Grad-CAM; account history at `/account` |
-| Unity AR project | Mode menu + **Live AR Scan** (2 s raw verify + **dual readout overlay**); native iOS verify bridge; shared **`ScanGuidanceUI`**; `SkinDistanceEstimator` |
-| Native iOS (SwiftUI) | Body-part picker, Grad-CAM result view, **batch gallery upload (100)**, clinical card UI, history detail + **live vs static labels**; native URLSession live verify |
-| Documentation | [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md), [`LIVE_SCAN.md`](../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md), [`diagrams/README.md`](diagrams/README.md), Figma web prototype doc, Week 10 log through **7 Jul** |
+| YOLO detection | **train_tight** pseudo-label model; YOLO **localizes** on live polls; overlay labels from **EfficientNet crop** |
+| Explainability | Grad-CAM on static scans — `gradcam_image_base64`; disk persistence pending |
+| React web portal | Auth, **profile**, **searchable** encyclopedia, **home sample demo**, **`/scan`** raw upload + Grad-CAM; account history at `/account` |
+| Unity AR project | Live AR Scan + dual readout overlay; shared `ScanGuidanceUI`; `SkinDistanceEstimator` |
+| Native iOS (SwiftUI) | **Profile settings**, **encyclopedia search**, Grad-CAM result view, batch gallery (100), history detail; body-part picker **disabled by default** (`ScanFeatureFlags`) |
+| Documentation | Week 10 log through **9 Jul**; profile + search UAT notes in [`testing-instruction.md`](testing-instruction.md) |
 
 For the full task backlog, see [`TODO-list.md`](TODO-list.md). For training experiment details, see [`training-runs/README.md`](training-runs/README.md).
 
 ---
 
-*Last updated: 7 Jul 2026*
+*Last updated: 9 Jul 2026*

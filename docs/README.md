@@ -3,11 +3,11 @@
 Use these guides for local setup and verification:
 
 - Application TODO / roadmap: [`TODO-list.md`](TODO-list.md) (rolling **recent implementation progress** at top)
-- **Weekly logbook / supervisor progress report:** [`supervisor-progress-report.md`](supervisor-progress-report.md) — narrative account of work done each week (from 4 May 2026 through **7 Jul 2026**), including rationale, technical decisions, and cumulative status
+- **Weekly logbook / supervisor progress report:** [`supervisor-progress-report.md`](supervisor-progress-report.md) — narrative account of work done each week (from 4 May 2026 through **9 Jul 2026**), including rationale, technical decisions, and cumulative status
 - **Training run log:** [`training-runs/README.md`](training-runs/README.md) — Run 004 is current production baseline (`run004.weights.h5`)
-- Web app (routes, auth, UI stack): [`frontend-web/README.md`](../frontend-web/README.md)
+- Web app (routes, auth, profile, UI stack): [`frontend-web/README.md`](../frontend-web/README.md)
 - Web design system (colors, typography, shells): [`frontend-web/DESIGN.md`](../frontend-web/DESIGN.md)
-- Web scan upload (`/scan`, priors + Grad-CAM): [`frontend-web/README.md`](../frontend-web/README.md)
+- Web scan upload (`/scan`, raw model + Grad-CAM) and home sample demo (`#try-scan`): [`frontend-web/README.md`](../frontend-web/README.md)
 - Figma source (web UI prototype, MCP-connected): [`figma-instructions.md`](figma-instructions.md)
 - iOS + Unity integration: [`mobile-ios-unity-integration.md`](mobile-ios-unity-integration.md)
 - **Live AR Scan (Unity):** [`../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md`](../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md) — two-stage live pipeline: YOLO box + EfficientNet crop classification

@@ -14,7 +14,7 @@ skin scan.
 | Authentication, JWT, Keychain        | **Swift**            | `Auth/`                                                                              |
 | REST networking (`/api/v1/*`)        | **Swift**            | `Networking/` — static capture verify + history.                                     |
 | Marketing-style home / dashboard UI  | **Swift / SwiftUI**  | `Features/Home`                                                                      |
-| Scan history, disease info, settings | **Swift / SwiftUI**  | `Features/History` (`ScanHistoryView` + `UserScanDetailView`), `Features/DiseaseInfo`, `Features/Settings` |
+| Scan history, disease info, settings | **Swift / SwiftUI**  | `Features/History` (`ScanHistoryView` + `UserScanDetailView`), `Features/DiseaseInfo` (searchable encyclopedia), `Features/Settings` (profile editor) |
 | AR capture experience                | **Unity (embedded)** | Mode menu: **Live AR Scan** or **AR Capturing**; returns JPEG to Swift (static only). |
 | Live AR inference polling            | **Unity + Swift**    | `LiveNetworkManager` → `/scans/verify-raw` via native URLSession bridge (~2 s; JWT from Swift). |
 | Static upload                        | **Swift**            | After static capture or gallery batch, uploads image (raw model when `ScanFeatureFlags.isBodyPartSelectionEnabled` is false). |
@@ -154,6 +154,14 @@ When testing on a physical iPhone over LAN, point the app at the host
 machine's IP and confirm Uvicorn is bound with `--host 0.0.0.0`. See
 `docs/connectivity-testing.md`.
 
+## Settings and profile
+
+The **Settings** tab shows read-only account identifiers (username, email) and an editable **Profile** card:
+
+- Display name, age, sex, phone, city
+- Saves via `PATCH /api/v1/me/profile`; keyboard dismisses on save (Done toolbar + resign first responder)
+- Home tab greeting uses display name when set (`AuthenticatedUser.greetingName`)
+
 ## Scan flows
 
 ### Static capture (Grad-CAM; anatomical priors optional)
@@ -181,6 +189,10 @@ Technical references:
 
 - Static priors + Grad-CAM: [`docs/anatomical-prior-filtering.md`](../../docs/anatomical-prior-filtering.md)
 - Live AR Unity module: [`../UnityProject/Assets/AR-DermX/LIVE_SCAN.md`](../UnityProject/Assets/AR-DermX/LIVE_SCAN.md)
+
+## Disease encyclopedia
+
+The **Info** tab lists all ten Run 004 classifier categories (bundled offline data in `DiseaseInfoView.swift`). A **search bar** filters by name, category, overview, signs, or guidance — no network required.
 
 ## Unity build note
 

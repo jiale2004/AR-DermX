@@ -40,7 +40,7 @@ Mobile AR capture and result screens remain in Unity/iOS; reference them in docs
 
 ## Visual direction
 
-- Style: Pastel dermatology — align palette with the responsive web branding (taupe washes `#E4E0E1`, clay neutrals `#D6C0B3`, cocoa ink `#493628`, terracotta accent `#AB886D`, supplementary peach/coral/green washes in hero gradients on `/`).
+- Style: Clinical teal gradient — navy `#1A2B5E`, background `#0B1020` → `#0F766E`, cyan accent `#00B4D8`, lavender muted `#A5B4FC`, sky panels `#E0F2FE`, action blue `#0057B7`.
 - Reference web UX: gradient + glass shells in [`frontend-web/src/index.css`](../frontend-web/src/index.css) and [`frontend-web/DESIGN.md`](../frontend-web/DESIGN.md).
 - Tone: clean, calm, clinical, and modern.
 - Suggested slogan: “Your skin, beautifully understood.”

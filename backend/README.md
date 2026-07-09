@@ -82,6 +82,29 @@ curl http://localhost:8000/api/v1/health
 curl http://localhost:8000/api/v1/health/db
 ```
 
+## User profile
+
+Authenticated users can read and update optional profile fields.
+
+**Read** (included in `GET /api/v1/auth/me`):
+
+- `display_name`, `age`, `sex`, `phone`, `city` (all optional; may be `null`)
+
+**Update** (`PATCH /api/v1/me/profile`, bearer JWT):
+
+```bash
+curl -X PATCH "http://localhost:8000/api/v1/me/profile" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"display_name":"Ada","age":30,"sex":"female","phone":"+85212345678","city":"Hong Kong"}'
+```
+
+- Send `null` for a field to clear it.
+- `sex` must be one of: `female`, `male`, `other`, `prefer_not_to_say`.
+- Username (`id`) and email are not editable on this route.
+
+Startup `init_db.py` adds profile columns to existing local `users` tables when missing.
+
 ## Scan Verification
 
 The scan verification endpoint accepts multipart image uploads and optional **body-part metadata** for anatomical prior filtering (Approach 1 — no model retrain).

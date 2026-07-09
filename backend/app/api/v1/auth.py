@@ -230,6 +230,9 @@ def me(current_user: User = Depends(get_current_user)) -> MeResponse:
         is_sysadmin=current_user.is_sysadmin,
         display_name=current_user.display_name,
         age=current_user.age,
+        sex=current_user.sex,
+        phone=current_user.phone,
+        city=current_user.city,
     )
 
 

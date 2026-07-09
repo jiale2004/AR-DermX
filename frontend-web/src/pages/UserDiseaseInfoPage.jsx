@@ -14,15 +14,15 @@ export default function UserDiseaseInfoPage() {
     <AppShell className="min-h-screen">
       <UserHeader title="Disease info" />
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 md:px-8">
+      <main className="figma-page-content mx-auto w-full max-w-5xl flex-1 px-4 py-8 md:px-8">
         <section aria-labelledby="disease-info-heading">
           <h2
             id="disease-info-heading"
-            className="font-subheading text-xl text-secondary-900"
+            className="font-subheading text-2xl font-bold text-figma-navy"
           >
             Supported condition encyclopedia
           </h2>
-          <p className="mt-1 font-body text-sm text-secondary-600">
+          <p className="mt-1 font-body text-sm text-figma-lavender">
             Learn about the skin condition categories AR-DermX can screen for.
             This reference is educational and does not replace medical advice.
           </p>

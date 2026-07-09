@@ -8,15 +8,21 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 ### Profile + encyclopedia search (9 Jul 2026)
 
-- **Profile (FR-13)** — `users.display_name` / `users.age`; `PATCH /api/v1/me/profile`; `MeResponse` extended; iOS Settings editor + Home greeting; web account Profile form.
+- **Profile (FR-13)** — `users.display_name` / `age` / `sex` / `phone` / `city`; `PATCH /api/v1/me/profile`; `MeResponse` extended; iOS Settings editor (keyboard dismiss on save, Done toolbar) + Home greeting; web account Profile form.
 - **Encyclopedia search (FR-12)** — client-side filter on web (`filterEncyclopediaEntries`) and iOS (`.searchable` on `DiseaseInfoView`); offline on iOS.
 - **Find Doctor (FR-07)** — deferred pending instruction (Phase 3).
+
+### Web home demo, raw-model uploads, iOS prior flag (8 Jul 2026)
+
+- **Home sample demo** — `HomeScanDemo` on `/` (`#try-scan`): four bundled sample images, no login; uses `api.verifyScan()` without `body_part`.
+- **Web `/scan`** — protected upload uses **raw model only** (no body-part picker); inference without history persistence unless backend contract extended.
+- **iOS anatomical prior** — `ScanFeatureFlags.isBodyPartSelectionEnabled = false`; `BodyPartSelectionView` retained for re-enable.
 
 ### Live AR two-stage pipeline and UX clarity (7 Jul 2026)
 
 - **YOLO localizes, EfficientNet classifies** — Live verify (`live_poll=true`) now uses YOLO only for box geometry; `detections[].label` and `confidence (%)` come from **EfficientNet-B0 on each YOLO crop** (`ScanVerificationService._run_live_detections`). Status line shows **full-frame** raw classifier; overlay shows **in-box** classifier.
 - **Unity live AR labels** — Status: `Full image: {label} {n}%`; box: `In box: {label} {n}%`; confidence shown as percent (not 0–1 fraction).
-- **Web scan upload** — Protected route `/scan` in `frontend-web`: multipart `POST /scans/verify` with body-part picker, Grad-CAM display, top-3 alternatives, low-confidence warning; `api.verifyScan()` + `ScanUploadPage.jsx`.
+- **Web scan upload** — Protected route `/scan` in `frontend-web`: multipart `POST /scans/verify`, Grad-CAM display, top-3 alternatives, low-confidence warning; `api.verifyScan()` + `ScanUploadPage.jsx`.
 - **P1 execution focus** — Contract drift (P0) deferred; next sprint targets Grad-CAM/`visualization_records` persistence, `disease_info` seed (10 classes), lifespan model preload, and iOS history replay.
 
 ### Final-report diagrams (6 Jul 2026)
@@ -74,21 +80,24 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 - **`MarketingShell`**: WebGL fluid backdrop (`#012696` / `#A4E2C6`) + SVG film grain; auth/marketing pages restored after accidental empty-file regression.
 - Tailwind semantic palette; glass **`home-hero-panel`** cards on marketing and auth routes.
-- Landing, login, register, forgot/reset password, account, disease encyclopedia, admin dashboard (sysadmin user roster, HK timestamps).
-- **Scan upload (`/scan`)** — multipart verify with body-part prior, Grad-CAM overlay, top-3 list, low-confidence banner; persists to history when authenticated.
+- Landing with **sample scan demo** (`HomeScanDemo`, `#try-scan`), login, register, forgot/reset password, account (profile + history), disease encyclopedia with **search**, admin dashboard (sysadmin user roster, HK timestamps).
+- **Scan upload (`/scan`)** — multipart verify, raw model only, Grad-CAM overlay, top-3 list, low-confidence banner.
 - LAN-friendly API host resolution for mobile QA.
 
 ### Backend (recent)
 
 - Registration stores **chosen username**, **register_date**, and **last_login_date** on auth.
+- **Profile** — optional `display_name`, `age`, `sex`, `phone`, `city` on `users`; `GET /auth/me` and `PATCH /me/profile`.
 - CORS + LAN regex for Vite / device testing; admin user list normalizes MySQL `DATETIME` to UTC; web admin displays **Asia/Hong_Kong**.
 - Scan verify: EfficientNet-B0, 10-class softmax, anatomical prior filtering (optional), real Grad-CAM overlays, top-3 predictions, low-confidence triage flag.
 - Live AR: two-stage `detections[]` (YOLO box + EfficientNet crop classify); session save via `POST /api/v1/scans/live-session` (JWT, `scan_mode=live_ar`).
 
 ### Mobile iOS (`mobile-ios/NativeApp` + `UnityProject`)
 
-- **Hybrid architecture live**: Swift/SwiftUI host; Unity embedded as library for AR capture only; Swift owns JWT + `POST /api/v1/scans/verify` with `body_part` metadata.
-- **Scan result UX**: post-capture body-part picker, Grad-CAM explainability image, top-3 alternatives, low-confidence professional-review banner.
+- **Hybrid architecture live**: Swift/SwiftUI host; Unity embedded as library for AR capture only; Swift owns JWT + `POST /api/v1/scans/verify` (raw model when `ScanFeatureFlags.isBodyPartSelectionEnabled` is false).
+- **Profile** — Settings editor for display name, age, sex, phone, city; keyboard dismiss on save.
+- **Encyclopedia** — offline bundled `DiseaseInfoView` with search.
+- **Scan result UX**: Grad-CAM explainability image, top-3 alternatives, low-confidence professional-review banner; body-part picker optional via feature flag.
 - **Scan history**: list from `/me/scans` with drill-down **`UserScanDetailView`**; **`scan_mode`** label (Live AR Scan vs Photo Capture).
 - **Unity bridge**: `UnityBridgeFactory`, `UnityFrameworkBridge`, `UnityRuntimeController`, `UnityScanHostConfig`, Obj-C/Swift native bridge; conditional **`UnityFramework`** Pod when `../Builds/iOS` exists.
 - **Unity AR module**: `SkinCaptureController`, `ARModeSelector`, `ARLiveScanManager`, `LiveNetworkManager`, `NativeCaptureBridge`, `SkinScanScene`, iOS plugin `ARDermXNativeBridge.mm`; integration guide [`mobile-ios-unity-integration.md`](mobile-ios-unity-integration.md).
@@ -121,7 +130,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 ## P1: Backend Application Work
 
 - [x] Persist authenticated scan verifications into `scan_records` (image path, disease code, confidence, `body_part`).
-- [x] Profile fields `display_name` / `age` on `users` + `PATCH /api/v1/me/profile` (FR-13).
+- [x] Profile fields `display_name` / `age` / `sex` / `phone` / `city` on `users` + `PATCH /api/v1/me/profile` (FR-13).
 - [ ] Seed `disease_info` with all **10** Run 004 disease categories and user-facing clinical advice.
 - [ ] Replace `Base.metadata.create_all()` startup schema creation with Alembic migrations for application environments.
 - [ ] Move scan service initialization into the FastAPI lifespan so model loading is explicit and testable.
@@ -150,8 +159,9 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 ## P1: Frontend Web Portal
 
-- [x] Add a scan upload flow or explicitly make the web portal account-only. Protected `/scan` route with multipart `api.verifyScan()`, body-part picker, Grad-CAM + top-3 result UI (`ScanUploadPage.jsx`).
-- [x] Profile name/age edit on account page (`PATCH /me/profile`).
+- [x] Add a scan upload flow or explicitly make the web portal account-only. Protected `/scan` route with multipart `api.verifyScan()`, raw model + Grad-CAM + top-3 result UI (`ScanUploadPage.jsx`).
+- [x] Home page sample scan demo without login (`HomeScanDemo`, `#try-scan`).
+- [x] Profile edit on account page (`PATCH /me/profile`: name, age, sex, phone, city).
 - [x] Encyclopedia search filter on disease info page.
 - [ ] Update account history to match the backend confidence contract.
 - [ ] Complete admin dashboard sections for users, and disease info; current navigation includes placeholders.
@@ -167,7 +177,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] Scan result UI: Grad-CAM overlay, top-3 alternatives, low-confidence warning, body-area metadata row.
 - [x] **Live AR Scan** mode in Unity with JWT/API config from Swift; history shows live vs static `scan_mode`.
 - [x] **Gallery batch upload** — up to 100 images with progress UI and aggregated results (`BatchScanResultsView`).
-- [x] Profile name/age editor in Settings; Home greeting uses `displayName` when set.
+- [x] Profile editor in Settings (display name, age, sex, phone, city; keyboard dismiss on save); Home greeting uses `displayName` when set.
 - [x] Encyclopedia search via `.searchable` on `DiseaseInfoView` (offline bundled data).
 - [ ] Add Camera / `AVFoundation` permission prompt copy and graceful denial UX.
 - [x] Persist authenticated scan history via `POST /scans/verify` (JWT) and `POST /scans/live-session`; Grad-CAM/image replay pending `visualization_records` API.

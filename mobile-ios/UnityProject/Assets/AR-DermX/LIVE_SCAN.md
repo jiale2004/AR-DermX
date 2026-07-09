@@ -2,7 +2,7 @@
 
 Continuous **raw-model** inference mode for AR-DermX. Demonstrates EfficientNet-B0 (Run 004) **without** body-part priors — one frame every ~2 seconds via `POST /api/v1/scans/verify-raw` (raw JPEG body, no `body_part` field). When YOLO is enabled, the backend uses **YOLO for box localization** and **EfficientNet on each crop** for the overlay label; Unity renders boxes via **`LiveDetectionOverlay`**.
 
-Static **AR Capturing** remains the anatomical-prior path: Unity returns a JPEG to Swift → body-part picker → Swift uploads with `body_part`.
+Static **AR Capturing** may use anatomical priors when enabled: Unity returns a JPEG to Swift → optional body-part picker (`ScanFeatureFlags`) → Swift uploads with `body_part`.
 
 ## Scripts
 

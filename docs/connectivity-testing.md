@@ -7,7 +7,8 @@ The API exposes the following routes under `/api/v1`:
 | GET    | `/health`        | Public              | Backend liveness — `{"status":"ok",...}`                   |
 | GET    | `/health/db`     | Public              | DB connectivity — `SELECT 1`; **503** if down              |
 | POST   | `/auth/login`    | Public              | Login by `user_id` + `password`; returns JWT               |
-| GET    | `/auth/me`       | Bearer JWT          | Current user; **401** when token missing/invalid           |
+| GET    | `/auth/me`       | Bearer JWT          | Current user + profile fields; **401** when token missing/invalid |
+| PATCH  | `/me/profile`    | Bearer JWT          | Update optional profile fields (`display_name`, `age`, `sex`, `phone`, `city`) |
 | GET    | `/admin/stats`   | Bearer JWT (sysadmin) | Overview totals + scans-per-disease series for the chart |
 
 > `POST /auth/login` now takes `{"user_id": "...", "password": "..."}`. Email-based login has been removed.
@@ -71,7 +72,8 @@ The `Auth — Login (sysadmin, by user_id)` request uses these collection variab
 - `GET /health/db` → `200` with `status=ok`, `database=reachable`. `503` means MySQL is down or `DATABASE_URL` is wrong.
 - `POST /auth/login` (valid) → `200`, body: `access_token`, `token_type=bearer`, `user_id`, `is_sysadmin`.
 - `POST /auth/login` (wrong password or unknown user_id) → `401` with `detail="Invalid user ID or password"`.
-- `GET /auth/me` with `Authorization: Bearer <token>` → `200` with `{id, email, is_sysadmin}`.
+- `GET /auth/me` with `Authorization: Bearer <token>` → `200` with `{id, email, is_sysadmin, display_name, age, sex, phone, city}` (profile fields may be `null`).
+- `PATCH /me/profile` with valid JWT → `200`, returns updated `MeResponse`; send `null` to clear optional fields.
 - `GET /auth/me` without a token → `401` with `detail="Not authenticated"`.
 - `GET /admin/stats` with sysadmin JWT → `200` with:
   - `overview.total_users`, `overview.total_sysadmins` (≥ 1), `overview.total_scans`, `overview.total_diseases`

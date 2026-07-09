@@ -61,6 +61,12 @@ def _ensure_user_metadata_columns() -> None:
         statements.append("ALTER TABLE users ADD COLUMN display_name VARCHAR(128) NULL")
     if "age" not in user_columns:
         statements.append("ALTER TABLE users ADD COLUMN age INTEGER NULL")
+    if "sex" not in user_columns:
+        statements.append("ALTER TABLE users ADD COLUMN sex VARCHAR(32) NULL")
+    if "phone" not in user_columns:
+        statements.append("ALTER TABLE users ADD COLUMN phone VARCHAR(32) NULL")
+    if "city" not in user_columns:
+        statements.append("ALTER TABLE users ADD COLUMN city VARCHAR(128) NULL")
     if not statements:
         return
     with engine.begin() as connection:

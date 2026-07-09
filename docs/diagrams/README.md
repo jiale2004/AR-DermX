@@ -73,7 +73,8 @@ Replace figure numbers (`Figure X.X`) when the report chapter is known.
 
 ## Accuracy notes
 
-- **Persistence:** Static verify persists when JWT + `body_part` are present. Live polls (`X-Live-Scan-Poll: 1`) skip DB writes. Live session save uses `POST /scans/live-session`.
+- **Persistence:** Static verify persists when JWT is present and persistence rules are met (`body_part` optional; web/iOS often omit it when raw-model-only). Live polls (`X-Live-Scan-Poll: 1`) skip DB writes. Live session save uses `POST /scans/live-session`.
+- **Profile:** `users` stores optional `display_name`, `age`, `sex`, `phone`, `city`; `PATCH /me/profile` (Jul 2026).
 - **Live AR `detections[]`:** YOLO supplies box coordinates; `label` and `confidence (%)` come from EfficientNet-B0 on each YOLO crop (Jul 2026). Unity shows **Full image** (status) vs **In box** (overlay).
 - **Confidence:** API returns 0–100; `scan_records.confidence_score` stores 0–1 (divide by 100 on persist).
 - **`visualization_records`:** Schema exists; Grad-CAM JPEG path persistence is planned (P1 TODO), not yet wired in `ScanPersistenceService`.

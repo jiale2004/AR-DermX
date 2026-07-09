@@ -34,8 +34,8 @@ Training and evaluation details: `docs/training-runs/run-004-seeded-optuna-all-i
 ## Major Components
 
 - `backend`: FastAPI API, JWT authentication, SQLAlchemy/MySQL models, scan verification, EfficientNet-B0 inference, and ML training scripts.
-- `frontend-web`: React/Vite web portal for public marketing pages, animated themed landing/auth shells, JWT sign-in and registration (email or username), password reset, user scan history and disease info (`/disease-info`), shared footer with screening disclaimer, LAN-friendly API host resolution and CORS options for mobile testing, and the sysadmin dashboard (including a user directory backed by `/api/v1/admin/users`). Implementation detail: [`frontend-web/README.md`](frontend-web/README.md), design tokens: [`frontend-web/DESIGN.md`](frontend-web/DESIGN.md).
-- `mobile-ios/NativeApp`: Native Swift / SwiftUI host app. Owns lifecycle, authentication (JWT), dashboard, scan history, disease info, settings, and REST networking. Unity AR embeds as a library for capture and **Live AR verify polling**; see [`docs/mobile-ios-unity-integration.md`](docs/mobile-ios-unity-integration.md).
+- `frontend-web`: React/Vite web portal for public marketing pages, animated themed landing/auth shells, JWT sign-in and registration (email or username), password reset, **user profile** (display name, age, sex, phone, city), scan history and **searchable** disease encyclopedia (`/disease-info`), **home sample scan demo** (`#try-scan`), protected **`/scan`** upload (raw model + Grad-CAM), shared footer with screening disclaimer, LAN-friendly API host resolution and CORS options for mobile testing, and the sysadmin dashboard (including a user directory backed by `/api/v1/admin/users`). Implementation detail: [`frontend-web/README.md`](frontend-web/README.md), design tokens: [`frontend-web/DESIGN.md`](frontend-web/DESIGN.md).
+- `mobile-ios/NativeApp`: Native Swift / SwiftUI host app. Owns lifecycle, authentication (JWT), dashboard, **profile settings**, scan history, **searchable** disease info, settings, and REST networking. Unity AR embeds as a library for capture and **Live AR verify polling**; anatomical prior picker disabled by default via `ScanFeatureFlags`. See [`docs/mobile-ios-unity-integration.md`](docs/mobile-ios-unity-integration.md).
 - `mobile-ios/UnityProject`: Unity AR Foundation project. Mode menu (**Live AR Scan** vs **AR Capturing**), shared guidance UI, static JPEG handoff to Swift; live path calls `/scans/verify` from Unity using JWT passed from Swift. See [`mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md`](mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md).
 - `docs`: product, setup, testing, Docker, training, and roadmap documentation.
 - `assets`: sample scan assets used for local validation.
@@ -45,11 +45,12 @@ Training and evaluation details: `docs/training-runs/run-004-seeded-optuna-all-i
 
 1. A user registers or signs in (native Swift on iOS, React on web).
 2. Inside the iOS app, the user opens the Scan tab; Swift loads the embedded Unity AR module and shows a **mode menu**.
-3. **AR Capturing (static):** Unity renders distance, lighting, and torch guidance, captures a photo (or gallery pick), and returns JPEG to Swift → body-part picker → Swift `POST /api/v1/scans/verify` with anatomical priors + Grad-CAM result UI.
+3. **AR Capturing (static):** Unity renders distance, lighting, and torch guidance, captures a photo (or gallery pick), and returns JPEG to Swift → optional body-part picker (disabled by default) → Swift `POST /api/v1/scans/verify` + Grad-CAM result UI.
 4. **AR Live Scan:** Unity uses the same guidance UI, polls `/scans/verify-raw` every ~2 s via native iOS URLSession (**without** `body_part`; raw model + optional YOLO detections), then **Stop & Save** persists the best frame via `POST /api/v1/scans/live-session`.
-5. **Gallery batch (iOS):** User selects up to 100 photos; Swift uploads each with body-part priors and shows aggregated results.
-6. The backend preprocesses to 224×224, runs EfficientNet-B0 inference (`run004.weights.h5`); static path applies **anatomical Bayesian priors** and Grad-CAM overlay; live polls optionally run YOLO detection.
-7. Persisted scan results (`scan_mode`: `static_capture` or `live_ar`) are available through user history (iOS detail view) and admin views.
+5. **Gallery batch (iOS):** User selects up to 100 photos; Swift uploads each (raw model when body-part flag is off) and shows aggregated results.
+6. **Web:** Home page **sample scan demo** (no login) or authenticated **`/scan`** upload — both use raw model inference + Grad-CAM.
+7. The backend preprocesses to 224×224, runs EfficientNet-B0 inference (`run004.weights.h5`); static path may apply **anatomical Bayesian priors** when `body_part` is sent; live polls optionally run YOLO detection.
+8. Persisted scan results (`scan_mode`: `static_capture` or `live_ar`) are available through user history (iOS detail view) and admin views. Users may update **profile** fields via `PATCH /me/profile`.
 
 ## Documentation
 

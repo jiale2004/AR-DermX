@@ -130,7 +130,25 @@ pm.test("Error response has detail.status=error", function () {
 - `app/version assertion failed`:
   - Environment expected values differ from backend config.
 
-## 9) Quick Backend Startup Reminder
+## 10) Profile and encyclopedia (UAT checklist)
+
+Aligns with dissertation test plan §3.6.1 (profile update, encyclopedia search).
+
+**Profile (`PATCH /me/profile`)**
+
+1. Sign in and call `GET /auth/me` — note `display_name`, `age`, `sex`, `phone`, `city` (initially `null`).
+2. `PATCH` with sample values; confirm `GET /auth/me` echoes updates.
+3. iOS: Settings → Profile → Save; keyboard should dismiss; Home greeting uses display name.
+4. Web: `/account` → Save profile; fields persist after reload.
+
+**Encyclopedia search**
+
+1. Web `/disease-info` — search “melanoma”, “acne”, “fungal”; empty query shows all 10 cards.
+2. iOS Info tab — use search bar; works offline (bundled data).
+
+**Deferred:** Find Doctor (FR-07) — not implemented; see [`TODO-list.md`](TODO-list.md).
+
+## 11) Quick Backend Startup Reminder
 
 From project root:
 

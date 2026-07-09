@@ -12,6 +12,8 @@ from app.schemas.me import ProfileUpdateRequest, UserScanOut
 
 router = APIRouter(prefix="/me", tags=["me"])
 
+_OPTIONAL_STRING_FIELDS = ("display_name", "sex", "phone", "city")
+
 
 def _me_response(user: User) -> MeResponse:
     return MeResponse(
@@ -20,13 +22,27 @@ def _me_response(user: User) -> MeResponse:
         is_sysadmin=user.is_sysadmin,
         display_name=user.display_name,
         age=user.age,
+        sex=user.sex,
+        phone=user.phone,
+        city=user.city,
     )
+
+
+def _apply_optional_string(user: User, field: str, value: object) -> None:
+    if value is None:
+        setattr(user, field, None)
+        return
+    if not isinstance(value, str):
+        setattr(user, field, value)
+        return
+    trimmed = value.strip()
+    setattr(user, field, trimmed if trimmed else None)
 
 
 @router.patch(
     "/profile",
     response_model=MeResponse,
-    summary="Update display name and/or age for the signed-in user",
+    summary="Update profile details for the signed-in user",
 )
 def update_my_profile(
     payload: ProfileUpdateRequest,
@@ -35,13 +51,9 @@ def update_my_profile(
 ) -> MeResponse:
     """Persist optional profile fields. Username (`id`) and email are not editable here."""
     fields_set = payload.model_dump(exclude_unset=True)
-    if "display_name" in fields_set:
-        raw_name = fields_set["display_name"]
-        if raw_name is None:
-            current_user.display_name = None
-        else:
-            trimmed = raw_name.strip()
-            current_user.display_name = trimmed if trimmed else None
+    for field in _OPTIONAL_STRING_FIELDS:
+        if field in fields_set:
+            _apply_optional_string(current_user, field, fields_set[field])
     if "age" in fields_set:
         current_user.age = fields_set["age"]
     db.add(current_user)

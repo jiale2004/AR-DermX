@@ -89,15 +89,15 @@ export default function ScanUploadPage() {
     <AppShell className="min-h-screen">
       <UserHeader title="New scan" />
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 md:px-8">
-        <section aria-labelledby="upload-heading" className="card p-6 md:p-8">
+      <main className="figma-page-content mx-auto w-full max-w-5xl flex-1 px-4 py-8 md:px-8">
+        <section aria-labelledby="upload-heading" className="figma-panel p-6 md:p-8">
           <h2
             id="upload-heading"
-            className="font-subheading text-xl text-secondary-900"
+            className="font-subheading text-xl font-bold text-figma-navy"
           >
             Upload a skin photo
           </h2>
-          <p className="mt-2 font-body text-sm text-secondary-600">
+          <p className="mt-2 font-body text-sm text-figma-lavender">
             Submit a clear photo for Run 004 triage screening. The model
             classifies the image directly with no body-area adjustment. This
             tool does not provide a clinical diagnosis.
@@ -107,7 +107,7 @@ export default function ScanUploadPage() {
             <div>
               <label
                 htmlFor="scan-image"
-                className="block font-body text-sm font-semibold text-secondary-800"
+                className="block font-body text-sm font-semibold text-figma-navy"
               >
                 Image file
               </label>
@@ -116,14 +116,14 @@ export default function ScanUploadPage() {
                 name="scan-image"
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
-                className="mt-2 block w-full font-body text-sm text-secondary-700 file:mr-4 file:rounded-md file:border-0 file:bg-primary-50 file:px-4 file:py-2 file:font-semibold file:text-secondary-800 hover:file:bg-primary-200"
+                className="mt-2 block w-full font-body text-sm text-figma-navy file:mr-4 file:rounded-lg file:border file:border-figma-lavender file:bg-white file:px-4 file:py-2 file:font-semibold file:text-accent hover:file:bg-figma-sky"
                 onChange={handleFileChange}
               />
               {previewUrl ? (
                 <img
                   src={previewUrl}
                   alt="Selected scan preview"
-                  className="mt-4 max-h-64 rounded-md border border-secondary-100 object-contain"
+                  className="mt-4 max-h-64 rounded-lg border border-figma-lavender object-contain"
                 />
               ) : null}
             </div>

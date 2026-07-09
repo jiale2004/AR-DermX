@@ -183,7 +183,7 @@ iOS displays **Original scan** and **Grad-CAM explainability** in `ScanResultVie
 1. Backend running with `run004.weights.h5` and `model_ready: true`.
 2. `POST /scans/verify` with `body_part=face` vs `legs_feet` — `anatomical_prior_applied: true`, adjusted confidence differs from raw when priors shift mass.
 3. `gradcam_image_base64` non-null and `heatmap_summary.max_value > 0`.
-4. iOS: rebuild **ARDermX-Unity**, run new scan, confirm body-part picker → result with Grad-CAM and low-confidence banner when appropriate.
+4. iOS: rebuild **ARDermX-Unity**, run new scan. When `ScanFeatureFlags.isBodyPartSelectionEnabled` is `true`, confirm body-part picker → result with Grad-CAM and low-confidence banner when appropriate. When `false` (default), upload is raw model only.
 5. Unity build: use prebuilt `UnityFramework` via `./scripts/build-unity-framework.sh`; run scheme **ARDermX-Unity** (do not rebuild `UnityFramework` inside workspace — see integration doc).
 
 ---

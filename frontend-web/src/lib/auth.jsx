@@ -98,11 +98,17 @@ export function AuthProvider({ children }) {
   }, [token]);
 
   const updateProfile = useCallback(
-    async ({ displayName, age }) => {
+    async ({ displayName, age, sex, phone, city }) => {
       if (!token) {
         throw new Error("Not signed in.");
       }
-      const me = await api.updateProfile(token, { displayName, age });
+      const me = await api.updateProfile(token, {
+        displayName,
+        age,
+        sex,
+        phone,
+        city,
+      });
       setUser(me);
       return me;
     },
