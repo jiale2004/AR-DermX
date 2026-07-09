@@ -49,14 +49,11 @@ function formatApiMessage(data, fallback) {
   return fallback;
 }
 
-async function request(path, { method = "GET", body, token } = {}) {
-  const headers = { "Content-Type": "application/json" };
-  if (token) headers.Authorization = `Bearer ${token}`;
-
+async function sendRequest(path, { method = "GET", headers = {}, body } = {}) {
   const response = await fetch(`${BASE_URL}${API_PREFIX}${path}`, {
     method,
     headers,
-    body: body ? JSON.stringify(body) : undefined,
+    body,
   });
 
   const text = await response.text();
@@ -72,6 +69,24 @@ async function request(path, { method = "GET", body, token } = {}) {
     throw error;
   }
   return data;
+}
+
+async function request(path, { method = "GET", body, token } = {}) {
+  const headers = { "Content-Type": "application/json" };
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  return sendRequest(path, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+}
+
+async function requestMultipart(path, { method = "POST", formData, token } = {}) {
+  const headers = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  return sendRequest(path, { method, headers, body: formData });
 }
 
 export const api = {
@@ -96,7 +111,59 @@ export const api = {
       body: { token, new_password: newPassword },
     }),
   me: (token) => request("/auth/me", { token }),
+  updateProfile: (token, { displayName, age, sex, phone, city }) =>
+    request("/me/profile", {
+      method: "PATCH",
+      token,
+      body: {
+        display_name: displayName,
+        age,
+        sex,
+        phone,
+        city,
+      },
+    }),
   getMyScans: (token) => request("/me/scans", { token }),
+  verifyScan: (token, file) => {
+    const formData = new FormData();
+    formData.append("image", file);
+    return requestMultipart("/scans/verify", {
+      method: "POST",
+      formData,
+      token,
+    });
+  },
   getAdminStats: (token) => request("/admin/stats", { token }),
   getAdminUsers: (token) => request("/admin/users", { token }),
 };
+
+/** Normalise FastAPI verify response keys (aliases use spaces/parens). */
+export function parseVerifyScanResponse(data) {
+  if (!data || typeof data !== "object") {
+    return null;
+  }
+
+  return {
+    predictedLabel: data.predicted_label ?? "",
+    confidencePercent: Number(
+      data["confidence (%)"] ?? data.confidence_percent ?? data.confidence ?? 0,
+    ),
+    rawPredictedLabel: data.raw_predicted_label ?? "",
+    rawConfidencePercent: Number(
+      data["raw confidence (%)"] ??
+        data.raw_confidence_percent ??
+        data.raw_confidence ??
+        0,
+    ),
+    anatomicalPriorApplied: Boolean(data.anatomical_prior_applied),
+    lowConfidence: Boolean(data.low_confidence),
+    bodyPart: data.body_part ?? "unspecified",
+    topPredictions: Array.isArray(data.top_predictions) ? data.top_predictions : [],
+    gradcamBase64:
+      typeof data.gradcam_image_base64 === "string"
+        ? data.gradcam_image_base64
+        : null,
+    modelReady: data.model_ready !== false,
+    filename: data.filename ?? "",
+  };
+}

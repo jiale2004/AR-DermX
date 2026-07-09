@@ -5,17 +5,49 @@ struct AuthenticatedUser: Equatable {
     let id: String
     let email: String
     let isSysadmin: Bool
+    let displayName: String?
+    let age: Int?
+    let sex: String?
+    let phone: String?
+    let city: String?
 
     init(from response: MeResponse) {
         self.id = response.id
         self.email = response.email
         self.isSysadmin = response.isSysadmin
+        self.displayName = response.displayName
+        self.age = response.age
+        self.sex = response.sex
+        self.phone = response.phone
+        self.city = response.city
     }
 
-    init(id: String, email: String, isSysadmin: Bool) {
+    init(
+        id: String,
+        email: String,
+        isSysadmin: Bool,
+        displayName: String? = nil,
+        age: Int? = nil,
+        sex: String? = nil,
+        phone: String? = nil,
+        city: String? = nil
+    ) {
         self.id = id
         self.email = email
         self.isSysadmin = isSysadmin
+        self.displayName = displayName
+        self.age = age
+        self.sex = sex
+        self.phone = phone
+        self.city = city
+    }
+
+    /// Prefer display name for greetings; fall back to login username.
+    var greetingName: String {
+        if let displayName, !displayName.isEmpty {
+            return displayName
+        }
+        return id
     }
 }
 

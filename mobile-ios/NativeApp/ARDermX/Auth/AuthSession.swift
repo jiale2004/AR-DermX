@@ -63,6 +63,26 @@ final class AuthSession: ObservableObject {
         lastError = nil
     }
 
+    /// Persist profile fields, then refresh the in-memory session user.
+    func updateProfile(
+        displayName: String?,
+        age: Int?,
+        sex: String?,
+        phone: String?,
+        city: String?
+    ) async {
+        await perform {
+            let me = try await self.authService.updateProfile(
+                displayName: displayName,
+                age: age,
+                sex: sex,
+                phone: phone,
+                city: city
+            )
+            self.state = .authenticated(AuthenticatedUser(from: me))
+        }
+    }
+
     private func refreshFromBackend(fallbackToAnonymous: Bool) async {
         do {
             let me = try await authService.me()

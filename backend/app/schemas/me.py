@@ -1,6 +1,56 @@
 """Schemas for end-user account resources."""
 
-from pydantic import BaseModel, Field
+from typing import Literal, Optional
+
+from pydantic import BaseModel, Field, field_validator
+
+ProfileSex = Literal["female", "male", "other", "prefer_not_to_say"]
+
+
+class ProfileUpdateRequest(BaseModel):
+    """Partial profile update for the signed-in user (FR-13)."""
+
+    display_name: Optional[str] = Field(
+        default=None,
+        max_length=128,
+        description="Optional display name for greetings; login id remains unchanged.",
+    )
+    age: Optional[int] = Field(
+        default=None,
+        ge=1,
+        le=120,
+        description="Optional age in years (1–120). Omit to leave unchanged; send null to clear.",
+    )
+    sex: Optional[ProfileSex] = Field(
+        default=None,
+        description="Optional sex / gender category for triage context.",
+    )
+    phone: Optional[str] = Field(
+        default=None,
+        max_length=32,
+        description="Optional contact phone number.",
+    )
+    city: Optional[str] = Field(
+        default=None,
+        max_length=128,
+        description="Optional city or locality.",
+    )
+
+    @field_validator("phone")
+    @classmethod
+    def normalize_phone(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        trimmed = value.strip()
+        return trimmed if trimmed else None
+
+    @field_validator("city")
+    @classmethod
+    def normalize_city(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        trimmed = value.strip()
+        return trimmed if trimmed else None
 
 
 class UserScanOut(BaseModel):

@@ -59,6 +59,8 @@ Prior matrix: `backend/app/ml/anatomical_priors.py` (`_ZONE_PRIOR_OVERRIDES`). T
 
 ### Static capture (anatomical priors applied)
 
+> **iOS app (Jul 2026):** `ScanFeatureFlags.isBodyPartSelectionEnabled` is **`false`** — the picker is skipped and uploads omit `body_part` (raw model only). `BodyPartSelectionView` and prior logic remain in source for re-enable.
+
 ```text
 Unity AR Capturing → JPEG to Swift
        ↓
@@ -81,7 +83,14 @@ Authenticated uploads persist `body_part` and `scan_mode=static_capture` on `sca
 
 ### Live AR Scan (raw model only — no priors)
 
-For supervisor demonstrations of Run 004 **without** body-zone context, Unity **Live AR Scan** polls verify every ~2 s with **image only** (no `body_part`). The API returns identical raw and adjusted fields when priors are not applied. **Stop & Save** persists the session best via `POST /api/v1/scans/live-session` (`scan_mode=live_ar`, no image file). See [`LIVE_SCAN.md`](../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md).
+For supervisor demonstrations of Run 004 **without** body-zone context, Unity **Live AR Scan** polls verify every ~2 s with **image only** (no `body_part`). The API returns identical raw and adjusted fields when priors are not applied.
+
+**Two-stage live overlay (Jul 2026):**
+
+1. **YOLO** (`train_tight/weights/best.pt`) — localizes a region; returns normalized box coordinates on the 224×224 frame.
+2. **EfficientNet-B0** — crops each YOLO box, resizes to 224×224, and classifies **what is inside the box**. `detections[].label` and `confidence (%)` are classifier outputs on the crop (not YOLO class-head labels).
+
+The Unity status line shows the **full-frame** raw classifier (`Full image: …`). The orange overlay shows the **in-box** classifier (`In box: …`). **Stop & Save** persists the session best via `POST /api/v1/scans/live-session` (`scan_mode=live_ar`, no image file). See [`LIVE_SCAN.md`](../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md).
 
 ---
 
@@ -108,6 +117,28 @@ For supervisor demonstrations of Run 004 **without** body-zone context, Unity **
 | `top_predictions` | Up to 3 `{ label, confidence (%) }` after prior adjustment |
 | `gradcam_image_base64` | JPEG overlay (base64, no data-URL prefix) when heatmap is non-empty |
 | `heatmap_summary` | `{ shape, min_value, max_value, mean_value }` for the saliency map |
+| `detections[]` | **Live AR only** (`X-Live-Scan-Poll: 1`): YOLO box coords + EfficientNet label/confidence on each crop |
+
+### Live AR `detections[]` (two-stage)
+
+When `live_poll=true` (header `X-Live-Scan-Poll: 1`), the response may include:
+
+```json
+"detections": [
+  {
+    "label": "Healthy",
+    "confidence (%)": 71.2,
+    "x_center": 0.52,
+    "y_center": 0.48,
+    "width": 0.35,
+    "height": 0.28
+  }
+]
+```
+
+- **Box geometry** — from YOLO on the full 224×224 frame (display-clamped server-side).
+- **`label` / `confidence (%)`** — from EfficientNet-B0 on the **cropped region** (raw softmax, no anatomical prior).
+- Grad-CAM is **not** generated on live polls (YOLO + crop classify instead).
 
 ### Example (cURL)
 
@@ -152,7 +183,7 @@ iOS displays **Original scan** and **Grad-CAM explainability** in `ScanResultVie
 1. Backend running with `run004.weights.h5` and `model_ready: true`.
 2. `POST /scans/verify` with `body_part=face` vs `legs_feet` — `anatomical_prior_applied: true`, adjusted confidence differs from raw when priors shift mass.
 3. `gradcam_image_base64` non-null and `heatmap_summary.max_value > 0`.
-4. iOS: rebuild **ARDermX-Unity**, run new scan, confirm body-part picker → result with Grad-CAM and low-confidence banner when appropriate.
+4. iOS: rebuild **ARDermX-Unity**, run new scan. When `ScanFeatureFlags.isBodyPartSelectionEnabled` is `true`, confirm body-part picker → result with Grad-CAM and low-confidence banner when appropriate. When `false` (default), upload is raw model only.
 5. Unity build: use prebuilt `UnityFramework` via `./scripts/build-unity-framework.sh`; run scheme **ARDermX-Unity** (do not rebuild `UnityFramework` inside workspace — see integration doc).
 
 ---

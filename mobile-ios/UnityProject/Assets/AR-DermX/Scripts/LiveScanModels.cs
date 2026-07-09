@@ -141,8 +141,8 @@ namespace ARDermX.UnityBridge
         /// <summary>Top disease hypothesis returned by the backend (single item for live AR).</summary>
         public IReadOnlyList<LivePredictionItem> TopPredictions { get; }
 
-        /// <summary>YOLO bounding box on the analysed frame (at most one for live AR).</summary>
-        public IReadOnlyList<LiveDetectionItem> Detections { get; }
+    /// <summary>YOLO box on the analysed frame; label/confidence are EfficientNet on the crop.</summary>
+    public IReadOnlyList<LiveDetectionItem> Detections { get; }
 
         public override string ToString()
         {

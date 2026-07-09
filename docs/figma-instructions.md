@@ -1,63 +1,65 @@
 # Figma Instructions (AR-DermX)
 
-Use this prompt when we continue the Figma build for AR-DermX.
+Use this document when continuing the AR-DermX Figma build or syncing design with `frontend-web`.
 
-## Prompt
+## Canonical Figma file (MCP-connected)
 
-Create a complete mobile iOS UI design for AR-DermX in Figma.
+**Only edit this file.** Older files (`AR`, Figma Make references) are retired.
 
-Destination file:
-- https://www.figma.com/design/XyMlpcXoh9AGf7Pf04vJxk/AR?node-id=0-1&t=YkXNdzD3RcgMybgn-1
+- **File:** [AR-DermX Web UI Prototype](https://www.figma.com/design/j7UsoTFS7GbEXI0r7H8bLO/AR-DermX-Web-UI-Prototype?node-id=45-2)
+- **File key (MCP):** `j7UsoTFS7GbEXI0r7H8bLO`
+- **Primary page:** `00 Web UI Prototype` (`3:2`)
+- **Primary canvas:** `Web UI only` (`45:2`)
 
-Reference for functions/flow:
-- https://www.figma.com/make/u2TFqWtJj2QlDcST7cB6Ih/AR-DermX-App-Interface-Design?fullscreen=1&t=HOPkbpm3U0My2zR7-1
+## Current screens (`Web UI only`)
 
-Required scope:
-1. Main interface with "Get Started" button
-2. Auth flow:
-   - Login
-   - Register
-   - Reset Password
-3. Home flow:
-   - Home overview
-   - History
-   - Settings/Profile
-4. AR scan flow:
-   - Camera/AR Scan view
-   - Capture confirmation / Retake
-   - Analysis loading state
-   - Results view
-5. End-to-end flow:
-   - Get Started -> Login/Sign up -> Home -> AR Scan -> View Results
+| # | Frame | Maps to web route |
+|---|-------|-------------------|
+| 00 | Cover / Route Map | — |
+| 01 | Home / Landing | `/` |
+| 02 | Auth / Sign in | `/login` |
+| 03 | Auth / Create account | `/register` |
+| 04 | Auth / Forgot password | `/forgot-password` |
+| 05 | User / My results | `/me/scans` |
+| 06 | User / Disease info | disease info |
+| 07 | Admin / Overview | `/admin` |
+| 08 | Admin / Users | `/admin/users` |
+| 09 | Admin / Disease info | `/admin/disease-info` |
 
-Device requirements:
-- Primary target: mobile iOS.
-- Layout must be responsive for iPad auto-resizing behavior (use constraints and auto-layout).
+Each screen uses shared clinical background washes, header/footer, and `Proto Button / …` navigation for prototype linking.
 
-Visual direction:
-- Style: Pastel dermatology — align palette with the responsive web branding (taupe washes `#E4E0E1`, clay neutrals `#D6C0B3`, cocoa ink `#493628`, terracotta accent `#AB886D`, supplementary peach/coral/green washes in hero gradients shown on `/`).
+## Scope (web-first)
 
-Reference web UX:
+1. Public landing with iOS download CTA and “view past results on the web”
+2. Auth: sign in, create account, forgot password
+3. Signed-in user: scan history table, disease info
+4. Admin console: overview stats/chart, users, disease encyclopedia
+5. Clickable prototype links between major screens (footer + in-flow CTAs)
 
-- Gradient + glass shells on marketing and auth flows: [`frontend-web/src/index.css`](../frontend-web/src/index.css) and [`frontend-web/DESIGN.md`](../frontend-web/DESIGN.md).
+Mobile AR capture and result screens remain in Unity/iOS; reference them in docs only unless a separate mobile Figma page is added later.
 
+## Visual direction
+
+- Style: Clinical teal gradient — navy `#1A2B5E`, background `#0B1020` → `#0F766E`, cyan accent `#00B4D8`, lavender muted `#A5B4FC`, sky panels `#E0F2FE`, action blue `#0057B7`.
+- Reference web UX: gradient + glass shells in [`frontend-web/src/index.css`](../frontend-web/src/index.css) and [`frontend-web/DESIGN.md`](../frontend-web/DESIGN.md).
 - Tone: clean, calm, clinical, and modern.
-- Suggested slogan: "Your skin, beautifully understood."
+- Suggested slogan: “Your skin, beautifully understood.”
 
-Design guidance:
+## Design guidance
+
 - Use design tokens/variables for color, spacing, radius, and typography.
-- Reuse design components whenever possible.
+- Reuse design components whenever possible (Material 3, Simple Design System, and iOS kits are subscribed in the file).
 - Build consistent component variants (buttons, inputs, cards, tabs, chips, status badges).
 - Ensure accessibility-conscious contrast and readable hierarchy.
 
-Output expectations:
-- Organized pages/sections for:
-  - Foundations
-  - Components
-  - Screens and user flow
-- Clickable prototype links between major screens.
-- Named layers/components with clear conventions.
+## Output expectations
 
-Notes:
+- Keep screens on `00 Web UI Prototype` organized left-to-right by flow.
+- Named layers/components with clear conventions (`Proto Button / …`, route-prefixed frames).
+- When adding states, include empty, loading, and error variants where the web app supports them.
+
+## Notes
+
 - Prioritize production-ready UI structure over decorative complexity.
 - Keep interactions realistic for a healthcare-adjacent app.
+- Implementation target: `frontend-web` (React + Tailwind). Map tokens to [`frontend-web/DESIGN.md`](../frontend-web/DESIGN.md).

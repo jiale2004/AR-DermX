@@ -1,7 +1,7 @@
 # AR-DermX Web (frontend-web)
 
 Vite + React site: public AR-DermX marketing pages, end-user account (sign up, sign in,
-password reset, past results), and the sysadmin console.
+password reset, profile, past results), and the sysadmin console.
 
 ## Quick start
 
@@ -32,21 +32,37 @@ Prefer reduced motion: WebGL hides and a static blue-to-mint gradient is shown (
 
 | Path | Purpose |
 |------|---------|
-| `/` | Marketing / product introduction (Sign in / Create account in the header) |
+| `/` | Marketing home with **sample scan demo** (`#try-scan`, no login) |
 | `/login` | Single sign-in for everyone (email or username + password); sysadmins are sent to `/admin` |
 | `/register` | Create account |
 | `/forgot-password` | Request password reset |
 | `/reset-password` | Set new password (token in query or form) |
-| `/account` | Authenticated user home / past results |
-| `/disease-info` | Disease encyclopedia (10 Run 004 classes, WHO/NIH sources) |
+| `/account` | Profile editor + past scan results |
+| `/scan` | Upload a skin photo (`POST /scans/verify` — raw model + Grad-CAM; login required) |
+| `/disease-info` | Disease encyclopedia with **search** (10 Run 004 classes, WHO/NIH sources) |
 | `/admin` | Sysadmin dashboard (authenticated sysadmin only) |
 
-Scan upload with **anatomical prior filtering** and **Grad-CAM** is implemented on **iOS** first; web scan UI is planned — see [`docs/anatomical-prior-filtering.md`](../docs/anatomical-prior-filtering.md).
+## Profile (`/account`)
+
+Authenticated users can update optional profile fields via `PATCH /api/v1/me/profile`:
+
+- Display name, age (1–120), sex, phone, city
+- Username and email are read-only (login identifiers)
+
+`GET /api/v1/auth/me` returns the same fields after save.
+
+## Scan flows
+
+**Home demo (`#try-scan`)** — visitors pick a bundled sample image from `public/samples/`; `api.verifyScan()` runs without JWT and without `body_part` (raw Run 004 classifier + Grad-CAM).
+
+**Protected `/scan`** — signed-in users upload their own image; same raw-model contract (no anatomical prior picker). History persistence requires backend support when `body_part` is omitted.
+
+iOS static capture still supports optional body-part priors when `ScanFeatureFlags.isBodyPartSelectionEnabled` is `true` — see [`docs/anatomical-prior-filtering.md`](../docs/anatomical-prior-filtering.md).
 
 ## Environment
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `VITE_API_BASE_URL` | `http://127.0.0.1:8000/api/v1` | FastAPI backend base URL |
+| `VITE_API_BASE_URL` | `http://localhost:8000` | FastAPI host (API prefix `/api/v1` is appended in code) |
 
 See `.env.example` and [`DESIGN.md`](DESIGN.md) for the web design system.

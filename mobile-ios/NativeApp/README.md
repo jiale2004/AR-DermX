@@ -14,10 +14,11 @@ skin scan.
 | Authentication, JWT, Keychain        | **Swift**            | `Auth/`                                                                              |
 | REST networking (`/api/v1/*`)        | **Swift**            | `Networking/` — static capture verify + history.                                     |
 | Marketing-style home / dashboard UI  | **Swift / SwiftUI**  | `Features/Home`                                                                      |
-| Scan history, disease info, settings | **Swift / SwiftUI**  | `Features/History` (`ScanHistoryView` + `UserScanDetailView`), `Features/DiseaseInfo`, `Features/Settings` |
+| Scan history, disease info, settings | **Swift / SwiftUI**  | `Features/History` (`ScanHistoryView` + `UserScanDetailView`), `Features/DiseaseInfo` (searchable encyclopedia), `Features/Settings` (profile editor) |
 | AR capture experience                | **Unity (embedded)** | Mode menu: **Live AR Scan** or **AR Capturing**; returns JPEG to Swift (static only). |
-| Live AR inference polling            | **Unity**            | `LiveNetworkManager` → `/scans/verify` every ~2 s (JWT from Swift).                  |
-| Static upload + body part            | **Swift**            | After static capture, user picks body part; Swift posts image + `body_part`.         |
+| Live AR inference polling            | **Unity + Swift**    | `LiveNetworkManager` → `/scans/verify-raw` via native URLSession bridge (~2 s; JWT from Swift). |
+| Static upload                        | **Swift**            | After static capture or gallery batch, uploads image (raw model when `ScanFeatureFlags.isBodyPartSelectionEnabled` is false). |
+| Gallery batch upload (up to 100)     | **Swift**            | `ScanCoordinator.startGalleryUpload()` — concurrent uploads, progress + aggregated results.          |
 | Anatomical prior + Grad-CAM display  | **Swift**            | `ScanResultView` (static path): adjusted diagnosis, top-3, Grad-CAM overlay.         |
 
 Unity is the **AR camera module**. Swift remains the primary API client; Unity additionally calls the verify endpoint during **Live AR Scan** only, using credentials passed at launch.
@@ -44,7 +45,7 @@ mobile-ios/NativeApp/
 │   │   ├── History/               # ScanHistoryView, UserScanDetailView
 │   │   ├── DiseaseInfo/           # DiseaseInfoView
 │   │   ├── Settings/              # SettingsView
-│   │   └── Scan/                  # ScanLauncherView, BodyPartSelectionView, ScanResultView, ScanCoordinator
+│   │   └── Scan/                  # ScanLauncherView, BodyPartSelectionView, ScanResultView, BatchScanResultsView, ScanCoordinator
 │   ├── UnityBridge/               # Protocol, factory, UnityFramework + no-op implementations
 │   └── Resources/                 # BrandColors etc.
 ├── scripts/
@@ -153,20 +154,34 @@ When testing on a physical iPhone over LAN, point the app at the host
 machine's IP and confirm Uvicorn is bound with `--host 0.0.0.0`. See
 `docs/connectivity-testing.md`.
 
+## Settings and profile
+
+The **Settings** tab shows read-only account identifiers (username, email) and an editable **Profile** card:
+
+- Display name, age, sex, phone, city
+- Saves via `PATCH /api/v1/me/profile`; keyboard dismisses on save (Done toolbar + resign first responder)
+- Home tab greeting uses display name when set (`AuthenticatedUser.greetingName`)
+
 ## Scan flows
 
-### Static capture (anatomical priors + Grad-CAM)
+### Static capture (Grad-CAM; anatomical priors optional)
 
 1. **Start AR scan** — Unity mode menu → **AR Capturing** (distance, lighting, torch, gallery).
-2. **Body-part picker** — `BodyPartSelectionView` after capture.
-3. **Upload** — `ScanCoordinator` sends multipart `image` + `body_part` (authenticated).
-4. **Results** — `ScanResultView`: original image, Grad-CAM, adjusted label, top-3, low-confidence banner.
+2. **Body-part picker** — `BodyPartSelectionView` when `ScanFeatureFlags.isBodyPartSelectionEnabled` is `true` (**disabled by default** — raw model upload only).
+3. **Upload** — `ScanCoordinator` sends multipart `image` (+ optional `body_part` when priors enabled); batch path uploads up to 100 images concurrently.
+4. **Results** — `ScanResultView` or `BatchScanResultsView`: original image, Grad-CAM, model label, top-3, low-confidence banner.
 5. **History** — `ScanHistoryView` → **`UserScanDetailView`**; labelled **Photo Capture** when `scan_mode=static_capture`.
 
-### Live AR Scan (raw model)
+### Gallery batch upload (Swift-only path)
+
+1. **Scan tab** → gallery picker (no Unity required when using `NoOpUnityBridge` for UI dev).
+2. Select up to **100** images → uploads immediately when body-part selection is disabled.
+3. **Results** — `BatchScanResultsView` lists each image's screening outcome.
+
+### Live AR Scan (raw model + YOLO overlay)
 
 1. **Start AR scan** — Unity mode menu → **AR Live Scan** (same guidance UI; no gallery).
-2. **Continuous verify** — Unity posts frames to `/scans/verify` every ~2 s (no `body_part`).
+2. **Continuous verify** — Unity encodes frames; **native iOS URLSession** posts raw JPEG to `/scans/verify-raw` every ~2 s (no `body_part`); response may include YOLO **`detections[]`** rendered by `LiveDetectionOverlay`.
 3. **Stop & Save** — Unity posts best result to `/scans/live-session` (JWT required).
 4. **History** — row labelled **Live AR Scan** when `scan_mode=live_ar`.
 
@@ -174,6 +189,10 @@ Technical references:
 
 - Static priors + Grad-CAM: [`docs/anatomical-prior-filtering.md`](../../docs/anatomical-prior-filtering.md)
 - Live AR Unity module: [`../UnityProject/Assets/AR-DermX/LIVE_SCAN.md`](../UnityProject/Assets/AR-DermX/LIVE_SCAN.md)
+
+## Disease encyclopedia
+
+The **Info** tab lists all ten Run 004 classifier categories (bundled offline data in `DiseaseInfoView.swift`). A **search bar** filters by name, category, overview, signs, or guidance — no network required.
 
 ## Unity build note
 

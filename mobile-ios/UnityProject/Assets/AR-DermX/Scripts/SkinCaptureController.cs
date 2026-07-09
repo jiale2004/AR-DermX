@@ -224,7 +224,7 @@ namespace ARDermX.UnityBridge
             }
 
             var overlay = EnsureLiveDetectionOverlay();
-            var displayDetection = PrepareDetectionForDisplay(result.Detections);
+            var displayDetection = PrepareDetectionForDisplay(result);
             if (displayDetection != null)
             {
                 overlay?.ShowDetections(new[] { displayDetection });
@@ -234,7 +234,8 @@ namespace ARDermX.UnityBridge
                 overlay?.Clear();
             }
 
-            SetLiveScanStatus($"Scanning... → {result.PredictedClass}: {result.ConfidencePercent:F0}%");
+            SetLiveScanStatus(
+                $"Scanning... → Full image: {result.PredictedClass} {result.ConfidencePercent:F0}%");
         }
 
         private LiveDetectionOverlay EnsureLiveDetectionOverlay()
@@ -445,17 +446,16 @@ namespace ARDermX.UnityBridge
             }
         }
 
-        private static LiveDetectionItem PrepareDetectionForDisplay(
-            IReadOnlyList<LiveDetectionItem> detections)
+        private static LiveDetectionItem PrepareDetectionForDisplay(LiveScanResult result)
         {
-            if (detections == null || detections.Count == 0)
+            if (result?.Detections == null || result.Detections.Count == 0)
             {
                 return null;
             }
 
-            for (var i = 0; i < detections.Count; i++)
+            for (var i = 0; i < result.Detections.Count; i++)
             {
-                var detection = detections[i];
+                var detection = result.Detections[i];
                 if (detection == null || !detection.HasValidBox)
                 {
                     continue;

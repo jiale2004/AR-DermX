@@ -1,0 +1,41 @@
+<mxfile host="app.diagrams.net" agent="AR-DermX" version="24.7.17">
+  <diagram id="state" name="State Machines">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" page="1" pageWidth="1400" pageHeight="900">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="title" value="AR-DermX &amp;mdash; State Machine Diagrams" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontStyle=1;fontSize=14;" vertex="1" parent="1"><mxGeometry x="450" y="16" width="400" height="28" as="geometry"/></mxCell>
+        <mxCell id="grp_swift" value="ScanCoordinator (Swift — static + gallery)" style="swimlane;startSize=24;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="40" y="60" width="640" height="380" as="geometry"/></mxCell>
+        <mxCell id="s_idle" value="idle" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="grp_swift"><mxGeometry x="40" y="50" width="100" height="50" as="geometry"/></mxCell>
+        <mxCell id="s_launch" value="launchingUnity" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="grp_swift"><mxGeometry x="200" y="50" width="120" height="50" as="geometry"/></mxCell>
+        <mxCell id="s_cap" value="capturing" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="grp_swift"><mxGeometry x="380" y="50" width="100" height="50" as="geometry"/></mxCell>
+        <mxCell id="s_body" value="selectingBodyPart" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="grp_swift"><mxGeometry x="380" y="150" width="140" height="50" as="geometry"/></mxCell>
+        <mxCell id="s_up" value="uploading" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="grp_swift"><mxGeometry x="200" y="250" width="100" height="50" as="geometry"/></mxCell>
+        <mxCell id="s_res" value="result" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#333333;" vertex="1" parent="grp_swift"><mxGeometry x="40" y="250" width="100" height="50" as="geometry"/></mxCell>
+        <mxCell id="s_batch" value="batchResult" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#333333;" vertex="1" parent="grp_swift"><mxGeometry x="40" y="320" width="110" height="50" as="geometry"/></mxCell>
+        <mxCell id="s_fail" value="failure" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="grp_swift"><mxGeometry x="520" y="250" width="100" height="50" as="geometry"/></mxCell>
+        <mxCell id="t1" value="startScan()" style="endArrow=block;html=1;strokeColor=#333333;fontSize=9;" edge="1" parent="grp_swift" source="s_idle" target="s_launch"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="t2" value="Unity ready" style="endArrow=block;html=1;strokeColor=#333333;fontSize=9;" edge="1" parent="grp_swift" source="s_launch" target="s_cap"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="t3" value="capture complete" style="endArrow=block;html=1;strokeColor=#333333;fontSize=9;" edge="1" parent="grp_swift" source="s_cap" target="s_body"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="t4" value="submitBodyPart()" style="endArrow=block;html=1;strokeColor=#333333;fontSize=9;" edge="1" parent="grp_swift" source="s_body" target="s_up"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="t5" value="1 image" style="endArrow=block;html=1;strokeColor=#333333;fontSize=9;" edge="1" parent="grp_swift" source="s_up" target="s_res"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="t6" value="N images" style="endArrow=block;html=1;strokeColor=#333333;fontSize=9;" edge="1" parent="grp_swift" source="s_up" target="s_batch"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="t7" value="error" style="endArrow=block;html=1;strokeColor=#b85450;fontSize=9;" edge="1" parent="grp_swift" source="s_cap" target="s_fail"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="t8" value="reset()" style="endArrow=block;html=1;strokeColor=#333333;fontSize=9;" edge="1" parent="grp_swift" source="s_res" target="s_idle"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="t9" value="startGalleryUpload()" style="endArrow=block;html=1;strokeColor=#333333;fontSize=9;" edge="1" parent="grp_swift" source="s_idle" target="s_body"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="90" y="130"/><mxPoint x="450" y="130"/></Array></mxGeometry></mxCell>
+        <mxCell id="grp_live" value="ARLiveScanManager (Unity — live AR)" style="swimlane;startSize=24;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="720" y="60" width="620" height="380" as="geometry"/></mxCell>
+        <mxCell id="l_idle" value="stopped" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="grp_live"><mxGeometry x="40" y="60" width="100" height="50" as="geometry"/></mxCell>
+        <mxCell id="l_run" value="polling" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="grp_live"><mxGeometry x="240" y="60" width="100" height="50" as="geometry"/></mxCell>
+        <mxCell id="l_req" value="verifyInFlight" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="grp_live"><mxGeometry x="400" y="60" width="120" height="50" as="geometry"/></mxCell>
+        <mxCell id="l_save" value="savingSession" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="grp_live"><mxGeometry x="240" y="200" width="120" height="50" as="geometry"/></mxCell>
+        <mxCell id="l_done" value="sessionSaved" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#333333;" vertex="1" parent="grp_live"><mxGeometry x="40" y="200" width="120" height="50" as="geometry"/></mxCell>
+        <mxCell id="lt1" value="StartLiveScan()" style="endArrow=block;html=1;strokeColor=#333333;fontSize=9;" edge="1" parent="grp_live" source="l_idle" target="l_run"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="lt2" value="every 2s / frame ready" style="endArrow=block;html=1;strokeColor=#333333;fontSize=9;" edge="1" parent="grp_live" source="l_run" target="l_req"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="lt3" value="response / timeout" style="endArrow=block;html=1;strokeColor=#333333;fontSize=9;" edge="1" parent="grp_live" source="l_req" target="l_run"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="460" y="150"/><mxPoint x="290" y="150"/></Array></mxGeometry></mxCell>
+        <mxCell id="lt4" value="Stop and Save" style="endArrow=block;html=1;strokeColor=#333333;fontSize=9;" edge="1" parent="grp_live" source="l_run" target="l_save"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="lt5" value="live-session OK" style="endArrow=block;html=1;strokeColor=#333333;fontSize=9;" edge="1" parent="grp_live" source="l_save" target="l_done"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="lt6" value="cancel / mode menu" style="endArrow=block;html=1;strokeColor=#333333;fontSize=9;" edge="1" parent="grp_live" source="l_run" target="l_idle"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="290" y="300"/><mxPoint x="90" y="300"/></Array></mxGeometry></mxCell>
+        <mxCell id="note" value="States derived from ScanCoordinator.State (Swift) and ARLiveScanManager flags (m_isRunning, m_requestInFlight, m_isSaving)." style="text;html=1;strokeColor=#999999;fillColor=#ffffff;align=left;fontSize=10;" vertex="1" parent="1"><mxGeometry x="40" y="480" width="700" height="30" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

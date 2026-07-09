@@ -209,3 +209,41 @@ curl -X POST "http://localhost:8000/api/v1/scans/live-session" \
 ```
 
 Response includes `scan_id` and `scan_mode: "live_ar"`. No image or Grad-CAM is stored for live sessions in the current release. See [`LIVE_SCAN.md`](../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md).
+
+## 9) Live AR verify poll (`verify-raw` + YOLO + crop classify)
+
+Used by Unity **Live AR Scan** every ~2 s. Raw JPEG body (not multipart). No `body_part`. Requires `YOLO_DETECTION_ENABLED=true` for non-empty `detections[]`.
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/scans/verify-raw" \
+  -H "X-Live-Scan-Poll: 1" \
+  -H "X-Upload-Filename: live-frame.jpg" \
+  -H "Content-Type: image/jpeg" \
+  --data-binary "@assets/sample_scans/sample_scan_02(P).png"
+```
+
+Representative response fields:
+
+```json
+{
+  "raw_predicted_label": "Healthy",
+  "raw confidence (%)": 73.1,
+  "detections": [
+    {
+      "label": "Healthy",
+      "confidence (%)": 68.4,
+      "x_center": 0.51,
+      "y_center": 0.47,
+      "width": 0.40,
+      "height": 0.32
+    }
+  ],
+  "gradcam_image_base64": null
+}
+```
+
+- `raw_predicted_label` / `raw confidence (%)` — **full-frame** EfficientNet (status line on device).
+- `detections[]` — YOLO box + **EfficientNet on crop** (`label` / `confidence (%)` are not YOLO class-head outputs).
+- `gradcam_image_base64` is `null` on live polls by design.
+
+Smoke test: `cd backend && python yolo_live_smoke_test.py`

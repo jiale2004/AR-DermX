@@ -38,6 +38,62 @@ struct MeResponse: Decodable {
     let id: String
     let email: String
     let isSysadmin: Bool
+    let displayName: String?
+    let age: Int?
+    let sex: String?
+    let phone: String?
+    let city: String?
+}
+
+/// Allowed `sex` values for `PATCH /me/profile`.
+enum ProfileSex: String, CaseIterable, Identifiable {
+    case female
+    case male
+    case other
+    case preferNotToSay = "prefer_not_to_say"
+
+    var id: String { rawValue }
+
+    var displayLabel: String {
+        switch self {
+        case .female: return "Female"
+        case .male: return "Male"
+        case .other: return "Other"
+        case .preferNotToSay: return "Prefer not to say"
+        }
+    }
+
+    static func from(apiValue: String?) -> ProfileSex? {
+        guard let apiValue, !apiValue.isEmpty else { return nil }
+        return ProfileSex(rawValue: apiValue)
+    }
+}
+
+/// Mirrors `backend/app/schemas/me.py::ProfileUpdateRequest`.
+/// Always encodes keys (including JSON null) so the backend can clear fields.
+struct ProfileUpdateRequest: Encodable {
+    let displayName: String?
+    let age: Int?
+    let sex: String?
+    let phone: String?
+    let city: String?
+
+    enum CodingKeys: String, CodingKey {
+        case displayName
+        case age
+        case sex
+        case phone
+        case city
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(displayName, forKey: .displayName)
+        try container.encode(age, forKey: .age)
+        try container.encode(sex, forKey: .sex)
+        try container.encode(phone, forKey: .phone)
+        try container.encode(city, forKey: .city)
+    }
 }
 
 /// Mirrors `backend/app/schemas/auth.py::ForgotPasswordRequest/Response`.

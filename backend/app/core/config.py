@@ -40,7 +40,8 @@ class Settings(BaseSettings):
     h5_weights_file: str = "run004.weights.h5"
     #: Warm TensorFlow weights in a background thread at startup (non-blocking).
     preload_scan_model_at_startup: bool = True
-    #: Relative to backend/ unless absolute. Empty uses repo runs/detect/train_tight/weights/best.pt.
+    #: Relative to backend/ unless absolute. Empty uses repo runs/detect/train_tight/weights/best.pt
+    #: (Grad-CAM pseudo-label model). Override to try external Ultralytics weights (e.g. Roboflow export).
     yolo_weights_path: str = ""
     yolo_detection_enabled: bool = True
     yolo_confidence_threshold: float = 0.25

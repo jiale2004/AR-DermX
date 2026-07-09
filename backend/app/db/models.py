@@ -6,7 +6,7 @@ from datetime import datetime
 from typing import List, Optional
 
 from app.db.base import Base
-from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, String, Text
+from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 
@@ -19,6 +19,11 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
     hashed_password: Mapped[str] = mapped_column(String(255))
     is_sysadmin: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    display_name: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
+    age: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    sex: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    phone: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    city: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
     register_date: Mapped[Optional[datetime]] = mapped_column(
         DateTime(timezone=True),
         nullable=True,

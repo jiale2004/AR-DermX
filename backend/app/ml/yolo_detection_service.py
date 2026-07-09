@@ -1,4 +1,9 @@
-"""Ultralytics YOLO detector for live AR bounding-box overlays."""
+"""Ultralytics YOLO detector for live AR bounding-box overlays.
+
+Default weights: ``runs/detect/train_tight/weights/best.pt`` (Grad-CAM pseudo-label
+tight model). Override via ``YOLO_WEIGHTS_PATH`` to trial external Ultralytics
+exports (e.g. Roboflow YOLOv8 download).
+"""
 
 from __future__ import annotations
 

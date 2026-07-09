@@ -87,7 +87,7 @@ final class ScanCoordinator: ObservableObject {
                 state = .idle
                 return
             }
-            state = .selectingBodyPart(captures)
+            await proceedAfterCapture(captures)
         } catch let error as UnityCaptureError {
             if case .userCancelled = error {
                 state = .idle
@@ -113,7 +113,7 @@ final class ScanCoordinator: ObservableObject {
                     preview: preview
                 )
             }
-            state = .selectingBodyPart(captures)
+            await proceedAfterCapture(captures)
         } catch let error as GalleryPickerError {
             if case .presenterUnavailable = error {
                 state = .failure(error.localizedDescription)
@@ -121,6 +121,15 @@ final class ScanCoordinator: ObservableObject {
         } catch {
             state = .failure(error.localizedDescription)
         }
+    }
+
+    /// After static capture or gallery pick: show body-part picker or upload immediately.
+    private func proceedAfterCapture(_ captures: [UnityScanCapture]) async {
+        if ScanFeatureFlags.isBodyPartSelectionEnabled {
+            state = .selectingBodyPart(captures)
+            return
+        }
+        await upload(captures: captures, bodyPart: .unspecified)
     }
 
     private func upload(captures: [UnityScanCapture], bodyPart: BodyPart) async {
@@ -171,7 +180,7 @@ final class ScanCoordinator: ObservableObject {
                         fileName: capture.suggestedFilename,
                         mimeType: "image/jpeg",
                         fileData: capture.imageData,
-                        fields: ["body_part": bodyPart.rawValue],
+                        fields: self.uploadFields(for: bodyPart),
                         authenticated: true
                     )
                     return (
@@ -197,5 +206,10 @@ final class ScanCoordinator: ObservableObject {
         }
 
         return orderedResults.compactMap { $0 }
+    }
+
+    private func uploadFields(for bodyPart: BodyPart) -> [String: String] {
+        guard ScanFeatureFlags.isBodyPartSelectionEnabled else { return [:] }
+        return ["body_part": bodyPart.rawValue]
     }
 }

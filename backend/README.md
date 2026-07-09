@@ -82,6 +82,29 @@ curl http://localhost:8000/api/v1/health
 curl http://localhost:8000/api/v1/health/db
 ```
 
+## User profile
+
+Authenticated users can read and update optional profile fields.
+
+**Read** (included in `GET /api/v1/auth/me`):
+
+- `display_name`, `age`, `sex`, `phone`, `city` (all optional; may be `null`)
+
+**Update** (`PATCH /api/v1/me/profile`, bearer JWT):
+
+```bash
+curl -X PATCH "http://localhost:8000/api/v1/me/profile" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"display_name":"Ada","age":30,"sex":"female","phone":"+85212345678","city":"Hong Kong"}'
+```
+
+- Send `null` for a field to clear it.
+- `sex` must be one of: `female`, `male`, `other`, `prefer_not_to_say`.
+- Username (`id`) and email are not editable on this route.
+
+Startup `init_db.py` adds profile columns to existing local `users` tables when missing.
+
 ## Scan Verification
 
 The scan verification endpoint accepts multipart image uploads and optional **body-part metadata** for anatomical prior filtering (Approach 1 — no model retrain).
@@ -112,6 +135,29 @@ curl -X POST "http://localhost:8000/api/v1/scans/live-session" \
 Persists `scan_mode=live_ar` on `scan_records` (no image file; marker path `(live-ar-session)`). Static authenticated verify saves use `scan_mode=static_capture`.
 
 Key modules: `app/ml/anatomical_priors.py`, `app/ml/gradcam.py`, `app/services/scan_verification_service.py`.
+
+### Live AR YOLO overlay (default model)
+
+Live scan polls (`X-Live-Scan-Poll: 1` on `POST /api/v1/scans/verify-raw`) skip Grad-CAM and return `detections[]` using a **two-stage** pipeline:
+
+1. **YOLO** localizes a region (box coordinates on the 224×224 frame).
+2. **EfficientNet-B0** classifies each YOLO crop; `detections[].label` and `confidence (%)` are from the classifier, not YOLO's class head.
+
+The response still includes a **full-frame** `raw_predicted_label` / `raw confidence (%)` for the status line. **The active default YOLO weights are the in-repo tight pseudo-label model:**
+
+```text
+runs/detect/train_tight/weights/best.pt
+```
+
+Smoke test (direct inference + live verify + optional HTTP):
+
+```bash
+cd backend
+python yolo_live_smoke_test.py
+python yolo_live_smoke_test.py --base-url http://localhost:8000
+```
+
+**Trying Roboflow or other pretrained YOLO later:** export as Ultralytics YOLOv8 `.pt`, copy into `backend/models/`, set `YOLO_WEIGHTS_PATH` in `.env`, and restart the API. Box geometry comes from YOLO; overlay labels always come from EfficientNet on the crop.
 
 More detailed instructions:
 

@@ -53,6 +53,28 @@ final class AuthService {
         try await apiClient.send(.get, path: "auth/me", authenticated: true)
     }
 
+    func updateProfile(
+        displayName: String?,
+        age: Int?,
+        sex: String?,
+        phone: String?,
+        city: String?
+    ) async throws -> MeResponse {
+        let payload = ProfileUpdateRequest(
+            displayName: displayName,
+            age: age,
+            sex: sex,
+            phone: phone,
+            city: city
+        )
+        return try await apiClient.send(
+            .patch,
+            path: "me/profile",
+            body: payload,
+            authenticated: true
+        )
+    }
+
     func requestPasswordReset(email: String) async throws -> ForgotPasswordResponse {
         let payload = ForgotPasswordRequest(email: email)
         return try await apiClient.send(.post, path: "auth/forgot-password", body: payload)

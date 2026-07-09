@@ -4,10 +4,20 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        heading: ["Arial", "system-ui", "-apple-system", "sans-serif"],
-        subheading: ["Arial", "Georgia", "serif"],
+        heading: [
+          "Inter",
+          "system-ui",
+          "-apple-system",
+          "sans-serif",
+        ],
+        subheading: [
+          "Inter",
+          "system-ui",
+          "-apple-system",
+          "sans-serif",
+        ],
         body: [
-          '"Source Sans Pro"',
+          "Inter",
           "system-ui",
           "-apple-system",
           "sans-serif",
@@ -23,10 +33,6 @@ export default {
         "13xl": "128rem",
       },
       colors: {
-        /**
-         * Global clinical design system (exact hex):
-         * Base #FFFFFF · Ink #2F353A · Accent #0057B7 · Border #E1E5E8
-         */
         primary: {
           DEFAULT: "#ECEFF2",
           50: "#E3E7EB",
@@ -55,6 +61,14 @@ export default {
           700: "#003372",
           ink: "#FFFFFF",
         },
+        figma: {
+          navy: "#1A2B5E",
+          "bg-start": "#0B1020",
+          "bg-end": "#0F766E",
+          cyan: "#00B4D8",
+          lavender: "#A5B4FC",
+          sky: "#E0F2FE",
+        },
         clinical: {
           base: "#F8F9FA",
           ink: "#2F353A",
@@ -73,6 +87,11 @@ export default {
       ringColor: {
         focus: "#0057B7",
         clinical: "#0057B7",
+      },
+      boxShadow: {
+        figma: "0 12px 28px 0 rgb(0 0 0 / 0.15)",
+        "figma-sm": "0 8px 18px 0 rgb(0 0 0 / 0.15)",
+        "figma-btn": "0 10px 22px 0 rgb(0 0 0 / 0.15)",
       },
     },
   },

@@ -36,12 +36,12 @@ function formatDateTime(value) {
 function StatCard({ label, value, hint, onClick }) {
   const content = (
     <>
-      <p className="font-body text-sm text-secondary-500">{label}</p>
-      <p className="mt-2 font-heading text-2xl md:text-3xl text-secondary-900">
+      <p className="font-body text-[13px] text-figma-lavender">{label}</p>
+      <p className="mt-2 font-heading text-3xl font-bold text-figma-navy">
         {value}
       </p>
       {hint ? (
-        <p className="mt-1 font-body text-xs text-secondary-500">{hint}</p>
+        <p className="mt-1 font-body text-xs text-figma-lavender">{hint}</p>
       ) : null}
     </>
   );
@@ -50,14 +50,14 @@ function StatCard({ label, value, hint, onClick }) {
       <button
         type="button"
         onClick={onClick}
-        className="card p-4 text-left transition hover:border-accent hover:bg-primary-50 focus:outline-none focus:ring-2 focus:ring-accent-500"
+        className="figma-stat-card text-left transition hover:brightness-[1.02] focus:outline-none focus:ring-2 focus:ring-figma-cyan"
       >
         {content}
       </button>
     );
   }
   return (
-    <article className="card p-4">
+    <article className="figma-stat-card">
       {content}
     </article>
   );
@@ -65,17 +65,17 @@ function StatCard({ label, value, hint, onClick }) {
 
 function AdminUsersSection({ users, status, errorMessage }) {
   return (
-    <section aria-labelledby="users-heading" className="mt-6 w-full card p-4 md:p-6">
-      <h3 id="users-heading" className="text-lg md:text-xl text-secondary-900">
+    <section aria-labelledby="users-heading" className="figma-panel mt-6 w-full p-4 md:p-6">
+      <h3 id="users-heading" className="text-lg font-bold text-figma-navy md:text-xl">
         User details
       </h3>
-      <p className="mt-1 font-body text-sm text-secondary-500">
+      <p className="mt-1 font-body text-sm text-figma-lavender">
         Sysadmin-only user directory with stored password hashes for audit and
         debugging.
       </p>
 
       {status === "loading" ? (
-        <p className="mt-6 font-body text-sm text-secondary-500">Loading users…</p>
+        <p className="mt-6 font-body text-sm text-figma-lavender">Loading users…</p>
       ) : null}
 
       {status === "error" ? (
@@ -90,12 +90,12 @@ function AdminUsersSection({ users, status, errorMessage }) {
       {status === "ready" ? (
         <div className="mt-6 space-y-4">
           {users.length === 0 ? (
-            <p className="font-body text-sm text-secondary-500">No users found.</p>
+            <p className="font-body text-sm text-figma-lavender">No users found.</p>
           ) : (
             users.map((user) => (
               <article
                 key={user.username}
-                className="w-full rounded-lg border border-secondary-100 bg-primary-surface p-4 md:p-5"
+                className="figma-panel w-full p-4 md:p-5"
               >
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   <div>
@@ -213,36 +213,24 @@ export default function Dashboard() {
 
   return (
     <AppShell className="min-h-screen">
-      <header className="sticky top-0 z-10 border-b border-secondary-100 bg-primary-surface/95 backdrop-blur-sm">
+      <header className="site-header-light">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 md:px-8">
           <div>
-            <p className="font-body text-xs font-semibold uppercase tracking-wide text-secondary-500">
+            <p className="font-body text-[11px] font-semibold text-figma-navy">
               AR-DermX
             </p>
-            <h1 className="font-heading text-xl text-secondary-900 md:text-2xl">
+            <h1 className="font-heading text-xl font-bold text-figma-navy md:text-[22px]">
               Admin Console
             </h1>
           </div>
-          <div className="flex items-center gap-3 md:gap-4">
-            <Link
-              to="/"
-              className="hidden font-body text-sm text-accent underline-offset-2 hover:underline sm:inline"
-            >
+          <div className="flex items-center gap-3">
+            <Link to="/" className="btn-figma-secondary min-h-8 px-3 py-1.5 text-xs">
               Site home
             </Link>
-            <span
-              className="hidden font-body text-sm text-secondary-600 md:inline"
-              aria-label="Signed in user"
-            >
-              {user?.id ? `${user.id}` : "—"}
-              {user?.email ? ` · ${user.email}` : ""}
-            </span>
             <button
               type="button"
               onClick={logout}
-              className="inline-flex min-h-11 items-center rounded-md border border-secondary-100
-                px-3 py-2 font-body text-sm font-semibold text-secondary-800 transition
-                hover:bg-primary-50 focus:outline-none focus:ring-2 focus:ring-accent-500"
+              className="btn-figma-secondary min-h-8 px-3 py-1.5 text-xs"
             >
               Sign out
             </button>
@@ -253,9 +241,9 @@ export default function Dashboard() {
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col md:flex-row">
         <nav
           aria-label="Primary"
-          className="shrink-0 bg-secondary-50 md:w-60 md:min-h-[calc(100vh-4rem)] border-b md:border-b-0 md:border-r border-secondary-100"
+          className="figma-admin-sidebar md:w-60 md:min-h-[calc(100vh-4rem)]"
         >
-          <ul className="flex md:block overflow-x-auto md:overflow-visible">
+          <ul className="flex md:block overflow-x-auto md:overflow-visible py-3 md:py-0">
             {NAV_ITEMS.map((item) => {
               const isActive = activeSection === item.id;
               return (
@@ -264,13 +252,7 @@ export default function Dashboard() {
                     type="button"
                     onClick={() => setActiveSection(item.id)}
                     aria-current={isActive ? "page" : undefined}
-                    className={
-                      "w-full whitespace-nowrap px-4 py-3 text-left font-body font-medium transition " +
-                      "focus:outline-none focus:ring-2 focus:ring-accent-500 " +
-                      (isActive
-                        ? "bg-primary-surface text-secondary-900 border-l-4 md:border-l-4 border-accent"
-                        : "text-secondary-700 hover:bg-primary-surface")
-                    }
+                    className={isActive ? "figma-nav-item-active" : "figma-nav-item"}
                   >
                     {item.label}
                   </button>
@@ -282,17 +264,17 @@ export default function Dashboard() {
 
         <main
           id="main-content"
-          className="min-w-0 w-full flex-1 px-4 py-6 md:px-8 md:py-10"
+          className="figma-page-content min-w-0 w-full flex-1 px-4 py-6 md:px-8 md:py-10"
           aria-labelledby="dashboard-heading"
         >
           <section aria-labelledby="dashboard-heading">
             <h2
               id="dashboard-heading"
-              className="font-heading text-2xl md:text-3xl text-secondary-900"
+              className="font-heading text-3xl font-bold text-figma-navy"
             >
               {NAV_ITEMS.find((item) => item.id === activeSection)?.label}
             </h2>
-            <p className="mt-1 font-body text-secondary-500">
+            <p className="mt-1 font-body text-figma-lavender">
               {activeSection === "overview"
                 ? "System-wide counts refreshed from the backend on every sign-in."
                 : activeSection === "diseases"
@@ -329,29 +311,22 @@ export default function Dashboard() {
               value={statsStatus === "ready" ? overview.total_diseases : "—"}
             />
             <StatCard
-              label="Backend status"
-              value={
-                statsStatus === "loading"
-                  ? "Loading…"
-                  : statsStatus === "ready"
-                    ? "Reachable"
-                    : "Unreachable"
-              }
-              hint={statsStatus === "error" ? statsError : undefined}
+              label="Sysadmins"
+              value={statsStatus === "ready" ? overview.total_sysadmins : "—"}
             />
           </section>
 
           <section
             aria-labelledby="chart-heading"
-            className="mt-6 card p-4 md:p-6"
+            className="figma-panel mt-6 p-4 md:p-6"
           >
             <h3
               id="chart-heading"
-              className="text-lg md:text-xl text-secondary-900"
+              className="text-lg font-semibold text-figma-navy md:text-xl"
             >
               Scans per disease
             </h3>
-            <p className="mt-1 font-body text-sm text-secondary-500">
+            <p className="mt-1 font-body text-sm text-figma-lavender">
               Counts grouped by disease code. Zero-scan diseases are included so
               gaps in coverage stay visible.
             </p>
@@ -396,9 +371,9 @@ export default function Dashboard() {
                         ? "Chart unavailable"
                         : "No disease records yet"
                   }
-                  className="h-full rounded-md border border-dashed border-secondary-100 bg-primary-50 flex items-center justify-center"
+                  className="flex h-full items-center justify-center rounded-lg border border-dashed border-figma-lavender bg-white/40"
                 >
-                  <p className="font-body text-sm text-secondary-500">
+                  <p className="font-body text-sm text-figma-lavender">
                     {statsStatus === "loading"
                       ? "Loading chart…"
                       : statsStatus === "error"

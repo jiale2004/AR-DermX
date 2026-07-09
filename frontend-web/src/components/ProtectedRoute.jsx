@@ -13,7 +13,7 @@ export default function ProtectedRoute({ children, loginPath = "/login" }) {
         <main
           role="status"
           aria-live="polite"
-          className="flex flex-1 items-center justify-center text-secondary-700"
+          className="flex flex-1 items-center justify-center text-figma-lavender"
         >
           <p className="font-body text-base">Verifying session…</p>
         </main>

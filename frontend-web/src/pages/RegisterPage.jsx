@@ -41,21 +41,16 @@ export default function RegisterPage() {
       <main className="flex flex-1 items-center justify-center px-4 py-12">
         <section
           aria-labelledby="register-heading"
-          className="home-hero-panel w-full max-w-md p-6 md:p-8"
+          className="home-hero-panel w-full max-w-md"
         >
           <header className="mb-6 text-center">
-            <p className="font-body text-sm tracking-widest uppercase text-secondary-500">
-              <Link to="/" className="hover:text-accent-600">
-                AR-DermX
-              </Link>
-            </p>
             <h1
               id="register-heading"
-              className="mt-2 font-heading text-3xl md:text-4xl text-secondary-900"
+              className="font-heading text-4xl font-bold text-figma-navy"
             >
               Create account
             </h1>
-            <p className="mt-2 font-body text-sm text-secondary-500">
+            <p className="mt-2 font-body text-sm text-figma-lavender">
               Use this account to review past scan results on the web.
             </p>
           </header>
@@ -64,7 +59,7 @@ export default function RegisterPage() {
             <div>
               <label
                 htmlFor="reg-username"
-                className="block font-body font-medium text-secondary-700"
+                className="block font-body text-sm font-medium text-figma-navy"
               >
                 Username
               </label>
@@ -81,20 +76,15 @@ export default function RegisterPage() {
                 pattern="[A-Za-z0-9_-]+"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="mt-1 w-full rounded-md border border-secondary-100 bg-primary-surface
-                  px-3 py-2 font-body text-secondary-900 placeholder:text-secondary-500
-                  focus:outline-none focus:ring-2 focus:ring-accent-500"
+                className="figma-input mt-1"
                 placeholder="Username"
               />
-              <p className="mt-1 font-body text-xs text-secondary-500">
-                Use 3-64 letters, numbers, underscores, or hyphens.
-              </p>
             </div>
 
             <div>
               <label
                 htmlFor="reg-email"
-                className="block font-body font-medium text-secondary-700"
+                className="block font-body text-sm font-medium text-figma-navy"
               >
                 Email
               </label>
@@ -106,9 +96,7 @@ export default function RegisterPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="mt-1 w-full rounded-md border border-secondary-100 bg-primary-surface
-                  px-3 py-2 font-body text-secondary-900 placeholder:text-secondary-500
-                  focus:outline-none focus:ring-2 focus:ring-accent-500"
+                className="figma-input mt-1"
                 placeholder="you@example.com"
               />
             </div>
@@ -116,7 +104,7 @@ export default function RegisterPage() {
             <div>
               <label
                 htmlFor="reg-password"
-                className="block font-body font-medium text-secondary-700"
+                className="block font-body text-sm font-medium text-figma-navy"
               >
                 Password
               </label>
@@ -129,20 +117,15 @@ export default function RegisterPage() {
                 minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1 w-full rounded-md border border-secondary-100 bg-primary-surface
-                  px-3 py-2 font-body text-secondary-900 placeholder:text-secondary-500
-                  focus:outline-none focus:ring-2 focus:ring-accent-500"
+                className="figma-input mt-1"
                 placeholder="At least 8 characters"
               />
-              <p className="mt-1 font-body text-xs text-secondary-500">
-                Minimum 8 characters.
-              </p>
             </div>
 
             {errorMessage ? (
               <p
                 role="alert"
-                className="rounded-md bg-red-50 px-3 py-2 font-body text-sm text-red-800"
+                className="rounded-lg bg-red-50 px-3 py-2 font-body text-sm text-red-800"
               >
                 {errorMessage}
               </p>
@@ -151,18 +134,14 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="btn-accent w-full"
+              className="btn-accent w-full min-h-12"
             >
               {submitting ? "Creating…" : "Create account"}
             </button>
           </form>
 
-          <p className="mt-6 text-center font-body text-sm text-secondary-600">
-            Already have an account?{" "}
-            <Link
-              to="/login"
-              className="text-accent-600 font-medium hover:underline"
-            >
+          <p className="mt-6 text-center">
+            <Link to="/login" className="btn-figma-secondary inline-flex min-h-9 px-6">
               Sign in
             </Link>
           </p>

@@ -9,6 +9,7 @@ import RegisterPage from "./pages/RegisterPage.jsx";
 import ResetPasswordPage from "./pages/ResetPasswordPage.jsx";
 import UserAccountPage from "./pages/UserAccountPage.jsx";
 import UserDiseaseInfoPage from "./pages/UserDiseaseInfoPage.jsx";
+import ScanUploadPage from "./pages/ScanUploadPage.jsx";
 import UserLogin from "./pages/UserLogin.jsx";
 import TriageDashboardPage from "./pages/TriageDashboardPage.jsx";
 
@@ -25,6 +26,14 @@ export default function App() {
       <Route path="/triage" element={<TriageDashboardPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route
+        path="/scan"
+        element={
+          <ProtectedRoute>
+            <ScanUploadPage />
+          </ProtectedRoute>
+        }
+      />
       <Route
         path="/account"
         element={
