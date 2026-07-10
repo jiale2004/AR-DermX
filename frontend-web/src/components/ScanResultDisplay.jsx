@@ -1,4 +1,5 @@
 import ScanResultExportActions from "./ScanResultExportActions.jsx";
+import TriageStatusBadge from "./triage/TriageStatusBadge.jsx";
 
 function formatPercent(value) {
   if (typeof value !== "number" || Number.isNaN(value)) return "—";
@@ -10,6 +11,13 @@ function readPredictionConfidence(item) {
   return Number(item["confidence (%)"] ?? item.confidence_percent ?? item.confidence ?? 0);
 }
 
+function normalizeTriageLevel(level) {
+  if (level === "red" || level === "green" || level === "orange") {
+    return level;
+  }
+  return "orange";
+}
+
 export default function ScanResultDisplay({ result, subtitle, previewUrl }) {
   if (!result) {
     return null;
@@ -18,6 +26,7 @@ export default function ScanResultDisplay({ result, subtitle, previewUrl }) {
   const displayLabel = result.rawPredictedLabel || result.predictedLabel || "—";
   const displayConfidence =
     result.rawConfidencePercent ?? result.confidencePercent ?? 0;
+  const triageLevel = normalizeTriageLevel(result.triageLevel);
 
   return (
     <div className="space-y-6">
@@ -47,15 +56,24 @@ export default function ScanResultDisplay({ result, subtitle, previewUrl }) {
       )}
 
       <div className="figma-panel p-4">
-        <p className="font-body text-xs font-semibold uppercase tracking-wide text-figma-lavender">
-          Model prediction
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="font-body text-xs font-semibold uppercase tracking-wide text-figma-lavender">
+            Model prediction
+          </p>
+          <TriageStatusBadge level={triageLevel} />
+        </div>
         <p className="mt-2 font-heading text-2xl font-bold text-figma-navy">
           {displayLabel}
         </p>
         <p className="mt-1 font-body text-sm text-figma-lavender">
           Confidence: {formatPercent(displayConfidence)}
         </p>
+        {result.clinicalAdvice ? (
+          <p className="mt-4 rounded-lg border border-figma-lavender/50 bg-white/70 px-3 py-2 font-body text-sm text-figma-navy">
+            <span className="font-semibold">Advice: </span>
+            {result.clinicalAdvice}
+          </p>
+        ) : null}
       </div>
 
       {result.topPredictions.length > 0 ? (

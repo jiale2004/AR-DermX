@@ -25,6 +25,8 @@ struct ScanResultView: View {
 
             diagnosisSection
 
+            triageSection
+
             if response.lowConfidence {
                 lowConfidenceBanner
             }
@@ -56,6 +58,30 @@ struct ScanResultView: View {
 
     private var bodyAreaDisplayName: String {
         BodyPart(rawValue: response.bodyPart)?.displayName ?? response.bodyPart.capitalized
+    }
+
+    private var triageSection: some View {
+        let level = TriageLevel.from(response.triageLevel)
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("Triage risk")
+                    .font(.footnote)
+                    .fontWeight(.semibold)
+                    .foregroundColor(BrandColors.primaryInk.opacity(0.7))
+                Spacer()
+                TriageStatusBadge(level: level)
+            }
+
+            if let advice = response.clinicalAdvice, !advice.isEmpty {
+                Text(advice)
+                    .font(.footnote)
+                    .foregroundColor(BrandColors.primaryInk)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(level.tint.opacity(0.08))
+        .clipShape(RoundedRectangle(cornerRadius: 10))
     }
 
     @ViewBuilder

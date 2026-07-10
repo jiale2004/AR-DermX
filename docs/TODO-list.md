@@ -6,6 +6,13 @@ This TODO list treats AR-DermX as a full application, not only an ML experiment.
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
 
+### Consent, quality gate, and triage (10 Jul 2026)
+
+- **FR-02 Consent** — Terms/Privacy pages (`/terms`, `/privacy`); register checkbox; iOS `ConsentView` + `ConsentStore` before first AR/gallery scan; web `ScanConsentGate` before `/scan` upload.
+- **FR-04 Pre-processing** — Unity Capture disabled until lighting + distance OK; Laplacian focus check before JPEG handoff; backend `ImageQualityService` rejects blurry/dark web uploads (422).
+- **FR-06 Triage** — `TriageService` maps disease codes to red/orange/green + `clinical_advice`; fields on `ScanVerifyResponse`; iOS/web result UIs show `TriageStatusBadge` and advice.
+- **FR-07 / FR-09** — cancelled by product decision (Find Doctor, 3D inspection).
+
 ### Profile + encyclopedia search (9 Jul 2026)
 
 - **Profile (FR-13)** — `users.display_name` / `age` / `sex` / `phone` / `city`; `PATCH /api/v1/me/profile`; `MeResponse` extended; iOS Settings editor (keyboard dismiss on save, Done toolbar) + Home greeting; web account Profile form.

@@ -85,6 +85,12 @@ struct ScanVerifyResponse: Decodable {
     let anatomicalPriorApplied: Bool
     let rawPredictedLabel: String
     let lowConfidence: Bool
+    /// Stable disease_info code when the predicted label maps to a seeded disease.
+    let diseaseCode: String?
+    /// Risk tier: red / orange / green (FR-06).
+    let triageLevel: String?
+    /// Actionable non-diagnostic advice for the predicted condition.
+    let clinicalAdvice: String?
     let topPredictions: [PredictionItem]
     let heatmapSummary: HeatmapSummary
     /// JPEG overlay returned by the backend (`gradcam_image_base64`), if generated.
@@ -102,6 +108,9 @@ struct ScanVerifyResponse: Decodable {
         case anatomicalPriorApplied
         case rawPredictedLabel
         case lowConfidence
+        case diseaseCode
+        case triageLevel
+        case clinicalAdvice
         case topPredictions
         case heatmapSummary
         /// Must stay implicit: `APIClient` uses `convertFromSnakeCase`, which maps

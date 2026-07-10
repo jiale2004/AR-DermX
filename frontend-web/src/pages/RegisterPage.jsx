@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 
 import AppFooter from "../components/AppFooter.jsx";
 import MarketingShell from "../components/MarketingShell.jsx";
+import { ConsentStore } from "../lib/consent.js";
 import { useAuth } from "../lib/auth.jsx";
 
 export default function RegisterPage() {
@@ -11,6 +12,7 @@ export default function RegisterPage() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -25,9 +27,16 @@ export default function RegisterPage() {
   async function handleSubmit(event) {
     event.preventDefault();
     setErrorMessage("");
+
+    if (!acceptedTerms) {
+      setErrorMessage("Please accept the Terms of Service and Privacy Policy.");
+      return;
+    }
+
     setSubmitting(true);
     try {
       await registerAndSignIn(username, email, password);
+      ConsentStore.accept();
       navigate("/account", { replace: true });
     } catch (error) {
       setErrorMessage(error.message || "Unable to create account.");
@@ -122,6 +131,27 @@ export default function RegisterPage() {
               />
             </div>
 
+            <label className="flex items-start gap-3 font-body text-sm text-figma-navy">
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={acceptedTerms}
+                onChange={(e) => setAcceptedTerms(e.target.checked)}
+                required
+              />
+              <span>
+                I agree to the{" "}
+                <Link to="/terms" className="font-semibold text-accent hover:underline">
+                  Terms of Service
+                </Link>{" "}
+                and{" "}
+                <Link to="/privacy" className="font-semibold text-accent hover:underline">
+                  Privacy Policy
+                </Link>
+                .
+              </span>
+            </label>
+
             {errorMessage ? (
               <p
                 role="alert"
@@ -133,7 +163,7 @@ export default function RegisterPage() {
 
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || !acceptedTerms}
               className="btn-accent w-full min-h-12"
             >
               {submitting ? "Creating…" : "Create account"}

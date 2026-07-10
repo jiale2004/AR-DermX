@@ -27,14 +27,11 @@ Core behaviors and interactions between the user and the system.
   FR-06  Triage Logic          Map diagnostic results to risk levels and display
                                actionable advice.
 
-  FR-07  Doctor Locator        Provide a "Find Doctor" button for High-Risk results
-                               to redirect to nearby clinics.
-
+  FR-07  Doctor Locator        CANCELLED — not in product scope.
   FR-08  AR Visualization      Overlay 3D heatmap or lesion boundary on the patient's
                                skin.
 
-  FR-09  3D Inspection         Allow users to freeze the scan and manipulate the
-                               3D model.
+  FR-09  3D Inspection         CANCELLED — not in product scope.
 
   FR-10  History Log           Securely store past scans to allow users to track
                                changes.

@@ -9,6 +9,9 @@ struct RegisterView: View {
     @State private var username = ""
     @State private var email = ""
     @State private var password = ""
+    @State private var acceptedTerms = false
+    @State private var showTerms = false
+    @State private var showPrivacy = false
 
     var body: some View {
         NavigationView {
@@ -47,6 +50,28 @@ struct RegisterView: View {
                             .font(.caption)
                             .foregroundColor(BrandColors.primaryInk.opacity(0.6))
 
+                        HStack(alignment: .top, spacing: 10) {
+                            Button {
+                                acceptedTerms.toggle()
+                            } label: {
+                                Image(systemName: acceptedTerms ? "checkmark.square.fill" : "square")
+                                    .foregroundColor(acceptedTerms ? BrandColors.accent : BrandColors.primaryInk.opacity(0.45))
+                            }
+                            .buttonStyle(.plain)
+
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("I agree to the Terms of Service and Privacy Policy.")
+                                    .font(.footnote)
+                                    .foregroundColor(BrandColors.primaryInk)
+                                HStack(spacing: 12) {
+                                    Button("Terms") { showTerms = true }
+                                    Button("Privacy") { showPrivacy = true }
+                                }
+                                .font(.caption.weight(.semibold))
+                                .foregroundColor(BrandColors.accent)
+                            }
+                        }
+
                         if let error = session.lastError {
                             Text(error)
                                 .font(.footnote)
@@ -61,6 +86,7 @@ struct RegisterView: View {
                                     password: password
                                 )
                                 if session.currentUser != nil {
+                                    ConsentStore.shared.acceptConsent()
                                     dismiss()
                                 }
                             }
@@ -97,11 +123,17 @@ struct RegisterView: View {
                     Button("Close") { dismiss() }
                 }
             }
+            .sheet(isPresented: $showTerms) {
+                LegalDocumentView(title: "Terms of Service", bodyText: LegalDocuments.termsOfService)
+            }
+            .sheet(isPresented: $showPrivacy) {
+                LegalDocumentView(title: "Privacy Policy", bodyText: LegalDocuments.privacyPolicy)
+            }
         }
         .navigationViewStyle(.stack)
     }
 
     private var canSubmit: Bool {
-        !username.isEmpty && !email.isEmpty && password.count >= 8
+        !username.isEmpty && !email.isEmpty && password.count >= 8 && acceptedTerms
     }
 }

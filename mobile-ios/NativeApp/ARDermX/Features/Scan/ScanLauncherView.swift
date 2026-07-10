@@ -63,6 +63,13 @@ private struct ScanLauncherContent: View {
 
     @EnvironmentObject private var environment: AppEnvironment
     @ObservedObject var coordinator: ScanCoordinator
+    @State private var showConsentSheet = false
+    @State private var pendingAction: PendingScanAction?
+
+    private enum PendingScanAction {
+        case arScan
+        case galleryUpload
+    }
 
     var body: some View {
         switch coordinator.state {
@@ -72,10 +79,16 @@ private struct ScanLauncherContent: View {
                     startButton
                     uploadButton
                 }
+                .sheet(isPresented: $showConsentSheet) {
+                    consentSheet
+                }
             } else {
                 VStack(spacing: 12) {
                     unityUnavailableCard
                     uploadButton
+                }
+                .sheet(isPresented: $showConsentSheet) {
+                    consentSheet
                 }
             }
         case .launchingUnity, .capturing:
@@ -137,7 +150,7 @@ private struct ScanLauncherContent: View {
 
     private var startButton: some View {
         Button {
-            coordinator.startScan()
+            requestScan(action: .arScan)
         } label: {
             HStack(spacing: 8) {
                 Spacer()
@@ -153,10 +166,23 @@ private struct ScanLauncherContent: View {
         }
     }
 
+    private var consentSheet: some View {
+        ConsentView(
+            onAccepted: {
+                showConsentSheet = false
+                performPendingAction()
+            },
+            onCancelled: {
+                showConsentSheet = false
+                pendingAction = nil
+            }
+        )
+    }
+
     private var uploadButton: some View {
         VStack(spacing: 8) {
             Button {
-                coordinator.startGalleryUpload()
+                requestScan(action: .galleryUpload)
             } label: {
                 HStack(spacing: 8) {
                     Spacer()
@@ -181,5 +207,26 @@ private struct ScanLauncherContent: View {
                 .foregroundColor(BrandColors.muted)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    private func requestScan(action: PendingScanAction) {
+        if ConsentStore.shared.hasAcceptedConsent {
+            pendingAction = action
+            performPendingAction()
+            return
+        }
+        pendingAction = action
+        showConsentSheet = true
+    }
+
+    private func performPendingAction() {
+        guard let pendingAction else { return }
+        switch pendingAction {
+        case .arScan:
+            coordinator.startScan()
+        case .galleryUpload:
+            coordinator.startGalleryUpload()
+        }
+        self.pendingAction = nil
     }
 }

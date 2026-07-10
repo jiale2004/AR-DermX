@@ -114,6 +114,21 @@ class ScanVerifyResponse(BaseModel):
             "clients should advise professional review."
         ),
     )
+    disease_code: str | None = Field(
+        default=None,
+        description="Stable disease_info code for the predicted label, when mapped.",
+    )
+    triage_level: str = Field(
+        default="orange",
+        description=(
+            "Risk tier for screening triage: red (Immediate), orange (Urgent), "
+            "or green (Minor)."
+        ),
+    )
+    clinical_advice: str = Field(
+        default="",
+        description="Actionable non-diagnostic advice for the predicted condition.",
+    )
     top_predictions: list[PredictionItem] = Field(
         default_factory=list,
         description="Top classes after prior adjustment, highest confidence first.",

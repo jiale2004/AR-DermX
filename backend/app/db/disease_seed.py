@@ -52,6 +52,16 @@ _DISEASE_OVERVIEWS: dict[str, tuple[str, str]] = {
 }
 
 
+def clinical_advice_for_code(disease_code: str | None) -> str:
+    """Return seeded clinical advice for a disease code, with a safe default."""
+    if not disease_code:
+        return "Consult a clinician for diagnosis and treatment."
+    overview = _DISEASE_OVERVIEWS.get(disease_code)
+    if overview is None:
+        return "Consult a clinician for diagnosis and treatment."
+    return overview[1]
+
+
 def seed_disease_info(session: Session) -> None:
     """Insert classifier-aligned disease rows once; safe to run on every startup."""
     existing_codes = set(session.scalars(select(DiseaseInfo.disease_code)).all())

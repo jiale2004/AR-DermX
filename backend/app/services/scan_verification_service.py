@@ -20,6 +20,8 @@ from app.ml.gradcam import GradCamGenerator
 from app.ml.inference_service import SkinInferenceService
 from app.ml.yolo_detection_service import YoloDetectionService
 from app.schemas.scan import DetectionItem, HeatmapSummary, PredictionItem, ScanVerifyResponse
+from app.services.image_quality_service import ImageQualityService
+from app.services.triage_service import TriageService
 
 _TARGET_IMAGE_SIZE = (224, 224)
 
@@ -52,6 +54,8 @@ class ScanVerificationService:
         self._inference_service = SkinInferenceService()
         self._yolo_detection_service = YoloDetectionService()
         self._gradcam_generator = GradCamGenerator(self._inference_service)
+        self._image_quality_service = ImageQualityService()
+        self._triage_service = TriageService()
         self._model_lock = threading.Lock()
 
     def ensure_model_loaded(self) -> None:
@@ -101,6 +105,10 @@ class ScanVerificationService:
             )
 
         preprocessing_result = self._preprocess_image_bytes(image_bytes)
+        if not live_poll:
+            # FR-04: reject gallery/web uploads that fail lighting or focus checks.
+            self._image_quality_service.ensure_acceptable(preprocessing_result.original_image)
+
         raw_predictions = self._inference_service.predict(
             preprocessing_result.model_input_batch
         )
@@ -115,6 +123,10 @@ class ScanVerificationService:
         top_k = _LIVE_TOP_K if live_poll else _TOP_K
         top_predictions = self._build_top_predictions(adjusted_predictions, top_k=top_k)
         low_confidence = adjusted_top.confidence < _LOW_CONFIDENCE_THRESHOLD
+        triage = self._triage_service.evaluate(
+            predicted_label=adjusted_top.label,
+            low_confidence=low_confidence,
+        )
 
         if live_poll:
             heatmap_summary = HeatmapSummary(
@@ -157,6 +169,9 @@ class ScanVerificationService:
             anatomical_prior_applied=prior_applied,
             raw_predicted_label=raw_top.label,
             low_confidence=low_confidence,
+            disease_code=triage.disease_code,
+            triage_level=triage.triage_level,
+            clinical_advice=triage.clinical_advice,
             top_predictions=top_predictions,
             detections=detections,
             heatmap_summary=heatmap_summary,

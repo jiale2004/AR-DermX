@@ -156,7 +156,8 @@ namespace ARDermX.UnityBridge
             ApplyGuidanceSession(guidance, ScanGuidanceUiMode.StaticCapture);
             ScanTargetingFrame.Instance?.SetFrameChromeVisible(true);
             ConfigureUiForMode(ScanGuidanceUiMode.StaticCapture);
-            SetCaptureEnabled(true);
+            // FR-04: keep Capture disabled until lighting and distance are acceptable.
+            SetCaptureEnabled(false);
 
             if (m_cancelButton == null || m_captureButton == null)
             {
@@ -485,7 +486,9 @@ namespace ARDermX.UnityBridge
                 return;
             }
 
-            SetCaptureEnabled(m_isActive);
+            // FR-04: block static capture until lighting and distance gates pass.
+            var ready = m_isActive && m_lightingAcceptable && m_distanceAcceptable;
+            SetCaptureEnabled(ready);
         }
 
         private void OnCameraFrameReceived(ARCameraFrameEventArgs args)
@@ -576,6 +579,18 @@ namespace ARDermX.UnityBridge
 
             if (!m_isActive || m_captureButton == null || !m_captureButton.interactable)
             {
+                return;
+            }
+
+            if (!m_lightingAcceptable)
+            {
+                Debug.LogWarning("[SkinCaptureController] Capture blocked: lighting below threshold.");
+                return;
+            }
+
+            if (!m_distanceAcceptable)
+            {
+                Debug.LogWarning("[SkinCaptureController] Capture blocked: distance out of range.");
                 return;
             }
 
@@ -768,6 +783,22 @@ namespace ARDermX.UnityBridge
             var texture = new Texture2D(width, height, TextureFormat.RGB24, false);
             texture.ReadPixels(captureRect, 0, 0);
             texture.Apply();
+
+            // FR-04: reject blurry frames before handing JPEG to Swift.
+            var focusAssessor = new CaptureImageQualityAssessor();
+            if (!focusAssessor.IsFocusAcceptable(
+                    texture,
+                    CaptureImageQualityAssessor.DefaultMinimumFocusScore))
+            {
+                Destroy(texture);
+                UpdateLightingLabel(false, m_lightingScore);
+                if (m_lightingLabel != null)
+                {
+                    m_lightingLabel.text = "Image too blurry — hold steady and retry";
+                }
+                SetCaptureEnabled(m_isActive && m_lightingAcceptable && m_distanceAcceptable);
+                yield break;
+            }
 
             var jpegData = texture.EncodeToJPG(92);
             Destroy(texture);
