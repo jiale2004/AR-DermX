@@ -60,7 +60,7 @@ export default function HomeScanDemo() {
             Try the screening model
           </h2>
           <p className="mt-3 font-body text-figma-lavender">
-            Tap a sample photo to run Run 004 inference on the live API. No
+            Tap a sample photo to run the model on the live API. No
             sign-in required for demos; upload your own image after you create
             an account.
           </p>
