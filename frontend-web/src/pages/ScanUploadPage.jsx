@@ -149,7 +149,7 @@ export default function ScanUploadPage() {
 
         {result ? (
           <section className="card mt-8 p-6 md:p-8">
-            <ScanResultDisplay result={result} />
+            <ScanResultDisplay result={result} previewUrl={previewUrl} />
           </section>
         ) : null}
       </main>

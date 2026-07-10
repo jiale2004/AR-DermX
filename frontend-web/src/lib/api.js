@@ -89,6 +89,30 @@ async function requestMultipart(path, { method = "POST", formData, token } = {})
   return sendRequest(path, { method, headers, body: formData });
 }
 
+async function requestBlob(path, { token } = {}) {
+  const headers = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const response = await fetch(`${BASE_URL}${API_PREFIX}${path}`, {
+    method: "GET",
+    headers,
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    const data = parseResponseBody(text);
+    const message = formatApiMessage(
+      data,
+      `Request failed with status ${response.status}`,
+    );
+    const error = new Error(message);
+    error.status = response.status;
+    throw error;
+  }
+
+  return response.blob();
+}
+
 export const api = {
   login: (loginBody) =>
     request("/auth/login", {
@@ -124,6 +148,11 @@ export const api = {
       },
     }),
   getMyScans: (token) => request("/me/scans", { token }),
+  getMyScan: (token, scanId) => request(`/me/scans/${scanId}`, { token }),
+  getMyScanOriginalBlob: (token, scanId) =>
+    requestBlob(`/me/scans/${scanId}/original`, { token }),
+  getMyScanGradcamBlob: (token, scanId) =>
+    requestBlob(`/me/scans/${scanId}/gradcam`, { token }),
   verifyScan: (token, file) => {
     const formData = new FormData();
     formData.append("image", file);

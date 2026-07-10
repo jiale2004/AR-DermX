@@ -124,6 +124,7 @@ export default function HomeScanDemo() {
             <ScanResultDisplay
               result={result}
               subtitle={`Sample: ${activeSample.title}`}
+              previewUrl={sampleScanUrl(activeSample.filename)}
             />
           </div>
         ) : null}

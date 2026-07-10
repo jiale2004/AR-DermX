@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Lists `/me/scans` for the signed-in user.
 struct ScanHistoryView: View {
@@ -103,7 +104,14 @@ private struct UserScanRow: View {
 
 private struct UserScanDetailView: View {
 
+    @EnvironmentObject private var environment: AppEnvironment
+
     let scan: UserScan
+
+    @State private var originalImage: UIImage?
+    @State private var gradcamImage: UIImage?
+    @State private var isLoadingMedia = false
+    @State private var mediaError: String?
 
     var body: some View {
         ZStack {
@@ -111,7 +119,15 @@ private struct UserScanDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     headerCard
+                    mediaCard
                     detailCard
+                    ScanResultExportBar(
+                        content: ScanReportContent.fromHistory(
+                            scan: scan,
+                            originalImage: originalImage,
+                            gradcamImage: gradcamImage
+                        )
+                    )
                     disclaimerCard
                 }
                 .padding(16)
@@ -119,6 +135,7 @@ private struct UserScanDetailView: View {
         }
         .navigationTitle("Scan Result")
         .navigationBarTitleDisplayMode(.inline)
+        .task { await loadMedia() }
     }
 
     private var headerCard: some View {
@@ -137,6 +154,40 @@ private struct UserScanDetailView: View {
         .clipShape(RoundedRectangle(cornerRadius: 14))
     }
 
+    @ViewBuilder
+    private var mediaCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if isLoadingMedia {
+                ProgressView("Loading saved media…")
+            } else if let mediaError {
+                Text(mediaError)
+                    .font(.footnote)
+                    .foregroundColor(.red)
+            }
+
+            if let originalImage {
+                scanImageSection(title: "Original scan", image: originalImage)
+            }
+
+            if let gradcamImage {
+                scanImageSection(title: "Grad-CAM explainability", image: gradcamImage)
+            }
+
+            if !isLoadingMedia,
+               mediaError == nil,
+               originalImage == nil,
+               gradcamImage == nil {
+                Text(mediaUnavailableMessage)
+                    .font(.footnote)
+                    .foregroundColor(BrandColors.primaryInk.opacity(0.7))
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(BrandColors.primarySurface)
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+    }
+
     private var detailCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             metadataRow(label: "Scan ID", value: "\(scan.id)")
@@ -146,11 +197,14 @@ private struct UserScanDetailView: View {
                 label: "Confidence score",
                 value: String(format: "%.4f", scan.confidenceScore)
             )
-
-            Text("Original images and Grad-CAM overlays are only shown immediately after capture until the backend exposes saved scan media.")
-                .font(.footnote)
-                .foregroundColor(BrandColors.primaryInk.opacity(0.7))
-                .padding(.top, 4)
+            metadataRow(
+                label: "Original image",
+                value: scan.canExportOriginalImage ? "Available" : "Not stored"
+            )
+            metadataRow(
+                label: "Grad-CAM",
+                value: scan.canExportGradcam ? "Available" : "Not stored"
+            )
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -172,6 +226,26 @@ private struct UserScanDetailView: View {
         .clipShape(RoundedRectangle(cornerRadius: 14))
     }
 
+    private var mediaUnavailableMessage: String {
+        if scan.scanMode == "live_ar" {
+            return "Live AR sessions store the screening label only. No photo or Grad-CAM was saved for this result."
+        }
+        return "No saved media is available for this scan. New authenticated photo captures store the original image and Grad-CAM for history and export."
+    }
+
+    private func scanImageSection(title: String, image: UIImage) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.subheadline)
+                .fontWeight(.semibold)
+                .foregroundColor(BrandColors.primaryInk)
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFit()
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+        }
+    }
+
     private func metadataRow(label: String, value: String) -> some View {
         HStack(alignment: .top) {
             Text(label)
@@ -182,6 +256,33 @@ private struct UserScanDetailView: View {
                 .font(.footnote)
                 .multilineTextAlignment(.trailing)
                 .foregroundColor(BrandColors.primaryInk)
+        }
+    }
+
+    private func loadMedia() async {
+        guard scan.canExportOriginalImage || scan.canExportGradcam else { return }
+
+        isLoadingMedia = true
+        mediaError = nil
+        defer { isLoadingMedia = false }
+
+        do {
+            if scan.canExportOriginalImage {
+                let data = try await environment.apiClient.downloadData(
+                    path: "me/scans/\(scan.id)/original",
+                    authenticated: true
+                )
+                originalImage = UIImage(data: data)
+            }
+            if scan.canExportGradcam {
+                let data = try await environment.apiClient.downloadData(
+                    path: "me/scans/\(scan.id)/gradcam",
+                    authenticated: true
+                )
+                gradcamImage = UIImage(data: data)
+            }
+        } catch {
+            mediaError = error.localizedDescription
         }
     }
 }

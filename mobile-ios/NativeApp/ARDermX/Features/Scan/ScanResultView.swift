@@ -39,6 +39,10 @@ struct ScanResultView: View {
             }
             metadataRow(label: "Preprocessing", value: response.preprocessing)
 
+            ScanResultExportBar(
+                content: ScanReportContent.from(response: response, preview: preview)
+            )
+
             Text("AR-DermX is just a tool and can make mistakes. Use at your own risk.")
                 .font(.footnote)
                 .foregroundColor(BrandColors.primaryInk.opacity(0.7))

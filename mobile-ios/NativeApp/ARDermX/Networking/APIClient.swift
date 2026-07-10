@@ -64,6 +64,38 @@ final class APIClient {
         return try await execute(request: request)
     }
 
+    /// Download raw bytes (used by scan media endpoints).
+    func downloadData(
+        path: String,
+        authenticated: Bool = false
+    ) async throws -> Data {
+        let request = try buildRequest(
+            method: .get,
+            path: path,
+            body: nil,
+            authenticated: authenticated
+        )
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await session.data(for: request)
+        } catch {
+            throw APIError.transport(error)
+        }
+        guard let http = response as? HTTPURLResponse else {
+            throw APIError.nonHTTPResponse
+        }
+        switch http.statusCode {
+        case 200..<300:
+            return data
+        case 401:
+            throw APIError.unauthorized
+        default:
+            let body = try? jsonDecoder.decode(APIErrorBody.self, from: data)
+            throw APIError.http(status: http.statusCode, body: body)
+        }
+    }
+
     /// Upload a multipart form (used by `POST /scans/verify`).
     ///
     /// - Parameter fields: Optional plain-text form fields sent alongside the

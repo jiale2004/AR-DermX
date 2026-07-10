@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import AppFooter from "../components/AppFooter.jsx";
 import AppShell from "../components/AppShell.jsx";
 import UserHeader from "../components/UserHeader.jsx";
+import UserScanDetailPanel from "../components/UserScanDetailPanel.jsx";
 import { api } from "../lib/api.js";
 import { useAuth } from "../lib/auth.jsx";
 
@@ -25,6 +26,7 @@ function formatConfidence(value) {
 export default function UserAccountPage() {
   const { token, user, updateProfile } = useAuth();
   const [scans, setScans] = useState([]);
+  const [selectedScan, setSelectedScan] = useState(null);
   const [status, setStatus] = useState("loading");
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -287,24 +289,29 @@ export default function UserAccountPage() {
                   <th scope="col" className="px-4 py-3 text-[13px] font-semibold">
                     Confidence
                   </th>
+                  <th scope="col" className="px-4 py-3 text-[13px] font-semibold">
+                    Media
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-[13px] font-semibold">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-figma-lavender/30 text-figma-navy">
                 {status === "loading" ? (
                   <tr>
-                    <td colSpan={4} className="px-4 py-8 text-center text-figma-lavender">
+                    <td colSpan={6} className="px-4 py-8 text-center text-figma-lavender">
                       Loading…
                     </td>
                   </tr>
                 ) : scans.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="px-4 py-8 text-center text-figma-lavender">
-                      No scans yet. Use the AR-DermX iOS app with body-area
-                      selection to save results here, or{" "}
+                    <td colSpan={6} className="px-4 py-8 text-center text-figma-lavender">
+                      No scans yet. Use the AR-DermX iOS app or{" "}
                       <Link to="/scan" className="font-semibold text-accent hover:underline">
                         run a web screening
                       </Link>{" "}
-                      (inference only).
+                      while signed in to save results with media.
                     </td>
                   </tr>
                 ) : (
@@ -318,12 +325,34 @@ export default function UserAccountPage() {
                       <td className="px-4 py-3 tabular-nums">
                         {formatConfidence(row.confidence_score)}
                       </td>
+                      <td className="px-4 py-3 text-figma-lavender">
+                        {row.has_original_image || row.has_gradcam
+                          ? "Available"
+                          : "None"}
+                      </td>
+                      <td className="px-4 py-3">
+                        <button
+                          type="button"
+                          className="font-semibold text-accent hover:underline"
+                          onClick={() => setSelectedScan(row)}
+                        >
+                          View / export
+                        </button>
+                      </td>
                     </tr>
                   ))
                 )}
               </tbody>
             </table>
           </div>
+
+          {selectedScan ? (
+            <UserScanDetailPanel
+              token={token}
+              scan={selectedScan}
+              onClose={() => setSelectedScan(null)}
+            />
+          ) : null}
 
           <div className="mt-6 flex flex-wrap gap-3">
             <Link to="/disease-info" className="btn-figma-secondary min-h-10 px-6">

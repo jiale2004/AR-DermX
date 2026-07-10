@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
 import uuid
 from pathlib import Path
 
@@ -9,7 +11,7 @@ from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.db.models import ScanRecord
+from app.db.models import ScanRecord, VisualizationRecord
 from app.ml.classifier_constants import disease_code_for_label
 
 
@@ -66,6 +68,7 @@ class ScanPersistenceService:
         confidence_percent: float,
         body_part: str | None = None,
         scan_mode: str = "static_capture",
+        gradcam_image_base64: str | None = None,
     ) -> ScanRecord:
         disease_code = disease_code_for_label(predicted_label)
         if disease_code is None:
@@ -86,6 +89,22 @@ class ScanPersistenceService:
             scan_mode=scan_mode,
         )
         db.add(record)
+        db.flush()
+
+        gradcam_bytes = self._decode_gradcam_bytes(gradcam_image_base64)
+        if gradcam_bytes:
+            heatmap_path = self._store_gradcam(
+                user_id=user_id,
+                scan_id=record.id,
+                image_bytes=gradcam_bytes,
+            )
+            db.add(
+                VisualizationRecord(
+                    scan_id=record.id,
+                    heatmap_path=heatmap_path,
+                )
+            )
+
         db.commit()
         db.refresh(record)
         return record
@@ -103,3 +122,22 @@ class ScanPersistenceService:
         stored_path = user_dir / stored_name
         stored_path.write_bytes(image_bytes)
         return str(stored_path)
+
+    def _store_gradcam(self, *, user_id: str, scan_id: int, image_bytes: bytes) -> str:
+        settings = get_settings()
+        user_dir = Path(settings.scans_upload_dir) / user_id
+        user_dir.mkdir(parents=True, exist_ok=True)
+
+        stored_name = f"{scan_id}_gradcam.jpg"
+        stored_path = user_dir / stored_name
+        stored_path.write_bytes(image_bytes)
+        return str(stored_path)
+
+    @staticmethod
+    def _decode_gradcam_bytes(gradcam_image_base64: str | None) -> bytes | None:
+        if not gradcam_image_base64:
+            return None
+        try:
+            return base64.b64decode(gradcam_image_base64, validate=True)
+        except (binascii.Error, ValueError):
+            return None

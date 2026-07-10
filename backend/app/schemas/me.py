@@ -64,3 +64,20 @@ class UserScanOut(BaseModel):
         default=None,
         description="Scan mode: live_ar, static_capture, or null for legacy rows.",
     )
+    has_original_image: bool = Field(
+        default=False,
+        description="True when the stored original scan image is available.",
+    )
+    has_gradcam: bool = Field(
+        default=False,
+        description="True when a persisted Grad-CAM overlay is available.",
+    )
+
+
+class UserScanDetailOut(UserScanOut):
+    """Detailed scan metadata for history replay and export."""
+
+    body_part: str | None = Field(
+        default=None,
+        description="Anatomical zone used during capture, if recorded.",
+    )

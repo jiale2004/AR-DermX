@@ -74,7 +74,7 @@ async def verify_scan(
         body_part,
         live_poll=live_poll,
     )
-    if current_user is not None and body_part is not None and not live_poll:
+    if current_user is not None and not live_poll:
         _persistence_service.persist_verified_scan(
             db,
             user_id=current_user.id,
@@ -83,6 +83,7 @@ async def verify_scan(
             predicted_label=response.predicted_label,
             confidence_percent=response.confidence,
             body_part=response.body_part,
+            gradcam_image_base64=response.gradcam_image_base64,
         )
     return response
 
@@ -124,6 +125,7 @@ async def verify_scan_raw(
             predicted_label=response.predicted_label,
             confidence_percent=response.confidence,
             body_part=response.body_part,
+            gradcam_image_base64=response.gradcam_image_base64,
         )
     return response
 

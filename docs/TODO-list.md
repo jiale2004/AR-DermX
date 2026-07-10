@@ -149,7 +149,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [ ] Calibrate body-zone prior multipliers from production scan logs (`raw_predicted_label` vs adjusted).
 - [x] Live AR two-stage detection — YOLO box geometry + EfficientNet crop classification in `detections[]` (Jul 2026).
 - [ ] Tune YOLO display clamp thresholds from field QA; optional multi-region overlay when multiple boxes are returned.
-- [ ] Persist Grad-CAM JPEG paths to `visualization_records` (disk paths only in MySQL).
+- [x] Persist Grad-CAM JPEG paths to `visualization_records` (disk paths only in MySQL).
 - [ ] Verify that inference architecture exactly matches training architecture, including Optuna hyperparameters and layer names. Run 004 uses fixed hparams in `training_scripts/hparams/run_004_triage10_hparams.json`; copy to `backend/models/active_training_hparams.json` locally when deploying.
 - [ ] Add a startup health indicator for model readiness and weights path, without exposing sensitive filesystem details in production.
 - [ ] Add automated evaluation output checks for `evaluate_test_split.py`, including class order validation and JSON report generation.
@@ -180,8 +180,8 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] Profile editor in Settings (display name, age, sex, phone, city; keyboard dismiss on save); Home greeting uses `displayName` when set.
 - [x] Encyclopedia search via `.searchable` on `DiseaseInfoView` (offline bundled data).
 - [ ] Add Camera / `AVFoundation` permission prompt copy and graceful denial UX.
-- [x] Persist authenticated scan history via `POST /scans/verify` (JWT) and `POST /scans/live-session`; Grad-CAM/image replay pending `visualization_records` API.
-- [x] Scan history list with **detail view** for past result metadata (`UserScanDetailView`); Grad-CAM/image replay pending `visualization_records` API.
+- [x] Persist authenticated scan history via `POST /scans/verify` (JWT) and `POST /scans/live-session`; Grad-CAM saved to `visualization_records` and served via `/me/scans/{id}/original|gradcam`.
+- [x] Scan history list with **detail view** for past result metadata + media replay/export (`UserScanDetailView`, web `UserScanDetailPanel`).
 - [ ] Add unit tests for `APIClient` using `URLProtocol` stubs, and SwiftUI snapshot tests for Login / Home / History.
 - [ ] Add an in-app build/version footer in Settings that reads `CFBundleShortVersionString` and the API base URL.
 - [ ] Add structured logging (e.g. `OSLog`) for auth, network, and scan-flow events.

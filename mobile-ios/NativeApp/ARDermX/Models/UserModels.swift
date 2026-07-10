@@ -58,6 +58,8 @@ struct UserScan: Decodable, Identifiable {
     let diseaseName: String
     let confidenceScore: Double
     let scanMode: String?
+    let hasOriginalImage: Bool?
+    let hasGradcam: Bool?
 
     var scanModeDisplayName: String {
         switch scanMode {
@@ -69,4 +71,7 @@ struct UserScan: Decodable, Identifiable {
             return "Scan"
         }
     }
+
+    var canExportOriginalImage: Bool { hasOriginalImage == true }
+    var canExportGradcam: Bool { hasGradcam == true }
 }

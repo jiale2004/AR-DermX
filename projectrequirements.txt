@@ -1,0 +1,134 @@
+AR-DermX Project Requirements
+Source: PS_22059034.pdf
+
+
+================================================================================
+1. FUNCTIONAL REQUIREMENTS (Table 4)
+================================================================================
+Core behaviors and interactions between the user and the system.
+
+  ID     Category              Requirement Description
+  -----  --------------------  --------------------------------------------------
+  FR-01  Authentication        Allow users to register and log in securely via
+                               email and password.
+
+  FR-02  Consent Management    Display Terms of Service/Privacy Policy and require
+                               explicit user consent for camera access.
+
+  FR-03  Distance Guidance     Analyze and display real-time text prompts to ensure
+                               optimal scan distance.
+
+  FR-04  Pre-processing        Automatically validate image quality (lighting/focus)
+                               before submission.
+
+  FR-05  Diagnosis             Transmit image to cloud server and return predicted
+                               disease class with confidence score.
+
+  FR-06  Triage Logic          Map diagnostic results to risk levels and display
+                               actionable advice.
+
+  FR-07  Doctor Locator        Provide a "Find Doctor" button for High-Risk results
+                               to redirect to nearby clinics.
+
+  FR-08  AR Visualization      Overlay 3D heatmap or lesion boundary on the patient's
+                               skin.
+
+  FR-09  3D Inspection         Allow users to freeze the scan and manipulate the
+                               3D model.
+
+  FR-10  History Log           Securely store past scans to allow users to track
+                               changes.
+
+  FR-11  Report Export         Allow users to export scan results as PDF or image
+                               files.
+
+  FR-12  Education             Provide a "Disease Encyclopedia" module with
+                               definitions, symptoms, and treatments.
+
+  FR-13  Profile Management    Allow users to update profile details and log out.
+
+  FR-14  Offline Handling      Detect network loss and provide feedback when cloud
+                               inference is unavailable.
+
+
+================================================================================
+2. NON-FUNCTIONAL REQUIREMENTS (Table 5)
+================================================================================
+Quality attributes and system constraints.
+
+  ID      Category       Requirement Description
+  ------  -------------  --------------------------------------------------
+  NFR-01  Accuracy       AI model must achieve >90% diagnostic accuracy on the
+                         validation dataset.
+
+  NFR-02  Latency        Total latency must not exceed 3 seconds under standard
+                         4G conditions.
+
+  NFR-03  Security       Data transmission must be encrypted using TLS 1.3
+                         (HTTPS).
+
+  NFR-04  Privacy        No permanent storage of PII linked to medical images on
+                         cloud server.
+
+  NFR-05  Usability      UI must follow professional design standards and the
+                         "3-Click Rule".
+
+  NFR-06  Compatibility  Must be compatible with iOS devices (iOS 15.0+)
+                         equipped with ARKit.
+
+
+================================================================================
+3. TECHNICAL TESTS (Table 6)
+================================================================================
+Functional verification test cases.
+
+3.1 User Flow
+  - Register and create an account successfully.                    [FR-01]
+  - Log in securely using email and password.                       [FR-01]
+  - Reset password if forgotten.                                    [FR-01]
+  - Update profile information (Name, Age).                         [FR-13]
+  - Log out securely.                                               [FR-13]
+  - Access the "History" tab and view past scan records.            [FR-10]
+  - Access the "Encyclopedia" without an internet connection.       [FR-12]
+  - Search for a specific disease in the Encyclopedia.              [FR-12]
+  - View the "Find Doctor" map when a high-risk condition
+    is detected.                                                    [FR-07]
+
+3.2 Scanning & AR
+  - Camera activates immediately upon clicking "Start Scan".        [FR-02]
+  - System provides real-time guidance (e.g., "Move Closer").       [FR-03]
+  - System prevents capture if lighting is too poor.                [FR-04]
+  - App successfully sends captured image to the AI server.         [FR-05]
+  - System returns a result within 3 seconds.                       [NFR-02]
+  - AR Heatmap is correctly overlaid on the user's skin.           [FR-08]
+  - Result is automatically saved to the local database.            [FR-10]
+  - System displays an error message if the server is unreachable.  [FR-14]
+
+
+================================================================================
+4. NON-TECHNICAL TESTS (Table 7)
+================================================================================
+User satisfaction and usability evaluations via a 1-5 Likert scale survey.
+
+4.1 Efficiency
+  - Quickness of the scan process
+  - App load time
+  - Ease of finding the "Find Doctor" feature
+  - Navigation between tabs
+
+4.2 Usability
+  - Layout clarity
+  - Font readability
+  - Helpfulness of the "Move Closer" guidance
+  - Interpretability of the 3D Heatmap
+  - Label clarity
+  - Login simplicity
+  - Encyclopedia understandability
+
+4.3 Satisfaction
+  - Visual appeal
+  - Feelings of security
+  - Trust in AI diagnostic results
+  - Relevance of advice
+  - Likelihood of recommendation
+  - Overall satisfaction

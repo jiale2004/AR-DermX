@@ -1,3 +1,5 @@
+import ScanResultExportActions from "./ScanResultExportActions.jsx";
+
 function formatPercent(value) {
   if (typeof value !== "number" || Number.isNaN(value)) return "—";
   return `${value.toFixed(1)}%`;
@@ -8,7 +10,7 @@ function readPredictionConfidence(item) {
   return Number(item["confidence (%)"] ?? item.confidence_percent ?? item.confidence ?? 0);
 }
 
-export default function ScanResultDisplay({ result, subtitle }) {
+export default function ScanResultDisplay({ result, subtitle, previewUrl }) {
   if (!result) {
     return null;
   }
@@ -98,6 +100,17 @@ export default function ScanResultDisplay({ result, subtitle }) {
           Model weights were not loaded on the server. Contact the administrator.
         </p>
       ) : null}
+
+      <ScanResultExportActions
+        result={result}
+        previewUrl={previewUrl}
+        subtitle={subtitle}
+        gradcamUrl={
+          result.gradcamBase64
+            ? `data:image/jpeg;base64,${result.gradcamBase64}`
+            : null
+        }
+      />
     </div>
   );
 }
