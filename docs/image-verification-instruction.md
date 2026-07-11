@@ -70,6 +70,8 @@ Successful response returns HTTP `200` with JSON (representative example):
   "anatomical_prior_applied": true,
   "raw_predicted_label": "Fungal Ringworm",
   "low_confidence": false,
+  "triage_level": "green",
+  "clinical_advice": "Monitor symptoms. Seek professional review if the condition worsens or does not improve.",
   "top_predictions": [
     { "label": "Acne and Rosacea", "confidence (%)": 38.512 },
     { "label": "Atopic Dermatitis", "confidence (%)": 22.410 },
@@ -95,6 +97,8 @@ Successful response returns HTTP `200` with JSON (representative example):
 - `low_confidence: true` when top adjusted confidence &lt; **45%** — triage should advise professional review.
 - `model_ready: false` and `predicted_label: "unloaded"` mean weights failed to load. Place **`run004.weights.h5`** under `backend/models/`, set `.env`, restart Uvicorn.
 - `gradcam_image_base64: null` with `heatmap_summary.max_value: 0` means Grad-CAM failed (check server logs). Non-null base64 indicates a working overlay.
+- `triage_level` is `red`, `orange`, or `green`; `clinical_advice` supplies FR-06 user-facing guidance for the predicted class.
+- Blurry or under-exposed web uploads may return HTTP **422** before inference (`ImageQualityService`).
 - Compare `body_part=face` vs `body_part=legs_feet` on the same image to see prior shift (ringworm typically gains mass on legs, loses on face).
 
 ## 5) Postman Test Script (Optional)

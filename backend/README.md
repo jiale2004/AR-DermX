@@ -105,6 +105,30 @@ curl -X PATCH "http://localhost:8000/api/v1/me/profile" \
 
 Startup `init_db.py` adds profile columns to existing local `users` tables when missing.
 
+## Scan history media
+
+Authenticated users can list past scans and download stored media when persistence ran at verify time.
+
+**List** (`GET /api/v1/me/scans`, bearer JWT):
+
+- Returns `has_original_image` and `has_gradcam` per row (live AR sessions typically have neither).
+
+**Detail** (`GET /api/v1/me/scans/{scan_id}`):
+
+- Includes `body_part` when stored on static captures.
+
+**Download** (bearer JWT, ownership enforced):
+
+```bash
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8000/api/v1/me/scans/42/original" -o scan-42-original.jpg
+
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8000/api/v1/me/scans/42/gradcam" -o scan-42-gradcam.jpg
+```
+
+Original JPEGs live under `backend/uploads/scans/`; Grad-CAM paths are stored in `visualization_records.heatmap_path`. Live AR session rows use the `(live-ar-session)` marker and have no image file.
+
 ## Scan Verification
 
 The scan verification endpoint accepts multipart image uploads and optional **body-part metadata** for anatomical prior filtering (Approach 1 — no model retrain).
@@ -121,7 +145,12 @@ Ensure `backend/models/run004.weights.h5` exists locally and `H5_WEIGHTS_FILE=ru
 - `predicted_label` (after prior) and `raw_predicted_label` (before prior)
 - `confidence (%)` (adjusted) and `raw confidence (%)` (raw softmax; identical when `body_part` omitted)
 - `top_predictions` (top-3), `low_confidence`, `anatomical_prior_applied`
+- `triage_level` (`red` / `orange` / `green`) and `clinical_advice` (FR-06)
 - `gradcam_image_base64` when Grad-CAM generation succeeds
+
+**Web upload quality gate:** blurry or under-exposed images are rejected with HTTP **422** before inference (`ImageQualityService`).
+
+Authenticated verify also **persists** the original image and Grad-CAM JPEG to disk (see Scan history media above). Live polls with `X-Live-Scan-Poll: 1` skip persistence.
 
 **Live AR session save** (Unity Stop & Save, JWT required):
 

@@ -10,8 +10,10 @@ The application combines a FastAPI backend, MySQL persistence, an EfficientNet-B
 - Sends captured images to the backend for ML-based screening.
 - Classifies images across **10 triage-aligned condition labels** (Run 004 layout; see `backend/app/ml/classifier_constants.py`).
 - Applies **anatomical prior filtering** when the user tags the body zone (face, trunk, legs, etc.) — favours clinically plausible conditions without retraining the model.
-- Returns prediction confidence, **top-3 alternatives**, low-confidence triage flags, **Grad-CAM** explainability overlays, and (live AR) **YOLO bounding-box detections** when enabled.
-- Stores authenticated user scan history when persistence is enabled; iOS History tab supports **detail drill-down** for past results.
+- Returns prediction confidence, **top-3 alternatives**, low-confidence triage flags, **triage level and clinical advice** (FR-06), **Grad-CAM** explainability overlays, and (live AR) **YOLO bounding-box detections** when enabled.
+- Enforces **capture quality gates** (lighting, distance, focus on mobile; blur/brightness on web) before accepting uploads (FR-04).
+- Requires **informed consent** before first scan on web and iOS (FR-02).
+- Stores authenticated user scan history with **saved original images and Grad-CAM overlays**; iOS and web support **history replay and PDF export**.
 - Gives sysadmins visibility into aggregate scan and disease statistics.
 - Provides web and mobile surfaces for account access, results, and operational review.
 
@@ -34,8 +36,8 @@ Training and evaluation details: `docs/training-runs/run-004-seeded-optuna-all-i
 ## Major Components
 
 - `backend`: FastAPI API, JWT authentication, SQLAlchemy/MySQL models, scan verification, EfficientNet-B0 inference, and ML training scripts.
-- `frontend-web`: React/Vite web portal for public marketing pages, animated themed landing/auth shells, JWT sign-in and registration (email or username), password reset, **user profile** (display name, age, sex, phone, city), scan history and **searchable** disease encyclopedia (`/disease-info`), **home sample scan demo** (`#try-scan`), protected **`/scan`** upload (raw model + Grad-CAM), shared footer with screening disclaimer, LAN-friendly API host resolution and CORS options for mobile testing, and the sysadmin dashboard (including a user directory backed by `/api/v1/admin/users`). Implementation detail: [`frontend-web/README.md`](frontend-web/README.md), design tokens: [`frontend-web/DESIGN.md`](frontend-web/DESIGN.md).
-- `mobile-ios/NativeApp`: Native Swift / SwiftUI host app. Owns lifecycle, authentication (JWT), dashboard, **profile settings**, scan history, **searchable** disease info, settings, and REST networking. Unity AR embeds as a library for capture and **Live AR verify polling**; anatomical prior picker disabled by default via `ScanFeatureFlags`. See [`docs/mobile-ios-unity-integration.md`](docs/mobile-ios-unity-integration.md).
+- `frontend-web`: React/Vite web portal for public marketing pages, animated themed landing/auth shells, JWT sign-in and registration (email or username), password reset, **terms/privacy consent**, **user profile** (display name, age, sex, phone, city), scan history with **media replay and export**, **searchable** disease encyclopedia (`/disease-info`), **home sample scan demo** (`#try-scan`), protected **`/scan`** upload (consent gate, quality check, raw model + Grad-CAM + triage badge), shared footer with screening disclaimer, LAN-friendly API host resolution and CORS options for mobile testing, and the sysadmin dashboard (including a user directory backed by `/api/v1/admin/users`). Implementation detail: [`frontend-web/README.md`](frontend-web/README.md), design tokens: [`frontend-web/DESIGN.md`](frontend-web/DESIGN.md).
+- `mobile-ios/NativeApp`: Native Swift / SwiftUI host app. Owns lifecycle, authentication (JWT), **consent gate**, dashboard, **profile settings**, scan history with **media replay and PDF export**, **searchable** disease info, settings, and REST networking. Unity AR embeds as a library for capture and **Live AR verify polling**; anatomical prior picker disabled by default via `ScanFeatureFlags`. See [`docs/mobile-ios-unity-integration.md`](docs/mobile-ios-unity-integration.md).
 - `mobile-ios/UnityProject`: Unity AR Foundation project. Mode menu (**Live AR Scan** vs **AR Capturing**), shared guidance UI, static JPEG handoff to Swift; live path calls `/scans/verify` from Unity using JWT passed from Swift. See [`mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md`](mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md).
 - `docs`: product, setup, testing, Docker, training, and roadmap documentation.
 - `assets`: sample scan assets used for local validation.
@@ -48,9 +50,9 @@ Training and evaluation details: `docs/training-runs/run-004-seeded-optuna-all-i
 3. **AR Capturing (static):** Unity renders distance, lighting, and torch guidance, captures a photo (or gallery pick), and returns JPEG to Swift → optional body-part picker (disabled by default) → Swift `POST /api/v1/scans/verify` + Grad-CAM result UI.
 4. **AR Live Scan:** Unity uses the same guidance UI, polls `/scans/verify-raw` every ~2 s via native iOS URLSession (**without** `body_part`; raw model + optional YOLO detections), then **Stop & Save** persists the best frame via `POST /api/v1/scans/live-session`.
 5. **Gallery batch (iOS):** User selects up to 100 photos; Swift uploads each (raw model when body-part flag is off) and shows aggregated results.
-6. **Web:** Home page **sample scan demo** (no login) or authenticated **`/scan`** upload — both use raw model inference + Grad-CAM.
-7. The backend preprocesses to 224×224, runs EfficientNet-B0 inference (`run004.weights.h5`); static path may apply **anatomical Bayesian priors** when `body_part` is sent; live polls optionally run YOLO detection.
-8. Persisted scan results (`scan_mode`: `static_capture` or `live_ar`) are available through user history (iOS detail view) and admin views. Users may update **profile** fields via `PATCH /me/profile`.
+6. **Web:** Home page **sample scan demo** (no login) or authenticated **`/scan`** upload — consent gate, quality check, raw model inference + Grad-CAM + triage advice.
+7. The backend preprocesses to 224×224, runs EfficientNet-B0 inference (`run004.weights.h5`); static path may apply **anatomical Bayesian priors** when `body_part` is sent; live polls optionally run YOLO detection; **triage level** and **clinical advice** attach to verify responses.
+8. Persisted scan results (`scan_mode`: `static_capture` or `live_ar`) store originals and Grad-CAM JPEGs when authenticated; history exposes **`/me/scans/{id}/original`** and **`/gradcam`** for replay and export. Users may update **profile** fields via `PATCH /me/profile`.
 
 ## Documentation
 

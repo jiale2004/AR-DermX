@@ -1,6 +1,6 @@
 # AR-DermX Supervisor Progress Report
 
-Weekly logbook for supervisors and stakeholders. Reporting period: **22 Apr – 9 Jul 2026** (Weeks 1–10). Week 1 includes all foundation work completed before 4 May 2026.
+Weekly logbook for supervisors and stakeholders. Reporting period: **22 Apr – 12 Jul 2026** (Weeks 1–11). Week 1 includes all foundation work completed before 4 May 2026.
 
 Related documents: [`TODO-list.md`](TODO-list.md) · [`README.md`](README.md)
 
@@ -661,21 +661,78 @@ The app now satisfies technical test items **#4** (profile update) and **#7** (e
 
 ---
 
-## Cumulative status (as of 9 Jul 2026)
+## Week 11 — 6 to 12 Jul 2026
+
+### Objectives for the week
+
+1. Close the **P1 history-replay gap** — persist Grad-CAM JPEGs to disk and expose saved scan media on `/me/scans`.
+2. Deliver **proposal compliance** items: consent gate (FR-02), capture quality gates (FR-04), and triage advice (FR-06).
+3. Add **scan report export** on web and iOS so users can save or share screening summaries with explainability images.
+4. Polish the **public home demo** after the first `/scan` and profile sprint.
+
+### Activities completed
+
+**Scan media persistence and history replay (10 Jul 2026)**
+
+- **`ScanPersistenceService`** now writes original JPEGs under `backend/uploads/scans/` and Grad-CAM overlays to `visualization_records.heatmap_path` on authenticated static verify.
+- **`ScanMediaService`** resolves owned scans and serves binary media via `GET /api/v1/me/scans/{id}/original` and `GET /api/v1/me/scans/{id}/gradcam`.
+- **`/me/scans` list** includes `has_original_image` and `has_gradcam` flags; detail route returns `body_part` when stored.
+- **Web** — `UserScanDetailPanel` fetches and displays saved original + Grad-CAM; `ScanResultExportActions` + `scanReportExport.js` build PDF/PNG exports from live or history results.
+- **iOS** — `ScanHistoryView` detail loads media from API; `ScanReportExporter` + `ScanResultExportBar` share PDF reports via `ShareSheet`.
+
+**Consent, quality gates, and triage (10 Jul 2026)**
+
+- **FR-02 Consent** — `/terms` and `/privacy` legal pages; register checkbox; iOS `ConsentView` + `ConsentStore` before first AR/gallery scan; web `ScanConsentGate` before `/scan` upload.
+- **FR-04 Pre-processing** — Unity capture disabled until lighting and distance gates pass; Laplacian focus check in `CaptureImageQualityAssessor` before JPEG handoff; backend `ImageQualityService` rejects blurry or under-exposed web uploads (HTTP 422).
+- **FR-06 Triage** — `TriageService` maps disease codes to `red` / `orange` / `green` with `clinical_advice` from `disease_seed.py`; fields on `ScanVerifyResponse`; iOS `TriageStatusBadge` and web result UI show risk tier and advice text.
+- **FR-07 / FR-09** — Find Doctor and 3D inspection cancelled by product decision.
+
+**Web home demo polish (10 Jul 2026)**
+
+- Refined **`HomeScanDemo`** sample-scan layout and result presentation on `/` (`#try-scan`) after the Jul 9 profile and encyclopedia sprint.
+
+### Challenges encountered
+
+1. **History replay blocked on metadata-only API** — `/me/scans` previously returned disease name and confidence but no paths or media endpoints, so Grad-CAM could not be reviewed after leaving the result screen.
+2. **Quality variance on web uploads** — Browser-selected photos often failed distance/lighting gates that Unity enforces in AR; backend needed an independent blur/brightness check.
+3. **Triage without seeded `disease_info`** — Clinical advice text had to ship from `disease_seed.py` until the full `disease_info` table seed lands.
+
+### Solution / Actions taken
+
+1. **Disk persistence + media routes** — Store originals and Grad-CAM JPEGs at verify time; expose download routes guarded by JWT ownership checks.
+2. **Dual quality gate** — Unity pre-capture assessor for mobile; `ImageQualityService` for web multipart uploads.
+3. **Inline clinical advice seed** — `clinical_advice_for_code()` supplies FR-06 copy per disease code without waiting on admin seed tooling.
+4. **Export helpers** — Shared report layout on web (`ScanReportExporter` class) and iOS (`ScanReportExporter` + share sheet) using the same triage and explainability fields.
+
+### Progress reflection
+
+Week 11 closes the highest-priority P1 gap from Weeks 9–10: authenticated users can now replay saved originals and Grad-CAM overlays from history and export a screening summary. Consent, quality, and triage fields align the product with the dissertation functional requirements (FR-02, FR-04, FR-06) on both web and iOS. Remaining P1 work: seed the full `disease_info` table, FastAPI lifespan model preload, and P0 confidence-scale contract alignment.
+
+### Plans for next week
+
+1. **Seed** `disease_info` for all 10 Run 004 classes with editable admin copy.
+2. **Lifespan** model and YOLO preload in FastAPI startup; add model-readiness health fields.
+3. **P0 contract** — align confidence scale (`0–100` vs `0–1`) across verify response and history UI.
+4. **Calibrate** anatomical prior multipliers from production logs when body-part selection is re-enabled.
+5. Continue **Run 005** / class **07** recall evaluation.
+
+---
+
+## Cumulative status (as of 12 Jul 2026)
 
 | Component | Status |
 |-----------|--------|
-| FastAPI backend + MySQL | Auth, **profile** (`PATCH /me/profile`), admin, scan verify with **optional anatomical priors**, Grad-CAM, top-3, low-confidence; **`POST /scans/verify-raw`**; **two-stage live `detections[]`**; `body_part` + **`scan_mode`** on `scan_records`; **`POST /scans/live-session`** |
+| FastAPI backend + MySQL | Auth, **profile** (`PATCH /me/profile`), admin, scan verify with **optional anatomical priors**, Grad-CAM, top-3, low-confidence, **triage_level** + **clinical_advice**; **`POST /scans/verify-raw`**; **two-stage live `detections[]`**; `body_part` + **`scan_mode`** on `scan_records`; **`POST /scans/live-session`**; **`GET /me/scans/{id}/original\|gradcam`** |
 | EfficientNet-B0 ML | **Run 004 production** (~96.94% test); anatomical prior layer (no retrain); Run 005 Optuna in progress for class 07 |
 | YOLO detection | **train_tight** pseudo-label model; YOLO **localizes** on live polls; overlay labels from **EfficientNet crop** |
-| Explainability | Grad-CAM on static scans — `gradcam_image_base64`; disk persistence pending |
-| React web portal | Auth, **profile**, **searchable** encyclopedia, **home sample demo**, **`/scan`** raw upload + Grad-CAM; account history at `/account` |
-| Unity AR project | Live AR Scan + dual readout overlay; shared `ScanGuidanceUI`; `SkinDistanceEstimator` |
-| Native iOS (SwiftUI) | **Profile settings**, **encyclopedia search**, Grad-CAM result view, batch gallery (100), history detail; body-part picker **disabled by default** (`ScanFeatureFlags`) |
-| Documentation | Week 10 log through **9 Jul**; profile + search UAT notes in [`testing-instruction.md`](testing-instruction.md) |
+| Explainability | Grad-CAM on static scans — `gradcam_image_base64` + **disk persistence** on authenticated verify; history replay via media routes |
+| React web portal | Auth, **consent gate**, **profile**, **searchable** encyclopedia, **home sample demo**, **`/scan`** upload with **quality gate** + Grad-CAM + **triage badge**; account history with **media replay and PDF export** |
+| Unity AR project | Live AR Scan + dual readout overlay; shared `ScanGuidanceUI`; `SkinDistanceEstimator`; **capture quality assessor** before handoff |
+| Native iOS (SwiftUI) | **Consent** before scan, **profile settings**, **encyclopedia search**, Grad-CAM result view, **triage badge**, batch gallery (100), history detail with **media replay + PDF export**; body-part picker **disabled by default** (`ScanFeatureFlags`) |
+| Documentation | Week 11 log through **12 Jul**; FR-02/04/06 notes in [`TODO-list.md`](TODO-list.md) and [`testing-instruction.md`](testing-instruction.md) |
 
 For the full task backlog, see [`TODO-list.md`](TODO-list.md). For training experiment details, see [`training-runs/README.md`](training-runs/README.md).
 
 ---
 
-*Last updated: 9 Jul 2026*
+*Last updated: 12 Jul 2026*

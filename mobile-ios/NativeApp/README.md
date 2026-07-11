@@ -14,12 +14,12 @@ skin scan.
 | Authentication, JWT, Keychain        | **Swift**            | `Auth/`                                                                              |
 | REST networking (`/api/v1/*`)        | **Swift**            | `Networking/` — static capture verify + history.                                     |
 | Marketing-style home / dashboard UI  | **Swift / SwiftUI**  | `Features/Home`                                                                      |
-| Scan history, disease info, settings | **Swift / SwiftUI**  | `Features/History` (`ScanHistoryView` + `UserScanDetailView`), `Features/DiseaseInfo` (searchable encyclopedia), `Features/Settings` (profile editor) |
+| Scan history, disease info, settings | **Swift / SwiftUI**  | `Features/History` (`ScanHistoryView` + media replay detail), `Features/DiseaseInfo` (searchable encyclopedia), `Features/Settings` (profile editor), `Features/Consent` (`ConsentView`, `ConsentStore`) |
 | AR capture experience                | **Unity (embedded)** | Mode menu: **Live AR Scan** or **AR Capturing**; returns JPEG to Swift (static only). |
 | Live AR inference polling            | **Unity + Swift**    | `LiveNetworkManager` → `/scans/verify-raw` via native URLSession bridge (~2 s; JWT from Swift). |
 | Static upload                        | **Swift**            | After static capture or gallery batch, uploads image (raw model when `ScanFeatureFlags.isBodyPartSelectionEnabled` is false). |
 | Gallery batch upload (up to 100)     | **Swift**            | `ScanCoordinator.startGalleryUpload()` — concurrent uploads, progress + aggregated results.          |
-| Anatomical prior + Grad-CAM display  | **Swift**            | `ScanResultView` (static path): adjusted diagnosis, top-3, Grad-CAM overlay.         |
+| Anatomical prior + Grad-CAM display  | **Swift**            | `ScanResultView` (static path): adjusted diagnosis, top-3, Grad-CAM overlay, **triage badge**, PDF export via `ScanReportExporter`.         |
 
 Unity is the **AR camera module**. Swift remains the primary API client; Unity additionally calls the verify endpoint during **Live AR Scan** only, using credentials passed at launch.
 
@@ -154,6 +154,10 @@ When testing on a physical iPhone over LAN, point the app at the host
 machine's IP and confirm Uvicorn is bound with `--host 0.0.0.0`. See
 `docs/connectivity-testing.md`.
 
+## Consent (FR-02)
+
+Before the first AR or gallery scan, **`ConsentView`** presents terms and privacy copy. Acceptance is stored in **`ConsentStore`** (UserDefaults). Register flow on web also requires the terms checkbox.
+
 ## Settings and profile
 
 The **Settings** tab shows read-only account identifiers (username, email) and an editable **Profile** card:
@@ -169,8 +173,8 @@ The **Settings** tab shows read-only account identifiers (username, email) and a
 1. **Start AR scan** — Unity mode menu → **AR Capturing** (distance, lighting, torch, gallery).
 2. **Body-part picker** — `BodyPartSelectionView` when `ScanFeatureFlags.isBodyPartSelectionEnabled` is `true` (**disabled by default** — raw model upload only).
 3. **Upload** — `ScanCoordinator` sends multipart `image` (+ optional `body_part` when priors enabled); batch path uploads up to 100 images concurrently.
-4. **Results** — `ScanResultView` or `BatchScanResultsView`: original image, Grad-CAM, model label, top-3, low-confidence banner.
-5. **History** — `ScanHistoryView` → **`UserScanDetailView`**; labelled **Photo Capture** when `scan_mode=static_capture`.
+4. **Results** — `ScanResultView` or `BatchScanResultsView`: original image, Grad-CAM, model label, top-3, low-confidence banner, **triage badge** and clinical advice; optional **PDF export** (`ScanResultExportBar`).
+5. **History** — `ScanHistoryView` → detail with **media replay** (`/me/scans/{id}/original|gradcam`) and PDF export; labelled **Photo Capture** when `scan_mode=static_capture`.
 
 ### Gallery batch upload (Swift-only path)
 
@@ -200,4 +204,4 @@ Use `./scripts/build-unity-framework.sh` then scheme **ARDermX-Unity**. Do not b
 
 ## Future Work
 
-See `docs/TODO-list.md` for the rolling implementation roadmap, including prior calibration from production logs, Grad-CAM persistence, and frontend-web scan parity.
+See `docs/TODO-list.md` for the rolling implementation roadmap, including prior calibration from production logs, `disease_info` seed, and lifespan model preload.

@@ -6,6 +6,14 @@ This TODO list treats AR-DermX as a full application, not only an ML experiment.
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
 
+### Scan media persistence, history replay, and export (10 Jul 2026)
+
+- **Grad-CAM disk persistence** — `ScanPersistenceService` stores original JPEGs and Grad-CAM overlays on authenticated static verify; paths linked via `scan_records` + `visualization_records`.
+- **Media API** — `GET /api/v1/me/scans/{id}/original` and `/gradcam` (JWT, ownership check); list/detail include `has_original_image` and `has_gradcam`.
+- **Web history replay** — `UserScanDetailPanel` loads saved media; `ScanResultExportActions` + `scanReportExport.js` export PDF/PNG reports.
+- **iOS history replay + export** — `ScanHistoryView` detail fetches media; `ScanReportExporter` + `ScanResultExportBar` share PDF via `ShareSheet`.
+- **Home demo polish** — `HomeScanDemo.jsx` layout refinements on `/` (`#try-scan`).
+
 ### Consent, quality gate, and triage (10 Jul 2026)
 
 - **FR-02 Consent** — Terms/Privacy pages (`/terms`, `/privacy`); register checkbox; iOS `ConsentView` + `ConsentStore` before first AR/gallery scan; web `ScanConsentGate` before `/scan` upload.
@@ -88,7 +96,8 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - **`MarketingShell`**: WebGL fluid backdrop (`#012696` / `#A4E2C6`) + SVG film grain; auth/marketing pages restored after accidental empty-file regression.
 - Tailwind semantic palette; glass **`home-hero-panel`** cards on marketing and auth routes.
 - Landing with **sample scan demo** (`HomeScanDemo`, `#try-scan`), login, register, forgot/reset password, account (profile + history), disease encyclopedia with **search**, admin dashboard (sysadmin user roster, HK timestamps).
-- **Scan upload (`/scan`)** — multipart verify, raw model only, Grad-CAM overlay, top-3 list, low-confidence banner.
+- **Scan upload (`/scan`)** — consent gate, multipart verify, quality check, raw model only, Grad-CAM overlay, top-3 list, low-confidence banner, triage badge, PDF/PNG export.
+- **Account history** — `UserScanDetailPanel` replays saved original + Grad-CAM; export actions on result and history views.
 - LAN-friendly API host resolution for mobile QA.
 
 ### Backend (recent)
@@ -98,6 +107,9 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - CORS + LAN regex for Vite / device testing; admin user list normalizes MySQL `DATETIME` to UTC; web admin displays **Asia/Hong_Kong**.
 - Scan verify: EfficientNet-B0, 10-class softmax, anatomical prior filtering (optional), real Grad-CAM overlays, top-3 predictions, low-confidence triage flag.
 - Live AR: two-stage `detections[]` (YOLO box + EfficientNet crop classify); session save via `POST /api/v1/scans/live-session` (JWT, `scan_mode=live_ar`).
+- **Triage** — `TriageService` returns `triage_level` (`red`/`orange`/`green`) and `clinical_advice` on verify responses.
+- **Image quality** — `ImageQualityService` rejects blurry or dark web uploads (422); Unity `CaptureImageQualityAssessor` gates capture before JPEG handoff.
+- **Scan media** — `GET /me/scans/{id}/original|gradcam`; `has_original_image` / `has_gradcam` on list responses.
 
 ### Mobile iOS (`mobile-ios/NativeApp` + `UnityProject`)
 
@@ -269,7 +281,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 ## Suggested Execution Order
 
 1. ~~Implement anatomical prior filtering and Grad-CAM explainability~~ (done — calibrate priors from field data next).
-2. **P1 (current):** Persist Grad-CAM to `visualization_records`; seed `disease_info` (10 classes); FastAPI lifespan model preload; expose viz paths for iOS history replay.
+2. **P1 (current):** Seed `disease_info` (10 classes); FastAPI lifespan model preload; P0 confidence-scale contract alignment. ~~Grad-CAM/`visualization_records` persistence and history replay~~ (done 10 Jul).
 3. Fix API and documentation contract drift for auth, confidence, preprocessing, and scan persistence behaviour (P0 — deferred).
 4. ~~Produce architecture, API, database, ML, and AR flow diagrams~~ (done — [`diagrams/`](diagrams/); Figma screens remain).
 5. Create or update Figma screens and components so web and mobile UI work from the same design source.
