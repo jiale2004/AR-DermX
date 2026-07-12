@@ -8,6 +8,7 @@ namespace ARDermX.UnityBridge
     public static class ScanUiSpriteFactory
     {
         private static Sprite s_circleSprite;
+        private static Sprite s_pillSprite;
         private static Sprite s_torchIconSprite;
         private static Sprite s_captureIconSprite;
         private static Sprite s_cancelIconSprite;
@@ -45,6 +46,38 @@ namespace ARDermX.UnityBridge
             return s_circleSprite;
         }
 
+        /// <summary>
+        /// Horizontal capsule sprite for M08 pill buttons (9-slice safe).
+        /// </summary>
+        public static Sprite GetPillSprite()
+        {
+            if (s_pillSprite != null)
+            {
+                return s_pillSprite;
+            }
+
+            const int width = 256;
+            const int height = 64;
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            Clear(texture);
+
+            var rect = new Rect(1f, 1f, width - 2f, height - 2f);
+            var radius = height * 0.5f - 1f;
+            FillRoundedRectSolid(texture, rect, radius, Color.white);
+
+            texture.Apply();
+            var border = radius;
+            s_pillSprite = Sprite.Create(
+                texture,
+                new Rect(0f, 0f, width, height),
+                new Vector2(0.5f, 0.5f),
+                100f,
+                0,
+                SpriteMeshType.FullRect,
+                new Vector4(border, border, border, border));
+            return s_pillSprite;
+        }
+
         public static Sprite GetTorchIconSprite()
         {
             if (s_torchIconSprite != null)
@@ -52,6 +85,18 @@ namespace ARDermX.UnityBridge
                 return s_torchIconSprite;
             }
 
+            var loadedSprite = Resources.Load<Sprite>("flashlight");
+            if (loadedSprite != null)
+            {
+                s_torchIconSprite = loadedSprite;
+                return s_torchIconSprite;
+            }
+
+            return CreateFallbackTorchIconSprite();
+        }
+
+        private static Sprite CreateFallbackTorchIconSprite()
+        {
             const int size = 96;
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
             Clear(texture);
@@ -95,17 +140,26 @@ namespace ARDermX.UnityBridge
                 return s_galleryIconSprite;
             }
 
+            var loadedSprite = Resources.Load<Sprite>("gallery");
+            if (loadedSprite != null)
+            {
+                s_galleryIconSprite = loadedSprite;
+                return s_galleryIconSprite;
+            }
+
+            return CreateFallbackGalleryIconSprite();
+        }
+
+        private static Sprite CreateFallbackGalleryIconSprite()
+        {
             const int size = 96;
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
             Clear(texture);
 
             var lineColor = Color.white;
 
-            // Back card (stacked photos hint).
             DrawRoundedRectOutline(texture, new Rect(30f, 22f, 52f, 40f), 6f, 3f, lineColor);
             DrawRoundedRectOutline(texture, new Rect(24f, 28f, 52f, 40f), 6f, 3f, lineColor);
-
-            // Front landscape frame.
             DrawRoundedRectOutline(texture, new Rect(18f, 34f, 60f, 44f), 6f, 4f, lineColor);
             FillCircle(texture, new Vector2(68f, 44f), 5f, lineColor);
             DrawRay(texture, new Vector2(24f, 70f), new Vector2(52f, 52f), lineColor, 4);
@@ -197,6 +251,31 @@ namespace ARDermX.UnityBridge
         {
             var pixels = new Color[texture.width * texture.height];
             texture.SetPixels(pixels);
+        }
+
+        private static void FillRoundedRectSolid(
+            Texture2D texture,
+            Rect rect,
+            float radius,
+            Color color)
+        {
+            var minX = Mathf.Max(0, Mathf.FloorToInt(rect.xMin));
+            var maxX = Mathf.Min(texture.width - 1, Mathf.CeilToInt(rect.xMax));
+            var minY = Mathf.Max(0, Mathf.FloorToInt(rect.yMin));
+            var maxY = Mathf.Min(texture.height - 1, Mathf.CeilToInt(rect.yMax));
+
+            for (var y = minY; y <= maxY; y++)
+            {
+                for (var x = minX; x <= maxX; x++)
+                {
+                    var point = new Vector2(x + 0.5f, y + 0.5f);
+                    var distance = SignedDistanceToRoundedRect(point, rect, radius);
+                    if (distance <= 0.5f)
+                    {
+                        texture.SetPixel(x, y, color);
+                    }
+                }
+            }
         }
 
         private static void FillRect(Texture2D texture, int x, int y, int width, int height, Color color)

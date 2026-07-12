@@ -16,7 +16,7 @@ export default function AppFooter({ compact = false }) {
           >
             AR-DermX
           </Link>
-          <p className="mt-1 max-w-2xl font-body text-xs text-figma-lavender">
+          <p className="mt-1 max-w-2xl font-body text-xs text-primary-200">
             Screening aid only. Always seek professional medical advice.
           </p>
         </div>

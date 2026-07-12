@@ -338,7 +338,9 @@ namespace ARDermX.UnityBridge
 
             if (m_disclaimerPanelRoot != null)
             {
-                m_disclaimerPanelRoot.SetActive(mode == ScanGuidanceUiMode.StaticCapture);
+                m_disclaimerPanelRoot.SetActive(
+                    mode == ScanGuidanceUiMode.StaticCapture ||
+                    mode == ScanGuidanceUiMode.LiveScan);
             }
         }
 
@@ -562,6 +564,11 @@ namespace ARDermX.UnityBridge
         {
             if (m_uiMode == ScanGuidanceUiMode.LiveScan)
             {
+                if (m_captureButton == null)
+                {
+                    WireButtonHandlers();
+                }
+
                 if (m_liveScanManager == null)
                 {
                     m_liveScanManager = FindAnyObjectByType<ARLiveScanManager>();

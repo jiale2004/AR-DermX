@@ -28,6 +28,13 @@ namespace ARDermX.UnityBridge
         private const float s_distanceSliderY = -39f;
         private static readonly Vector2 s_secondaryButtonSize = new Vector2(130f, 130f);
         private static readonly Vector2 s_captureButtonSize = new Vector2(150f, 150f);
+        private const float BottomRowY = 170f;
+        private static readonly Vector2 s_staticTorchPosition = new Vector2(-160f, BottomRowY);
+        private static readonly Vector2 s_staticCancelPosition = new Vector2(160f, BottomRowY);
+        // Figma M09 live scan: torch/cancel sit farther from the wide Stop & Save pill.
+        private static readonly Vector2 s_liveTorchPosition = new Vector2(-265f, BottomRowY);
+        private static readonly Vector2 s_liveCancelPosition = new Vector2(265f, BottomRowY);
+        private static readonly Vector2 s_liveStopSaveSize = new Vector2(240f, 88f);
 
         [SerializeField] private Color m_captureButtonColor = new Color(0.67f, 0.53f, 0.43f, 0.96f);
         [SerializeField] private Color m_secondaryButtonColor = new Color(0.12f, 0.12f, 0.12f, 0.82f);
@@ -107,28 +114,29 @@ namespace ARDermX.UnityBridge
                 SetGalleryButtonVisible(false);
             }
 
+            var isLiveScan = s_presentationMode == ScanGuidanceUiMode.LiveScan;
+
             ApplyBottomAnchoredLayout(
                 "TorchButton",
-                new Vector2(-160f, 170f),
+                isLiveScan ? s_liveTorchPosition : s_staticTorchPosition,
                 s_secondaryButtonSize);
             ApplyBottomAnchoredLayout(
                 "Cancel",
-                new Vector2(160f, 170f),
+                isLiveScan ? s_liveCancelPosition : s_staticCancelPosition,
                 s_secondaryButtonSize);
 
-            var isLiveScan = s_presentationMode == ScanGuidanceUiMode.LiveScan;
             if (isLiveScan)
             {
                 ApplyBottomAnchoredLayout(
                     "Capture",
-                    new Vector2(0f, 170f),
-                    new Vector2(280f, 88f));
+                    new Vector2(0f, BottomRowY),
+                    s_liveStopSaveSize);
             }
             else
             {
                 ApplyBottomAnchoredLayout(
                     "Capture",
-                    new Vector2(0f, 170f),
+                    new Vector2(0f, BottomRowY),
                     s_captureButtonSize);
             }
 
@@ -442,19 +450,25 @@ namespace ARDermX.UnityBridge
 
         private void StyleStopSaveButton(string objectName, Color backgroundColor)
         {
-            var buttonObject = GameObject.Find(objectName);
+            var buttonObject = ScanSceneUiLookup.Find(objectName);
             if (buttonObject == null)
             {
                 return;
             }
 
+            var rect = buttonObject.GetComponent<RectTransform>();
+            if (rect != null)
+            {
+                rect.sizeDelta = s_liveStopSaveSize;
+            }
+
             var image = buttonObject.GetComponent<Image>();
             if (image != null)
             {
-                image.sprite = ScanUiSpriteFactory.GetCircleSprite();
-                image.type = Image.Type.Simple;
+                image.sprite = ScanUiSpriteFactory.GetPillSprite();
+                image.type = Image.Type.Sliced;
                 image.color = backgroundColor;
-                image.preserveAspect = true;
+                image.preserveAspect = false;
                 image.raycastTarget = true;
             }
 
@@ -462,31 +476,69 @@ namespace ARDermX.UnityBridge
             if (captureIcon != null)
             {
                 captureIcon.enabled = false;
+                captureIcon.raycastTarget = false;
             }
 
+            HideNonActionLabels(buttonObject);
+            EnsureCaptureActionLabel(buttonObject.transform);
+
+            var button = buttonObject.GetComponent<Button>();
+            if (button != null && image != null)
+            {
+                button.targetGraphic = image;
+                button.interactable = true;
+            }
+        }
+
+        private static void HideNonActionLabels(GameObject buttonObject)
+        {
             foreach (var legacyText in buttonObject.GetComponentsInChildren<Text>(true))
             {
-                if (legacyText.gameObject.name == "CaptureActionLabel")
-                {
-                    legacyText.gameObject.SetActive(true);
-                    legacyText.text = "Stop & Save";
-                    continue;
-                }
-
-                legacyText.gameObject.SetActive(false);
+                legacyText.gameObject.SetActive(legacyText.gameObject.name == "CaptureActionLabel");
             }
 
             foreach (var tmpText in buttonObject.GetComponentsInChildren<TextMeshProUGUI>(true))
             {
-                if (tmpText.gameObject.name == "CaptureActionLabel")
-                {
-                    tmpText.gameObject.SetActive(true);
-                    tmpText.text = "Stop & Save";
-                    continue;
-                }
-
-                tmpText.gameObject.SetActive(false);
+                tmpText.gameObject.SetActive(tmpText.gameObject.name == "CaptureActionLabel");
             }
+        }
+
+        private static void EnsureCaptureActionLabel(Transform buttonTransform)
+        {
+            var labelTransform = buttonTransform.Find("CaptureActionLabel");
+            GameObject labelObject;
+            if (labelTransform != null)
+            {
+                labelObject = labelTransform.gameObject;
+            }
+            else
+            {
+                labelObject = new GameObject(
+                    "CaptureActionLabel",
+                    typeof(RectTransform),
+                    typeof(CanvasRenderer),
+                    typeof(TextMeshProUGUI));
+                labelObject.layer = buttonTransform.gameObject.layer;
+                labelObject.transform.SetParent(buttonTransform, false);
+
+                var rect = labelObject.GetComponent<RectTransform>();
+                rect.anchorMin = Vector2.zero;
+                rect.anchorMax = Vector2.one;
+                rect.offsetMin = Vector2.zero;
+                rect.offsetMax = Vector2.zero;
+            }
+
+            labelObject.SetActive(true);
+
+            var label = labelObject.GetComponent<TextMeshProUGUI>();
+            label.text = "Stop & Save";
+            label.fontSize = 34f;
+            label.fontStyle = FontStyles.Bold;
+            label.alignment = TextAlignmentOptions.Center;
+            label.verticalAlignment = VerticalAlignmentOptions.Middle;
+            label.color = Color.white;
+            label.enableWordWrapping = false;
+            label.raycastTarget = false;
         }
 
         private void StyleCircleButton(

@@ -111,11 +111,12 @@ namespace ARDermX.UnityBridge
                 yield return m_networkManager.SaveBestSessionResultCoroutine(OnSaveFinished);
             }
 
-            yield return new WaitForSeconds(1.2f);
+            yield return new WaitForSeconds(1.8f);
 
             m_networkManager?.ClearSession();
             m_uiManager?.SetLiveRootVisible(false);
             m_isSaving = false;
+            m_uiManager?.SetStopButtonInteractable(true);
 
             ARModeSelector.Instance?.ReturnToModeSelection();
         }

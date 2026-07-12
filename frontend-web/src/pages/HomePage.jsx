@@ -62,7 +62,7 @@ export default function HomePage() {
           <div className="mx-auto max-w-6xl px-4 md:px-8">
             <h2
               id="how-heading"
-              className="font-heading text-2xl font-bold text-white md:text-[28px]"
+              className="font-heading text-2xl font-bold text-figma-navy md:text-[28px]"
             >
               How it fits together
             </h2>

@@ -6,6 +6,7 @@ static NSString* const kCaptureCancelledNotification = @"ARDermX.CaptureCancelle
 static NSString* const kLightingFailedNotification = @"ARDermX.LightingFailed";
 static NSString* const kGalleryRequestedNotification = @"ARDermX.GalleryRequested";
 static NSString* const kLiveVerifyRequestedNotification = @"ARDermX.LiveVerifyRequested";
+static NSString* const kLiveSessionSaveRequestedNotification = @"ARDermX.LiveSessionSaveRequested";
 
 static void ARDermXPostCaptureNotification(NSString* name, NSData* payload, NSString* filename) {
     dispatch_async(dispatch_get_main_queue(), ^{
@@ -53,6 +54,33 @@ void ARDermXRequestGalleryPicker(void) {
                                                                 object:nil
                                                               userInfo:nil];
         });
+}
+
+void ARDermXRequestLiveSessionSave(
+    const char* url,
+    const char* jsonBody,
+    const char* bearerToken,
+    int requestId) {
+    if (url == NULL || jsonBody == NULL) {
+        return;
+    }
+
+    NSString* resolvedUrl = [NSString stringWithUTF8String:url];
+    NSString* resolvedJsonBody = [NSString stringWithUTF8String:jsonBody];
+    NSString* resolvedBearerToken = bearerToken != NULL
+        ? [NSString stringWithUTF8String:bearerToken]
+        : @"";
+
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [[NSNotificationCenter defaultCenter] postNotificationName:kLiveSessionSaveRequestedNotification
+                                                            object:nil
+                                                          userInfo:@{
+                                                              @"url": resolvedUrl,
+                                                              @"jsonBody": resolvedJsonBody,
+                                                              @"bearerToken": resolvedBearerToken,
+                                                              @"requestId": @(requestId)
+                                                          }];
+    });
 }
 
 void ARDermXRequestLiveVerify(

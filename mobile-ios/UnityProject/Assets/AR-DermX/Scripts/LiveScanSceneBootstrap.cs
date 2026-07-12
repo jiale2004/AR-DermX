@@ -18,9 +18,14 @@ namespace ARDermX.UnityBridge
         private const string ModeSelectionRootName = "ModeSelectionUI";
         private const string SystemsRootName = "LiveScanSystems";
 
-        private static readonly Color s_panelColor = new Color(0.04f, 0.05f, 0.08f, 0.86f);
-        private static readonly Color s_primaryButtonColor = new Color(0.67f, 0.53f, 0.43f, 0.96f);
-        private static readonly Color s_secondaryButtonColor = new Color(0.16f, 0.18f, 0.22f, 0.95f);
+        // Figma M08 (393×852) scaled to Unity reference resolution 1080×1920.
+        private const float FigmaWidthScale = 1080f / 393f;
+        private const float FigmaHeightScale = 1920f / 852f;
+
+        private static readonly Color s_modeOverlayColor = new Color(10f / 255f, 13f / 255f, 20f / 255f, 0.86f);
+        private static readonly Color s_primaryButtonColor = new Color(171f / 255f, 136f / 255f, 110f / 255f, 1f);
+        private static readonly Color s_secondaryButtonColor = new Color(41f / 255f, 46f / 255f, 56f / 255f, 1f);
+        private static readonly Color s_subtitleTextColor = new Color(176f / 255f, 184f / 255f, 196f / 255f, 1f);
         private static readonly Vector2 s_referenceResolution = new Vector2(1080f, 1920f);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -119,51 +124,169 @@ namespace ARDermX.UnityBridge
             StretchFull(root.GetComponent<RectTransform>());
 
             var background = root.AddComponent<Image>();
-            background.color = s_panelColor;
+            background.color = s_modeOverlayColor;
+            background.raycastTarget = true;
 
-            CreateLabel(
-                root.transform,
+            var contentStack = CreateUiObject("ModeMenuContent", root.transform);
+            var contentRect = contentStack.GetComponent<RectTransform>();
+            contentRect.anchorMin = new Vector2(0.5f, 0.5f);
+            contentRect.anchorMax = new Vector2(0.5f, 0.5f);
+            contentRect.pivot = new Vector2(0.5f, 0.5f);
+            contentRect.anchoredPosition = new Vector2(0f, ScaleY(-28f));
+            contentRect.sizeDelta = new Vector2(ScaleX(353f), 0f);
+
+            var layout = contentStack.AddComponent<VerticalLayoutGroup>();
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            layout.spacing = 0f;
+
+            CreateStackedLabel(
+                contentStack.transform,
                 "TitleText",
                 "Choose Scan Mode",
-                new Vector2(0f, 360f),
-                new Vector2(900f, 120f),
-                54f,
-                FontStyles.Bold);
+                ScaleX(353f),
+                ScaleFont(28f),
+                FontStyles.Bold,
+                Color.white);
 
-            CreateLabel(
-                root.transform,
+            CreateStackSpacer(contentStack.transform, 16f);
+
+            CreateStackedLabel(
+                contentStack.transform,
                 "SubtitleText",
                 "AR Live Scan analyzes continuously using the model only.\nAR Capturing takes a single guided photo.",
-                new Vector2(0f, 230f),
-                new Vector2(900f, 140f),
-                30f,
-                FontStyles.Normal);
+                ScaleX(329f),
+                ScaleFont(14f),
+                FontStyles.Normal,
+                s_subtitleTextColor);
 
-            liveScanButton = CreateButton(
-                root.transform,
+            CreateStackSpacer(contentStack.transform, 49f);
+
+            liveScanButton = CreateStackedPillButton(
+                contentStack.transform,
                 "LiveScanButton",
                 "AR Live Scan",
-                new Vector2(0f, 40f),
-                new Vector2(620f, 150f),
+                ScaleX(321f),
+                ScaleY(56f),
                 s_primaryButtonColor);
 
-            staticCaptureButton = CreateButton(
-                root.transform,
+            CreateStackSpacer(contentStack.transform, 14f);
+
+            staticCaptureButton = CreateStackedPillButton(
+                contentStack.transform,
                 "StaticCaptureButton",
                 "AR Capturing",
-                new Vector2(0f, -150f),
-                new Vector2(620f, 150f),
+                ScaleX(321f),
+                ScaleY(56f),
                 s_secondaryButtonColor);
 
-            CreateButton(
-                root.transform,
+            CreateStackSpacer(contentStack.transform, 24f);
+
+            CreateStackedPillButton(
+                contentStack.transform,
                 "CancelModeButton",
                 "Cancel",
-                new Vector2(0f, -320f),
-                new Vector2(420f, 110f),
+                ScaleX(120f),
+                ScaleY(48f),
                 s_secondaryButtonColor);
 
+            var fitter = contentStack.AddComponent<ContentSizeFitter>();
+            fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
             return root;
+        }
+
+        private static float ScaleX(float figmaPixels)
+        {
+            return figmaPixels * FigmaWidthScale;
+        }
+
+        private static float ScaleY(float figmaPixels)
+        {
+            return figmaPixels * FigmaHeightScale;
+        }
+
+        private static float ScaleFont(float figmaFontSize)
+        {
+            return figmaFontSize * FigmaWidthScale;
+        }
+
+        private static void CreateStackSpacer(Transform parent, float figmaHeight)
+        {
+            var spacer = CreateUiObject("Spacer", parent);
+            var layoutElement = spacer.AddComponent<LayoutElement>();
+            layoutElement.preferredHeight = ScaleY(figmaHeight);
+            layoutElement.minHeight = layoutElement.preferredHeight;
+        }
+
+        private static void CreateStackedLabel(
+            Transform parent,
+            string name,
+            string text,
+            float preferredWidth,
+            float fontSize,
+            FontStyles fontStyle,
+            Color color)
+        {
+            var labelObject = CreateUiObject(name, parent);
+            var layoutElement = labelObject.AddComponent<LayoutElement>();
+            layoutElement.preferredWidth = preferredWidth;
+            layoutElement.minWidth = preferredWidth;
+
+            var label = labelObject.AddComponent<TextMeshProUGUI>();
+            label.text = text;
+            label.fontSize = fontSize;
+            label.fontStyle = fontStyle;
+            label.color = color;
+            label.alignment = TextAlignmentOptions.Center;
+            label.enableWordWrapping = true;
+            label.raycastTarget = false;
+
+            var fitter = labelObject.AddComponent<ContentSizeFitter>();
+            fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        }
+
+        private static Button CreateStackedPillButton(
+            Transform parent,
+            string name,
+            string label,
+            float preferredWidth,
+            float preferredHeight,
+            Color color)
+        {
+            var buttonObject = CreateUiObject(name, parent);
+            var layoutElement = buttonObject.AddComponent<LayoutElement>();
+            layoutElement.preferredWidth = preferredWidth;
+            layoutElement.preferredHeight = preferredHeight;
+            layoutElement.minWidth = preferredWidth;
+            layoutElement.minHeight = preferredHeight;
+
+            var image = buttonObject.AddComponent<Image>();
+            image.sprite = ScanUiSpriteFactory.GetPillSprite();
+            image.type = Image.Type.Sliced;
+            image.color = color;
+
+            var button = buttonObject.AddComponent<Button>();
+            button.targetGraphic = image;
+
+            var labelObject = CreateUiObject($"{name}Label", buttonObject.transform);
+            StretchFull(labelObject.GetComponent<RectTransform>());
+
+            var labelText = labelObject.AddComponent<TextMeshProUGUI>();
+            labelText.text = label;
+            labelText.fontSize = ScaleFont(14f);
+            labelText.fontStyle = FontStyles.Bold;
+            labelText.color = Color.white;
+            labelText.alignment = TextAlignmentOptions.Center;
+            labelText.verticalAlignment = VerticalAlignmentOptions.Middle;
+            labelText.raycastTarget = false;
+
+            return button;
         }
 
         private static GameObject CreateUiObject(string name, Transform parent)
@@ -181,71 +304,6 @@ namespace ARDermX.UnityBridge
             rect.pivot = new Vector2(0.5f, 0.5f);
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-        }
-
-        private static Button CreateButton(
-            Transform parent,
-            string name,
-            string label,
-            Vector2 anchoredPosition,
-            Vector2 size,
-            Color color)
-        {
-            var buttonObject = CreateUiObject(name, parent);
-            var rect = buttonObject.GetComponent<RectTransform>();
-            rect.anchorMin = new Vector2(0.5f, 0.5f);
-            rect.anchorMax = new Vector2(0.5f, 0.5f);
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = size;
-            rect.anchoredPosition = anchoredPosition;
-
-            var image = buttonObject.AddComponent<Image>();
-            image.sprite = ScanUiSpriteFactory.GetCircleSprite();
-            image.type = Image.Type.Simple;
-            image.color = color;
-
-            var button = buttonObject.AddComponent<Button>();
-            button.targetGraphic = image;
-
-            CreateLabel(
-                buttonObject.transform,
-                $"{name}Label",
-                label,
-                Vector2.zero,
-                size,
-                36f,
-                FontStyles.Bold);
-
-            return button;
-        }
-
-        private static TextMeshProUGUI CreateLabel(
-            Transform parent,
-            string name,
-            string text,
-            Vector2 anchoredPosition,
-            Vector2 size,
-            float fontSize,
-            FontStyles fontStyle)
-        {
-            var labelObject = CreateUiObject(name, parent);
-            var rect = labelObject.GetComponent<RectTransform>();
-            rect.anchorMin = new Vector2(0.5f, 0.5f);
-            rect.anchorMax = new Vector2(0.5f, 0.5f);
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = size;
-            rect.anchoredPosition = anchoredPosition;
-
-            var label = labelObject.AddComponent<TextMeshProUGUI>();
-            label.text = text;
-            label.fontSize = fontSize;
-            label.fontStyle = fontStyle;
-            label.color = Color.white;
-            label.alignment = TextAlignmentOptions.Center;
-            label.enableWordWrapping = true;
-            label.raycastTarget = false;
-
-            return label;
         }
     }
 }

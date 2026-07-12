@@ -57,6 +57,32 @@ enum UnityCaptureNotificationBridge {
 
         observerTokens.append(
             center.addObserver(
+                forName: Notification.Name("ARDermX.LiveSessionSaveRequested"),
+                object: nil,
+                queue: .main
+            ) { notification in
+                let userInfo = notification.userInfo ?? [:]
+                let url = userInfo["url"] as? String ?? ""
+                let jsonBody = userInfo["jsonBody"] as? String ?? ""
+                let bearerToken = userInfo["bearerToken"] as? String ?? ""
+                let requestId = userInfo["requestId"] as? Int ?? 0
+                guard !url.isEmpty, !jsonBody.isEmpty, requestId > 0 else { return }
+
+                Task { @MainActor in
+                    #if canImport(UnityFramework)
+                    UnityLiveVerifyService.postSessionSave(
+                        urlString: url,
+                        jsonBody: jsonBody,
+                        bearerToken: bearerToken,
+                        requestId: requestId
+                    )
+                    #endif
+                }
+            }
+        )
+
+        observerTokens.append(
+            center.addObserver(
                 forName: Notification.Name("ARDermX.LiveVerifyRequested"),
                 object: nil,
                 queue: .main

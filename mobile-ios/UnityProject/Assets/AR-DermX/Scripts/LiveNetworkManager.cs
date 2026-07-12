@@ -260,28 +260,117 @@ namespace ARDermX.UnityBridge
 
             var saveUrl = BuildUrl(m_savePath);
             var payload = BuildSavePayload(best, m_sessionResults.Count);
+
+            if (NativeLiveVerifyBridge.IsSupported)
+            {
+                yield return SaveViaNativeBridgeCoroutine(saveUrl, payload, onComplete);
+                yield break;
+            }
+
+            yield return SaveViaUnityWebRequestCoroutine(saveUrl, payload, onComplete);
+        }
+
+        private IEnumerator SaveViaNativeBridgeCoroutine(string saveUrl, string payload, Action onComplete)
+        {
+            var requestId = NativeLiveVerifyBridge.BeginRequest();
+            NativeLiveVerifyBridge.PostSessionSave(saveUrl, payload, m_bearerToken, requestId);
+
+            var timeoutSeconds = Mathf.Max(1f, m_requestTimeoutSeconds);
+            var startedAtRealtime = Time.realtimeSinceStartup;
+            var success = false;
+            var responseBody = string.Empty;
+            var nativeError = string.Empty;
+
+            while (!NativeLiveVerifyBridge.TryTakeResult(
+                       requestId,
+                       out success,
+                       out responseBody,
+                       out nativeError))
+            {
+                if (Time.realtimeSinceStartup - startedAtRealtime >= timeoutSeconds)
+                {
+                    NativeLiveVerifyBridge.CancelRequest(requestId);
+                    var timeoutDetail = $"Client timeout after {timeoutSeconds:F1}s";
+                    Debug.LogWarning($"[LiveNetworkManager] Native save timeout: {timeoutDetail}");
+                    SessionSaveFailed?.Invoke(timeoutDetail);
+                    onComplete?.Invoke();
+                    yield break;
+                }
+
+                yield return null;
+            }
+
+            if (!success)
+            {
+                var detail = string.IsNullOrWhiteSpace(nativeError) ? "Native save failed." : nativeError;
+                Debug.LogWarning($"[LiveNetworkManager] Native save failed: {detail}");
+                SessionSaveFailed?.Invoke(detail);
+                onComplete?.Invoke();
+                yield break;
+            }
+
+            HandleSaveResponseBody(responseBody, onComplete);
+        }
+
+        private IEnumerator SaveViaUnityWebRequestCoroutine(string saveUrl, string payload, Action onComplete)
+        {
             var bodyRaw = Encoding.UTF8.GetBytes(payload);
 
             using var request = new UnityWebRequest(saveUrl, UnityWebRequest.kHttpVerbPOST);
             request.uploadHandler = new UploadHandlerRaw(bodyRaw);
             request.downloadHandler = new DownloadHandlerBuffer();
             request.SetRequestHeader("Content-Type", "application/json");
+            request.SetRequestHeader("Accept", "application/json");
             request.timeout = Mathf.CeilToInt(m_requestTimeoutSeconds);
             ApplyAuthHeader(request);
 
-            yield return request.SendWebRequest();
+            var asyncOp = request.SendWebRequest();
+            var timeoutSeconds = Mathf.Max(1f, m_requestTimeoutSeconds);
+            var startedAtRealtime = Time.realtimeSinceStartup;
+            var forcedTimeout = false;
+
+            while (!asyncOp.isDone)
+            {
+                if (Time.realtimeSinceStartup - startedAtRealtime >= timeoutSeconds)
+                {
+                    forcedTimeout = true;
+                    Debug.LogWarning(
+                        $"[LiveNetworkManager] Save watchdog timeout after {timeoutSeconds:F1}s. Aborting request.");
+                    request.Abort();
+                    break;
+                }
+
+                yield return null;
+            }
+
+            if (forcedTimeout && request.result == UnityWebRequest.Result.InProgress)
+            {
+                yield return null;
+            }
 
             if (request.result != UnityWebRequest.Result.Success)
             {
-                var detail = string.IsNullOrWhiteSpace(request.error)
+                var detail = forcedTimeout
+                    ? $"Client timeout after {timeoutSeconds:F1}s"
+                    : string.IsNullOrWhiteSpace(request.error)
                     ? $"HTTP {(long)request.responseCode}"
                     : request.error;
+                var body = request.downloadHandler?.text;
+                if (!string.IsNullOrWhiteSpace(body))
+                {
+                    detail = $"{detail}: {body}";
+                }
+
                 SessionSaveFailed?.Invoke(detail);
                 onComplete?.Invoke();
                 yield break;
             }
 
-            var responseBody = request.downloadHandler.text;
+            HandleSaveResponseBody(request.downloadHandler.text, onComplete);
+        }
+
+        private void HandleSaveResponseBody(string responseBody, Action onComplete)
+        {
             if (LiveVerifyResponseParser.TryParseSaveResponse(
                     responseBody,
                     out var saved,

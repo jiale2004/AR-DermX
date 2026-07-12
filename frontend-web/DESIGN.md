@@ -8,54 +8,42 @@ Implementation reference: [`tailwind.config.js`](tailwind.config.js), [`src/inde
 
 ## 1. Visual Theme and Atmosphere
 
-AR-DermX presents as a **clinical, trustworthy** screening and triage companion—not entertainment, not hype. The web experience should feel **calm, legible, and precise**: soft taupe-gray surfaces (60%), warm cocoa-brown UI chrome (30%), and restrained terracotta accents (10%) for primary actions and focus.
+AR-DermX presents as a **clinical, trustworthy** screening and triage companion—not entertainment, not hype. The web experience should feel **calm, legible, and precise**: light clinical backgrounds, navy chrome, and blue primary actions.
 
 - **Voice**: Clear, professional, suitable for health-adjacent messaging. Prefer **sentence case** for body copy and headings unless a short label calls for title case.
 - **Trust**: Generous contrast (WCAG AA minimum for text), no gimmicky motion, forms that read like serious tools.
 - **Product context**: Machine-learning-assisted skin condition **triage** and **screening**, with AR-assisted capture on mobile—not a replacement for professional diagnosis.
 
-**Key characteristics**
+**Key characteristics (Figma-aligned, Jul 2026)**
 
-- 60-30-10 palette: `#E4E0E1` wash, `#D6C0B3` neutrals, `#AB886D` accent, `#493628` ink and dark chrome.
-- **Roboto / Arial stack** for display headings (see `tailwind.config.js`), **Lora** for serif subheading slots, **Source Sans Pro** for UI and body (system UI sans-serif fallbacks).
-- Light **cards** and **borders** for structured content (dashboards, auth, results)—this is an application surface, not a single-image landing page only.
-- Marketing home and sign-up/sign-in shells: animated **multi-stop gradient** (`home-flow-gradient`), translucent glass panels (`home-hero-panel`), and optional feature tiles (`home-feature-card`) layered on top of Tailwind semantics so product surfaces feel warmer than plain `primary` alone.
-- **Rounded-md** (6px) as the default control radius; accent **focus ring** matches `accent-500`.
+- Primary action blue `#4274D9`, deep navy `#0A2947`, light page wash `#F0F4F8`, white cards, muted copy `#64748B`.
+- **Inter** stack for headings and body (see `tailwind.config.js` and `index.html`).
+- Light **cards** and **borders** (`#D9E2EC`) for structured content (dashboards, auth, results).
+- Marketing home: clinical gradient shell (`app-shell`), white hero panels (`home-hero-panel`), navy header/footer (`site-header-dark`, `site-footer-dark`).
+- **Rounded-lg** (8px) as the default control radius; accent **focus ring** matches `accent-500` (`#4274D9`).
 
 ---
 
 ## 2. Color Palette and Roles
 
-Colors are defined in Tailwind as `primary`, `secondary`, and `accent`. Use **semantic names** in conversation and in code.
+Colors are defined in Tailwind as `primary`, `secondary`, `accent`, and `figma`. Use **semantic names** in conversation and in code. Source of truth: [`tailwind.config.js`](tailwind.config.js).
 
-### Primary (approximately 60%)
-
-| Token | Hex | Role |
-|-------|-----|------|
-| `primary` / `primary-100` | `#E4E0E1` | Default page background |
-| `primary-50` | `#F2F0F1` | Slightly lifted surface |
-| `primary-200` | `#DDD8DA` | Subtle dividers and hairlines |
-| `primary-surface` | `#FAFAFA` | Cards, panels, inputs on top of page bg |
-| `primary-ink` | `#493628` | Body text on light surfaces (target contrast AA+) |
-
-### Secondary (approximately 30%)
+### Figma clinical palette (primary)
 
 | Token | Hex | Role |
 |-------|-----|------|
-| `secondary-900` / DEFAULT | `#493628` | Nav bars, dark headers, dense UI bands |
-| `secondary-200` | `#D6C0B3` | Warm borders and sidebar neutrals |
-| `secondary-100`–`800` | See `tailwind.config.js` | Borders, muted text, disabled states |
-| `secondary-ink` | `#F5F2F0` | Text on dark secondary backgrounds |
+| `figma.navy` / `primary-ink` | `#0A2947` | Headings, dark header/footer, ink on light surfaces |
+| `accent` / `accent-500` / `figma.cyan` | `#4274D9` | Primary CTA, links, focus ring, chart bars |
+| `accent-600` | `#3563BE` | Hover on primary buttons |
+| `primary` / `clinical.base` | `#F0F4F8` | Page background wash |
+| `figma.sky` | `#EEF4FF` | Card tint, secondary button hover |
+| `figma.lavender` / `clinical.muted` | `#64748B` | Muted body copy |
+| `figma.border` / `clinical.border` | `#D9E2EC` | Card and input borders |
+| `primary-surface` | `#FFFFFF` | Cards, panels, inputs |
 
-### Accent (approximately 10%)
+### Legacy secondary scale
 
-| Token | Hex | Role |
-|-------|-----|------|
-| `accent` / `accent-500` | `#AB886D` | Primary CTA, links emphasis, focus ring |
-| `accent-600` | `#957359` | Hover on primary buttons |
-| `accent-700` | `#7F614E` | Pressed / strong emphasis |
-| `accent-200` | `#D4BCAE` | Light accent borders |
-| `accent-ink` | `#FFFFFF` | Text on solid accent buttons |
+`secondary.*` retains warm gray tokens for admin tables and compatibility; prefer `figma.*` and `accent.*` on new marketing and auth surfaces.
 
 ### Focus
 

@@ -7,6 +7,49 @@ enum UnityLiveVerifyService {
 
     private static let timeoutSeconds: TimeInterval = 30
 
+    static func postSessionSave(
+        urlString: String,
+        jsonBody: String,
+        bearerToken: String,
+        requestId: Int
+    ) {
+        Task {
+            do {
+                guard let url = URL(string: urlString) else {
+                    deliverFailure(requestId: requestId, error: "Invalid live-session save URL.")
+                    return
+                }
+
+                var request = URLRequest(url: url)
+                request.httpMethod = "POST"
+                request.httpBody = jsonBody.data(using: .utf8)
+                request.timeoutInterval = timeoutSeconds
+                request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+                request.setValue("application/json", forHTTPHeaderField: "Accept")
+                if !bearerToken.isEmpty {
+                    request.setValue("Bearer \(bearerToken)", forHTTPHeaderField: "Authorization")
+                }
+
+                let (data, response) = try await URLSession.shared.data(for: request)
+                guard let http = response as? HTTPURLResponse else {
+                    deliverFailure(requestId: requestId, error: "Non-HTTP response.")
+                    return
+                }
+
+                let body = String(data: data, encoding: .utf8) ?? ""
+                guard (200..<300).contains(http.statusCode) else {
+                    let detail = body.isEmpty ? "HTTP \(http.statusCode)" : "HTTP \(http.statusCode): \(body)"
+                    deliverFailure(requestId: requestId, error: detail)
+                    return
+                }
+
+                deliverSuccess(requestId: requestId, body: body)
+            } catch {
+                deliverFailure(requestId: requestId, error: error.localizedDescription)
+            }
+        }
+    }
+
     static func postVerify(
         urlString: String,
         filename: String,

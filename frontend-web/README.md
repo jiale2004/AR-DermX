@@ -24,9 +24,11 @@ Default sysadmin credentials (from `app/db/init_db.py`):
 
 ## Landing and auth visuals
 
-Marketing and auth routes use **`MarketingShell`**: WebGL fluid backdrop (`#012696` / `#A4E2C6`, speed ~0.6) plus SVG film grain at 8% overlay blend. Content uses **`home-hero-panel`** glass cards.
+Marketing and auth routes use **`MarketingShell`**: light clinical gradient backdrop (`#F7FAFC` → `#EAF1FB`) with navy header/footer bands (`#0A2947`). Primary actions use **`btn-accent`** (`#4274D9` → navy gradient). Content uses **`home-hero-panel`** white cards.
 
-Prefer reduced motion: WebGL hides and a static blue-to-mint gradient is shown (`src/index.css`).
+Design tokens: [`tailwind.config.js`](tailwind.config.js), [`src/index.css`](src/index.css), [`DESIGN.md`](DESIGN.md). Figma reference: page `00 Web UI Prototype` in file `j7UsoTFS7GbEXI0r7H8bLO`.
+
+Prefer reduced motion: gradient remains static (no WebGL animation).
 
 ## Routes
 
@@ -53,7 +55,7 @@ Authenticated users can update optional profile fields via `PATCH /api/v1/me/pro
 
 ## Scan flows
 
-**Home demo (`#try-scan`)** — visitors pick a bundled sample image from `public/samples/`; `api.verifyScan()` runs without JWT and without `body_part` (raw Run 004 classifier + Grad-CAM).
+**Home demo (`#try-scan`)** — visitors pick a bundled sample image from `public/samples/`; `api.verifyScan()` runs without JWT and without `body_part` (raw Run 004 classifier + Grad-CAM). Jul 2026 samples: psoriasis `sample_scan_11(P).png`, acne `sample_scan_03(AC).png`, fungal ringworm `sample_scan_11(FR).jpg`, atopic `sample_scan_12(AT).png`.
 
 **Protected `/scan`** — signed-in users upload their own image; same raw-model contract (no anatomical prior picker). History persistence requires backend support when `body_part` is omitted.
 

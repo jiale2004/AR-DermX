@@ -35,6 +35,13 @@ namespace ARDermX.UnityBridge
             byte[] data,
             int length,
             int requestId);
+
+        [DllImport("__Internal")]
+        private static extern void ARDermXRequestLiveSessionSave(
+            string url,
+            string jsonBody,
+            string bearerToken,
+            int requestId);
 #endif
 
         private static readonly Dictionary<int, PendingResult> s_pending = new Dictionary<int, PendingResult>();
@@ -52,6 +59,30 @@ namespace ARDermX.UnityBridge
             var requestId = s_nextRequestId++;
             s_pending[requestId] = new PendingResult();
             return requestId;
+        }
+
+        public static void PostSessionSave(
+            string url,
+            string jsonBody,
+            string bearerToken,
+            int requestId)
+        {
+#if UNITY_IOS && !UNITY_EDITOR
+            if (string.IsNullOrWhiteSpace(jsonBody))
+            {
+                CompleteRequest(requestId, false, string.Empty, "Live session save payload was empty.");
+                return;
+            }
+
+            Debug.Log($"[NativeLiveVerifyBridge] POST {url} (save) requestId={requestId}");
+            ARDermXRequestLiveSessionSave(
+                url,
+                jsonBody,
+                bearerToken ?? string.Empty,
+                requestId);
+#else
+            CompleteRequest(requestId, false, string.Empty, "Native live session save is unavailable in this build.");
+#endif
         }
 
         public static void PostVerify(string url, string filename, byte[] jpegBytes, int requestId)

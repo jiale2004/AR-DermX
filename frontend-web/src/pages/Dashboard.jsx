@@ -358,7 +358,7 @@ export default function Dashboard() {
                           '"Source Sans Pro", system-ui, sans-serif',
                       }}
                     />
-                    <Bar dataKey="scans" fill="#0057B7" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="scans" fill="#4274D9" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (

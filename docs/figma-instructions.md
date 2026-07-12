@@ -36,14 +36,37 @@ Each screen uses shared clinical background washes, header/footer, and `Proto Bu
 4. Admin console: overview stats/chart, users, disease encyclopedia
 5. Clickable prototype links between major screens (footer + in-flow CTAs)
 
-Mobile AR capture and result screens remain in Unity/iOS; reference them in docs only unless a separate mobile Figma page is added later.
+Mobile AR capture screens are built on Figma page **`01 Mobile UI`** (M08–M10). SwiftUI shell screens remain reference-only until screenshot pass — follow [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md).
+
+## Mobile iOS UI (AR / Unity — in Figma)
+
+**Status:** AR guidance frames **M08–M10** built on page `01 Mobile UI` (file key `j7UsoTFS7GbEXI0r7H8bLO`).
+
+| Frame | Purpose |
+|-------|---------|
+| M08 AR / Choose Scan Mode | Vertical pill mode menu (Live Scan, Capturing, Cancel) |
+| M09 AR / Live Scan | Shared guidance UI, Stop & Save, torch, cancel |
+| M10 AR / Static Capture | Guidance UI, capture, torch, gallery, cancel |
+
+SwiftUI shell screens (auth, history, settings) remain **screenshot-driven** per [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md).
+
+## Planned: Mobile iOS UI (screenshot-driven)
+
+**Status:** AR/Unity frames done; SwiftUI shell frames waiting on screenshots.
+
+| Doc | Purpose |
+|-----|---------|
+| [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md) | Full implementation plan, phases, acceptance checklist |
+| Figma page `01 Mobile UI` | AR / Unity canvases (M08–M10 live) |
+
+Do not infer mobile SwiftUI layouts from web frames unless a screenshot shows the same values.
 
 ## Visual direction
 
-- Style: Clinical teal gradient — navy `#1A2B5E`, background `#0B1020` → `#0F766E`, cyan accent `#00B4D8`, lavender muted `#A5B4FC`, sky panels `#E0F2FE`, action blue `#0057B7`.
-- Reference web UX: gradient + glass shells in [`frontend-web/src/index.css`](../frontend-web/src/index.css) and [`frontend-web/DESIGN.md`](../frontend-web/DESIGN.md).
+- Style: **Figma clinical blue** — deep navy `#0A2947`, primary action `#4274D9`, light page wash `#F0F4F8` / `#EEF4FF`, muted text `#64748B`, borders `#D9E2EC`.
+- Web implementation: [`frontend-web/tailwind.config.js`](../frontend-web/tailwind.config.js) (`figma.*`, `accent.*`) and [`frontend-web/src/index.css`](../frontend-web/src/index.css).
+- Mobile AR (Unity) reference frames on page `01 Mobile UI`: M08 mode menu, M09 live scan, M10 static capture; shared white torch/gallery icons from [`frontend-web/src/design/`](../frontend-web/src/design/).
 - Tone: clean, calm, clinical, and modern.
-- Suggested slogan: “Your skin, beautifully understood.”
 
 ## Design guidance
 

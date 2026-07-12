@@ -11,6 +11,7 @@
 
   body {
     min-height: 100vh;
+    background-color: theme("colors.primary.DEFAULT");
   }
 
   h1,
@@ -36,9 +37,9 @@
 
 @layer components {
   .app-shell {
-    @apply overflow-x-hidden text-white;
+    @apply overflow-x-hidden;
     background: linear-gradient(
-      90deg,
+      135deg,
       theme("colors.figma.bg-start") 0%,
       theme("colors.figma.bg-end") 100%
     );
@@ -47,7 +48,7 @@
   .app-fluid-background {
     @apply pointer-events-none fixed inset-0 z-0 h-full w-full;
     background: linear-gradient(
-      90deg,
+      135deg,
       theme("colors.figma.bg-start") 0%,
       theme("colors.figma.bg-end") 100%
     );
@@ -71,6 +72,7 @@
   }
 
   .app-fluid-background::after {
+    background-color: theme("colors.figma.navy");
     right: -3rem;
     bottom: -2rem;
     width: 26.25rem;
@@ -80,9 +82,9 @@
 
   .figma-panel {
     @apply rounded-xl border shadow-figma;
-    border-color: theme("colors.figma.lavender");
+    border-color: theme("colors.figma.border");
     background: linear-gradient(
-      90deg,
+      135deg,
       #ffffff 0%,
       theme("colors.figma.sky") 100%
     );
@@ -91,8 +93,8 @@
   .card {
     @apply figma-panel;
     box-shadow:
-      0 10px 24px 0 rgb(0 0 0 / 0.15),
-      0 1px 3px 0 rgb(0 0 0 / 0.08);
+      0 10px 24px 0 rgb(10 41 71 / 0.1),
+      0 1px 3px 0 rgb(10 41 71 / 0.08);
   }
 
   .triage-card {
@@ -114,14 +116,15 @@
   }
 
   .btn-accent:hover {
-    filter: brightness(1.05);
+    filter: brightness(1.08);
+    transform: translateY(-1px);
   }
 
   .btn-figma-secondary {
     @apply inline-flex min-h-9 items-center justify-center rounded-lg border
       bg-white px-4 py-2 font-body text-sm font-semibold shadow-figma-sm
       transition focus:outline-none focus:ring-2 focus:ring-accent-500;
-    border-color: theme("colors.figma.lavender");
+    border-color: theme("colors.figma.border");
     color: theme("colors.accent.DEFAULT");
   }
 
@@ -137,7 +140,7 @@
     @apply w-full rounded-lg border bg-white px-3 py-2.5 font-body text-sm
       text-figma-navy placeholder:text-figma-lavender
       focus:border-figma-cyan focus:outline-none focus:ring-2 focus:ring-figma-cyan/30;
-    border-color: theme("colors.figma.lavender");
+    border-color: theme("colors.figma.border");
   }
 
   .home-hero-panel {
@@ -151,12 +154,8 @@
 
   .site-header-dark {
     @apply sticky top-0 z-10 border-b backdrop-blur-sm;
-    background: linear-gradient(
-      90deg,
-      theme("colors.figma.navy") 0%,
-      theme("colors.figma.bg-end") 100%
-    );
-    border-color: rgb(255 255 255 / 0.2);
+    background-color: theme("colors.figma.navy");
+    border-color: rgb(66 116 217 / 0.55);
   }
 
   .site-header-light {
@@ -166,17 +165,13 @@
       #ffffff 0%,
       theme("colors.figma.sky") 100%
     );
-    border-color: theme("colors.figma.lavender");
+    border-color: theme("colors.figma.border");
   }
 
   .site-footer-dark {
     @apply mt-auto border-t;
-    background: linear-gradient(
-      90deg,
-      theme("colors.figma.navy") 0%,
-      theme("colors.figma.bg-end") 100%
-    );
-    border-color: rgb(255 255 255 / 0.12);
+    background-color: theme("colors.figma.navy");
+    border-color: rgb(66 116 217 / 0.4);
   }
 
   .figma-feature-band {
@@ -186,7 +181,7 @@
       theme("colors.figma.bg-start") 0%,
       theme("colors.figma.bg-end") 100%
     );
-    border-color: theme("colors.figma.lavender");
+    border-color: theme("colors.figma.border");
   }
 
   .figma-admin-sidebar {
@@ -196,7 +191,7 @@
       theme("colors.figma.bg-start") 0%,
       theme("colors.figma.bg-end") 100%
     );
-    border-color: theme("colors.figma.lavender");
+    border-color: theme("colors.figma.border");
   }
 
   .figma-nav-item {
@@ -220,12 +215,12 @@
 
   .figma-stat-card {
     @apply figma-panel p-4 md:p-5;
-    box-shadow: 0 10px 24px 0 rgb(0 0 0 / 0.15);
+    box-shadow: 0 10px 24px 0 rgb(10 41 71 / 0.1);
   }
 
   .figma-table-panel {
     @apply figma-panel overflow-x-auto;
-    box-shadow: 0 10px 24px 0 rgb(0 0 0 / 0.15);
+    box-shadow: 0 10px 24px 0 rgb(10 41 71 / 0.1);
   }
 
   .figma-page-content {

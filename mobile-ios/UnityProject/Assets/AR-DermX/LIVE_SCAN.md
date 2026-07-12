@@ -10,8 +10,8 @@ Static **AR Capturing** may use anatomical priors when enabled: Unity returns a 
 |--------|------|
 | `ARModeSelector.cs` | Mode menu: **AR Live Scan** vs **AR Capturing** |
 | `ARLiveScanManager.cs` | Frame poller (~2 s), coordinates encoder + network + UI |
-| `LiveNetworkManager.cs` | Verify via native bridge + in-memory session + `live-session` save |
-| `NativeLiveVerifyBridge.cs` | P/Invoke to Swift `UnityLiveVerifyService` (URLSession) |
+| `LiveNetworkManager.cs` | Verify + in-memory session + `live-session` save (native URLSession on device) |
+| `NativeLiveVerifyBridge.cs` | P/Invoke to Swift `UnityLiveVerifyService` for verify **and live-session save** |
 | `LiveDetectionOverlay.cs` | Renders YOLO boxes with EfficientNet crop labels on live view |
 | `LiveScanUIManager.cs` | Routes status text to shared `ScanGuidanceUI` |
 | `LiveCpuImageEncoder.cs` | `XRCpuImage` → 224×224 JPEG |
@@ -68,7 +68,7 @@ Swift files:
 
 - `UnityScanHostConfig.swift`, `UnityLiveScanNetworkConfigPayload.swift`
 - `UnityFrameworkBridge.swift`, `ScanCoordinator.swift`
-- `UnityLiveVerifyService.swift` — native URLSession verify (bypasses UnityWebRequest on device)
+- `UnityLiveVerifyService.swift` — native URLSession verify **and live-session save** (bypasses UnityWebRequest on device)
 
 ## API contract
 
@@ -133,6 +133,8 @@ Requires `ultralytics` (`pip install ultralytics`). When weights are missing or 
 | No detection boxes | YOLO disabled or weights missing — check `YOLO_DETECTION_ENABLED` and `runs/detect/train_tight/weights/best.pt` |
 | Oversized boxes clipped | Expected — display clamp (65% max side) keeps pseudo-label boxes readable |
 | Static buttons dead after mode pick | Stale Unity export — re-export + `build-unity-framework.sh` |
+| Save hangs on "Saving best result..." | Stale export without native live-session bridge — re-export Unity + `build-unity-framework.sh`; confirm signed-in JWT |
+| `Save failed: Authentication required` | Live-session save requires sign-in before starting live scan |
 | Gallery visible in live mode | Stale export — `ScanCaptureUiStyler` presentation mode fix |
 
 ## Editor-only testing

@@ -6,6 +6,16 @@ This TODO list treats AR-DermX as a full application, not only an ML experiment.
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
 
+### Web Figma theme, home demo samples, Unity live-save, and mobile UI polish (12 Jul 2026)
+
+- **Web clinical theme** — `frontend-web` aligned to Figma palette: primary `#4274D9`, deep navy `#0A2947`, light clinical backgrounds, white cards; tokens in `tailwind.config.js` + `index.css`.
+- **Home demo samples** — `HomeScanDemo` equal-height cards; bundled samples: psoriasis `sample_scan_11(P).png`, acne `sample_scan_03(AC).png`, fungal ringworm `sample_scan_11(FR).jpg`, atopic `sample_scan_12(AT).png` under `public/samples/`.
+- **Shared scan icons** — White `flashlight.png` and `gallery.png` in `frontend-web/src/design/` and Unity `Resources/`; Figma M09/M10 torch and M10 gallery buttons updated.
+- **Unity M08 mode menu** — Vertical pill layout (Figma M08): AR Live Scan primary, AR Capturing secondary, Cancel below.
+- **Stop & Save reliability** — `POST /scans/live-session` routed through native iOS URLSession (mirrors verify bridge); 30 s watchdog; save status surfaced before returning to mode menu.
+- **Live scan disclaimer** — Same screening disclaimer footer as static capture on live AR guidance UI.
+- **Live scan button layout** — Torch/cancel spread for M09; Stop & Save pill label and tap target fixed.
+
 ### Scan media persistence, history replay, and export (10 Jul 2026)
 
 - **Grad-CAM disk persistence** — `ScanPersistenceService` stores original JPEGs and Grad-CAM overlays on authenticated static verify; paths linked via `scan_records` + `visualization_records`.
@@ -64,7 +74,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 ### Unity integration, AR distance guidance, scan history, and Live AR Scan (9–25 Jun 2026)
 
-- **Live AR Scan (Unity)** — Mode menu (`ARModeSelector`); **shared `ScanGuidanceUI`** for live + static (distance, lighting, torch, targeting frame); 2 s raw-model polling (`ARLiveScanManager` + `LiveCpuImageEncoder`); centre **Stop & Save**; gallery hidden in live mode. Runtime bootstrap: `LiveScanSceneBootstrap`, `LiveModeOverlayGate`, `ScanSceneUiLookup`. See [`mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md`](../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md).
+- **Live AR Scan (Unity)** — Mode menu (`ARModeSelector`, Figma M08 pill layout); **shared `ScanGuidanceUI`** for live + static (distance, lighting, torch, gallery, targeting frame, disclaimer); 2 s raw-model polling (`ARLiveScanManager` + `LiveCpuImageEncoder`); centre **Stop & Save** with native **live-session** save bridge; gallery hidden in live mode. Runtime bootstrap: `LiveScanSceneBootstrap`, `LiveModeOverlayGate`, `ScanSceneUiLookup`. See [`mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md`](../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md).
 - **Swift ↔ Unity live networking** — `ConfigureLiveScanNetwork` + `ApplyStoredLiveScanNetworkConfig()` (JWT + LAN API URL applied after scene load). Static capture still returns JPEG to Swift for body-part upload.
 - **Backend live session save** — `POST /api/v1/scans/live-session` persists best live frame with `scan_mode=live_ar`; static verify saves use `scan_mode=static_capture`.
 - **Device QA fixes** — Static capture button input (overlay gate + inactive UI lookup); gallery picker presenter from Unity view controller; JSON parser uses `raw_predicted_label` / `raw confidence (%)`.
@@ -93,9 +103,9 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 ### Frontend web (`frontend-web`)
 
-- **`MarketingShell`**: WebGL fluid backdrop (`#012696` / `#A4E2C6`) + SVG film grain; auth/marketing pages restored after accidental empty-file regression.
-- Tailwind semantic palette; glass **`home-hero-panel`** cards on marketing and auth routes.
-- Landing with **sample scan demo** (`HomeScanDemo`, `#try-scan`), login, register, forgot/reset password, account (profile + history), disease encyclopedia with **search**, admin dashboard (sysadmin user roster, HK timestamps).
+- **Figma-aligned theme** — Primary `#4274D9`, navy `#0A2947`, light clinical page backgrounds, white cards; `tailwind.config.js` + `index.css` component classes (`btn-accent`, `site-header-dark`, `figma-panel`).
+- **`MarketingShell`**: light clinical gradient backdrop (replaces prior WebGL fluid shell on marketing routes).
+- Landing with **sample scan demo** (`HomeScanDemo`, `#try-scan`) — four equal-height sample cards; login, register, forgot/reset password, account (profile + history), disease encyclopedia with **search**, admin dashboard (sysadmin user roster, HK timestamps).
 - **Scan upload (`/scan`)** — consent gate, multipart verify, quality check, raw model only, Grad-CAM overlay, top-3 list, low-confidence banner, triage badge, PDF/PNG export.
 - **Account history** — `UserScanDetailPanel` replays saved original + Grad-CAM; export actions on result and history views.
 - LAN-friendly API host resolution for mobile QA.
@@ -179,7 +189,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 ## P1: Frontend Web Portal
 
 - [x] Add a scan upload flow or explicitly make the web portal account-only. Protected `/scan` route with multipart `api.verifyScan()`, raw model + Grad-CAM + top-3 result UI (`ScanUploadPage.jsx`).
-- [x] Home page sample scan demo without login (`HomeScanDemo`, `#try-scan`).
+- [x] Home page sample scan demo without login (`HomeScanDemo`, `#try-scan`; equal-height cards, updated sample library Jul 2026).
 - [x] Profile edit on account page (`PATCH /me/profile`: name, age, sex, phone, city).
 - [x] Encyclopedia search filter on disease info page.
 - [ ] Update account history to match the backend confidence contract.

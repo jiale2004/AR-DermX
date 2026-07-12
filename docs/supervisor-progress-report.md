@@ -691,6 +691,14 @@ The app now satisfies technical test items **#4** (profile update) and **#7** (e
 
 - Refined **`HomeScanDemo`** sample-scan layout and result presentation on `/` (`#try-scan`) after the Jul 9 profile and encyclopedia sprint.
 
+**Web Figma theme, Unity live-save, and mobile UI alignment (12 Jul 2026)**
+
+- **Web theme** — `frontend-web` tokens updated to Figma clinical palette: primary `#4274D9`, navy `#0A2947`, light backgrounds, white cards (`tailwind.config.js`, `index.css`).
+- **Home demo** — Equal-height sample cards; library updated to `sample_scan_11(P).png`, `sample_scan_03(AC).png`, `sample_scan_11(FR).jpg` (fungal ringworm), `sample_scan_12(AT).png`.
+- **Figma mobile AR** — M08 mode menu (vertical pills), M09 live scan, M10 static capture; white torch/gallery icons from shared design assets.
+- **Unity UX** — M08 pill mode menu; live disclaimer footer; Stop & Save label/tap target; torch/cancel spacing for wide Stop & Save pill.
+- **Native live-session save** — `POST /scans/live-session` routed through iOS URLSession (same bridge pattern as live verify); 30 s watchdog prevents indefinite "Saving best result..." hang on device.
+
 ### Challenges encountered
 
 1. **History replay blocked on metadata-only API** — `/me/scans` previously returned disease name and confidence but no paths or media endpoints, so Grad-CAM could not be reviewed after leaving the result screen.
@@ -726,10 +734,10 @@ Week 11 closes the highest-priority P1 gap from Weeks 9–10: authenticated user
 | EfficientNet-B0 ML | **Run 004 production** (~96.94% test); anatomical prior layer (no retrain); Run 005 Optuna in progress for class 07 |
 | YOLO detection | **train_tight** pseudo-label model; YOLO **localizes** on live polls; overlay labels from **EfficientNet crop** |
 | Explainability | Grad-CAM on static scans — `gradcam_image_base64` + **disk persistence** on authenticated verify; history replay via media routes |
-| React web portal | Auth, **consent gate**, **profile**, **searchable** encyclopedia, **home sample demo**, **`/scan`** upload with **quality gate** + Grad-CAM + **triage badge**; account history with **media replay and PDF export** |
-| Unity AR project | Live AR Scan + dual readout overlay; shared `ScanGuidanceUI`; `SkinDistanceEstimator`; **capture quality assessor** before handoff |
-| Native iOS (SwiftUI) | **Consent** before scan, **profile settings**, **encyclopedia search**, Grad-CAM result view, **triage badge**, batch gallery (100), history detail with **media replay + PDF export**; body-part picker **disabled by default** (`ScanFeatureFlags`) |
-| Documentation | Week 11 log through **12 Jul**; FR-02/04/06 notes in [`TODO-list.md`](TODO-list.md) and [`testing-instruction.md`](testing-instruction.md) |
+| React web portal | Auth, **consent gate**, **profile**, **searchable** encyclopedia, **home sample demo** (equal-height cards, updated Jul 2026 samples), **Figma clinical theme** (`#4274D9` / `#0A2947`), **`/scan`** upload with **quality gate** + Grad-CAM + **triage badge**; account history with **media replay and PDF export** |
+| Unity AR project | Live AR Scan + dual readout overlay; shared `ScanGuidanceUI` with disclaimer; Figma-aligned mode menu and scan chrome; **native live-session save**; `SkinDistanceEstimator`; **capture quality assessor** before handoff |
+| Native iOS (SwiftUI) | **Consent** before scan, **profile settings**, **encyclopedia search**, Grad-CAM result view, **triage badge**, batch gallery (100), history detail with **media replay + PDF export**; **UnityLiveVerifyService** URLSession bridge for live verify **and live-session save**; body-part picker **disabled by default** (`ScanFeatureFlags`) |
+| Documentation | Week 11 log through **12 Jul** (theme, samples, live-save, Figma mobile AR); FR-02/04/06 notes in [`TODO-list.md`](TODO-list.md) and [`testing-instruction.md`](testing-instruction.md) |
 
 For the full task backlog, see [`TODO-list.md`](TODO-list.md). For training experiment details, see [`training-runs/README.md`](training-runs/README.md).
 

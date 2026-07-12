@@ -16,7 +16,7 @@ ARDermX (Swift)  --loads-->  UnityFramework.framework
        +------------------------------+
 ```
 
-Swift owns networking for **static capture** (JPEG + body part → verify). Unity performs **live AR verify** polling using JWT/API URL passed from Swift (`LiveNetworkManager` → `POST /scans/verify-raw` every ~2 s, `X-Live-Scan-Poll: 1`, no `body_part`). Live responses use a **two-stage** pipeline: YOLO localizes a box; EfficientNet classifies each crop (`detections[]`). Status line shows full-frame classifier; overlay shows in-box classifier. Stop & Save → `POST /scans/live-session`.
+Swift owns networking for **static capture** (JPEG + body part → verify). Unity performs **live AR verify** and **live-session save** via native iOS URLSession (`UnityLiveVerifyService`, `NativeLiveVerifyBridge`) using JWT/API URL passed from Swift. Live verify polls `POST /scans/verify-raw` every ~2 s (`X-Live-Scan-Poll: 1`, no `body_part`). Live responses use a **two-stage** pipeline: YOLO localizes a box; EfficientNet classifies each crop (`detections[]`). Status line shows full-frame classifier; overlay shows in-box classifier. Stop & Save → `POST /scans/live-session` (native bridge with 30 s watchdog).
 
 ## Prerequisites
 
@@ -188,7 +188,8 @@ Each Unity rebuild overwrites `mobile-ios/Builds/iOS/`. After re-export:
 | `UnityProject/Assets/AR-DermX/Scripts/SwiftBridgeHost.cs` | Receives guidance + network config from Swift |
 | `UnityProject/Assets/AR-DermX/Scripts/ARModeSelector.cs` | Mode menu (Live AR vs static) |
 | `UnityProject/Assets/AR-DermX/Scripts/ARLiveScanManager.cs` | Live frame polling loop |
-| `UnityProject/Assets/AR-DermX/Scripts/LiveNetworkManager.cs` | Verify + live-session HTTP from Unity |
+| `UnityProject/Assets/AR-DermX/Scripts/LiveNetworkManager.cs` | Verify + live-session HTTP (native URLSession on device) |
+| `UnityProject/Assets/AR-DermX/Scripts/NativeLiveVerifyBridge.cs` | P/Invoke bridge for live verify **and live-session save** |
 | `UnityProject/Assets/AR-DermX/Scripts/SkinCaptureController.cs` | Shared AR guidance + static capture |
 | `UnityProject/Assets/AR-DermX/Scripts/SkinDistanceEstimator.cs` | Environment depth + raycast distance (3–80 cm) |
 | `UnityProject/Assets/AR-DermX/Plugins/iOS/ARDermXNativeBridge.mm` | Posts capture / gallery request to Swift |
