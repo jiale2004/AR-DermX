@@ -36,36 +36,42 @@ Each screen uses shared clinical background washes, header/footer, and `Proto Bu
 4. Admin console: overview stats/chart, users, disease encyclopedia
 5. Clickable prototype links between major screens (footer + in-flow CTAs)
 
-Mobile AR capture screens are built on Figma page **`01 Mobile UI`** (M08–M10). SwiftUI shell screens remain reference-only until screenshot pass — follow [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md).
+Mobile screens are driven by device screenshots in [`UI/`](../UI/). See page **`01 Mobile iOS UI`** and [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md).
 
-## Mobile iOS UI (AR / Unity — in Figma)
+## Mobile iOS UI (screenshot-driven)
 
-**Status:** AR guidance frames **M08–M10** built on page `01 Mobile UI` (file key `j7UsoTFS7GbEXI0r7H8bLO`).
+**Source of truth:** [`UI/`](../UI/) (`M01`–`M13`, 1179×2556 → Figma **393×852**).
 
-| Frame | Purpose |
-|-------|---------|
-| M08 AR / Choose Scan Mode | Vertical pill mode menu (Live Scan, Capturing, Cancel) |
-| M09 AR / Live Scan | Shared guidance UI, Stop & Save, torch, cancel |
-| M10 AR / Static Capture | Guidance UI, capture, torch, gallery, cancel |
+| Figma page | Contents |
+|------------|----------|
+| `02 Mobile — UI screenshot source of truth` (`95:2`) | Cover map + exact `UI/` PNG frames M01–M13 |
+| `03 Mobile — editable (UI/ match)` (`98:13`) | Editable rebuild M01–M13 (BrandColors + SwiftUI copy) |
+| `01 Mobile UI — editable draft (pre-UI/)` (`0:1`) | Legacy draft — superseded |
 
-SwiftUI shell screens (auth, history, settings) remain **screenshot-driven** per [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md).
+| Frame | Screenshot |
+|-------|------------|
+| M01 Auth / Sign in | `UI/M01 Auth:Sign In.PNG` |
+| M02 Auth / Register | `UI/M02 Register.PNG` |
+| M03 Auth / Forgot password | `UI/M03 Forgot Password.PNG` |
+| M04 Legal / Terms of Service | `UI/M04 Terms of Service .PNG` |
+| M05 Legal / Privacy | `UI/M05 Privacy.PNG` |
+| M06 Tab / Home | `UI/M06 Tab : Home.PNG` |
+| M07 Tab / Scan | `UI/M07 Tab : Scan.PNG` |
+| M08 Tab / History | `UI/M08 Tab : History.PNG` |
+| M09 Tab / Disease Info | `UI/M09 Tab : Disease Info.PNG` |
+| M10 Settings / Profile | `UI/M10 Settings : Profile.PNG` |
+| M11 AR / Choose Mode | `UI/M11 AR : Choose Mode.PNG` |
+| M12 AR / Live Scan | `UI/M12 AR : Live Scan.PNG` |
+| M13 AR / Static Capture | `UI/M13 AR : Static Capture.PNG` |
 
-## Planned: Mobile iOS UI (screenshot-driven)
+Phase 1 (screenshot refs) and Phases 2–4 (editable rebuild on page `03`) are done. Remaining: pixel QA vs `UI/` and optional prototype links — see [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md).
 
-**Status:** AR/Unity frames done; SwiftUI shell frames waiting on screenshots.
-
-| Doc | Purpose |
-|-----|---------|
-| [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md) | Full implementation plan, phases, acceptance checklist |
-| Figma page `01 Mobile UI` | AR / Unity canvases (M08–M10 live) |
-
-Do not infer mobile SwiftUI layouts from web frames unless a screenshot shows the same values.
+Do not infer mobile layouts from web frames or [`frontend-web/DESIGN.md`](../frontend-web/DESIGN.md) unless a screenshot shows the same values.
 
 ## Visual direction
 
-- Style: **Figma clinical blue** — deep navy `#0A2947`, primary action `#4274D9`, light page wash `#F0F4F8` / `#EEF4FF`, muted text `#64748B`, borders `#D9E2EC`.
-- Web implementation: [`frontend-web/tailwind.config.js`](../frontend-web/tailwind.config.js) (`figma.*`, `accent.*`) and [`frontend-web/src/index.css`](../frontend-web/src/index.css).
-- Mobile AR (Unity) reference frames on page `01 Mobile UI`: M08 mode menu, M09 live scan, M10 static capture; shared white torch/gallery icons from [`frontend-web/src/design/`](../frontend-web/src/design/).
+- **Web:** Clinical blue — deep navy `#0A2947`, primary action `#4274D9`, light page wash `#F0F4F8` / `#EEF4FF`, muted text `#64748B`, borders `#D9E2EC` (see [`frontend-web/tailwind.config.js`](../frontend-web/tailwind.config.js)).
+- **Mobile:** Sample colors from [`UI/`](../UI/) only — e.g. auth wash `#C7D7E7`, tab active `#1D4AA6`, AR Live CTA `#AB886E`, AR dark button `#2A2E38`.
 - Tone: clean, calm, clinical, and modern.
 
 ## Design guidance

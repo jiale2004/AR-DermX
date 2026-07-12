@@ -9,7 +9,7 @@ Use these guides for local setup and verification:
 - Web design system (colors, typography, shells): [`frontend-web/DESIGN.md`](../frontend-web/DESIGN.md)
 - Web scan upload (`/scan`, raw model + Grad-CAM) and home sample demo (`#try-scan`): [`frontend-web/README.md`](../frontend-web/README.md)
 - Figma source (web UI prototype, MCP-connected): [`figma-instructions.md`](figma-instructions.md)
-- Figma mobile UI plan (screenshot → pixel-perfect Figma): [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md)
+- Figma mobile plan + `UI/` screenshot inventory: [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md)
 - iOS + Unity integration: [`mobile-ios-unity-integration.md`](mobile-ios-unity-integration.md)
 - **Live AR Scan (Unity):** [`../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md`](../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md) — two-stage live pipeline: YOLO box + EfficientNet crop classification
 - Installation (macOS + Windows WSL2 GPU): [`install-instruction.md`](install-instruction.md)

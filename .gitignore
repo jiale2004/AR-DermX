@@ -13,6 +13,7 @@ env/
 .env.*.local
 template.md
 PS_22059034.pdf
+UI
 
 # HPC / conda environment (Lumiere); ignore extracted env layout at repo root
 .venv-hpc

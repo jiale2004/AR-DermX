@@ -1,18 +1,23 @@
 # Implementation Plan: Mobile UI → Figma (Pixel-Perfect)
 
-**Status:** AR/Unity frames **M08–M10** built in Figma (`01 Mobile UI`); SwiftUI shell frames still waiting on screenshots  
+**Status:** Phases 0–4 complete — screenshot refs on page `02`, editable rebuild on page `03`  
 **Created:** 12 Jul 2026  
 **Updated:** 12 Jul 2026  
-**Specification source:** Screenshots you will provide later (exact fidelity required)  
-**Figma target:** [AR-DermX Web UI Prototype](https://www.figma.com/design/j7UsoTFS7GbEXI0r7H8bLO/AR-DermX-Web-UI-Prototype) — new mobile page/canvas (MCP file key `j7UsoTFS7GbEXI0r7H8bLO`)
+**Specification source:** Device screenshots in repo folder `UI/` + SwiftUI `BrandColors` / feature views  
+**Figma target:** [AR-DermX Web UI Prototype](https://www.figma.com/design/j7UsoTFS7GbEXI0r7H8bLO/AR-DermX-Web-UI-Prototype)  
+
+| Page | Role |
+|------|------|
+| `02 Mobile — UI screenshot source of truth` (`95:2`) | Exact `UI/` PNG frames M01–M13 |
+| `03 Mobile — editable (UI/ match)` (`98:13`) | Editable auto-layout rebuild M01–M13 |
 
 ---
 
 ## Overview
 
-When you supply mobile UI screenshots, we will rebuild those screens in Figma so that **every word, color, and layout detail matches the screenshots exactly**. This is a trace-and-measure exercise, not a reinterpretation. Web UI on canvas `Web UI only` stays as-is; mobile work adds a dedicated Figma section without changing screenshot-supplied copy or spacing.
+Rebuild every mobile screen in Figma so that **every word, color, and layout detail matches the screenshots in `UI/` exactly**. This is a trace-and-measure exercise, not a reinterpretation. Web UI on canvas `Web UI only` stays as-is.
 
-**Out of scope unless screenshots include them:** inventing new copy, swapping palette to match web tokens, or “improving” hierarchy.
+**Out of scope:** inventing new copy, swapping palette to web tokens, or “improving” hierarchy.
 
 ---
 
@@ -20,12 +25,37 @@ When you supply mobile UI screenshots, we will rebuild those screens in Figma so
 
 | Item | Location |
 |------|----------|
-| Screenshot bundle | *You will provide* — one image per screen/state, named by flow step |
+| Screenshot bundle (source of truth) | [`UI/`](../UI/) — `M01`–`M13` PNG @ 1179×2556 (iPhone Pro @3x → **393×852** pt frames) |
 | Figma file | `j7UsoTFS7GbEXI0r7H8bLO` |
 | Figma workflow doc | [`figma-instructions.md`](figma-instructions.md) |
 | SwiftUI source (reference only) | `mobile-ios/NativeApp/ARDermX/Features/` |
 | Unity AR UI (reference only) | `mobile-ios/UnityProject/Assets/AR-DermX/` |
-| Web design tokens (do not apply to mobile unless screenshot matches) | [`frontend-web/DESIGN.md`](../frontend-web/DESIGN.md) |
+
+---
+
+## Screenshot inventory (`UI/`)
+
+| ID | File | Figma frame name | Area |
+|----|------|------------------|------|
+| M01 | `M01 Auth:Sign In.PNG` | `M01 Auth / Sign in` | SwiftUI auth |
+| M02 | `M02 Register.PNG` | `M02 Auth / Register` | SwiftUI auth |
+| M03 | `M03 Forgot Password.PNG` | `M03 Auth / Forgot password` | SwiftUI auth |
+| M04 | `M04 Terms of Service .PNG` | `M04 Legal / Terms of Service` | SwiftUI legal |
+| M05 | `M05 Privacy.PNG` | `M05 Legal / Privacy` | SwiftUI legal |
+| M06 | `M06 Tab : Home.PNG` | `M06 Tab / Home` | SwiftUI tabs |
+| M07 | `M07 Tab : Scan.PNG` | `M07 Tab / Scan` | SwiftUI tabs |
+| M08 | `M08 Tab : History.PNG` | `M08 Tab / History` | SwiftUI tabs |
+| M09 | `M09 Tab : Disease Info.PNG` | `M09 Tab / Disease Info` | SwiftUI tabs |
+| M10 | `M10 Settings : Profile.PNG` | `M10 Settings / Profile` | SwiftUI settings |
+| M11 | `M11 AR : Choose Mode.PNG` | `M11 AR / Choose Mode` | Unity AR |
+| M12 | `M12 AR : Live Scan.PNG` | `M12 AR / Live Scan` | Unity AR |
+| M13 | `M13 AR : Static Capture.PNG` | `M13 AR / Static Capture` | Unity AR |
+
+**Note:** Duplicate `M10 Settings: Profile.PNG` (colon without spaces) is ignored; use `M10 Settings : Profile.PNG`.
+
+**Device:** 1179×2556 px screenshots → Figma frames **393×852** (scale 1/3). Light mode. Status bar ~45% battery in captures.
+
+**Not in bundle (still missing):** splash, scan result / Grad-CAM, batch results, history detail, loading/error AR states.
 
 ---
 
@@ -33,142 +63,84 @@ When you supply mobile UI screenshots, we will rebuild those screens in Figma so
 
 ### Fidelity rules (non-negotiable)
 
-1. **Words** — Copy in Figma text layers must match screenshots character-for-character (including punctuation, casing, line breaks, and disclaimer footnotes).
-2. **Colors** — Sample hex from screenshots (or from `BrandColors` / asset catalog if screenshot is from simulator). Do not substitute web Figma tokens (`#00B4D8`, etc.) unless the screenshot shows those exact values.
-3. **Layout** — Frame size = device shown in screenshot (e.g. iPhone 15 Pro 393×852 or as stated). Position, padding, alignment, and component sizes measured against the screenshot overlay.
-4. **Typography** — Font family, weight, and size taken from screenshot inspection or SwiftUI `Font` definitions when available; Figma text styles created per distinct style observed.
-5. **Components** — Prefer **iOS and iPadOS 26** / **iOS 18** kits already subscribed in the file; customize only where screenshots diverge from system defaults.
+1. **Words** — Match screenshots character-for-character.
+2. **Colors** — Sample from `UI/` PNGs (or `BrandColors`); do not use web `#00B4D8` unless the screenshot shows it.
+3. **Layout** — 393×852 frames; measure against screenshot overlay.
+4. **Typography** — SF Pro / system sans as in iOS screenshots.
+5. **Components** — iOS kits only where they match; otherwise custom from screenshots.
 
-### Figma structure (proposed)
+### Figma structure
 
-| Figma page | Canvas | Contents |
-|------------|--------|----------|
-| `00 Web UI Prototype` | `Web UI only` | Existing web frames — **unchanged** |
-| `01 Mobile iOS UI` | `SwiftUI shell` | Splash, auth, home, history, settings, disease info, consent |
-| `01 Mobile iOS UI` | `AR / Unity` | Mode menu (M08), live scan (M09), static capture (M10) — **built** |
-| `01 Mobile iOS UI` | `Foundations` | Mobile color styles, text styles, spacing notes sampled from screenshots |
-| `01 Mobile iOS UI` | `Components` | Buttons, nav bars, cards, badges reused across mobile frames |
+| Figma page | Contents |
+|------------|----------|
+| `00 Web UI Prototype` | Existing web frames — **unchanged** |
+| `01 Mobile iOS UI` | Cover map + `M01`–`M13` frames; screenshot reference layers + editable rebuilds |
 
-### Tooling
+### Sampled colors (from `UI/` — refine per screen)
 
-- **Figma MCP** — `get_design_context` / `get_metadata` for verification after build; `use_figma` for edits when connected.
-- **Screenshot overlay** — Place each screenshot as a locked reference layer at 50% opacity behind the built frame; remove only after pixel check passes.
-- **Naming** — `NN Flow / Screen name` (e.g. `03 Auth / Sign in`), layers `Label`, `Primary CTA`, `Background wash`.
-
-### Expected screenshot inventory (confirm when you send)
-
-Provide PNG or PDF at **2× or native resolution**, one file per state:
-
-**SwiftUI shell (likely)**
-
-- [ ] Splash / launch
-- [ ] Login
-- [ ] Register
-- [ ] Forgot password (if separate)
-- [ ] Home / dashboard (signed in)
-- [ ] Scan launcher / entry
-- [ ] Body-part selection (if shown in your build)
-- [ ] Gallery batch / upload progress
-- [ ] Scan result (single) — incl. Grad-CAM, triage badge, disclaimer
-- [ ] Batch results list
-- [ ] Scan history list
-- [ ] Scan history detail / media replay
-- [ ] Disease info (list + search)
-- [ ] Settings / profile
-- [ ] Consent screen (if enabled)
-
-**Unity AR (likely)**
-
-- [x] Mode menu (M08 — Live AR Scan vs AR Capturing, vertical pills)
-- [x] Live AR scan — guidance UI, distance/lighting, Stop & Save (M09)
-- [ ] Live AR — detection overlay state
-- [x] Static AR capture — framing UI, torch, gallery (M10)
-- [ ] Loading / analysing state
-- [ ] Error or low-confidence state (if you have one)
-
-For each screenshot, note in the filename or a sidecar `README`:
-
-- Device model and iOS version
-- Light or dark mode
-- Signed-in vs guest (if relevant)
+| Role | Approx hex (M01 / M06 / M11) |
+|------|------------------------------|
+| Auth wash | `#C7D7E7` |
+| Page bg | `#E8ECEF` / `#F3F5F7` |
+| Primary CTA (enabled muted) | `#6398D2` |
+| Tab active | `#1D4AA6` |
+| AR Live CTA (tan) | `#AB886E` |
+| AR dark button | `#2A2E38` |
 
 ---
 
 ## Phases
 
-### Phase 0 — Intake and lock spec (blocked on you)
+### Phase 0 — Intake — DONE
 
-- [ ] Receive screenshot bundle + device/mode notes
-- [ ] Build screen inventory table (screenshot filename → Figma frame name → source app area)
-- [ ] Agree frame dimensions (e.g. iPhone 15 Pro logical points)
-- [ ] Mark any screenshot that is outdated vs current app build
+- [x] Screenshots received in `UI/`
+- [x] Screen inventory table locked
+- [x] Frame size: 393×852 pt
+- [x] Duplicate M10 noted
 
-**Exit criteria:** Signed-off screen list; no missing states for primary flows (auth → home → scan → result → history).
+### Phase 1 — Place screenshot references in Figma
 
-### Phase 1 — Foundations from screenshots
+- [x] Create page `02 Mobile — UI screenshot source of truth` (`95:2`)
+- [x] Upload each `UI/M*.PNG` as a named frame (exact pixel fidelity at 393×852)
+- [x] Cover / route map frame added
+- [x] Legacy page renamed to `01 Mobile UI — editable draft (pre-UI/)`
 
-- [ ] Sample colors from each screenshot → Figma color styles (`Mobile/…` prefix)
-- [ ] Document text styles (size, weight, line height) per distinct style
-- [ ] Record safe-area insets and tab bar height from screenshots
-- [ ] Add a `00 Cover / Mobile route map` frame listing all screens and flows
+### Phase 2 — Foundations + components
 
-**Exit criteria:** Foundation page matches sampled values; no reuse of web `figma.*` tokens unless screenshot proves same hex.
+- [x] BrandColors mapped into editable frames (`#0057B7`, `#F3F5F7`, `#E3E7EB`, …)
+- [x] Shared patterns: clinical panel, layer cards, tab bar, auth fields, AR chrome
 
-### Phase 2 — Shared mobile components
+### Phase 3 — Editable SwiftUI frames (M01–M10)
 
-- [ ] Primary / secondary buttons (exact corner radius, padding, label typography from screenshots)
-- [ ] Navigation bar, tab bar, back affordances
-- [ ] Form fields (login, register, profile)
-- [ ] Result cards, triage badges, disclaimer footnotes
-- [ ] List rows (history, disease info)
-- [ ] Loading and empty states (only if screenshots provided)
+- [x] M01–M03 auth
+- [x] M04–M05 legal
+- [x] M06–M10 tabs (Home, Scan, History, Disease Info, Settings)
 
-**Exit criteria:** Components built only from repeated patterns seen in screenshots; variants named consistently.
+### Phase 4 — Editable Unity AR frames (M11–M13)
 
-### Phase 3 — SwiftUI shell screens
+- [x] M11 Choose Mode
+- [x] M12 Live Scan
+- [x] M13 Static Capture
 
-- [ ] Place screenshot reference layer per frame
-- [ ] Rebuild each SwiftUI screen at 1:1 layout
-- [ ] Verify copy strings against screenshot OCR / manual read
-- [ ] Wire prototype links for primary navigation path
-- [ ] Secondary paths (settings, disease info) linked if in scope
+### Phase 5 — QA and docs
 
-**Exit criteria:** Side-by-side export of Figma frame vs screenshot shows no visible drift in copy, color, or spacing.
-
-### Phase 4 — Unity AR screens
-
-- [ ] Rebuild mode menu and scan overlays from AR screenshots
-- [ ] Match guidance labels, sliders, buttons, status text exactly
-- [ ] Live detection overlay styling (box stroke, label chips) per screenshot
-- [ ] Link prototype: mode menu → live scan → result (as flows allow)
-
-**Exit criteria:** AR frames pass same pixel check as Phase 3.
-
-### Phase 5 — QA, handoff, and docs
-
-- [ ] Run Figma MCP metadata pass — frame names, layer hygiene
-- [ ] Complete checklist below for every frame
-- [ ] Update [`figma-instructions.md`](figma-instructions.md) mobile section with canvas IDs and screen map
-- [ ] Optional: export PNG handoff per screen to `docs/figma-exports/mobile/` for version control reference
-
-**Exit criteria:** All frames checked; docs updated; you approve in Figma comments.
+- [x] Update [`figma-instructions.md`](figma-instructions.md) with mobile page IDs
+- [ ] Side-by-side pixel QA vs `UI/` (tighten spacing/icons as needed)
+- [ ] Optional prototype links + PNG exports under `docs/figma-exports/mobile/`
 
 ---
 
 ## Per-frame acceptance checklist
 
-Use for **each** screen before marking done:
-
 | Check | Pass? |
 |-------|-------|
 | All visible text matches screenshot exactly | |
-| Background and fill colors match (ΔE negligible at a glance) | |
+| Background and fill colors match | |
 | Font size and weight match | |
-| Horizontal and vertical spacing match (±1 px at export scale) | |
-| Iconography matches (SF Symbol or custom asset) | |
-| Safe areas respected (status bar, home indicator, notch) | |
-| Interactive elements same size and position as screenshot | |
-| Disclaimer / legal copy not shortened or paraphrased | |
+| Spacing ±1 px at export scale | |
+| Icons match | |
+| Safe areas respected | |
+| Disclaimer / legal copy verbatim | |
 
 ---
 
@@ -176,44 +148,24 @@ Use for **each** screen before marking done:
 
 | Dependency | Owner | Notes |
 |------------|-------|-------|
-| Mobile UI screenshots | You | Blocks all build phases |
-| Figma edit access | You | MCP already connected to `j7UsoTFS7GbEXI0r7H8bLO` |
-| Device metadata per screenshot | You | Needed for correct frame size |
-| Current app build | Optional | SwiftUI/Unity source helps resolve fonts when screenshot alone is ambiguous |
-| Notion task board | Optional | Notion MCP requires auth; plan lives in repo until linked |
+| `UI/` screenshots | You | Locked |
+| Figma edit access | You | MCP connected |
+| Extra states (results, splash) | You | Optional follow-up |
 
 ---
 
-## Risks and mitigations
+## Risks
 
 | Risk | Mitigation |
 |------|------------|
-| Screenshots from mixed devices / scales | Require device + resolution in intake; normalize to one Figma device frame per flow |
-| Screenshot vs live app drift | Date screenshots; cross-check against `mobile-ios/NativeApp` when unclear |
-| System UI (keyboard, pickers) varies | Capture dedicated screenshots with keyboard open if those states matter |
-| Unity overlay hard to measure | Export from device at fixed resolution; use Figma measurement against reference layer |
-| Accidental use of web palette | Prefix mobile styles `Mobile/`; forbid web token paste in mobile canvas |
-| Long disclaimer text wrapping | Match line breaks from screenshot, not auto-resize guess |
+| Screenshot vs live app drift | Date-stamp; prefer `UI/` over code when they conflict |
+| Duplicate M10 file | Use spaced filename only |
+| Large PNG upload limits | Already under 10 MB each |
 
 ---
 
-## What to send when ready
-
-1. **Screenshots** — PNG, named `NN-flow-screen-state.png`
-2. **Device info** — e.g. “iPhone 14, iOS 17, light mode”
-3. **Flow order** — short list: Splash → Login → … if not obvious from filenames
-4. **Out-of-scope screens** — anything in the app you do *not* want in Figma yet
-
-Reply in chat with the bundle (or a folder path in the repo). Work will follow this plan phase by phase with no creative deviation from your screenshots.
-
----
-
-## Related commits (after execution)
-
-Suggested commit when mobile Figma work completes:
+## Related commit (after Figma sync)
 
 ```
-docs(figma): add mobile iOS screens from screenshot reference
+docs(figma): lock mobile UI screenshot inventory from UI/
 ```
-
-Separate Figma-only work does not require a code commit unless exports or tokens are checked into the repo.
