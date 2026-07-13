@@ -47,7 +47,8 @@ Use your existing local environment (recommended):
    - Key: `image` | Type: **File** | Value: choose a file from `assets/sample_scans/`
    - Key: `body_part` | Type: **Text** | Value: e.g. `face`, `trunk`, `legs_feet` (optional — omit for no prior)
 6. Do **not** manually add a `Content-Type` header (Postman sets multipart boundary automatically).
-7. Click **Send**.
+7. **Authorization is optional.** Without a Bearer token the model still runs (home demo / anonymous Postman). With a valid JWT and without `X-Live-Scan-Poll`, the result is also persisted to history. See [`api-contract.md`](api-contract.md).
+8. Click **Send**.
 
 ### Valid `body_part` values
 
@@ -198,7 +199,7 @@ curl -X POST "http://localhost:8000/api/v1/scans/verify" \
 
 ## 8) Live AR session save (Unity Stop & Save)
 
-Used by the iOS **Live AR Scan** path — not a multipart image upload. Requires JWT (same token as authenticated verify).
+Used by the iOS **Live AR Scan** path — not a multipart image upload. JWT is required to persist (`saved: true`); without auth the route returns HTTP 200 with `saved: false`.
 
 ```bash
 curl -X POST "http://localhost:8000/api/v1/scans/live-session" \

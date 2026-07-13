@@ -111,6 +111,11 @@ export default function UserScanDetailPanel({ token, scan, onClose }) {
         </button>
       </div>
 
+      <p className="mt-4 rounded-lg border border-figma-lavender bg-white/70 px-4 py-3 font-body text-sm text-figma-navy">
+        Screening aid only — not a diagnosis. Consult a clinician for medical
+        decisions.
+      </p>
+
       {status === "loading" ? (
         <p className="mt-4 font-body text-sm text-figma-lavender">
           Loading saved media…

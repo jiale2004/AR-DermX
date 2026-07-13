@@ -133,6 +133,17 @@ Original JPEGs live under `backend/uploads/scans/`; Grad-CAM paths are stored in
 
 The scan verification endpoint accepts multipart image uploads and optional **body-part metadata** for anatomical prior filtering (Approach 1 — no model retrain).
 
+**Auth and persistence:** the endpoint is **public**. JWT is optional.
+
+| Scenario | Inference | Persist |
+| -------- | --------- | ------- |
+| No JWT | Yes | No |
+| Valid JWT, no `X-Live-Scan-Poll` | Yes | Yes (`scan_mode=static_capture`) |
+| Valid JWT + `X-Live-Scan-Poll: 1` | Yes (live mode) | No |
+| No JWT + live poll | Yes (live mode) | No |
+
+Route catalog: [`docs/api-contract.md`](../docs/api-contract.md).
+
 ```bash
 curl -X POST "http://localhost:8000/api/v1/scans/verify" \
   -F "image=@../assets/sample_scans/sample_scan_02(P).png" \
@@ -152,7 +163,7 @@ Ensure `backend/models/run004.weights.h5` exists locally and `H5_WEIGHTS_FILE=ru
 
 Authenticated verify also **persists** the original image and Grad-CAM JPEG to disk (see Scan history media above). Live polls with `X-Live-Scan-Poll: 1` skip persistence.
 
-**Live AR session save** (Unity Stop & Save, JWT required):
+**Live AR session save** (Unity Stop & Save): JWT is required to persist (`saved: true`). Unauthenticated calls return HTTP 200 with `saved: false`.
 
 ```bash
 curl -X POST "http://localhost:8000/api/v1/scans/live-session" \

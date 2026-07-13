@@ -63,20 +63,32 @@ def clinical_advice_for_code(disease_code: str | None) -> str:
 
 
 def seed_disease_info(session: Session) -> None:
-    """Insert classifier-aligned disease rows once; safe to run on every startup."""
-    existing_codes = set(session.scalars(select(DiseaseInfo.disease_code)).all())
+    """Upsert all 10 Run 004 disease rows; safe to run on every startup.
+
+    Inserts missing codes and refreshes ``disease_name``, ``description``, and
+    ``clinical_advice`` when seed copy changes. Legacy codes outside the Run 004
+    set are left untouched.
+    """
+    existing_by_code = {
+        row.disease_code: row
+        for row in session.scalars(select(DiseaseInfo)).all()
+    }
     for code, label in zip(SKIN_CLASS_DISEASE_CODES, SKIN_CLASS_LABELS, strict=True):
-        if code in existing_codes:
-            continue
         description, advice = _DISEASE_OVERVIEWS.get(
             code,
             ("Triage screening category.", "Consult a clinician for diagnosis and treatment."),
         )
-        session.add(
-            DiseaseInfo(
-                disease_code=code,
-                disease_name=label,
-                description=description,
-                clinical_advice=advice,
+        existing = existing_by_code.get(code)
+        if existing is None:
+            session.add(
+                DiseaseInfo(
+                    disease_code=code,
+                    disease_name=label,
+                    description=description,
+                    clinical_advice=advice,
+                )
             )
-        )
+            continue
+        existing.disease_name = label
+        existing.description = description
+        existing.clinical_advice = advice

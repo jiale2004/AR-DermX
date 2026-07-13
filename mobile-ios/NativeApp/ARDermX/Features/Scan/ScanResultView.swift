@@ -23,6 +23,8 @@ struct ScanResultView: View {
                 )
             }
 
+            screeningDisclaimerBanner
+
             diagnosisSection
 
             triageSection
@@ -133,6 +135,16 @@ struct ScanResultView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(BrandColors.primary.opacity(0.35))
         .clipShape(RoundedRectangle(cornerRadius: 10))
+    }
+
+    private var screeningDisclaimerBanner: some View {
+        Text("Screening aid only — not a diagnosis. Consult a clinician for medical decisions.")
+            .font(.footnote)
+            .foregroundColor(BrandColors.primaryInk)
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(BrandColors.primary.opacity(0.45))
+            .clipShape(RoundedRectangle(cornerRadius: 10))
     }
 
     private var lowConfidenceBanner: some View {

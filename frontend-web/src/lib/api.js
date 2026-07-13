@@ -164,6 +164,13 @@ export const api = {
   },
   getAdminStats: (token) => request("/admin/stats", { token }),
   getAdminUsers: (token) => request("/admin/users", { token }),
+  getAdminDiseases: (token) => request("/admin/diseases", { token }),
+  updateAdminDisease: (token, diseaseCode, payload) =>
+    request(`/admin/diseases/${encodeURIComponent(diseaseCode)}`, {
+      method: "PATCH",
+      token,
+      body: payload,
+    }),
 };
 
 /** Normalise FastAPI verify response keys (aliases use spaces/parens). */

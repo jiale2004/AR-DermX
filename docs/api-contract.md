@@ -1,0 +1,86 @@
+# API Contract (v1)
+
+Base path: `/api/v1`. OpenAPI UI (Swagger / ReDoc) is **disabled** in `backend/main.py`. Schemas live under `backend/app/schemas/`. Detailed scan field docs: [`image-verification-instruction.md`](image-verification-instruction.md), [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md). Auth smoke tests: [`connectivity-testing.md`](connectivity-testing.md).
+
+## Auth
+
+| Method | Path | Auth | Notes |
+| ------ | ---- | ---- | ----- |
+| POST | `/auth/register` | Public | Body: `username`, `email`, `password` → JWT |
+| POST | `/auth/login` | Public | Exactly one of `email` **or** `user_id` + `password` → JWT |
+| POST | `/auth/forgot-password` | Public | May return `debug_reset_token` when `EXPOSE_PASSWORD_RESET_TOKEN=true` |
+| POST | `/auth/reset-password` | Public | One-time token + new password |
+| GET | `/auth/me` | Bearer JWT | Current user + profile fields |
+
+### Login identifiers
+
+End users typically sign in with email:
+
+```json
+{ "email": "user@example.com", "password": "…" }
+```
+
+Bootstrap sysadmin (and tools that key by username) use `user_id`:
+
+```json
+{ "user_id": "sysadmin", "password": "123" }
+```
+
+Sending both or neither returns **422**.
+
+## Scans
+
+| Method | Path | Auth | Notes |
+| ------ | ---- | ---- | ----- |
+| POST | `/scans/verify` | **Public** (optional JWT) | Multipart `image` + optional `body_part` |
+| POST | `/scans/verify-raw` | **Public** (optional JWT) | Raw JPEG body; used by live AR |
+| POST | `/scans/live-session` | Optional JWT | Soft auth: without JWT returns `saved: false` |
+
+### Auth and persistence matrix (`/scans/verify`, `/scans/verify-raw`)
+
+| Scenario | Inference | Persist to DB + disk |
+| -------- | --------- | -------------------- |
+| No JWT | Yes | No |
+| Valid JWT, no live-poll header | Yes | Yes (`scan_mode=static_capture`) |
+| Valid JWT + `X-Live-Scan-Poll: 1` | Yes (live mode) | **No** |
+| No JWT + live poll | Yes (live mode) | No |
+
+Live poll (`X-Live-Scan-Poll: 1` / `true` / `yes`) also skips the image quality gate and Grad-CAM, and may return `detections[]` (YOLO box + EfficientNet crop).
+
+Home sample demo and anonymous Postman uploads work **without** `Authorization`. History persistence requires a Bearer token and a non-live request.
+
+## Account (`/me`)
+
+| Method | Path | Auth | Notes |
+| ------ | ---- | ---- | ----- |
+| PATCH | `/me/profile` | Bearer JWT | Optional profile fields |
+| GET | `/me/scans` | Bearer JWT | History; `confidence_score` is **0–100** |
+| GET | `/me/scans/{id}` | Bearer JWT | Detail + media flags |
+| GET | `/me/scans/{id}/original` | Bearer JWT | Stored original image |
+| GET | `/me/scans/{id}/gradcam` | Bearer JWT | Stored Grad-CAM overlay |
+
+## Admin (sysadmin JWT)
+
+| Method | Path | Notes |
+| ------ | ---- | ----- |
+| GET | `/admin/stats` | Overview + scans-per-disease |
+| GET | `/admin/users` | Users + `scan_count` only (no per-scan details; privacy) |
+| GET | `/admin/diseases` | `disease_info` rows + scan counts |
+| PATCH | `/admin/diseases/{code}` | Update name / description / clinical advice |
+
+## Health
+
+| Method | Path | Auth |
+| ------ | ---- | ---- |
+| GET | `/health` | Public |
+| GET | `/health/db` | Public |
+
+## Development defaults (not for production)
+
+| Item | Default | Source |
+| ---- | ------- | ------ |
+| Sysadmin | `sysadmin` / password `123` / `example@email.com` | `backend/app/db/init_db.py` |
+| `SECRET_KEY` | `change-me` if unset | `backend/app/core/config.py`; set in `backend/.env` |
+| Compose MySQL | user `ardermx`, password `ardermx_secret`, DB `ar_dermx` | `docker-compose.yml` |
+
+Replace these before any shared or production deployment.

@@ -12,7 +12,6 @@ import {
 
 import AppFooter from "../components/AppFooter.jsx";
 import AppShell from "../components/AppShell.jsx";
-import DiseaseEncyclopedia from "../components/DiseaseEncyclopedia.jsx";
 import { api } from "../lib/api.js";
 import { useAuth } from "../lib/auth.jsx";
 
@@ -23,6 +22,9 @@ const NAV_ITEMS = [
 ];
 
 const ADMIN_DISPLAY_TIME_ZONE = "Asia/Hong_Kong";
+
+const SCREENING_DISCLAIMER =
+  "Screening aid only — not a diagnosis. Consult a clinician for medical decisions.";
 
 function formatDateTime(value) {
   if (!value) return "—";
@@ -70,8 +72,8 @@ function AdminUsersSection({ users, status, errorMessage }) {
         User details
       </h3>
       <p className="mt-1 font-body text-sm text-figma-lavender">
-        Sysadmin-only user directory with stored password hashes for audit and
-        debugging.
+        Sysadmin-only directory. Per-user scan history (diagnoses, confidence,
+        images) is not exposed for privacy — only scan counts are shown.
       </p>
 
       {status === "loading" ? (
@@ -92,56 +94,218 @@ function AdminUsersSection({ users, status, errorMessage }) {
           {users.length === 0 ? (
             <p className="font-body text-sm text-figma-lavender">No users found.</p>
           ) : (
-            users.map((user) => (
-              <article
-                key={user.username}
-                className="figma-panel w-full p-4 md:p-5"
-              >
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  <div>
-                    <p className="font-body text-xs uppercase tracking-wide text-secondary-500">
-                      Username
-                    </p>
-                    <p className="font-body text-sm font-semibold text-secondary-900">
-                      {user.username}
-                    </p>
+            users.map((user) => {
+              const scanCount =
+                typeof user.scan_count === "number" ? user.scan_count : 0;
+              return (
+                <article
+                  key={user.username}
+                  className="figma-panel w-full p-4 md:p-5"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="grid flex-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                      <div>
+                        <p className="font-body text-xs uppercase tracking-wide text-secondary-500">
+                          Username
+                        </p>
+                        <p className="font-body text-sm font-semibold text-secondary-900">
+                          {user.username}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="font-body text-xs uppercase tracking-wide text-secondary-500">
+                          Email
+                        </p>
+                        <p className="font-body text-sm text-secondary-800">
+                          {user.email}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="font-body text-xs uppercase tracking-wide text-secondary-500">
+                          Register date
+                        </p>
+                        <p className="font-body text-sm text-secondary-800">
+                          {formatDateTime(user.register_date)}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="font-body text-xs uppercase tracking-wide text-secondary-500">
+                          Last login date
+                        </p>
+                        <p className="font-body text-sm text-secondary-800">
+                          {formatDateTime(user.last_login_date)}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="font-body text-xs uppercase tracking-wide text-secondary-500">
+                          Scans
+                        </p>
+                        <p className="font-body text-sm font-semibold text-figma-navy">
+                          {scanCount}
+                        </p>
+                      </div>
+                    </div>
+                    {user.is_sysadmin ? (
+                      <span className="rounded-md bg-figma-navy/10 px-2 py-1 font-body text-xs font-semibold text-figma-navy">
+                        Sysadmin
+                      </span>
+                    ) : null}
                   </div>
-                  <div>
-                    <p className="font-body text-xs uppercase tracking-wide text-secondary-500">
-                      Email
-                    </p>
-                    <p className="font-body text-sm text-secondary-800">
-                      {user.email}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="font-body text-xs uppercase tracking-wide text-secondary-500">
-                      Register date
-                    </p>
-                    <p className="font-body text-sm text-secondary-800">
-                      {formatDateTime(user.register_date)}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="font-body text-xs uppercase tracking-wide text-secondary-500">
-                      Last login date
-                    </p>
-                    <p className="font-body text-sm text-secondary-800">
-                      {formatDateTime(user.last_login_date)}
-                    </p>
-                  </div>
-                </div>
+                </article>
+              );
+            })
+          )}
+        </div>
+      ) : null}
+    </section>
+  );
+}
 
-                <div className="mt-4">
-                  <p className="font-body text-xs uppercase tracking-wide text-secondary-500">
-                    Encrypted password
-                  </p>
-                  <p className="mt-1 break-all rounded-md bg-secondary-50 px-3 py-2 font-mono text-xs text-secondary-800">
-                    {user.encrypted_password}
-                  </p>
-                </div>
-              </article>
-            ))
+function AdminDiseasesSection({
+  diseases,
+  status,
+  errorMessage,
+  onSave,
+  savingCode,
+}) {
+  const [drafts, setDrafts] = useState({});
+
+  useEffect(() => {
+    const next = {};
+    for (const row of diseases) {
+      next[row.disease_code] = {
+        disease_name: row.disease_name,
+        description: row.description,
+        clinical_advice: row.clinical_advice,
+      };
+    }
+    setDrafts(next);
+  }, [diseases]);
+
+  function updateDraft(code, field, value) {
+    setDrafts((prev) => ({
+      ...prev,
+      [code]: { ...prev[code], [field]: value },
+    }));
+  }
+
+  return (
+    <section
+      aria-labelledby="diseases-heading"
+      className="figma-panel mt-6 w-full p-4 md:p-6"
+    >
+      <h3
+        id="diseases-heading"
+        className="text-lg font-bold text-figma-navy md:text-xl"
+      >
+        Disease info (database)
+      </h3>
+      <p className="mt-1 font-body text-sm text-figma-lavender">
+        Run 004 triage categories from disease_info. Edits update clinical advice
+        returned on scan results. {SCREENING_DISCLAIMER}
+      </p>
+
+      {status === "loading" ? (
+        <p className="mt-6 font-body text-sm text-figma-lavender">
+          Loading diseases…
+        </p>
+      ) : null}
+
+      {status === "error" ? (
+        <p
+          role="alert"
+          className="mt-4 rounded-md bg-red-50 px-3 py-2 font-body text-sm text-red-800"
+        >
+          {errorMessage}
+        </p>
+      ) : null}
+
+      {status === "ready" ? (
+        <div className="mt-6 space-y-4">
+          {diseases.length === 0 ? (
+            <p className="font-body text-sm text-figma-lavender">
+              No disease rows found. Restart the API so startup seed can run.
+            </p>
+          ) : (
+            diseases.map((row) => {
+              const draft = drafts[row.disease_code] || {
+                disease_name: row.disease_name,
+                description: row.description,
+                clinical_advice: row.clinical_advice,
+              };
+              const isSaving = savingCode === row.disease_code;
+              return (
+                <article
+                  key={row.disease_code}
+                  className="figma-panel w-full space-y-3 p-4 md:p-5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-mono text-xs text-figma-lavender">
+                      {row.disease_code}
+                    </p>
+                    <p className="font-body text-xs text-figma-lavender">
+                      {row.scan_count} scan{row.scan_count === 1 ? "" : "s"}
+                    </p>
+                  </div>
+                  <label className="block">
+                    <span className="font-body text-xs uppercase tracking-wide text-secondary-500">
+                      Display name
+                    </span>
+                    <input
+                      className="figma-input mt-1 w-full"
+                      value={draft.disease_name}
+                      onChange={(event) =>
+                        updateDraft(
+                          row.disease_code,
+                          "disease_name",
+                          event.target.value,
+                        )
+                      }
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="font-body text-xs uppercase tracking-wide text-secondary-500">
+                      Description
+                    </span>
+                    <textarea
+                      className="figma-input mt-1 min-h-[72px] w-full"
+                      value={draft.description}
+                      onChange={(event) =>
+                        updateDraft(
+                          row.disease_code,
+                          "description",
+                          event.target.value,
+                        )
+                      }
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="font-body text-xs uppercase tracking-wide text-secondary-500">
+                      Clinical advice
+                    </span>
+                    <textarea
+                      className="figma-input mt-1 min-h-[72px] w-full"
+                      value={draft.clinical_advice}
+                      onChange={(event) =>
+                        updateDraft(
+                          row.disease_code,
+                          "clinical_advice",
+                          event.target.value,
+                        )
+                      }
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="btn-figma-primary min-h-9 px-4"
+                    disabled={isSaving}
+                    onClick={() => onSave(row.disease_code, draft)}
+                  >
+                    {isSaving ? "Saving…" : "Save"}
+                  </button>
+                </article>
+              );
+            })
           )}
         </div>
       ) : null}
@@ -150,7 +314,7 @@ function AdminUsersSection({ users, status, errorMessage }) {
 }
 
 export default function Dashboard() {
-  const { user, logout, token } = useAuth();
+  const { logout, token } = useAuth();
   const [activeSection, setActiveSection] = useState("overview");
   const [stats, setStats] = useState(null);
   const [statsStatus, setStatsStatus] = useState("loading");
@@ -158,6 +322,10 @@ export default function Dashboard() {
   const [users, setUsers] = useState([]);
   const [usersStatus, setUsersStatus] = useState("idle");
   const [usersError, setUsersError] = useState("");
+  const [diseases, setDiseases] = useState([]);
+  const [diseasesStatus, setDiseasesStatus] = useState("idle");
+  const [diseasesError, setDiseasesError] = useState("");
+  const [savingDiseaseCode, setSavingDiseaseCode] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -204,6 +372,49 @@ export default function Dashboard() {
       cancelled = true;
     };
   }, [activeSection, token]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function fetchDiseases() {
+      if (!token || activeSection !== "diseases") return;
+      setDiseasesStatus("loading");
+      setDiseasesError("");
+      try {
+        const data = await api.getAdminDiseases(token);
+        if (cancelled) return;
+        setDiseases(data);
+        setDiseasesStatus("ready");
+      } catch (error) {
+        if (cancelled) return;
+        setDiseasesError(error.message || "Unable to load diseases.");
+        setDiseasesStatus("error");
+      }
+    }
+    fetchDiseases();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeSection, token]);
+
+  async function handleSaveDisease(diseaseCode, draft) {
+    if (!token) return;
+    setSavingDiseaseCode(diseaseCode);
+    setDiseasesError("");
+    try {
+      const updated = await api.updateAdminDisease(token, diseaseCode, draft);
+      setDiseases((prev) =>
+        prev.map((row) =>
+          row.disease_code === diseaseCode ? { ...row, ...updated } : row,
+        ),
+      );
+      setDiseasesStatus("ready");
+    } catch (error) {
+      setDiseasesError(error.message || "Unable to save disease.");
+      setDiseasesStatus("error");
+    } finally {
+      setSavingDiseaseCode("");
+    }
+  }
 
   const overview = stats?.overview;
   const chartData = (stats?.scans_per_disease || []).map((entry) => ({
@@ -278,8 +489,8 @@ export default function Dashboard() {
               {activeSection === "overview"
                 ? "System-wide counts refreshed from the backend on every sign-in."
                 : activeSection === "diseases"
-                  ? "Clinical reference notes for the supported classifier categories."
-                  : "Registered user accounts and credential metadata."}
+                  ? "Editable disease_info rows used for triage clinical advice."
+                  : "Registered user accounts and scan counts (no per-scan details)."}
             </p>
           </section>
 
@@ -309,6 +520,7 @@ export default function Dashboard() {
             <StatCard
               label="Diseases tracked"
               value={statsStatus === "ready" ? overview.total_diseases : "—"}
+              onClick={() => setActiveSection("diseases")}
             />
             <StatCard
               label="Sysadmins"
@@ -395,7 +607,15 @@ export default function Dashboard() {
             />
           ) : null}
 
-          {activeSection === "diseases" ? <DiseaseEncyclopedia /> : null}
+          {activeSection === "diseases" ? (
+            <AdminDiseasesSection
+              diseases={diseases}
+              status={diseasesStatus}
+              errorMessage={diseasesError}
+              onSave={handleSaveDisease}
+              savingCode={savingDiseaseCode}
+            />
+          ) : null}
         </main>
       </div>
       <AppFooter compact />

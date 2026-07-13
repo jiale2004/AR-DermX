@@ -6,10 +6,19 @@ This TODO list treats AR-DermX as a full application, not only an ML experiment.
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
 
+### Admin privacy, home demo trim, and P0 contract closure (13 Jul 2026)
+
+- **`disease_info` seed** — `seed_disease_info` upserts all 10 Run 004 rows (insert missing; refresh name/description/clinical_advice).
+- **Admin Disease Info** — `GET/PATCH /admin/diseases`; dashboard edits DB-backed rows.
+- **Admin Users privacy** — `/admin/users` returns `scan_count` only (no per-user diagnoses, confidence, or image paths).
+- **Clinical disclaimers** — history detail panel, home sample demo intro, iOS `ScanResultView` banner above diagnosis.
+- **P0 docs** — [`api-contract.md`](api-contract.md); `connectivity-testing.md` corrected for email/`user_id` login; verify public + optional persist documented.
+- **Home demo** — three sample cards (`sample_scan_10(P).png`, `sample_scan_03(AC).png`, `sample_scan_13(FR).png`); atopic sample removed.
+
 ### Web Figma theme, home demo samples, Unity live-save, and mobile UI polish (12 Jul 2026)
 
 - **Web clinical theme** — `frontend-web` aligned to Figma palette: primary `#4274D9`, deep navy `#0A2947`, light clinical backgrounds, white cards; tokens in `tailwind.config.js` + `index.css`.
-- **Home demo samples** — `HomeScanDemo` equal-height cards; bundled samples: psoriasis `sample_scan_11(P).png`, acne `sample_scan_03(AC).png`, fungal ringworm `sample_scan_11(FR).jpg`, atopic `sample_scan_12(AT).png` under `public/samples/`.
+- **Home demo samples** — `HomeScanDemo` equal-height cards; three bundled samples: psoriasis `sample_scan_10(P).png`, acne `sample_scan_03(AC).png`, fungal ringworm `sample_scan_13(FR).png` under `public/samples/`.
 - **Shared scan icons** — White `flashlight.png` and `gallery.png` in `frontend-web/src/design/` and Unity `Resources/`; Figma M09/M10 torch and M10 gallery buttons updated.
 - **Unity M08 mode menu** — Vertical pill layout (Figma M08): AR Live Scan primary, AR Capturing secondary, Cancel below.
 - **Stop & Save reliability** — `POST /scans/live-session` routed through native iOS URLSession (mirrors verify bridge); 30 s watchdog; save status surfaced before returning to mode menu.
@@ -39,7 +48,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 ### Web home demo, raw-model uploads, iOS prior flag (8 Jul 2026)
 
-- **Home sample demo** — `HomeScanDemo` on `/` (`#try-scan`): four bundled sample images, no login; uses `api.verifyScan()` without `body_part`.
+- **Home sample demo** — `HomeScanDemo` on `/` (`#try-scan`): three bundled sample images, no login; uses `api.verifyScan()` without `body_part`.
 - **Web `/scan`** — protected upload uses **raw model only** (no body-part picker); inference without history persistence unless backend contract extended.
 - **iOS anatomical prior** — `ScanFeatureFlags.isBodyPartSelectionEnabled = false`; `BodyPartSelectionView` retained for re-enable.
 
@@ -105,7 +114,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 - **Figma-aligned theme** — Primary `#4274D9`, navy `#0A2947`, light clinical page backgrounds, white cards; `tailwind.config.js` + `index.css` component classes (`btn-accent`, `site-header-dark`, `figma-panel`).
 - **`MarketingShell`**: light clinical gradient backdrop (replaces prior WebGL fluid shell on marketing routes).
-- Landing with **sample scan demo** (`HomeScanDemo`, `#try-scan`) — four equal-height sample cards; login, register, forgot/reset password, account (profile + history), disease encyclopedia with **search**, admin dashboard (sysadmin user roster, HK timestamps).
+- Landing with **sample scan demo** (`HomeScanDemo`, `#try-scan`) — three equal-height sample cards; login, register, forgot/reset password, account (profile + history), disease encyclopedia with **search**, admin dashboard (sysadmin user roster, HK timestamps).
 - **Scan upload (`/scan`)** — consent gate, multipart verify, quality check, raw model only, Grad-CAM overlay, top-3 list, low-confidence banner, triage badge, PDF/PNG export.
 - **Account history** — `UserScanDetailPanel` replays saved original + Grad-CAM; export actions on result and history views.
 - LAN-friendly API host resolution for mobile QA.
@@ -150,20 +159,20 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 - [x] Decide the canonical scan response confidence scale. User-facing APIs use **0–100** (`confidence (%)` on verify; `confidence_score` on `/me/scans` and admin). DB `scan_records.confidence_score` remains **0–1** (÷100 on persist, ×100 on read).
 - [x] Align `docs/image-verification-instruction.md` with the live scan endpoint (0–100 `confidence (%)`, Run 004 labels, local weights setup).
-- [ ] Align `docs/connectivity-testing.md` with the live auth API. The document says email login was removed, but `POST /auth/login` still supports either `email` or `user_id`.
+- [x] Align `docs/connectivity-testing.md` with the live auth API. Login accepts exactly one of `email` or `user_id`; see [`api-contract.md`](api-contract.md).
 - [x] Document anatomical prior filtering and scan verify extended contract — [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md), [`image-verification-instruction.md`](image-verification-instruction.md).
-- [ ] Decide whether `POST /api/v1/scans/verify` is public or authenticated. iOS sends JWT and persists when authenticated; document public vs authenticated behaviour explicitly.
-- [ ] Add one source of truth for API contracts because Swagger and ReDoc are disabled in `backend/main.py`.
+- [x] Decide whether `POST /api/v1/scans/verify` is public or authenticated. **Public** with optional JWT; persist only when JWT present and `X-Live-Scan-Poll` absent — documented in [`api-contract.md`](api-contract.md).
+- [x] Add one source of truth for API contracts because Swagger and ReDoc are disabled in `backend/main.py` — [`api-contract.md`](api-contract.md).
 - [ ] Replace development defaults before any shared deployment: `SECRET_KEY=change-me`, default sysadmin password `123`, and Compose database passwords are not production-safe.
 
 ## P1: Backend Application Work
 
 - [x] Persist authenticated scan verifications into `scan_records` (image path, disease code, confidence, `body_part`).
 - [x] Profile fields `display_name` / `age` / `sex` / `phone` / `city` on `users` + `PATCH /api/v1/me/profile` (FR-13).
-- [ ] Seed `disease_info` with all **10** Run 004 disease categories and user-facing clinical advice.
+- [x] Seed `disease_info` with all **10** Run 004 disease categories and user-facing clinical advice (upsert on startup in `disease_seed.py`).
 - [ ] Replace `Base.metadata.create_all()` startup schema creation with Alembic migrations for application environments.
 - [ ] Move scan service initialization into the FastAPI lifespan so model loading is explicit and testable.
-- [ ] Add API endpoints for admin scan records, users, and disease metadata, or remove placeholder sections from the admin dashboard until implemented.
+- [x] Add API endpoints for admin scan records, users, and disease metadata, or remove placeholder sections from the admin dashboard until implemented. (`GET/PATCH /admin/diseases`; users show `scan_count` only for privacy).
 - [ ] Add rate limiting and upload limits for image verification.
 - [x] Add `body_part` to scan records for anatomical-context audit.
 - [ ] Add structured audit fields to scan records: `created_at`, model version, preprocessing version, raw vs adjusted labels, and client source.
@@ -193,8 +202,8 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] Profile edit on account page (`PATCH /me/profile`: name, age, sex, phone, city).
 - [x] Encyclopedia search filter on disease info page.
 - [x] Update account history to match the backend confidence contract (web + iOS treat `confidence_score` as 0–100).
-- [ ] Complete admin dashboard sections for users, and disease info; current navigation includes placeholders.
-- [ ] Add user-facing clinical disclaimers around screening results and confidence values.
+- [x] Complete admin dashboard sections for users, and disease info; current navigation includes placeholders.
+- [x] Add user-facing clinical disclaimers around screening results and confidence values.
 - [ ] Improve auth token storage strategy. Current localStorage use is simple but raises XSS exposure risk.
 - [ ] Add frontend tests for protected routes, admin route gating, login/register/reset flows, and API error handling.
 
@@ -247,6 +256,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 ## P2: Security, Privacy, And Compliance
 
+- [x] Limit admin user directory to aggregate scan counts (no per-user scan diagnoses or media paths).
 - [ ] Enforce HTTPS/TLS 1.3 at deployment and document local vs production transport expectations.
 - [ ] Move all secrets into environment variables or a secret manager. Do not ship default credentials.
 - [ ] Add password reset email delivery for production; only expose debug reset tokens in local development.
@@ -282,7 +292,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] Update `docs/README.md` to include this TODO file, Docker instructions, connectivity testing, and image verification.
 - [ ] Consolidate overlapping setup instructions between `README.md`, `docs/README.md`, `docs/install-instruction.md`, and `docs/docker-instruction.md`.
 - [x] Add an architecture overview showing web, mobile, backend, MySQL, model artifacts, and storage — [`diagrams/02-component.drawio`](diagrams/02-component.drawio) and [`diagrams/03-deployment.drawio`](diagrams/03-deployment.drawio).
-- [ ] Add an API contract document since public OpenAPI UIs are disabled.
+- [x] Add an API contract document since public OpenAPI UIs are disabled — [`api-contract.md`](api-contract.md).
 - [ ] Add a database schema document for users, diseases, scans, password reset tokens, and visualizations.
 - [ ] Add a product workflow document for registration, scan capture, inference, history, admin review, and model retraining.
 - [ ] Add a design handoff document linking Figma files, diagrams, product flows, and implementation ownership.
@@ -291,11 +301,11 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 ## Suggested Execution Order
 
 1. ~~Implement anatomical prior filtering and Grad-CAM explainability~~ (done — calibrate priors from field data next).
-2. **P1 (current):** Seed `disease_info` (10 classes); FastAPI lifespan model preload. ~~P0 confidence-scale contract alignment~~ (done 13 Jul). ~~Grad-CAM/`visualization_records` persistence and history replay~~ (done 10 Jul).
-3. Fix API and documentation contract drift for auth, preprocessing, and scan persistence behaviour (P0 — deferred).
+2. **P1 (current):** FastAPI lifespan model preload polish; Figma web screens/components. ~~Seed `disease_info`~~ (upsert 13 Jul). ~~P0 contract docs~~ (13 Jul). ~~Admin dashboard + disclaimers~~ (13 Jul).
+3. Replace dev defaults (`SECRET_KEY`, sysadmin password, Compose DB passwords) before any shared deployment.
 4. ~~Produce architecture, API, database, ML, and AR flow diagrams~~ (done — [`diagrams/`](diagrams/); Figma screens remain).
 5. Create or update Figma screens and components so web and mobile UI work from the same design source.
 6. Add tests and CI around the stabilized backend contracts.
-7. Complete the web upload or account-history experience.
+7. ~~Complete the web upload or account-history experience.~~ (done; admin disease editor + disclaimers 13 Jul).
 8. ~~Build the Unity AR client integration against the stabilized API.~~ (static + live AR paths on device; polish and web parity remain).
 9. Harden security, privacy, deployment, and operational processes before any external users test the app.

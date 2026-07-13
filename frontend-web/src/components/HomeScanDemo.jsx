@@ -64,9 +64,12 @@ export default function HomeScanDemo() {
             sign-in required for demos; upload your own image after you create
             an account.
           </p>
+          <p className="mt-2 font-body text-sm text-figma-navy/80">
+            Screening aid only — sample outputs are not a medical diagnosis.
+          </p>
         </div>
 
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {HOME_SAMPLE_SCANS.map((sample) => {
             const isLoading = loadingId === sample.id;
             const isActive = activeId === sample.id;

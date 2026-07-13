@@ -726,21 +726,42 @@ Week 11 closes the highest-priority P1 gap from Weeks 9–10: authenticated user
 
 ---
 
-## Cumulative status (as of 12 Jul 2026)
+## Week 12 (6–13 Jul 2026)
+
+### Work completed
+
+1. **Confidence scale contract** — History and admin APIs expose `confidence_score` as **0–100** (DB remains 0–1); web and iOS history UIs aligned.
+2. **`disease_info` upsert** — Startup seed refreshes all 10 Run 004 rows; admin can edit copy via `GET/PATCH /admin/diseases`.
+3. **Admin console** — Overview stats, user directory, and disease editor wired to backend; **privacy:** users show `scan_count` only (no per-user scan diagnoses or media paths).
+4. **Clinical disclaimers** — Screening banners on web history detail, home demo intro, and iOS result view.
+5. **API contract docs** — [`api-contract.md`](api-contract.md); auth login (`email` or `user_id`) and verify persistence matrix documented.
+6. **Home demo** — Trimmed to three sample cards (psoriasis, acne, fungal ringworm).
+
+### Plans for next week
+
+1. **Lifespan** model and YOLO preload polish; model-readiness health fields.
+2. **Figma** web screens and shared component library.
+3. **Tests / CI** for auth and scan contracts.
+4. Replace **dev defaults** before any shared deployment.
+5. **Calibrate** anatomical priors when body-part selection is re-enabled; continue Run 005.
+
+---
+
+## Cumulative status (as of 13 Jul 2026)
 
 | Component | Status |
 |-----------|--------|
-| FastAPI backend + MySQL | Auth, **profile** (`PATCH /me/profile`), admin, scan verify with **optional anatomical priors**, Grad-CAM, top-3, low-confidence, **triage_level** + **clinical_advice**; **`POST /scans/verify-raw`**; **two-stage live `detections[]`**; `body_part` + **`scan_mode`** on `scan_records`; **`POST /scans/live-session`**; **`GET /me/scans/{id}/original\|gradcam`** |
-| EfficientNet-B0 ML | **Run 004 production** (~96.94% test); anatomical prior layer (no retrain); Run 005 Optuna in progress for class 07 |
-| YOLO detection | **train_tight** pseudo-label model; YOLO **localizes** on live polls; overlay labels from **EfficientNet crop** |
-| Explainability | Grad-CAM on static scans — `gradcam_image_base64` + **disk persistence** on authenticated verify; history replay via media routes |
-| React web portal | Auth, **consent gate**, **profile**, **searchable** encyclopedia, **home sample demo** (equal-height cards, updated Jul 2026 samples), **Figma clinical theme** (`#4274D9` / `#0A2947`), **`/scan`** upload with **quality gate** + Grad-CAM + **triage badge**; account history with **media replay and PDF export** |
-| Unity AR project | Live AR Scan + dual readout overlay; shared `ScanGuidanceUI` with disclaimer; Figma-aligned mode menu and scan chrome; **native live-session save**; `SkinDistanceEstimator`; **capture quality assessor** before handoff |
-| Native iOS (SwiftUI) | **Consent** before scan, **profile settings**, **encyclopedia search**, Grad-CAM result view, **triage badge**, batch gallery (100), history detail with **media replay + PDF export**; **UnityLiveVerifyService** URLSession bridge for live verify **and live-session save**; body-part picker **disabled by default** (`ScanFeatureFlags`) |
-| Documentation | Week 11 log through **12 Jul** (theme, samples, live-save, Figma mobile AR); FR-02/04/06 notes in [`TODO-list.md`](TODO-list.md) and [`testing-instruction.md`](testing-instruction.md) |
+| FastAPI backend + MySQL | Auth, **profile**, admin (**disease editor**, user `scan_count` only), scan verify (public + optional persist), Grad-CAM persistence, triage, live AR, media routes; **`api-contract.md`** |
+| EfficientNet-B0 ML | **Run 004 production** (~96.94% test); anatomical prior layer; Run 005 for class 07 |
+| YOLO detection | **train_tight** model; two-stage live `detections[]` |
+| Explainability | Grad-CAM + disk persistence; history replay and export |
+| React web portal | Consent, profile, encyclopedia search, **3-card home demo**, `/scan` upload, **admin dashboard** (overview/users/diseases), history replay + export, Figma clinical theme |
+| Unity AR project | Live AR + static capture; quality gates; native live-session save |
+| Native iOS (SwiftUI) | Consent, profile, encyclopedia, Grad-CAM results, triage badge, history replay + export; body-part picker off by default |
+| Documentation | Week 12 log through **13 Jul**; P0 contract docs; [`TODO-list.md`](TODO-list.md) |
 
 For the full task backlog, see [`TODO-list.md`](TODO-list.md). For training experiment details, see [`training-runs/README.md`](training-runs/README.md).
 
 ---
 
-*Last updated: 12 Jul 2026*
+*Last updated: 13 Jul 2026*

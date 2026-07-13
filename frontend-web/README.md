@@ -55,7 +55,7 @@ Authenticated users can update optional profile fields via `PATCH /api/v1/me/pro
 
 ## Scan flows
 
-**Home demo (`#try-scan`)** — visitors pick a bundled sample image from `public/samples/`; `api.verifyScan()` runs without JWT and without `body_part` (raw Run 004 classifier + Grad-CAM). Jul 2026 samples: psoriasis `sample_scan_11(P).png`, acne `sample_scan_03(AC).png`, fungal ringworm `sample_scan_11(FR).jpg`, atopic `sample_scan_12(AT).png`.
+**Home demo (`#try-scan`)** — visitors pick one of three bundled sample images from `public/samples/`; `api.verifyScan()` runs without JWT and without `body_part` (raw Run 004 classifier + Grad-CAM). Samples: psoriasis `sample_scan_10(P).png`, acne `sample_scan_03(AC).png`, fungal ringworm `sample_scan_13(FR).png`.
 
 **Protected `/scan`** — signed-in users upload their own image; same raw-model contract (no anatomical prior picker). History persistence requires backend support when `body_part` is omitted.
 
