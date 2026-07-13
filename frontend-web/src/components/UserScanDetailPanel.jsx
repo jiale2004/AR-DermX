@@ -5,7 +5,7 @@ import ScanResultExportActions from "./ScanResultExportActions.jsx";
 
 function formatConfidence(value) {
   if (typeof value !== "number" || Number.isNaN(value)) return "—";
-  return `${(value * 100).toFixed(1)}%`;
+  return `${value.toFixed(1)}%`;
 }
 
 function scanModeLabel(scanMode) {
@@ -72,9 +72,9 @@ export default function UserScanDetailPanel({ token, scan, onClose }) {
 
   const exportResult = {
     predictedLabel: scan.disease_name,
-    confidencePercent: Number(scan.confidence_score) * 100,
+    confidencePercent: Number(scan.confidence_score),
     rawPredictedLabel: scan.disease_name,
-    rawConfidencePercent: Number(scan.confidence_score) * 100,
+    rawConfidencePercent: Number(scan.confidence_score),
     anatomicalPriorApplied: false,
     lowConfidence: false,
     bodyPart: "unspecified",

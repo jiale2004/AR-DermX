@@ -15,12 +15,15 @@ from app.schemas.admin import (
     DiseaseScanCount,
     OverviewStats,
 )
+from app.services.scan_persistence_service import ScanPersistenceService
 
 router = APIRouter(
     prefix="/admin",
     tags=["admin"],
     dependencies=[Depends(require_sysadmin)],
 )
+
+_scan_persistence = ScanPersistenceService()
 
 
 @router.get(
@@ -94,7 +97,7 @@ def list_users(db: Session = Depends(get_db)) -> list[AdminUserDetail]:
                 disease_code=scan.disease_code,
                 disease_name=disease_name,
                 original_image_path=scan.original_image_path,
-                confidence_score=scan.confidence_score,
+                confidence_score=_scan_persistence.to_api_percent(scan.confidence_score),
                 scan_mode=scan.scan_mode,
             )
         )

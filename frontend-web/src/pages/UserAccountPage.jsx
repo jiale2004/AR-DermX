@@ -20,7 +20,7 @@ const PROFILE_INPUT_CLASS = "figma-input mt-1";
 
 function formatConfidence(value) {
   if (typeof value !== "number" || Number.isNaN(value)) return "—";
-  return `${(value * 100).toFixed(1)}%`;
+  return `${value.toFixed(1)}%`;
 }
 
 export default function UserAccountPage() {

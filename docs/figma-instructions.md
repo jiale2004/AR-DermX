@@ -36,7 +36,7 @@ Each screen uses shared clinical background washes, header/footer, and `Proto Bu
 4. Admin console: overview stats/chart, users, disease encyclopedia
 5. Clickable prototype links between major screens (footer + in-flow CTAs)
 
-Mobile screens are driven by device screenshots in [`UI/`](../UI/). See page **`01 Mobile iOS UI`** and [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md).
+Mobile screens are driven by device screenshots in [`UI/`](../UI/). See pages **`02`–`04`** below and [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md).
 
 ## Mobile iOS UI (screenshot-driven)
 
@@ -45,7 +45,8 @@ Mobile screens are driven by device screenshots in [`UI/`](../UI/). See page **`
 | Figma page | Contents |
 |------------|----------|
 | `02 Mobile — UI screenshot source of truth` (`95:2`) | Cover map + exact `UI/` PNG frames M01–M13 |
-| `03 Mobile — editable (UI/ match)` (`98:13`) | Editable rebuild M01–M13 (BrandColors + SwiftUI copy) |
+| `03 Mobile — editable (UI/ match)` (`98:13`) | Editable rebuild M01–M13 (BrandColors + SwiftUI copy) + prototype links |
+| `04 Mobile — QA side-by-side` (`105:2`) | Reference vs editable comparison (13 rows) |
 | `01 Mobile UI — editable draft (pre-UI/)` (`0:1`) | Legacy draft — superseded |
 
 | Frame | Screenshot |
@@ -64,7 +65,7 @@ Mobile screens are driven by device screenshots in [`UI/`](../UI/). See page **`
 | M12 AR / Live Scan | `UI/M12 AR : Live Scan.PNG` |
 | M13 AR / Static Capture | `UI/M13 AR : Static Capture.PNG` |
 
-Phase 1 (screenshot refs) and Phases 2–4 (editable rebuild on page `03`) are done. Remaining: pixel QA vs `UI/` and optional prototype links — see [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md).
+Phases 0–5 are complete. Prototype flow: M01 auth → M06 tabs → M07 Scan → M11 AR modes → M12/M13. Set **Present** start frame to `M01 Auth / Sign in` (`100:91`). QA results and PNG exports: [`figma-mobile-qa.md`](figma-mobile-qa.md), [`figma-exports/mobile/`](figma-exports/mobile/).
 
 Do not infer mobile layouts from web frames or [`frontend-web/DESIGN.md`](../frontend-web/DESIGN.md) unless a screenshot shows the same values.
 

@@ -52,6 +52,7 @@ struct AuthenticatedUser: Equatable {
 }
 
 /// Mirrors `backend/app/schemas/me.py::UserScanOut`.
+/// `confidenceScore` is a percentage (0–100), matching live verify `confidence (%)`.
 struct UserScan: Decodable, Identifiable {
     let id: Int
     let diseaseCode: String

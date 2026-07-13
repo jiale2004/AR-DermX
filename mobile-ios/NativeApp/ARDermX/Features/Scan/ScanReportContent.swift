@@ -59,7 +59,7 @@ struct ScanReportContent {
     ) -> ScanReportContent {
         ScanReportContent(
             predictedLabel: scan.diseaseName,
-            confidencePercent: scan.confidenceScore * 100,
+            confidencePercent: scan.confidenceScore,
             rawPredictedLabel: nil,
             rawConfidencePercent: nil,
             lowConfidence: false,

@@ -59,7 +59,15 @@ class UserScanOut(BaseModel):
     id: int = Field(description="Scan record id")
     disease_code: str
     disease_name: str
-    confidence_score: float
+    confidence_score: float = Field(
+        ...,
+        ge=0.0,
+        le=100.0,
+        description=(
+            "Top-class confidence as a percentage (0–100), matching "
+            "`ScanVerifyResponse` `confidence (%)`. DB stores 0–1; API multiplies by 100."
+        ),
+    )
     scan_mode: str | None = Field(
         default=None,
         description="Scan mode: live_ar, static_capture, or null for legacy rows.",

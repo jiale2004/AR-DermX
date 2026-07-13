@@ -29,7 +29,7 @@ class AdminUserScanRecord(BaseModel):
     disease_code: str
     disease_name: Optional[str] = None
     original_image_path: str
-    confidence_score: float
+    confidence_score: float  # Percentage 0–100 (DB stores 0–1; mapped on read)
     scan_mode: str | None = None
 
 

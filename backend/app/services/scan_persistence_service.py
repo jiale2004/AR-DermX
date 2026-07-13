@@ -21,6 +21,11 @@ class ScanPersistenceService:
     # Marker for live AR sessions where no frame image is persisted by design.
     LIVE_SESSION_IMAGE_MARKER = "(live-ar-session)"
 
+    @staticmethod
+    def to_api_percent(confidence_score: float) -> float:
+        """Convert DB fraction (0–1) to API percentage (0–100)."""
+        return round(max(0.0, min(100.0, float(confidence_score) * 100.0)), 3)
+
     def persist_live_session_result(
         self,
         db: Session,

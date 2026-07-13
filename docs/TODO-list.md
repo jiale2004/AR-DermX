@@ -148,7 +148,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 ## P0: Stabilize App Contracts
 
-- [ ] Decide the canonical scan response confidence scale. `ScanVerifyResponse` currently serializes `confidence (%)` as 0-100, while account history UI formats `confidence_score` as 0-1.
+- [x] Decide the canonical scan response confidence scale. User-facing APIs use **0–100** (`confidence (%)` on verify; `confidence_score` on `/me/scans` and admin). DB `scan_records.confidence_score` remains **0–1** (÷100 on persist, ×100 on read).
 - [x] Align `docs/image-verification-instruction.md` with the live scan endpoint (0–100 `confidence (%)`, Run 004 labels, local weights setup).
 - [ ] Align `docs/connectivity-testing.md` with the live auth API. The document says email login was removed, but `POST /auth/login` still supports either `email` or `user_id`.
 - [x] Document anatomical prior filtering and scan verify extended contract — [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md), [`image-verification-instruction.md`](image-verification-instruction.md).
@@ -192,7 +192,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] Home page sample scan demo without login (`HomeScanDemo`, `#try-scan`; equal-height cards, updated sample library Jul 2026).
 - [x] Profile edit on account page (`PATCH /me/profile`: name, age, sex, phone, city).
 - [x] Encyclopedia search filter on disease info page.
-- [ ] Update account history to match the backend confidence contract.
+- [x] Update account history to match the backend confidence contract (web + iOS treat `confidence_score` as 0–100).
 - [ ] Complete admin dashboard sections for users, and disease info; current navigation includes placeholders.
 - [ ] Add user-facing clinical disclaimers around screening results and confidence values.
 - [ ] Improve auth token storage strategy. Current localStorage use is simple but raises XSS exposure risk.
@@ -291,8 +291,8 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 ## Suggested Execution Order
 
 1. ~~Implement anatomical prior filtering and Grad-CAM explainability~~ (done — calibrate priors from field data next).
-2. **P1 (current):** Seed `disease_info` (10 classes); FastAPI lifespan model preload; P0 confidence-scale contract alignment. ~~Grad-CAM/`visualization_records` persistence and history replay~~ (done 10 Jul).
-3. Fix API and documentation contract drift for auth, confidence, preprocessing, and scan persistence behaviour (P0 — deferred).
+2. **P1 (current):** Seed `disease_info` (10 classes); FastAPI lifespan model preload. ~~P0 confidence-scale contract alignment~~ (done 13 Jul). ~~Grad-CAM/`visualization_records` persistence and history replay~~ (done 10 Jul).
+3. Fix API and documentation contract drift for auth, preprocessing, and scan persistence behaviour (P0 — deferred).
 4. ~~Produce architecture, API, database, ML, and AR flow diagrams~~ (done — [`diagrams/`](diagrams/); Figma screens remain).
 5. Create or update Figma screens and components so web and mobile UI work from the same design source.
 6. Add tests and CI around the stabilized backend contracts.

@@ -1,15 +1,16 @@
 # Implementation Plan: Mobile UI → Figma (Pixel-Perfect)
 
-**Status:** Phases 0–4 complete — screenshot refs on page `02`, editable rebuild on page `03`  
+**Status:** Phases 0–5 complete — screenshot refs on page `02`, editable rebuild on page `03`, QA on page `04`  
 **Created:** 12 Jul 2026  
-**Updated:** 12 Jul 2026  
+**Updated:** 13 Jul 2026  
 **Specification source:** Device screenshots in repo folder `UI/` + SwiftUI `BrandColors` / feature views  
 **Figma target:** [AR-DermX Web UI Prototype](https://www.figma.com/design/j7UsoTFS7GbEXI0r7H8bLO/AR-DermX-Web-UI-Prototype)  
 
 | Page | Role |
 |------|------|
 | `02 Mobile — UI screenshot source of truth` (`95:2`) | Exact `UI/` PNG frames M01–M13 |
-| `03 Mobile — editable (UI/ match)` (`98:13`) | Editable auto-layout rebuild M01–M13 |
+| `03 Mobile — editable (UI/ match)` (`98:13`) | Editable auto-layout rebuild M01–M13 + prototype links |
+| `04 Mobile — QA side-by-side` (`105:2`) | Reference vs editable comparison rows |
 
 ---
 
@@ -122,25 +123,29 @@ Rebuild every mobile screen in Figma so that **every word, color, and layout det
 - [x] M12 Live Scan
 - [x] M13 Static Capture
 
-### Phase 5 — QA and docs
+### Phase 5 — QA and docs — DONE
 
 - [x] Update [`figma-instructions.md`](figma-instructions.md) with mobile page IDs
-- [ ] Side-by-side pixel QA vs `UI/` (tighten spacing/icons as needed)
-- [ ] Optional prototype links + PNG exports under `docs/figma-exports/mobile/`
+- [x] Side-by-side pixel QA vs `UI/` on page `04` (spacing/icons tightened where noted)
+- [x] Prototype links on page `03` (auth → tabs → AR flow)
+- [x] PNG exports under [`figma-exports/mobile/`](figma-exports/mobile/)
+- [x] QA report: [`figma-mobile-qa.md`](figma-mobile-qa.md)
 
 ---
 
 ## Per-frame acceptance checklist
 
-| Check | Pass? |
-|-------|-------|
-| All visible text matches screenshot exactly | |
-| Background and fill colors match | |
-| Font size and weight match | |
-| Spacing ±1 px at export scale | |
-| Icons match | |
-| Safe areas respected | |
-| Disclaimer / legal copy verbatim | |
+See [`figma-mobile-qa.md`](figma-mobile-qa.md) for per-frame Pass/Partial results. Summary:
+
+| Check | Result |
+|-------|--------|
+| All visible text matches screenshot exactly | Pass (all 13) |
+| Background and fill colors match | Pass (M12/M13 camera placeholder Partial) |
+| Font size and weight match | Pass |
+| Spacing ±1 px at export scale | Pass |
+| Icons match | Partial (tab bar SF Symbols, history thumbs) |
+| Safe areas respected | Pass |
+| Disclaimer / legal copy verbatim | Pass (M04, M05, M06–M07 disclaimers) |
 
 ---
 

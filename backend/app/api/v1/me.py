@@ -11,9 +11,11 @@ from app.db.session import get_db
 from app.schemas.auth import MeResponse
 from app.schemas.me import ProfileUpdateRequest, UserScanDetailOut, UserScanOut
 from app.services.scan_media_service import ScanMediaKind, ScanMediaService
+from app.services.scan_persistence_service import ScanPersistenceService
 
 router = APIRouter(prefix="/me", tags=["me"])
 _scan_media_service = ScanMediaService()
+_scan_persistence = ScanPersistenceService()
 
 _OPTIONAL_STRING_FIELDS = ("display_name", "sex", "phone", "city")
 
@@ -47,7 +49,7 @@ def _scan_to_out(scan: ScanRecord, disease_name: str) -> UserScanOut:
         id=scan.id,
         disease_code=scan.disease_code,
         disease_name=disease_name,
-        confidence_score=scan.confidence_score,
+        confidence_score=_scan_persistence.to_api_percent(scan.confidence_score),
         scan_mode=scan.scan_mode,
         has_original_image=_scan_media_service.has_original_image(scan),
         has_gradcam=_scan_media_service.has_gradcam_image(scan),

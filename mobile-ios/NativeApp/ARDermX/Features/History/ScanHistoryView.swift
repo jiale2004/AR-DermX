@@ -95,7 +95,7 @@ private struct UserScanRow: View {
                     .foregroundColor(BrandColors.primaryInk.opacity(0.55))
             }
             Spacer()
-            Text(String(format: "%.1f%%", scan.confidenceScore * 100))
+            Text(String(format: "%.1f%%", scan.confidenceScore))
                 .foregroundColor(BrandColors.accent)
         }
         .padding(.vertical, 4)
@@ -144,7 +144,7 @@ private struct UserScanDetailView: View {
                 .font(.system(size: 24, weight: .bold))
                 .foregroundColor(BrandColors.primaryInk)
 
-            Text(String(format: "Confidence %.1f%%", scan.confidenceScore * 100))
+            Text(String(format: "Confidence %.1f%%", scan.confidenceScore))
                 .font(.headline)
                 .foregroundColor(BrandColors.accent)
         }
@@ -195,7 +195,7 @@ private struct UserScanDetailView: View {
             metadataRow(label: "Disease code", value: scan.diseaseCode)
             metadataRow(
                 label: "Confidence score",
-                value: String(format: "%.4f", scan.confidenceScore)
+                value: String(format: "%.1f%%", scan.confidenceScore)
             )
             metadataRow(
                 label: "Original image",
