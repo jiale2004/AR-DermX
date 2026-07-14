@@ -35,12 +35,12 @@ Default bootstrap account (local only): `user_id=sysadmin`, password `123`, emai
    - `docker compose up -d db`
    - `cd backend && uvicorn main:app --reload`
 2. Smoke-test health + DB (HTTP only):
-   - `python backend/connectivity_check.py --base-url http://localhost:8000`
+   - `python backend/scripts/connectivity_check.py --base-url http://localhost:8000`
 3. Verify the default **sysadmin** row exists (direct DB query):
-   - `cd backend && python bootstrap_smoke_test.py --base-url http://localhost:8000`
-   - HTTP-only: `cd backend && python bootstrap_smoke_test.py --base-url http://localhost:8000 --skip-db-user`
+   - `cd backend && python scripts/bootstrap_smoke_test.py --base-url http://localhost:8000`
+   - HTTP-only: `cd backend && python scripts/bootstrap_smoke_test.py --base-url http://localhost:8000 --skip-db-user`
 4. Test the auth router end-to-end (HTTP only):
-   - `cd backend && python auth_smoke_test.py --base-url http://localhost:8000`
+   - `cd backend && python scripts/auth_smoke_test.py --base-url http://localhost:8000`
    - Flags: `--user-id sysadmin`, `--password 123`, `--expected-email example@email.com` (defaults shown).
    - Runs four checks:
      1. `POST /auth/login` with valid `user_id`+`password` → `200`, issues JWT, `is_sysadmin=true`.
@@ -107,10 +107,10 @@ The `Auth — Login (sysadmin, by user_id)` request uses these collection variab
 Fail the pipeline on regressions:
 
 - Liveness + DB:
-  - `python backend/connectivity_check.py --base-url http://localhost:8000`
+  - `python backend/scripts/connectivity_check.py --base-url http://localhost:8000`
 - Liveness + DB + sysadmin seed (stricter):
-  - `cd backend && python bootstrap_smoke_test.py --base-url http://localhost:8000`
+  - `cd backend && python scripts/bootstrap_smoke_test.py --base-url http://localhost:8000`
 - Auth router contract:
-  - `cd backend && python auth_smoke_test.py --base-url http://localhost:8000`
+  - `cd backend && python scripts/auth_smoke_test.py --base-url http://localhost:8000`
 
 All three scripts exit `0` on success and `1` on failure.

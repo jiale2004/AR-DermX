@@ -29,7 +29,7 @@ echo "== Step 2/3: Train pilot YOLOv8n (20 epochs, imgsz 320) =="
 echo ""
 echo "== Step 3/3: Evaluate pilot weights on prepared test split =="
 "${PYTHON_BIN}" evaluate_yolo_test.py \
-  --weights "${BACKEND_DIR}/runs/detect/yolo_retrain_test/pilot/weights/best.pt" \
+  --weights "${BACKEND_DIR}/../runs/detect/pilot/weights/best.pt" \
   --data-yaml "${BACKEND_DIR}/dataset/yolo_retrain_test/lesions_single_class/data.yaml" \
   --image-dir "${BACKEND_DIR}/dataset/yolo_retrain_test/lesions_single_class/images/test" \
   --conf 0.15 \
@@ -37,6 +37,6 @@ echo "== Step 3/3: Evaluate pilot weights on prepared test split =="
 
 echo ""
 echo "Pilot complete. Review:"
-echo "  ${BACKEND_DIR}/runs/detect/yolo_retrain_test/pilot/weights/best.pt"
-echo "  ${BACKEND_DIR}/runs/detect/yolo_retrain_test/pilot/eval/eval_report.json"
-echo "  ${BACKEND_DIR}/runs/detect/yolo_retrain_test/pilot/eval/previews/"
+echo "  ${BACKEND_DIR}/../runs/detect/pilot/weights/best.pt"
+echo "  ${BACKEND_DIR}/../runs/detect/pilot/eval/eval_report.json"
+echo "  ${BACKEND_DIR}/../runs/detect/pilot/eval/previews/"

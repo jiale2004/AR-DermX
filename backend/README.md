@@ -65,14 +65,9 @@ http://localhost:8000/api/v1
 From the repository root:
 
 ```bash
-python backend/connectivity_check.py --base-url http://localhost:8000
-```
-
-From `backend`:
-
-```bash
-python bootstrap_smoke_test.py --base-url http://localhost:8000
-python auth_smoke_test.py --base-url http://localhost:8000
+python backend/scripts/connectivity_check.py --base-url http://localhost:8000
+python backend/scripts/bootstrap_smoke_test.py --base-url http://localhost:8000
+python backend/scripts/auth_smoke_test.py --base-url http://localhost:8000
 ```
 
 Useful health endpoints:
@@ -192,9 +187,8 @@ runs/detect/train_tight/weights/best.pt
 Smoke test (direct inference + live verify + optional HTTP):
 
 ```bash
-cd backend
-python yolo_live_smoke_test.py
-python yolo_live_smoke_test.py --base-url http://localhost:8000
+python backend/scripts/yolo_live_smoke_test.py
+python backend/scripts/yolo_live_smoke_test.py --base-url http://localhost:8000
 ```
 
 **Trying Roboflow or other pretrained YOLO later:** export as Ultralytics YOLOv8 `.pt`, copy into `backend/models/`, set `YOLO_WEIGHTS_PATH` in `.env`, and restart the API. Box geometry comes from YOLO; overlay labels always come from EfficientNet on the crop.

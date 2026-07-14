@@ -8,6 +8,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from yolo_data_yaml import normalize_data_yaml
+
 
 @dataclass(frozen=True)
 class YoloTestTrainConfig:
@@ -36,11 +38,13 @@ class YoloTestTrainer:
         if not self._config.data_yaml.is_file():
             raise FileNotFoundError(f"data.yaml not found: {self._config.data_yaml}")
 
+        data_yaml = normalize_data_yaml(self._config.data_yaml)
+
         from ultralytics import YOLO  # noqa: PLC0415
 
         model = YOLO("yolov8n.pt")
         results = model.train(
-            data=str(self._config.data_yaml),
+            data=str(data_yaml),
             epochs=self._config.epochs,
             imgsz=self._config.imgsz,
             batch=self._config.batch,

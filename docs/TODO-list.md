@@ -74,7 +74,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 ### YOLO tight model deployed, logbook Week 9, and Figma doc refresh (5 Jul 2026)
 
 - **YOLO production weights** — Default live-detection model is `runs/detect/train_tight/weights/best.pt` (Grad-CAM pseudo-label tight train on HPC); override via `YOLO_WEIGHTS_PATH` for Roboflow or other Ultralytics exports.
-- **Smoke test** — `backend/yolo_live_smoke_test.py` validates direct YOLO inference and optional live verify HTTP path.
+- **Smoke test** — `backend/scripts/yolo_live_smoke_test.py` validates direct YOLO inference and optional live verify HTTP path.
 - **Supervisor logbook** — Week 9 (29 Jun–5 Jul) added to [`supervisor-progress-report.md`](supervisor-progress-report.md); cumulative status through 5 Jul.
 - **Figma canonical file** — [`figma-instructions.md`](figma-instructions.md) points to AR-DermX Web UI Prototype (`j7UsoTFS7GbEXI0r7H8bLO`); web-first screen map for routes `/` through `/admin`.
 

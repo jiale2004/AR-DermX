@@ -7,7 +7,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKEND_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
 RUN_NAME="${1:-pilot}"
-WEIGHTS_PATH="${BACKEND_DIR}/runs/detect/yolo_retrain_test/${RUN_NAME}/weights/best.pt"
+WEIGHTS_PATH="${BACKEND_DIR}/../runs/detect/${RUN_NAME}/weights/best.pt"
 IMAGE_PATH="${2:-}"
 
 PYTHON_BIN="${PYTHON_BIN:-python3}"
@@ -24,7 +24,7 @@ fi
 
 cd "${BACKEND_DIR}"
 
-CMD=("${PYTHON_BIN}" yolo_live_smoke_test.py)
+CMD=("${PYTHON_BIN}" scripts/yolo_live_smoke_test.py)
 if [[ -n "${IMAGE_PATH}" ]]; then
   CMD+=("--image" "${IMAGE_PATH}")
 fi

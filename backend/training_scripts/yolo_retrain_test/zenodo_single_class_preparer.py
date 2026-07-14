@@ -354,8 +354,9 @@ class ZenodoSingleClassPreparer:
                     destination_label.unlink()
 
     def _write_data_yaml(self, data_yaml_path: Path) -> None:
+        # Use "." so data.yaml is portable across Mac/HPC when uploaded as a folder.
         lines = [
-            f"path: {self._config.output_dir.resolve()}",
+            "path: .",
             "train: images/train",
             "val: images/val",
             "test: images/test",

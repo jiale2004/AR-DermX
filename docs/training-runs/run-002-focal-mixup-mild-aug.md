@@ -140,7 +140,7 @@ Test eval command:
 cd ~/AR-DermX/backend
 source ../.venv-hpc/bin/activate
 cp training_scripts/hparams/run_002_hparams.json models/active_training_hparams.json
-python evaluate_test_split.py --batch-size 64 --json-out logs/eval_test_report.json
+python scripts/evaluate_test_split.py --batch-size 64 --json-out logs/eval_test_report.json
 ```
 
 ## Comparison

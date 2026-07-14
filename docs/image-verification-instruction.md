@@ -251,4 +251,4 @@ Representative response fields:
 - `detections[]` — YOLO box + **EfficientNet on crop** (`label` / `confidence (%)` are not YOLO class-head outputs).
 - `gradcam_image_base64` is `null` on live polls by design.
 
-Smoke test: `cd backend && python yolo_live_smoke_test.py`
+Smoke test: `python backend/scripts/yolo_live_smoke_test.py`

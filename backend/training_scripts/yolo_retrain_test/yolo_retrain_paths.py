@@ -12,11 +12,20 @@ _REPO_ROOT = _BACKEND_DIR.parent
 # Local lesions YOLO dataset (Zenodo export lives here).
 DEFAULT_LESIONS_SOURCE_DIR = _BACKEND_DIR / "dataset" / "lesions"
 
+# Common upload locations for a lesions.zip on Mac/HPC before unpack.
+DEFAULT_LESIONS_ZIP_CANDIDATES: tuple[Path, ...] = (
+    _BACKEND_DIR / "dataset" / "lesions.zip",
+    _BACKEND_DIR / "dataset" / "uploads" / "lesions.zip",
+    _REPO_ROOT / "lesions.zip",
+    Path.home() / "uploads" / "lesions.zip",
+    Path.home() / "lesions.zip",
+)
+
 # Prepared Ultralytics dataset (single-class skin_lesion).
 DEFAULT_PREPARED_DATASET_DIR = _BACKEND_DIR / "dataset" / "yolo_retrain_test" / "lesions_single_class"
 
-# Ultralytics training outputs (separate from production train_tight).
-DEFAULT_TRAIN_PROJECT_DIR = _BACKEND_DIR / "runs" / "detect" / "yolo_retrain_test"
+# Ultralytics training outputs (repo-root runs/detect/{pilot,full}).
+DEFAULT_TRAIN_PROJECT_DIR = _REPO_ROOT / "runs" / "detect"
 
 PILOT_RUN_NAME = "pilot"
 FULL_RUN_NAME = "full"

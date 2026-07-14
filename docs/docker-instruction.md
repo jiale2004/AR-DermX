@@ -66,13 +66,13 @@ Expect HTTP `200` JSON responses; `/health/db` returning `503` usually means MyS
 From the repo root you can also run the scripted checks described in `docs/connectivity-testing.md`:
 
 ```bash
-python backend/connectivity_check.py --base-url http://localhost:8000
+python backend/scripts/connectivity_check.py --base-url http://localhost:8000
 ```
 
 Use `API_PORT` if you mapped the API to a non-default host port:
 
 ```bash
-python backend/connectivity_check.py --base-url http://localhost:${API_PORT:-8000}
+python backend/scripts/connectivity_check.py --base-url http://localhost:${API_PORT:-8000}
 ```
 
 ## Everyday Commands

@@ -2,20 +2,19 @@
 """
 Prepare backend/dataset/lesions for experimental single-class YOLO training.
 
-Local workflow (no GPU required):
+HPC full workflow (prep on the GPU node):
 
-    cd backend/training_scripts/yolo_retrain_test
-
-    # 0) Inspect local dataset health:
+    # After uploading lesions.zip:
+    python unpack_lesions_zip.py --zip ~/uploads/lesions.zip
     python check_lesions_dataset.py
+    python prepare_lesions_single_class.py
+    # Or one shot: ./run_full.sh
 
-    # 1) Pilot subset (uses available train/test images only):
+Local / pilot:
+
     python prepare_lesions_single_class.py --max-per-split 300 --holdout-val-from-train 0.1
 
-    # 2) Full prepare (after you finish copying all train + val images):
-    python prepare_lesions_single_class.py
-
-Source layout (current repo):
+Source layout:
     backend/dataset/lesions/
       images/{train,val,test}
       labels/{train,val,test}

@@ -81,6 +81,18 @@ backend/logs/*.pdf
 
 # ML test-split evaluation output (local JSON reports from evaluate_test_split.py)
 backend/eval_test_report.json
+backend/scripts/**/__pycache__/
+
+# YOLO Ultralytics experiment outputs (keep production train_tight weights tracked)
+runs/detect/pilot/
+runs/detect/full/
+runs/detect/train/
+runs/detect/runs/
+runs/**/eval/
+runs/**/eval_ardermx_test/
+*.pt
+!runs/detect/train_tight/weights/best.pt
+backend/training_scripts/**/*.log
 
 # OS
 .DS_Store

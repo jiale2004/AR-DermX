@@ -13,7 +13,7 @@ Examples:
     python train_yolo_test.py --run-name full --epochs 40 --imgsz 320
 
 Outputs:
-    backend/runs/detect/yolo_retrain_test/{pilot,full}/weights/best.pt
+    runs/detect/{pilot,full}/weights/best.pt   # repo root
 
 Prepared dataset default:
     backend/dataset/yolo_retrain_test/lesions_single_class/data.yaml

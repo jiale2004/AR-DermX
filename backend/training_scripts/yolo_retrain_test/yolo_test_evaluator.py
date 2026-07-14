@@ -12,6 +12,7 @@ import cv2
 import numpy as np
 
 from yolo_retrain_paths import IMAGE_SUFFIXES
+from yolo_data_yaml import normalize_data_yaml
 
 
 @dataclass(frozen=True)
@@ -61,8 +62,9 @@ class YoloTestEvaluator:
         }
 
         if self._config.data_yaml is not None and self._config.data_yaml.is_file():
+            data_yaml = normalize_data_yaml(self._config.data_yaml)
             val_metrics = model.val(
-                data=str(self._config.data_yaml),
+                data=str(data_yaml),
                 split="test",
                 imgsz=self._config.imgsz,
                 conf=self._config.conf,
