@@ -11,7 +11,7 @@ Use this document when continuing the AR-DermX Figma build or syncing design wit
 - **Primary page:** `00 Web UI Prototype` (`3:2`)
 - **Primary canvas:** `Web UI only` (`45:2`)
 
-## Current screens (`Web UI only`)
+## Current screens (`Web UI only` / page `00 Web UI Prototype`)
 
 | # | Frame | Maps to web route |
 |---|-------|-------------------|
@@ -20,21 +20,29 @@ Use this document when continuing the AR-DermX Figma build or syncing design wit
 | 02 | Auth / Sign in | `/login` |
 | 03 | Auth / Create account | `/register` |
 | 04 | Auth / Forgot password | `/forgot-password` |
-| 05 | User / My results | `/me/scans` |
-| 06 | User / Disease info | disease info |
+| 05 | User / My results | `/account` |
+| 06 | User / Disease info | `/disease-info` |
 | 07 | Admin / Overview | `/admin` |
-| 08 | Admin / Users | `/admin/users` |
-| 09 | Admin / Disease info | `/admin/disease-info` |
+| 08 | Admin / Users | `/admin` (users; scan count only) |
+| 09 | Admin / Disease info | `/admin` (diseases) |
+| 10 | Auth / Reset password | `/reset-password` |
+| 11 | Scan / Upload | `/scan` |
+| 12 | Scan / Result | `/scan` (result state) |
 
-Each screen uses shared clinical background washes, header/footer, and `Proto Button / …` navigation for prototype linking.
+**Design System page:** `01 Design System` — clinical variables (`AR-DermX / Clinical`) + shared components (buttons, input, alerts, panel, metric, confidence).
+
+Handoff (tokens, breakpoints, states): [`figma-handoff.md`](figma-handoff.md).
+
 
 ## Scope (web-first)
 
 1. Public landing with iOS download CTA and “view past results on the web”
-2. Auth: sign in, create account, forgot password
-3. Signed-in user: scan history table, disease info
-4. Admin console: overview stats/chart, users, disease encyclopedia
+2. Auth: sign in, create account, forgot password, **reset password**
+3. Signed-in user: scan history, disease info, **scan upload + result**
+4. Admin console: overview stats/chart, users (**scan counts only**), disease editor
 5. Clickable prototype links between major screens (footer + in-flow CTAs)
+6. Shared **design tokens** and **components** on page `01 Design System`
+
 
 Mobile screens are driven by device screenshots in [`UI/`](../UI/). See pages **`02`–`04`** below and [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md).
 

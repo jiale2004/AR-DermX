@@ -15,6 +15,13 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - **P0 docs** — [`api-contract.md`](api-contract.md); `connectivity-testing.md` corrected for email/`user_id` login; verify public + optional persist documented.
 - **Home demo** — three sample cards (`sample_scan_10(P).png`, `sample_scan_03(AC).png`, `sample_scan_13(FR).png`); atopic sample removed.
 
+### P1 Design System in Figma (13 Jul 2026)
+
+- **Tokens** — Figma collection `AR-DermX / Clinical` (colors, spacing, radius) mapped to Tailwind in [`figma-handoff.md`](figma-handoff.md).
+- **Components** — page `01 Design System`: Primary/Secondary buttons, Input, Screening + Low-confidence alerts, Panel, Metric, Confidence result.
+- **Web screens** — added `10 Reset password`, `11 Scan / Upload`, `12 Scan / Result`; cover route map updated.
+- **Handoff** — breakpoints, iOS safe areas, empty/loading/error states, accessibility notes.
+
 ### Web Figma theme, home demo samples, Unity live-save, and mobile UI polish (12 Jul 2026)
 
 - **Web clinical theme** — `frontend-web` aligned to Figma palette: primary `#4274D9`, deep navy `#0A2947`, light clinical backgrounds, white cards; tokens in `tailwind.config.js` + `index.css`.
@@ -248,10 +255,10 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] Create a database ERD for users, password reset tokens, disease info, scan records, and visualization records — [`diagrams/04-erd.drawio`](diagrams/04-erd.drawio).
 - [x] Create an ML pipeline diagram showing raw dataset, filtering, train/validation/test split, EfficientNet-B0 training, Optuna tuning, evaluation, weights export, and inference loading — [`diagrams/11-ml-pipeline.drawio`](diagrams/11-ml-pipeline.drawio).
 - [x] Create a Unity AR capture flow diagram showing permissions, AR session startup, distance guidance, capture, upload, loading state, and result overlay — [`diagrams/09-activity-scan-journey.drawio`](diagrams/09-activity-scan-journey.drawio), [`diagrams/10-state-scan-coordinator.drawio`](diagrams/10-state-scan-coordinator.drawio).
-- [ ] Create or update Figma screens for public landing, registration, login, password reset, user account/history, scan upload/result, admin dashboard, and mobile AR result state.
-- [ ] Create Figma components for shared buttons, cards, form fields, alerts, navigation, metric cards, chart containers, and result/confidence displays.
-- [ ] Define Figma design tokens for colors, typography, spacing, radius, and clinical warning states, then map them to `frontend-web` Tailwind tokens and Unity UI styling.
-- [ ] Add Figma handoff notes for responsive web breakpoints, iOS safe areas, accessibility states, empty states, error states, and loading states.
+- [x] Create or update Figma screens for public landing, registration, login, password reset, user account/history, scan upload/result, admin dashboard, and mobile AR result state. (Web frames 00–12 + Design System; mobile M01–M13 per [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md) — missing splash/result/batch still noted there.)
+- [x] Create Figma components for shared buttons, cards, form fields, alerts, navigation, metric cards, chart containers, and result/confidence displays. (Page `01 Design System`.)
+- [x] Define Figma design tokens for colors, typography, spacing, radius, and clinical warning states, then map them to `frontend-web` Tailwind tokens and Unity UI styling. ([`figma-handoff.md`](figma-handoff.md).)
+- [x] Add Figma handoff notes for responsive web breakpoints, iOS safe areas, accessibility states, empty states, error states, and loading states — [`figma-handoff.md`](figma-handoff.md).
 - [x] Keep diagrams in version-controlled docs format where practical, and link to Figma source files from the relevant docs — [`diagrams/README.md`](diagrams/README.md).
 
 ## P2: Security, Privacy, And Compliance
@@ -301,10 +308,10 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 ## Suggested Execution Order
 
 1. ~~Implement anatomical prior filtering and Grad-CAM explainability~~ (done — calibrate priors from field data next).
-2. **P1 (current):** FastAPI lifespan model preload polish; Figma web screens/components. ~~Seed `disease_info`~~ (upsert 13 Jul). ~~P0 contract docs~~ (13 Jul). ~~Admin dashboard + disclaimers~~ (13 Jul).
+2. **P1 (current):** FastAPI lifespan model preload polish; tests/CI. ~~Figma web screens + design tokens/components/handoff~~ (13 Jul). ~~Seed `disease_info`~~ (upsert 13 Jul). ~~P0 contract docs~~ (13 Jul). ~~Admin dashboard + disclaimers~~ (13 Jul).
 3. Replace dev defaults (`SECRET_KEY`, sysadmin password, Compose DB passwords) before any shared deployment.
-4. ~~Produce architecture, API, database, ML, and AR flow diagrams~~ (done — [`diagrams/`](diagrams/); Figma screens remain).
-5. Create or update Figma screens and components so web and mobile UI work from the same design source.
+4. ~~Produce architecture, API, database, ML, and AR flow diagrams~~ (done — [`diagrams/`](diagrams/); Figma design system done).
+5. ~~Create or update Figma screens and components~~ (done — see [`figma-handoff.md`](figma-handoff.md); optional mobile missing frames when screenshots land).
 6. Add tests and CI around the stabilized backend contracts.
 7. ~~Complete the web upload or account-history experience.~~ (done; admin disease editor + disclaimers 13 Jul).
 8. ~~Build the Unity AR client integration against the stabilized API.~~ (static + live AR paths on device; polish and web parity remain).

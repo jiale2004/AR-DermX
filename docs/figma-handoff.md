@@ -1,0 +1,113 @@
+# Figma Handoff Notes (AR-DermX)
+
+Canonical file: [AR-DermX Web UI Prototype](https://www.figma.com/design/j7UsoTFS7GbEXI0r7H8bLO/AR-DermX-Web-UI-Prototype) (`j7UsoTFS7GbEXI0r7H8bLO`).
+
+Related: [`figma-instructions.md`](figma-instructions.md) · [`frontend-web/DESIGN.md`](../frontend-web/DESIGN.md) · [`frontend-web/tailwind.config.js`](../frontend-web/tailwind.config.js)
+
+## Pages in the Figma file
+
+| Page | Contents |
+|------|----------|
+| `00 Web UI Prototype` | Desktop frames **00–12** (marketing, auth, account, admin, scan) |
+| `01 Design System` | Token swatches + shared components (`Button`, `Input`, `Alert`, `Panel`, `Metric`, `Result / Confidence`) |
+
+Mobile screenshot-driven frames (M01–M13) live in the same product file when present; see [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md). If mobile pages are missing from this file, treat `UI/` PNGs + the plan as source of truth until re-imported.
+
+## Design tokens → code
+
+Figma collection: **`AR-DermX / Clinical`** (mode: Light).
+
+| Figma variable | Hex | Tailwind / CSS |
+|----------------|-----|----------------|
+| `color/navy` | `#0A2947` | `figma.navy`, `primary-ink`, `clinical.ink` |
+| `color/accent` | `#4274D9` | `accent`, `accent-500`, `figma.cyan` |
+| `color/accent-hover` | `#3563BE` | `accent-600` |
+| `color/page` | `#F0F4F8` | `primary`, `clinical.base` |
+| `color/sky` | `#EEF4FF` | `figma.sky` |
+| `color/muted` | `#64748B` | `figma.lavender`, `clinical.muted` |
+| `color/border` | `#D9E2EC` | `figma.border`, `clinical.border` |
+| `color/surface` | `#FFFFFF` | `primary-surface` |
+| `color/warning` | `#F57C00` | `clinical.triage.orange` |
+| `color/danger` | `#D32F2F` | `clinical.triage.red` |
+| `color/success` | `#388E3C` | `clinical.triage.green` |
+| `space/xs`–`xl` | 4–32 | Prefer Tailwind spacing scale (`p-1`…`p-8`) |
+| `radius/sm`–`lg` | 6 / 8 / 12 | `rounded-md` / `rounded-lg` / custom 12px |
+
+**Typography:** Inter (Regular / Semi Bold / Bold) in Figma and web (`font-heading`, `font-subheading`, `font-body` → Inter).
+
+**Unity / iOS:** Align brand navy + accent where chrome is shared; AR capture screens follow device `UI/` samples (`BrandColors`), not web marketing washes.
+
+## Shared components (Figma)
+
+| Component | Maps to web |
+|-----------|-------------|
+| `Button / Primary` | `.btn-accent`, `.btn-figma-primary` |
+| `Button / Secondary` | `.btn-figma-secondary` |
+| `Input / Text` | `.figma-input` |
+| `Alert / Screening` | Disclaimer banners (`ScanResultDisplay`, history detail) |
+| `Alert / Low confidence` | Low-confidence banner |
+| `Panel / Card` | `.figma-panel`, `.card` |
+| `Metric / Stat card` | Admin overview `StatCard` |
+| `Result / Confidence` | Result disease + % block |
+
+## Web screen map (desktop 1512×982)
+
+| Frame | Route |
+|-------|-------|
+| 01 Home / Landing | `/` |
+| 02 Auth / Sign in | `/login` |
+| 03 Auth / Create account | `/register` |
+| 04 Auth / Forgot password | `/forgot-password` |
+| 10 Auth / Reset password | `/reset-password` |
+| 05 User / My results | `/account` (history) |
+| 06 User / Disease info | `/disease-info` |
+| 11 Scan / Upload | `/scan` |
+| 12 Scan / Result | `/scan` (result state) |
+| 07–09 Admin | `/admin` (overview / users / diseases) |
+
+Admin **Users** shows account metadata + **scan count only** (no per-user diagnoses or media) — privacy constraint.
+
+## Responsive breakpoints (web)
+
+| Breakpoint | Width | Notes |
+|------------|-------|-------|
+| Mobile | &lt; 640px | Stack CTAs; single-column sample cards; hide admin sidebar as horizontal nav |
+| `sm` | ≥ 640px | Two-column sample grid |
+| `md` | ≥ 768px | Standard padding `px-8`; admin sidebar appears |
+| `lg` | ≥ 1024px | Three-column home samples; wider content |
+| Desktop prototype | 1512px | Figma artboard width |
+
+Safe rule: keep primary content in a centered `max-w-6xl` / `max-w-7xl` column; full-bleed only for header/footer/background washes.
+
+## iOS safe areas
+
+- Status bar + home indicator: keep interactive controls inside safe area insets.
+- Tab bar clearance: ~49pt + home indicator.
+- AR overlays (torch, cancel, Stop & Save): pin to safe edges; disclaimer strip above bottom chrome.
+- Prefer 393×852 frames for mobile Figma (iPhone Pro logical size).
+
+## UI states to design / implement
+
+| State | Where | Expected |
+|-------|-------|----------|
+| Empty | History, admin users | Short copy + CTA (e.g. “No scans yet”) |
+| Loading | Scan analyse, admin fetch | Disabled CTA + “Analysing…” / skeleton |
+| Error | Auth, upload, quality gate | Inline `role="alert"`; 422 quality message |
+| Low confidence | Result | Amber banner + professional-review copy |
+| Consent required | `/scan` | Gate before upload |
+| Offline / unreachable | Future FR-14 | Error message when API unreachable |
+
+## Accessibility
+
+- Text contrast AA on navy/muted over page and surface.
+- Visible focus ring: accent `#4274D9` (~3px).
+- Do not rely on color alone for triage (label + badge).
+- Disclaimer text must remain readable at caption size (≥ 12px / 11pt).
+
+## Handoff checklist for implementers
+
+1. Prefer Tailwind tokens over hard-coded hex in new UI.
+2. Reuse `Alert / Screening` copy on every result surface.
+3. Confidence is **0–100** in APIs and UI.
+4. Admin users: **count only** — never list diagnoses in sysadmin UI.
+5. When adding a screen, add a Figma frame + update the Cover route map and this table.

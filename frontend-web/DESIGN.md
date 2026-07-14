@@ -17,10 +17,11 @@ AR-DermX presents as a **clinical, trustworthy** screening and triage companion�
 **Key characteristics (Figma-aligned, Jul 2026)**
 
 - Primary action blue `#4274D9`, deep navy `#0A2947`, light page wash `#F0F4F8`, white cards, muted copy `#64748B`.
-- **Inter** stack for headings and body (see `tailwind.config.js` and `index.html`).
+- **Inter** for headings and body (`tailwind.config.js`, Figma Design System page).
 - Light **cards** and **borders** (`#D9E2EC`) for structured content (dashboards, auth, results).
 - Marketing home: clinical gradient shell (`app-shell`), white hero panels (`home-hero-panel`), navy header/footer (`site-header-dark`, `site-footer-dark`).
 - **Rounded-lg** (8px) as the default control radius; accent **focus ring** matches `accent-500` (`#4274D9`).
+- Figma variables: collection **`AR-DermX / Clinical`** — see [`docs/figma-handoff.md`](../docs/figma-handoff.md).
 
 ---
 
@@ -53,30 +54,31 @@ Colors are defined in Tailwind as `primary`, `secondary`, `accent`, and `figma`.
 
 ## 3. Typography Rules
 
-Fonts are loaded via Google Fonts from [`index.html`](index.html). Google’s **Source Sans Pro** bundle uses weights **400, 600, and 700**; in Tailwind, `font-medium` maps to **600**. **Roboto** carries display weight for headings mapped through `fontFamily.heading` (fallbacks include system UI sans-serif).
+Fonts load from [`index.html`](index.html). Product typeface is **Inter** (aligned with Figma Design System).
 
 ### Font families (Tailwind)
 
 | Role | Tailwind key | Stack |
 |------|--------------|--------|
-| Display / hero titles | `font-heading` | Roboto (preferred), Arial, system UI |
-| Section / card titles | `font-subheading` | Lora, Georgia, serif |
-| UI and body | `font-body` | Source Sans Pro, system UI |
+| Display / hero titles | `font-heading` | Inter, system-ui |
+| Section / card titles | `font-subheading` | Inter, system-ui |
+| UI and body | `font-body` | Inter, system-ui |
 
 ### Hierarchy (guidelines)
 
-| Role | Font | Weight | Letter-spacing | Notes |
-|------|------|--------|----------------|--------|
-| Page / hero title | Roboto via `font-heading` | 700 | -0.02em | `h1`, `h2` in base CSS |
-| Section title | Lora | 600 | -0.015em | `h3`, `h4` in base CSS |
-| Body | Source Sans Pro | 400 | normal | Default `html` / paragraphs |
-| Label / button | Source Sans Pro | 600 | normal | `font-medium` → weight 600 in theme |
-| Caption / meta | Source Sans Pro | 400 | normal | Smaller size, `secondary-500` tone |
+| Role | Weight | Notes |
+|------|--------|--------|
+| Page / hero title | 700 | `h1`, `h2` |
+| Section title | 600 | Cards, admin sections |
+| Body | 400 | Default paragraphs |
+| Label / button | 600 | Form labels, CTAs |
+| Caption / meta | 400 | Muted (`figma.lavender`) |
 
 ### Principles
 
-- **Readability first**: Comfortable line-height for body (1.5–1.7). Avoid the all-uppercase “stencil” voice; use uppercase only for small labels if needed.
-- **Hierarchy**: Roboto-aligned display headings; Lora subheadings; sans bodies for dense app UI (forms, tables, admin).- **Weights**: **400** (regular), **600** (medium / semibold in Tailwind theme), **700** (bold)—aligned with the Google Fonts **Source Sans Pro** subset in `index.html`.
+- **Readability first**: Comfortable line-height for body (1.5–1.7). Prefer sentence case.
+- **Hierarchy**: Size and weight on Inter — avoid mixing serif display faces on product screens.
+- **Weights**: **400**, **600**, **700** (Figma: Regular / Semi Bold / Bold).
 
 ---
 
