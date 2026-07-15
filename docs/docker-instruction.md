@@ -22,6 +22,20 @@ Compose waits for MySQL to pass its health check before starting the API (`depen
 
 ## Quick Start
 
+Create the ignored Compose environment file and replace every blank or
+placeholder secret before starting services:
+
+```bash
+cd /path/to/AR-DermX
+cp .env.example .env
+openssl rand -hex 32  # MYSQL_ROOT_PASSWORD
+openssl rand -hex 32  # MYSQL_PASSWORD
+openssl rand -hex 32  # SECRET_KEY
+```
+
+Put the generated `MYSQL_PASSWORD` into both `MYSQL_PASSWORD` and the password
+segment of `DATABASE_URL`. Keep `db` as the database hostname for Compose.
+
 Start database and API in the background:
 
 ```bash
@@ -29,7 +43,7 @@ cd /path/to/AR-DermX
 docker compose up -d --build
 ```
 
-Expected defaults (override with environment variables or a `.env` file next to `docker-compose.yml`):
+Non-secret development defaults:
 
 - API base URL on the host: `http://localhost:8000` (maps host `${API_PORT:-8000}` → container `8000`).
 - MySQL on the host: `localhost:${MYSQL_PORT:-3306}`.
@@ -40,17 +54,20 @@ Compose reads variables from your shell or from a **`.env` file in the same dire
 
 | Variable | Default in Compose | Notes |
 | -------- | ------------------ | ----- |
-| `MYSQL_ROOT_PASSWORD` | `ardermx_root` | Root password for MySQL. |
+| `MYSQL_ROOT_PASSWORD` | **Required** | Strong root password; no committed fallback. |
 | `MYSQL_DATABASE` | `ar_dermx` | Database created on first startup. |
 | `MYSQL_USER` | `ardermx` | Application user. |
-| `MYSQL_PASSWORD` | `ardermx_secret` | Must match the password embedded in `DATABASE_URL`. |
+| `MYSQL_PASSWORD` | **Required** | Strong application password; no committed fallback. |
 | `MYSQL_PORT` | `3306` | Host port published for MySQL. |
 | `API_PORT` | `8000` | Host port published for the API. |
-| `DATABASE_URL` | `mysql+pymysql://ardermx:ardermx_secret@db:3306/ar_dermx` | SQLAlchemy URL used by the API container. |
+| `SECRET_KEY` | **Required** | At least 32 characters; signs API JWTs. |
+| `DATABASE_URL` | **Required** | SQLAlchemy URL used by the API container; password must match `MYSQL_PASSWORD`. |
 
 If you change `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`, or the DB service name, update `DATABASE_URL` accordingly.
 
-For production or shared machines, set strong secrets explicitly; do not rely on the documented defaults.
+Compose fails immediately when a required secret is missing. If the MySQL volume
+was initialized with an older password, update that database user's password or
+recreate the local development volume before using the new values.
 
 ## Verify the Stack
 

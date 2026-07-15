@@ -11,6 +11,8 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - **Unity device QA** — Re-export after the persistent disclaimer fix completed and verified on device.
 - **Backend API contracts** — Added model-free FastAPI tests for registration, login, JWT-protected `/auth/me`, multipart/raw scan verification, live-poll persistence rules, response aliases, and live-session validation.
 - **CI** — Added `.github/workflows/backend-contract-tests.yml` with an in-memory SQLite contract-test database and lightweight `backend/requirements-ci.txt` dependency set.
+- **Secret hardening** — Removed committed JWT and MySQL password fallbacks; backend and Compose now require ignored environment values. Bootstrap sysadmin password `123` intentionally retained for the current local workflow.
+- **YOLO scheduling** — Complete-dataset retraining and further detector phone tuning postponed until further notice.
 
 ### YOLO full retrain, device trial, handoff docs, and Try Scan restore (15 Jul 2026)
 
@@ -26,7 +28,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 - **Frozen** — `03 Mobile iOS UI (FROZEN)` (`98:13`): M01–M13 editable rebuild + prototype links; all layers locked.
 - **Removed** — Retired Figma pages `01 Mobile draft`, `02 screenshot source`, `04 QA side-by-side` after sign-off.
-- **Docs** — [`figma-instructions.md`](figma-instructions.md), [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md), [`figma-mobile-qa.md`](figma-mobile-qa.md), [`figma-handoff.md`](figma-handoff.md) updated.
+- **Docs** — [`figma_instructions/figma-instructions.md`](figma_instructions/figma-instructions.md), [`figma_instructions/figma-mobile-ui-plan.md`](figma_instructions/figma-mobile-ui-plan.md), [`figma_instructions/figma-mobile-qa.md`](figma_instructions/figma-mobile-qa.md), [`figma_instructions/figma-handoff.md`](figma_instructions/figma-handoff.md) updated.
 
 ### Admin privacy, home demo trim, and P0 contract closure (13 Jul 2026)
 
@@ -39,7 +41,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 ### P1 Design System in Figma (13 Jul 2026)
 
-- **Tokens** — Figma collection `AR-DermX / Clinical` (colors, spacing, radius) mapped to Tailwind in [`figma-handoff.md`](figma-handoff.md).
+- **Tokens** — Figma collection `AR-DermX / Clinical` (colors, spacing, radius) mapped to Tailwind in [`figma_instructions/figma-handoff.md`](figma_instructions/figma-handoff.md).
 - **Components** — page `01 Design System`: Primary/Secondary buttons, Input, Screening + Low-confidence alerts, Panel, Metric, Confidence result.
 - **Web screens** — added `10 Reset password`, `11 Scan / Upload`, `12 Scan / Result`; cover route map updated.
 - **Handoff** — breakpoints, iOS safe areas, empty/loading/error states, accessibility notes.
@@ -98,7 +100,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - **YOLO production weights** — Default live-detection model is `runs/detect/train_tight/weights/best.pt` (Grad-CAM pseudo-label tight train on HPC); override via `YOLO_WEIGHTS_PATH` for Roboflow or other Ultralytics exports.
 - **Smoke test** — `backend/scripts/yolo_live_smoke_test.py` validates direct YOLO inference and optional live verify HTTP path.
 - **Supervisor logbook** — Week 9 (29 Jun–5 Jul) added to [`supervisor-progress-report.md`](supervisor-progress-report.md); cumulative status through 5 Jul.
-- **Figma canonical file** — [`figma-instructions.md`](figma-instructions.md) points to AR-DermX Web UI Prototype (`j7UsoTFS7GbEXI0r7H8bLO`); web-first screen map for routes `/` through `/admin`.
+- **Figma canonical file** — [`figma_instructions/figma-instructions.md`](figma_instructions/figma-instructions.md) points to AR-DermX Web UI Prototype (`j7UsoTFS7GbEXI0r7H8bLO`); web-first screen map for routes `/` through `/admin`.
 
 ### Live AR YOLO overlay, native verify bridge, batch gallery upload, and iOS UI refresh (29 Jun–4 Jul 2026)
 
@@ -192,7 +194,8 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] Document anatomical prior filtering and scan verify extended contract — [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md), [`image-verification-instruction.md`](image-verification-instruction.md).
 - [x] Decide whether `POST /api/v1/scans/verify` is public or authenticated. **Public** with optional JWT; persist only when JWT present and `X-Live-Scan-Poll` absent — documented in [`api-contract.md`](api-contract.md).
 - [x] Add one source of truth for API contracts because Swagger and ReDoc are disabled in `backend/main.py` — [`api-contract.md`](api-contract.md).
-- [ ] Replace development defaults before any shared deployment: `SECRET_KEY=change-me`, default sysadmin password `123`, and Compose database passwords are not production-safe.
+- [x] Remove committed `SECRET_KEY` and Compose database password defaults; require strong ignored environment values.
+- [ ] Replace the bootstrap sysadmin password `123` before any shared deployment. Intentionally retained for the current local workflow by project-owner instruction (15 Jul 2026).
 
 ## P1: Backend Application Work
 
@@ -215,7 +218,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] Implement anatomical prior filtering (Approach 1) — `anatomical_priors.py`, `body_part` on verify endpoint, no weight changes.
 - [ ] Calibrate body-zone prior multipliers from production scan logs (`raw_predicted_label` vs adjusted).
 - [x] Live AR two-stage detection — YOLO box geometry + EfficientNet crop classification in `detections[]` (Jul 2026).
-- [ ] Tune YOLO display clamp thresholds from field QA; optional multi-region overlay when multiple boxes are returned.
+- [ ] **Postponed until further notice:** Tune YOLO display clamp thresholds from field QA; optional multi-region overlay when multiple boxes are returned.
 - [x] Persist Grad-CAM JPEG paths to `visualization_records` (disk paths only in MySQL).
 - [ ] Verify that inference architecture exactly matches training architecture, including Optuna hyperparameters and layer names. Run 004 uses fixed hparams in `training_scripts/hparams/run_004_triage10_hparams.json`; copy to `backend/models/active_training_hparams.json` locally when deploying.
 - [x] Add a startup health indicator for model readiness and weights path, without exposing sensitive filesystem details in production (`GET /health/ready` returns sanitized artifact basenames).
@@ -277,10 +280,10 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] Create a database ERD for users, password reset tokens, disease info, scan records, and visualization records — [`diagrams/04-erd.drawio`](diagrams/04-erd.drawio).
 - [x] Create an ML pipeline diagram showing raw dataset, filtering, train/validation/test split, EfficientNet-B0 training, Optuna tuning, evaluation, weights export, and inference loading — [`diagrams/11-ml-pipeline.drawio`](diagrams/11-ml-pipeline.drawio).
 - [x] Create a Unity AR capture flow diagram showing permissions, AR session startup, distance guidance, capture, upload, loading state, and result overlay — [`diagrams/09-activity-scan-journey.drawio`](diagrams/09-activity-scan-journey.drawio), [`diagrams/10-state-scan-coordinator.drawio`](diagrams/10-state-scan-coordinator.drawio).
-- [x] Create or update Figma screens for public landing, registration, login, password reset, user account/history, scan upload/result, admin dashboard, and mobile AR result state. (Web frames 00–12 + Design System; mobile M01–M13 frozen on `03 Mobile iOS UI (FROZEN)` per [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md) — missing splash/result/batch still noted there.)
+- [x] Create or update Figma screens for public landing, registration, login, password reset, user account/history, scan upload/result, admin dashboard, and mobile AR result state. (Web frames 00–12 + Design System; mobile M01–M13 frozen on `03 Mobile iOS UI (FROZEN)` per [`figma_instructions/figma-mobile-ui-plan.md`](figma_instructions/figma-mobile-ui-plan.md) — missing splash/result/batch still noted there.)
 - [x] Create Figma components for shared buttons, cards, form fields, alerts, navigation, metric cards, chart containers, and result/confidence displays. (Page `01 Design System`.)
-- [x] Define Figma design tokens for colors, typography, spacing, radius, and clinical warning states, then map them to `frontend-web` Tailwind tokens and Unity UI styling. ([`figma-handoff.md`](figma-handoff.md).)
-- [x] Add Figma handoff notes for responsive web breakpoints, iOS safe areas, accessibility states, empty states, error states, and loading states — [`figma-handoff.md`](figma-handoff.md).
+- [x] Define Figma design tokens for colors, typography, spacing, radius, and clinical warning states, then map them to `frontend-web` Tailwind tokens and Unity UI styling. ([`figma_instructions/figma-handoff.md`](figma_instructions/figma-handoff.md).)
+- [x] Add Figma handoff notes for responsive web breakpoints, iOS safe areas, accessibility states, empty states, error states, and loading states — [`figma_instructions/figma-handoff.md`](figma_instructions/figma-handoff.md).
 - [x] Keep diagrams in version-controlled docs format where practical, and link to Figma source files from the relevant docs — [`diagrams/README.md`](diagrams/README.md).
 
 ## P2: Security, Privacy, And Compliance
@@ -333,9 +336,9 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 1. ~~Implement anatomical prior filtering and Grad-CAM explainability~~ (done — calibrate priors from field data next).
 2. **P1:** ~~FastAPI lifespan model preload + readiness health~~ (15 Jul); tests/CI expansion remains. ~~Figma web screens + design tokens/components/handoff~~ (13 Jul). ~~Seed `disease_info`~~ (upsert 13 Jul). ~~P0 contract docs~~ (13 Jul). ~~Admin dashboard + disclaimers~~ (13 Jul).
-3. Replace dev defaults (`SECRET_KEY`, sysadmin password, Compose DB passwords) before any shared deployment.
+3. ~~Remove committed JWT and database password defaults~~ (15 Jul); rotate the intentionally retained bootstrap sysadmin password before any shared deployment.
 4. ~~Produce architecture, API, database, ML, and AR flow diagrams~~ (done — [`diagrams/`](diagrams/); Figma design system done).
-5. ~~Create or update Figma screens and components~~ (done — see [`figma-handoff.md`](figma-handoff.md); optional mobile missing frames when screenshots land).
+5. ~~Create or update Figma screens and components~~ (done — see [`figma_instructions/figma-handoff.md`](figma_instructions/figma-handoff.md); optional mobile missing frames when screenshots land).
 6. Add tests and CI around the stabilized backend contracts.
 7. ~~Complete the web upload or account-history experience.~~ (done; admin disease editor + disclaimers 13 Jul).
 8. ~~Build the Unity AR client integration against the stabilized API.~~ (static + live AR paths on device; polish and web parity remain).

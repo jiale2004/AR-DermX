@@ -21,7 +21,7 @@ AR-DermX presents as a **clinical, trustworthy** screening and triage companion�
 - Light **cards** and **borders** (`#D9E2EC`) for structured content (dashboards, auth, results).
 - Marketing home: clinical gradient shell (`app-shell`), white hero panels (`home-hero-panel`), navy header/footer (`site-header-dark`, `site-footer-dark`).
 - **Rounded-lg** (8px) as the default control radius; accent **focus ring** matches `accent-500` (`#4274D9`).
-- Figma variables: collection **`AR-DermX / Clinical`** — see [`docs/figma-handoff.md`](../docs/figma-handoff.md).
+- Figma variables: collection **`AR-DermX / Clinical`** — see [`docs/figma_instructions/figma-handoff.md`](../docs/figma_instructions/figma-handoff.md).
 
 ---
 

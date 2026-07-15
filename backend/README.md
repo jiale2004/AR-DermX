@@ -251,7 +251,7 @@ If TensorFlow cannot find CUDA libraries in a conda environment, use the activat
 source backend/wsl-gpu/conda-activate.d-cuda_tf.sh
 ```
 
-Training workflow details are in `docs/training-instructions.md`.
+Training workflow details are in `docs/training-runs/training-instructions.md`.
 
 ## Important Development Notes
 

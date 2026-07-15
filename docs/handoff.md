@@ -19,6 +19,7 @@ AR-DermX is a **working full-stack screening product**: FastAPI + MySQL backend,
 4. **Unity** — persistent capture disclaimer above safe area; re-export and device QA completed.
 5. **Backend CI** — model-free authentication and scan API contract tests run in GitHub Actions.
 6. **Web** — **Try Scan** section restored on landing `/`; **implemented web UI is source of truth** for Figma updates (do not remove product sections to match Figma-only layouts).
+7. **Secret hardening** — JWT/MySQL fallbacks removed; ignored environment values are required. Bootstrap sysadmin password remains `123` by project-owner instruction.
 
 ---
 
@@ -102,10 +103,9 @@ Rollback: comment those lines and restart API → restores `train_tight` default
 
 | Priority | Task |
 |----------|------|
-| P0 | Replace dev secrets (`SECRET_KEY`, DB passwords) before shared deploy |
-| P1 | Complete lesions dataset upload → HPC `./run_full.sh` retrain |
-| P1 | Live AR phone QA with `full/best.pt`; tune conf (0.15–0.25) |
+| P0 | Rotate retained bootstrap sysadmin password `123` before shared deploy |
 | P2 | Run 005 Optuna for class 07 (Psoriasis) recall |
+| Postponed | Complete-dataset YOLO retraining and further detector phone tuning, until further notice |
 | Deferred | Find Doctor (FR-07); 3D inspection (FR-09); Alembic migrations |
 
 ---

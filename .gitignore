@@ -11,15 +11,19 @@ venv/
 env/
 .env
 .env.*.local
-template.md
+/template.md
 PS_22059034.pdf
 CP2_Rubrics.pdf
-docs/Final_Report/*
-AR-DermX_Final_Report_Draft.md
-AR-DermX_Final_Report_Draft.docx
-~$-DermX_Final_Report_Draft.docx
 UI
-docs/figma-exports/*
+
+# docs/ — local-only assets (see docs/README.md for tracked layout)
+docs/Final_Report/*
+!docs/Final_Report/format_final_report_docx.py
+docs/Final_Report/~$*
+docs/figma-exports/**
+!docs/figma-exports/**/
+!docs/figma-exports/**/README.md
+docs/git-commit-messages.md
 
 # HPC / conda environment (Lumiere); ignore extracted env layout at repo root
 .venv-hpc
@@ -32,7 +36,6 @@ share
 man
 include
 lib
-sslgit p
 .ipynb_checkpoints
 ssl
 meeting.md 

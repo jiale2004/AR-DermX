@@ -94,7 +94,7 @@ status. Disabled YOLO does not reduce readiness.
 | Item | Default | Source |
 | ---- | ------- | ------ |
 | Sysadmin | `sysadmin` / password `123` / `example@email.com` | `backend/app/db/init_db.py` |
-| `SECRET_KEY` | `change-me` if unset | `backend/app/core/config.py`; set in `backend/.env` |
-| Compose MySQL | user `ardermx`, password `ardermx_secret`, DB `ar_dermx` | `docker-compose.yml` |
+| `SECRET_KEY` | Required, minimum 32 characters | Set in ignored `backend/.env` or the root Compose `.env`; generate with `openssl rand -hex 32` |
+| Compose MySQL | User `ardermx`, required non-default passwords, DB `ar_dermx` | Copy `.env.example` to ignored `.env`; `MYSQL_PASSWORD` must match `DATABASE_URL` |
 
 Replace these before any shared or production deployment.

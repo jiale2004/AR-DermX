@@ -26,7 +26,7 @@ Related documents: [`TODO-list.md`](TODO-list.md) · [`README.md`](README.md)
 - Added ML training scaffold under `backend/training_scripts/` (`config.py`, `dataset_manager.py`, `training_runner.py`) and sample scan assets.
 - Wrote testing documentation (`docs/testing-instruction.md`, `docs/connectivity-testing.md`) and a Postman API collection; added `connectivity_check.py` for scripted health checks.
 - Connected the React/Vite web portal to the backend; implemented auth endpoints and smoke tests (`auth_smoke_test.py`, `bootstrap_smoke_test.py`).
-- Configured the Unity AR Foundation project for iOS 15+ and created `docs/figma-instructions.md`.
+- Configured the Unity AR Foundation project for iOS 15+ and created `docs/figma_instructions/figma-instructions.md`.
 - Set up Windows WSL2 with GPU support for machine-learning training; updated `.gitignore` for Unity caches and model weights.
 
 **Week 1 deliverables (4–10 May 2026)**
@@ -50,7 +50,7 @@ Related documents: [`TODO-list.md`](TODO-list.md) · [`README.md`](README.md)
 
 ### Solution / Actions taken
 
-1. **Dual-environment workflow** — macOS for backend/frontend/mobile development; Windows WSL2 with CUDA for GPU training. Documented in `docs/install-instruction.md` and `docs/training-instructions.md`.
+1. **Dual-environment workflow** — macOS for backend/frontend/mobile development; Windows WSL2 with CUDA for GPU training. Documented in `docs/install-instruction.md` and `docs/training-runs/training-instructions.md`.
 2. **Scan verification service** — Built `ScanVerificationService`, scan router, Pydantic schemas, and Postman testing guide to close the upload-to-prediction gap.
 3. **Gitignore for Unity** — Added explicit ignore rules for Unity generated folders under `mobile-ios/UnityProject/`.
 4. **Error logging cleanup** — Introduced `error_logger.py` for structured logs; removed tracked error log files and updated `.gitignore`.
@@ -347,7 +347,7 @@ Week 4 was dominated by disciplined ML experimentation. The project now has a be
 
 **Housekeeping**
 
-- Updated `training-instructions.md`, `docs/training-runs/README.md`, and Run 004 documentation with final metrics and deployment notes.
+- Updated `docs/training-runs/training-instructions.md`, `docs/training-runs/README.md`, and Run 004 documentation with final metrics and deployment notes.
 - Iterated Optuna batch size and training hyperparameter files for Run 004/005 prep.
 
 ### Challenges encountered
