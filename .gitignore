@@ -13,6 +13,11 @@ env/
 .env.*.local
 template.md
 PS_22059034.pdf
+CP2_Rubrics.pdf
+docs/Final_Report/*
+AR-DermX_Final_Report_Draft.md
+AR-DermX_Final_Report_Draft.docx
+~$-DermX_Final_Report_Draft.docx
 UI
 docs/figma-exports/*
 

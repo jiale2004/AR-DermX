@@ -1,7 +1,7 @@
 # AR-DermX — Project Report (Draft)
 
 **Purpose:** Compare current implementation against the original project proposal.  
-**Status:** Section 1 only — tech stack and progress baseline. Further sections (objectives met, evaluation, limitations, future work) to be added after proposal review.
+**Status:** Full-report revision in progress. The Word draft must absorb all substantive material from `PS_22059034.pdf`, while distinguishing the original proposal from the final implementation.
 
 **As of:** 15 Jul 2026
 
@@ -131,6 +131,45 @@ The project has moved from a **prototype API** to a **deployable multi-client sc
 
 ---
 
-*Next sections (to be written): objectives mapping, methodology, evaluation results, limitations, timeline, references.*
+*The expanded draft now includes objectives mapping, methodology, evaluation, limitations, timeline, and references. Remaining work is evidence verification, figure insertion, final QA, and results updates after outstanding detector/device testing.*
+
+## 2. Final report revision requirements
+
+The final report draft (`docs/Final_Report/AR-DermX_Final_Report_Draft.md` and `.docx`) must satisfy all of the following:
+
+1. **Complete proposal coverage** — carry forward the proposal's introduction, research significance, literature review, methodology, questionnaire findings, software requirements, UI specification, use case, ERD/DFD explanations, test plan, deliverables, work plan, milestones, and bibliography.
+2. **Proposal-to-implementation traceability** — explicitly label major changes: eight proposed classes became ten; U-Net/3D heatmap plans became YOLO localisation plus Grad-CAM; iOS-only scope expanded to web and iOS; Find Doctor (FR-07) and 3D inspection (FR-09) were cancelled; authenticated server-side history replaced the proposed purely local/anonymous record model.
+3. **Recent literature** — strengthen the literature review with peer-reviewed evidence published from **2022 onward** to satisfy the current under-five-year window. Older sources may remain only when they are foundational or necessary for historical/proposal context and must not count toward the minimum evidence threshold.
+4. **Implementation-aligned evidence** — include recent support for EfficientNet/transfer learning, Grad-CAM and explainable AI, YOLO/localisation, AR capture guidance, teledermatology image quality, human factors, mobile-app safety, privacy, and fairness across skin tones.
+5. **Dataset selection rationale** — identify the **Massive Skin Disease Balanced Dataset** as the source dataset (262,874 images, 34 classes; research/education use) and explain both its strengths and its limitations/provenance risk.
+6. **Ten-class selection rationale** — justify selecting ten triage-aligned folders instead of all 34 classes using prevalence, primary-care relevance, category coverage, class separability, computational scope, inference latency, reproducibility, and available labelled images.
+7. **Minimum evidence threshold** — the dataset and ten-class rationale must cite **at least ten peer-reviewed articles from 2022 onward**, in addition to the dataset's own data card. Evidence should cover acne, atopic dermatitis, fungal disease, cellulitis, viral/HPV disease, psoriasis, scabies/infestations, urticaria, melanoma/skin cancer, and multi-disease dermatology AI.
+8. **Honest evaluation language** — report Run 004 results as performance on the recorded held-out dataset, not clinical diagnostic accuracy. State the need for external, prospective, demographic, and device-level validation.
+9. **Reference verification** — verify author names, titles, years, journals, DOI/URLs, and remove or flag references that do not support the associated claim.
+10. **Submission formatting** — Word output must use **Arial 12 pt** for body text, **1.5 line spacing**, and **full justification**. Headings may use larger Arial sizes for hierarchy; tables may use a smaller Arial size only where necessary for legibility.
+
+### 2.1 Recent evidence set for the literature review
+
+The revision should incorporate, at minimum, the following recent evidence themes and sources:
+
+| Evidence theme | Recent supporting source |
+|---|---|
+| Multi-disease dermatology DL and validation limitations | Choy et al. (2023), DOI `10.1038/s41746-023-00914-8` |
+| Primary-care AI performance and heterogeneity | Escale-Besa et al. (2024), DOI `10.3390/healthcare12121192` |
+| Direct-to-consumer app safety/transparency | Wongvibulsin et al. (2024), DOI `10.1001/jamadermatol.2024.0468` |
+| Explainable image-quality assessment | Jalaboi et al. (2023), DOI `10.1089/tmj.2022.0405` |
+| Patient-submitted image quality | Jiang et al. (2022), DOI `10.1001/jamadermatol.2022.2815` |
+| Explainability and clinician trust | Chanda et al. (2024), DOI `10.1038/s41467-023-43095-4` |
+| Performance disparities across skin tones | Daneshjou et al. (2022), DOI `10.1126/sciadv.abq6147` |
+| AI-assisted diagnosis across skin tones | Groh et al. (2024), DOI `10.1038/s41591-023-02728-3` |
+| Acne burden | Chen et al. (2022), DOI `10.1111/bjd.20882` |
+| Atopic dermatitis burden | Faye et al. (2024), DOI `10.1111/jdv.19723` |
+| Fungal skin-disease burden | Liu et al. (2024), DOI `10.1111/myc.13770` |
+| Cellulitis misdiagnosis | Nightingale et al. (2023), DOI `10.1007/s11606-023-08229-w` |
+| HPV prevalence / visible lesion relevance | Bruni et al. (2023), DOI `10.1016/S2214-109X(23)00305-4` |
+| Psoriasis burden | Wang et al. (2024), DOI `10.1007/s00403-024-02846-z` |
+| Scabies prevalence | Schneider et al. (2023), DOI `10.1111/jdv.19167` |
+| Urticaria burden | Pu et al. (2024), PMID `38818613` |
+| Melanoma burden | Arnold et al. (2022), DOI `10.1001/jamadermatol.2022.0160` |
 
 *Last updated: 15 Jul 2026*
