@@ -10,7 +10,7 @@ Use these guides for local setup and verification:
 - Web scan upload (`/scan`, raw model + Grad-CAM) and home sample demo (`#try-scan`): [`frontend-web/README.md`](../frontend-web/README.md)
 - Figma source (web UI prototype, MCP-connected): [`figma-instructions.md`](figma-instructions.md)
 - **Figma handoff (tokens, components, breakpoints, states):** [`figma-handoff.md`](figma-handoff.md)
-- Figma mobile plan + `UI/` screenshot inventory: [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md)
+- Figma mobile plan + `UI/` screenshot inventory: [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md) — canonical page `03 Mobile iOS UI (FROZEN)`
 - Figma mobile QA (Phase 5) + exports: [`figma-mobile-qa.md`](figma-mobile-qa.md), [`figma-exports/mobile/`](figma-exports/mobile/)
 - iOS + Unity integration: [`mobile-ios-unity-integration.md`](mobile-ios-unity-integration.md)
 - **Live AR Scan (Unity):** [`../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md`](../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md) — two-stage live pipeline: YOLO box + EfficientNet crop classification

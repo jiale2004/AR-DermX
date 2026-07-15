@@ -74,8 +74,22 @@ Useful health endpoints:
 
 ```bash
 curl http://localhost:8000/api/v1/health
+curl http://localhost:8000/api/v1/health/ready
 curl http://localhost:8000/api/v1/health/db
 ```
+
+`/health` is process liveness and always remains lightweight. `/health/ready`
+reports the shared classifier and optional YOLO state. It returns HTTP **200**
+when the required classifier is ready (including a `degraded` payload when only
+enabled YOLO is unavailable), or HTTP **503** when the classifier is unavailable.
+Model fields contain artifact basenames only; local filesystem directories are
+never returned. YOLO is optional, so `YOLO_DETECTION_ENABLED=false` does not
+reduce basic API readiness.
+
+FastAPI lifespan owns one `ModelLifecycleService` and one shared
+`ScanVerificationService`. Configured startup preload runs there before the app
+accepts traffic; missing weights or ML dependencies are logged but do not stop
+auth or liveness routes. A later scan request retries classifier loading.
 
 ## User profile
 

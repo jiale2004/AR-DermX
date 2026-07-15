@@ -3,8 +3,7 @@ FastAPI application entry point. Public OpenAPI UIs (Swagger, ReDoc) are
 disabled; use project documentation or private tooling for contract review.
 """
 
-import logging
-import threading
+import asyncio
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import AsyncGenerator
@@ -16,32 +15,24 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 from app.api.v1 import router as v1_router
-from app.api.v1.scan import preload_scan_model
 from app.core.config import get_settings
 from app.core.error_logger import DailyErrorLogger
 from app.db.init_db import run_startup_db_init
-
-
-logger = logging.getLogger(__name__)
+from app.services.model_lifecycle_service import ModelLifecycleService
 
 
 @asynccontextmanager
-async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
+async def lifespan(application: FastAPI) -> AsyncGenerator[None, None]:
     run_startup_db_init()
-    settings = get_settings()
-    if settings.preload_scan_model_at_startup:
-        thread = threading.Thread(
-            target=preload_scan_model,
-            name="scan-model-preload",
-            daemon=True,
-        )
-        thread.start()
-        logger.info("Scan model preload started in background.")
+    model_lifecycle: ModelLifecycleService = application.state.model_lifecycle
+    await asyncio.to_thread(model_lifecycle.startup)
     yield
     # Shutdown: close resources
 
 
-def create_app() -> FastAPI:
+def create_app(
+    model_lifecycle: ModelLifecycleService | None = None,
+) -> FastAPI:
     settings = get_settings()
     logs_root = Path(__file__).resolve().parents[1] / "error_logs"
     error_logger = DailyErrorLogger(logs_root)
@@ -51,6 +42,9 @@ def create_app() -> FastAPI:
         docs_url=None,
         redoc_url=None,
         lifespan=lifespan,
+    )
+    application.state.model_lifecycle = (
+        model_lifecycle or ModelLifecycleService(settings=settings)
     )
     application.add_middleware(
         CORSMiddleware,

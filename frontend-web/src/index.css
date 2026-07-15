@@ -223,6 +223,38 @@
     box-shadow: 0 10px 24px 0 rgb(10 41 71 / 0.1);
   }
 
+  .scan-dropzone {
+    @apply flex min-h-[280px] flex-col items-center justify-center rounded-xl border-2 border-dashed
+      bg-white/80 px-6 py-10 text-center transition;
+    border-color: theme("colors.figma.border");
+  }
+
+  .scan-dropzone:hover,
+  .scan-dropzone:focus-within {
+    border-color: theme("colors.figma.cyan");
+    background-color: theme("colors.figma.sky");
+  }
+
+  .scan-tips-panel {
+    @apply figma-panel h-full p-6;
+  }
+
+  .figma-disclaimer-banner {
+    @apply rounded-lg border px-6 py-4 font-body text-sm;
+    border-color: theme("colors.figma.border");
+    background: linear-gradient(
+      90deg,
+      #ffffff 0%,
+      theme("colors.figma.sky") 100%
+    );
+    color: theme("colors.figma.navy");
+  }
+
+  .figma-result-panel {
+    @apply figma-panel p-6;
+    min-height: 10rem;
+  }
+
   .figma-page-content {
     @apply text-figma-navy;
   }

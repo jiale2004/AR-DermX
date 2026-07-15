@@ -131,10 +131,11 @@ If Xcode reports **No such module UnityFramework**, run `build-unity-framework.s
 3. On iPhone, set scheme env `ARDERMX_API_BASE_URL` to your Mac LAN IP (not `127.0.0.1`).
 4. Sign in → **Scan** → **Start AR scan**.
 5. Unity shows the **mode menu** → choose **AR Capturing**.
-6. When distance and lighting are OK, tap **Capture** (or **Gallery** for photo library).
-7. Swift shows **“Where on the body is this?”** — select a zone or **Not sure — skip**.
-8. Swift uploads JPEG + `body_part` to `POST /api/v1/scans/verify`.
-9. Result screen shows: **Original scan**, **Grad-CAM explainability**, adjusted diagnosis, top-3 alternatives, low-confidence warning when appropriate.
+6. Confirm the persistent screening disclaimer is centered and wrapped above the iPhone bottom safe area, does not cover Torch, Gallery, Cancel, or Capture, and does not block taps.
+7. When distance and lighting are OK, tap **Capture** (or **Gallery** for photo library).
+8. Swift shows **“Where on the body is this?”** — select a zone or **Not sure — skip**.
+9. Swift uploads JPEG + `body_part` to `POST /api/v1/scans/verify`.
+10. Result screen shows: **Original scan**, **Grad-CAM explainability**, adjusted diagnosis, top-3 alternatives, low-confidence warning when appropriate.
 
 Feature reference: [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md)
 
@@ -143,9 +144,11 @@ Feature reference: [`anatomical-prior-filtering.md`](anatomical-prior-filtering.
 1. Same backend and LAN URL as Step 7.
 2. Sign in → **Scan** → **Start AR scan** → **AR Live Scan**.
 3. Shared guidance UI appears (distance, lighting, torch, targeting frame). Gallery is hidden.
-4. Status line updates every ~2 s: `Scanning... → {label}: {confidence}%` (raw model fields).
-5. Tap red **Stop & Save** → `POST /api/v1/scans/live-session` (requires sign-in).
-6. **History** shows the record as **Live AR Scan**.
+4. Confirm the same persistent screening disclaimer is centered and wrapped above the bottom safe area without covering or blocking Torch, Cancel, or **Stop & Save**.
+5. Status line updates every ~2 s: `Scanning... → {label}: {confidence}%` (raw model fields).
+6. Cancel to the mode menu and confirm the capture disclaimer is hidden; re-enter Live AR to continue.
+7. Tap red **Stop & Save** → `POST /api/v1/scans/live-session` (requires sign-in).
+8. **History** shows the record as **Live AR Scan**.
 
 Feature reference: [`../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md`](../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md)
 

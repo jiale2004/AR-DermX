@@ -10,8 +10,9 @@ Related: [`figma-instructions.md`](figma-instructions.md) · [`frontend-web/DESI
 |------|----------|
 | `00 Web UI Prototype` | Desktop frames **00–12** (marketing, auth, account, admin, scan) |
 | `01 Design System` | Token swatches + shared components (`Button`, `Input`, `Alert`, `Panel`, `Metric`, `Result / Confidence`) |
+| `03 Mobile iOS UI (FROZEN)` | Mobile frames **M01–M13** (393×852) — **locked canonical** editable rebuild + prototype links (`98:13`) |
 
-Mobile screenshot-driven frames (M01–M13) live in the same product file when present; see [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md). If mobile pages are missing from this file, treat `UI/` PNGs + the plan as source of truth until re-imported.
+Mobile screenshot PNGs remain in repo [`UI/`](../UI/). Retired Figma pages `01 Mobile draft`, `02 screenshot refs`, and `04 QA side-by-side` were removed 15 Jul 2026 after freeze. See [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md).
 
 ## Design tokens → code
 

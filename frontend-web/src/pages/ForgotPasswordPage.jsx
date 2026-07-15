@@ -45,7 +45,7 @@ export default function ForgotPasswordPage() {
               id="forgot-heading"
               className="font-heading text-4xl font-bold text-figma-navy"
             >
-              Reset password
+              Forgot password
             </h1>
             <p className="mt-2 font-body text-sm text-figma-lavender">
               Enter your email and we will send reset instructions when delivery

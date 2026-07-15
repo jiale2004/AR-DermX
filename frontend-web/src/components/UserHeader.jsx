@@ -14,7 +14,7 @@ export default function UserHeader({ title }) {
 
   return (
     <header className="site-header-light">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-4 md:px-8">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 md:px-8">
         <div>
           <p className="font-body text-[11px] font-semibold text-figma-navy">
             <Link to="/" className="hover:text-accent">

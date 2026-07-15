@@ -1,16 +1,16 @@
-# Mobile Figma QA — Phase 5
+# Mobile Figma QA — Phase 5 (archived)
 
-**Date:** 13 Jul 2026  
-**Reference:** [`UI/`](../UI/) → Figma page `02 Mobile — UI screenshot source of truth` (`95:2`)  
-**Editable:** Figma page `03 Mobile — editable (UI/ match)` (`98:13`)  
-**Side-by-side:** Figma page `04 Mobile — QA side-by-side` (`105:2`)  
+**Date:** 13 Jul 2026 (frozen **15 Jul 2026**)  
+**Screenshot reference:** [`UI/`](../UI/) (repo folder; retired Figma page `02` removed)  
+**Canonical Figma:** `03 Mobile iOS UI (FROZEN)` (`98:13`) — all layers locked  
+**Side-by-side QA:** Completed on retired page `04` (removed after sign-off)  
 **Exports:** [`figma-exports/mobile/`](figma-exports/mobile/)
 
 ---
 
 ## Summary
 
-Phases 0–5 are complete. All 13 frames have editable rebuilds, side-by-side QA pairs, prototype navigation on page `03`, and PNG exports under `docs/figma-exports/mobile/`.
+Phases 0–5 are complete. All 13 frames are frozen on `03 Mobile iOS UI (FROZEN)` with prototype navigation and PNG exports under `docs/figma-exports/mobile/`. Retired Figma pages `01`/`02`/`04` were deleted 15 Jul 2026.
 
 **Overall:** Pass for structure, copy, and color direction. Partial pass for icon fidelity and AR camera placeholders (documented gaps below).
 
@@ -48,7 +48,7 @@ Phases 0–5 are complete. All 13 frames have editable rebuilds, side-by-side QA
 
 ---
 
-## Prototype flow (page `03`)
+## Prototype flow (`03 Mobile iOS UI (FROZEN)`)
 
 | From | Interaction | To |
 |------|-------------|-----|
@@ -77,4 +77,4 @@ Phases 0–5 are complete. All 13 frames have editable rebuilds, side-by-side QA
 - M12/M13 control icons: torch (`Resources/flashlight.png`), gallery (SVG), cancel (SVG), grid overlay on M13.
 - M06–M10 tab bar icons from `frontend-web/src/design/*.png` with active-state blue tint + light pill.
 - M12: removed accidental red layout grid on bottom panel; fixed button row order to **Torch | Stop & Save | Cancel**.
-- Page `04` created with 13 side-by-side QA rows.
+- Page `04` side-by-side QA rows completed then removed with page cleanup (15 Jul 2026).

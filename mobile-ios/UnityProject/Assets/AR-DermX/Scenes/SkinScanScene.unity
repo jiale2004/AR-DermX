@@ -235,7 +235,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: AR-DermX provides screening information only. This is not a medical diagnosis
+  m_Text: "Screening aid only \u2014 not a diagnosis. Consult a clinician for medical decisions."
 --- !u!222 &72661729
 CanvasRenderer:
   m_ObjectHideFlags: 0

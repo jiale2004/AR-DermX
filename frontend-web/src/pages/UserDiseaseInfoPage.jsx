@@ -14,7 +14,7 @@ export default function UserDiseaseInfoPage() {
     <AppShell className="min-h-screen">
       <UserHeader title="Disease info" />
 
-      <main className="figma-page-content mx-auto w-full max-w-5xl flex-1 px-4 py-8 md:px-8">
+      <main className="figma-page-content mx-auto w-full max-w-6xl flex-1 px-4 py-8 md:px-8">
         <section aria-labelledby="disease-info-heading">
           <h2
             id="disease-info-heading"

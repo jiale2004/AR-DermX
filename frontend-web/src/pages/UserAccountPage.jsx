@@ -119,24 +119,128 @@ export default function UserAccountPage() {
 
   return (
     <AppShell className="min-h-screen">
-      <UserHeader title="My account" />
+      <UserHeader title="My results" />
 
-      <main className="figma-page-content mx-auto w-full max-w-5xl flex-1 px-4 py-8 md:px-8">
-        <section aria-labelledby="profile-heading" className="mb-10">
+      <main className="figma-page-content mx-auto w-full max-w-6xl flex-1 px-4 py-8 md:px-8">
+        <section aria-labelledby="results-heading">
           <h2
-            id="profile-heading"
-            className="font-subheading text-xl font-bold text-figma-navy"
+            id="results-heading"
+            className="font-subheading text-2xl font-bold text-figma-navy"
           >
-            Profile
+            Past scan results
           </h2>
           <p className="mt-1 font-body text-sm text-figma-lavender">
+            Screening outputs stored for your account. Not a clinical diagnosis.{" "}
+            <Link to="/scan" className="font-semibold text-accent hover:underline">
+              Run a web screening
+            </Link>{" "}
+            or use the iOS app for AR capture.
+          </p>
+
+          {errorMessage ? (
+            <p
+              role="alert"
+              className="mt-4 rounded-md bg-red-50 px-3 py-2 font-body text-sm text-red-800"
+            >
+              {errorMessage}
+            </p>
+          ) : null}
+
+          <div className="figma-table-panel mt-6">
+            <table className="min-w-full divide-y divide-figma-lavender/40 font-body text-sm">
+              <thead className="text-left text-figma-lavender">
+                <tr>
+                  <th scope="col" className="px-4 py-3 text-[13px] font-semibold">
+                    #
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-[13px] font-semibold">
+                    Disease
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-[13px] font-semibold">
+                    Confidence
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-[13px] font-semibold">
+                    Date
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-[13px] font-semibold">
+                    <span className="sr-only">Actions</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-figma-lavender/30 text-figma-navy">
+                {status === "loading" ? (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-8 text-center text-figma-lavender">
+                      Loading…
+                    </td>
+                  </tr>
+                ) : scans.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-8 text-center text-figma-lavender">
+                      No scans yet. Use the AR-DermX iOS app or{" "}
+                      <Link to="/scan" className="font-semibold text-accent hover:underline">
+                        run a web screening
+                      </Link>{" "}
+                      while signed in to save results.
+                    </td>
+                  </tr>
+                ) : (
+                  scans.map((row) => (
+                    <tr key={row.id}>
+                      <td className="px-4 py-3 tabular-nums">{row.id}</td>
+                      <td className="px-4 py-3">{row.disease_name}</td>
+                      <td className="px-4 py-3 tabular-nums">
+                        {formatConfidence(row.confidence_score)}
+                      </td>
+                      <td className="px-4 py-3 text-figma-lavender">—</td>
+                      <td className="px-4 py-3">
+                        <button
+                          type="button"
+                          className="font-semibold text-accent hover:underline"
+                          onClick={() => setSelectedScan(row)}
+                        >
+                          View / export
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {selectedScan ? (
+            <UserScanDetailPanel
+              token={token}
+              scan={selectedScan}
+              onClose={() => setSelectedScan(null)}
+            />
+          ) : null}
+
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link to="/disease-info" className="btn-figma-secondary min-h-10 px-6">
+              Disease info
+            </Link>
+            {user?.is_sysadmin ? (
+              <Link to="/admin" className="btn-figma-secondary min-h-10 px-6">
+                Admin console
+              </Link>
+            ) : null}
+          </div>
+        </section>
+
+        <details className="figma-panel mt-10 p-4 md:p-6">
+          <summary className="cursor-pointer font-subheading text-lg font-semibold text-figma-navy">
+            Edit profile
+          </summary>
+          <p className="mt-2 font-body text-sm text-figma-lavender">
             Optional details for your account. Username and email stay fixed for
             login.
           </p>
 
           <form
             onSubmit={handleSaveProfile}
-            className="figma-panel mt-4 max-w-md space-y-4 p-4"
+            className="mt-4 max-w-md space-y-4"
           >
             {user ? (
               <p className="font-body text-sm text-figma-lavender">
@@ -247,124 +351,7 @@ export default function UserAccountPage() {
               {profileStatus === "saving" ? "Saving…" : "Save profile"}
             </button>
           </form>
-        </section>
-
-        <section aria-labelledby="results-heading">
-          <h2
-            id="results-heading"
-            className="font-subheading text-2xl font-bold text-figma-navy"
-          >
-            Past scan results
-          </h2>
-          <p className="mt-1 font-body text-sm text-figma-lavender">
-            Screening outputs stored for your user id. Not a clinical diagnosis.{" "}
-            <Link to="/scan" className="font-semibold text-accent hover:underline">
-              Run a web screening
-            </Link>{" "}
-            (raw model only) or use the iOS app for AR capture.
-          </p>
-
-          {errorMessage ? (
-            <p
-              role="alert"
-              className="mt-4 rounded-md bg-red-50 px-3 py-2 font-body text-sm text-red-800"
-            >
-              {errorMessage}
-            </p>
-          ) : null}
-
-          <div className="figma-table-panel mt-6">
-            <table className="min-w-full divide-y divide-figma-lavender/40 font-body text-sm">
-              <thead className="text-left text-figma-lavender">
-                <tr>
-                  <th scope="col" className="px-4 py-3 text-[13px] font-semibold">
-                    #
-                  </th>
-                  <th scope="col" className="px-4 py-3 text-[13px] font-semibold">
-                    Disease
-                  </th>
-                  <th scope="col" className="px-4 py-3 text-[13px] font-semibold">
-                    Code
-                  </th>
-                  <th scope="col" className="px-4 py-3 text-[13px] font-semibold">
-                    Confidence
-                  </th>
-                  <th scope="col" className="px-4 py-3 text-[13px] font-semibold">
-                    Media
-                  </th>
-                  <th scope="col" className="px-4 py-3 text-[13px] font-semibold">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-figma-lavender/30 text-figma-navy">
-                {status === "loading" ? (
-                  <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center text-figma-lavender">
-                      Loading…
-                    </td>
-                  </tr>
-                ) : scans.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center text-figma-lavender">
-                      No scans yet. Use the AR-DermX iOS app or{" "}
-                      <Link to="/scan" className="font-semibold text-accent hover:underline">
-                        run a web screening
-                      </Link>{" "}
-                      while signed in to save results with media.
-                    </td>
-                  </tr>
-                ) : (
-                  scans.map((row) => (
-                    <tr key={row.id}>
-                      <td className="px-4 py-3 tabular-nums">{row.id}</td>
-                      <td className="px-4 py-3">{row.disease_name}</td>
-                      <td className="px-4 py-3 text-figma-lavender">
-                        {row.disease_code}
-                      </td>
-                      <td className="px-4 py-3 tabular-nums">
-                        {formatConfidence(row.confidence_score)}
-                      </td>
-                      <td className="px-4 py-3 text-figma-lavender">
-                        {row.has_original_image || row.has_gradcam
-                          ? "Available"
-                          : "None"}
-                      </td>
-                      <td className="px-4 py-3">
-                        <button
-                          type="button"
-                          className="font-semibold text-accent hover:underline"
-                          onClick={() => setSelectedScan(row)}
-                        >
-                          View / export
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          {selectedScan ? (
-            <UserScanDetailPanel
-              token={token}
-              scan={selectedScan}
-              onClose={() => setSelectedScan(null)}
-            />
-          ) : null}
-
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link to="/disease-info" className="btn-figma-secondary min-h-10 px-6">
-              Disease info
-            </Link>
-            {user?.is_sysadmin ? (
-              <Link to="/admin" className="btn-figma-secondary min-h-10 px-6">
-                Admin console
-              </Link>
-            ) : null}
-          </div>
-        </section>
+        </details>
       </main>
       <AppFooter compact />
     </AppShell>

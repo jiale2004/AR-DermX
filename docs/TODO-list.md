@@ -6,6 +6,12 @@ This TODO list treats AR-DermX as a full application, not only an ML experiment.
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
 
+### Mobile Figma freeze (15 Jul 2026)
+
+- **Frozen** — `03 Mobile iOS UI (FROZEN)` (`98:13`): M01–M13 editable rebuild + prototype links; all layers locked.
+- **Removed** — Retired Figma pages `01 Mobile draft`, `02 screenshot source`, `04 QA side-by-side` after sign-off.
+- **Docs** — [`figma-instructions.md`](figma-instructions.md), [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md), [`figma-mobile-qa.md`](figma-mobile-qa.md), [`figma-handoff.md`](figma-handoff.md) updated.
+
 ### Admin privacy, home demo trim, and P0 contract closure (13 Jul 2026)
 
 - **`disease_info` seed** — `seed_disease_info` upserts all 10 Run 004 rows (insert missing; refresh name/description/clinical_advice).
@@ -178,7 +184,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] Profile fields `display_name` / `age` / `sex` / `phone` / `city` on `users` + `PATCH /api/v1/me/profile` (FR-13).
 - [x] Seed `disease_info` with all **10** Run 004 disease categories and user-facing clinical advice (upsert on startup in `disease_seed.py`).
 - [ ] Replace `Base.metadata.create_all()` startup schema creation with Alembic migrations for application environments.
-- [ ] Move scan service initialization into the FastAPI lifespan so model loading is explicit and testable.
+- [x] Move scan service initialization into the FastAPI lifespan so model loading is explicit and testable (`ModelLifecycleService` owns shared classifier/YOLO preload and router injection).
 - [x] Add API endpoints for admin scan records, users, and disease metadata, or remove placeholder sections from the admin dashboard until implemented. (`GET/PATCH /admin/diseases`; users show `scan_count` only for privacy).
 - [ ] Add rate limiting and upload limits for image verification.
 - [x] Add `body_part` to scan records for anatomical-context audit.
@@ -196,7 +202,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [ ] Tune YOLO display clamp thresholds from field QA; optional multi-region overlay when multiple boxes are returned.
 - [x] Persist Grad-CAM JPEG paths to `visualization_records` (disk paths only in MySQL).
 - [ ] Verify that inference architecture exactly matches training architecture, including Optuna hyperparameters and layer names. Run 004 uses fixed hparams in `training_scripts/hparams/run_004_triage10_hparams.json`; copy to `backend/models/active_training_hparams.json` locally when deploying.
-- [ ] Add a startup health indicator for model readiness and weights path, without exposing sensitive filesystem details in production.
+- [x] Add a startup health indicator for model readiness and weights path, without exposing sensitive filesystem details in production (`GET /health/ready` returns sanitized artifact basenames).
 - [ ] Add automated evaluation output checks for `evaluate_test_split.py`, including class order validation and JSON report generation.
 - [ ] Define minimum acceptance metrics by class, especially for clinically sensitive categories such as Melanoma. Run 004 test recall: class **10** 99.35%, class **07** 82.95% (priority for Run 005).
 - [ ] Add U-Net segmentation planning and implementation if lesion localization is required before Grad-CAM overlays.
@@ -244,7 +250,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] **Flashlight (torch) toggle** and **lighting score** gating in `SkinCaptureController`.
 - [x] Hand captured JPEG back to Swift via native bridge; **static** networking in Swift (`POST /api/v1/scans/verify` + `body_part`). **Live** verify from Unity (`LiveNetworkManager`).
 - [x] Display low-confidence “not a diagnosis” warning and Grad-CAM explainability in Swift result view.
-- [ ] Display a persistent "non-diagnostic" screening disclaimer on the Unity capture screen (Swift result view has footnote today).
+- [x] Display a persistent non-diagnostic screening disclaimer on both Unity static capture and Live AR screens; reuse the scene panel, keep it above the iPhone safe area, and disable its raycasts.
 - [ ] Avoid expensive `GetComponent` or object lookup calls inside `Update()` loops.
 - [ ] Add an iOS device testing checklist for camera permissions, network failures, AR session reset, poor lighting, **live AR verify polling**, and gallery picker.
 
@@ -255,7 +261,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] Create a database ERD for users, password reset tokens, disease info, scan records, and visualization records — [`diagrams/04-erd.drawio`](diagrams/04-erd.drawio).
 - [x] Create an ML pipeline diagram showing raw dataset, filtering, train/validation/test split, EfficientNet-B0 training, Optuna tuning, evaluation, weights export, and inference loading — [`diagrams/11-ml-pipeline.drawio`](diagrams/11-ml-pipeline.drawio).
 - [x] Create a Unity AR capture flow diagram showing permissions, AR session startup, distance guidance, capture, upload, loading state, and result overlay — [`diagrams/09-activity-scan-journey.drawio`](diagrams/09-activity-scan-journey.drawio), [`diagrams/10-state-scan-coordinator.drawio`](diagrams/10-state-scan-coordinator.drawio).
-- [x] Create or update Figma screens for public landing, registration, login, password reset, user account/history, scan upload/result, admin dashboard, and mobile AR result state. (Web frames 00–12 + Design System; mobile M01–M13 per [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md) — missing splash/result/batch still noted there.)
+- [x] Create or update Figma screens for public landing, registration, login, password reset, user account/history, scan upload/result, admin dashboard, and mobile AR result state. (Web frames 00–12 + Design System; mobile M01–M13 frozen on `03 Mobile iOS UI (FROZEN)` per [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md) — missing splash/result/batch still noted there.)
 - [x] Create Figma components for shared buttons, cards, form fields, alerts, navigation, metric cards, chart containers, and result/confidence displays. (Page `01 Design System`.)
 - [x] Define Figma design tokens for colors, typography, spacing, radius, and clinical warning states, then map them to `frontend-web` Tailwind tokens and Unity UI styling. ([`figma-handoff.md`](figma-handoff.md).)
 - [x] Add Figma handoff notes for responsive web breakpoints, iOS safe areas, accessibility states, empty states, error states, and loading states — [`figma-handoff.md`](figma-handoff.md).
@@ -308,7 +314,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 ## Suggested Execution Order
 
 1. ~~Implement anatomical prior filtering and Grad-CAM explainability~~ (done — calibrate priors from field data next).
-2. **P1 (current):** FastAPI lifespan model preload polish; tests/CI. ~~Figma web screens + design tokens/components/handoff~~ (13 Jul). ~~Seed `disease_info`~~ (upsert 13 Jul). ~~P0 contract docs~~ (13 Jul). ~~Admin dashboard + disclaimers~~ (13 Jul).
+2. **P1:** ~~FastAPI lifespan model preload + readiness health~~ (15 Jul); tests/CI expansion remains. ~~Figma web screens + design tokens/components/handoff~~ (13 Jul). ~~Seed `disease_info`~~ (upsert 13 Jul). ~~P0 contract docs~~ (13 Jul). ~~Admin dashboard + disclaimers~~ (13 Jul).
 3. Replace dev defaults (`SECRET_KEY`, sysadmin password, Compose DB passwords) before any shared deployment.
 4. ~~Produce architecture, API, database, ML, and AR flow diagrams~~ (done — [`diagrams/`](diagrams/); Figma design system done).
 5. ~~Create or update Figma screens and components~~ (done — see [`figma-handoff.md`](figma-handoff.md); optional mobile missing frames when screenshots land).

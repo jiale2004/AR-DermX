@@ -73,7 +73,21 @@ Home sample demo and anonymous Postman uploads work **without** `Authorization`.
 | Method | Path | Auth |
 | ------ | ---- | ---- |
 | GET | `/health` | Public |
+| GET | `/health/ready` | Public |
 | GET | `/health/db` | Public |
+
+`GET /health` is a lightweight process-liveness check and returns **200** while
+the API process is serving requests. `GET /health/ready` reads an in-memory
+snapshot of the application-owned model services; it does not load models or
+query the database.
+
+Readiness fields are `status` (`ready` or `degraded`), `classifier_ready`,
+`classifier_model`, `yolo_enabled`, `yolo_ready`, and `yolo_model`. Model
+identifiers are sanitized artifact basenames and never contain absolute paths.
+The endpoint returns **503** when the required EfficientNet-B0 classifier is not
+ready. It returns **200** when the classifier is ready; an enabled but unavailable
+optional YOLO detector produces `status: "degraded"` without changing that HTTP
+status. Disabled YOLO does not reduce readiness.
 
 ## Development defaults (not for production)
 

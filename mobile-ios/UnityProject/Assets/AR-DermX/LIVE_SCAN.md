@@ -38,8 +38,9 @@ Live AR reuses **`ScanGuidanceUI`** from `SkinScanScene` (not a separate minimal
 | Gallery | **Hidden** | Yes (photo library → Swift) |
 | Centre button | **Stop & Save** (red) | Capture (shutter) |
 | Status line | `LiveScanStatusLabel` — rolling inference text | — |
+| Screening disclaimer | Persistent; non-interactive | Persistent; non-interactive |
 
-`ScanCaptureUiStyler` respects `ScanGuidanceUiMode` so gallery is not shown/restyled in live mode.
+`ScanCaptureUiStyler` respects `ScanGuidanceUiMode` so gallery is not shown/restyled in live mode. It also applies the approved “Screening aid only — not a diagnosis” wording, disables disclaimer raycasts, and offsets the disclaimer, controls, and live guidance above the iPhone bottom safe area. The single scene-authored `DisclaimerPanel` is reused; no runtime duplicate is created. Returning to the mode menu hides the shared guidance root and its disclaimer.
 
 ## Scene wiring (automatic)
 
@@ -121,7 +122,10 @@ Requires `ultralytics` (`pip install ultralytics`). When weights are missing or 
 3. Scheme **ARDermX-Unity** on a physical iPhone; `ARDERMX_API_BASE_URL` = Mac LAN IP.
 4. Sign in → Scan → **Start AR scan** → **AR Live Scan**.
 5. Point at skin; status updates (~0.5 s first poll, then every ~2 s): `Scanning... → Full image: {label} {confidence}%`; when YOLO finds a region, overlay shows `In box: {label} {confidence}%`.
-6. **Stop & Save** → History shows **Live AR Scan**.
+6. Confirm the screening disclaimer remains centered and wrapped above the home indicator without covering Torch, Cancel, or **Stop & Save**; all three controls remain tappable.
+7. Cancel to the mode menu and confirm the capture disclaimer is no longer visible.
+8. Choose **AR Capturing** and confirm the same disclaimer remains visible without covering Torch, Gallery, Cancel, or Capture.
+9. **Stop & Save** in Live AR → History shows **Live AR Scan**.
 
 ## Troubleshooting
 

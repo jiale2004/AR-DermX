@@ -133,7 +133,11 @@ export default function HomeScanDemo() {
         ) : null}
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Link to="/scan" className="btn-accent inline-flex justify-center px-6 py-3">
+          <Link
+            to={token ? "/scan" : "/login"}
+            state={token ? undefined : { from: { pathname: "/scan" } }}
+            className="btn-accent inline-flex justify-center px-6 py-3"
+          >
             Upload your own photo
           </Link>
           <Link
@@ -144,9 +148,8 @@ export default function HomeScanDemo() {
           </Link>
         </div>
         <p className="mt-4 font-body text-xs text-figma-lavender">
-          Samples are from the AR-DermX library under{" "}
-          <code className="text-secondary-700">assets/sample_scans/</code>.
-          Web demos use raw model output only (no body-area prior).
+          Demo samples run against the live API with raw model output only
+          (no body-area prior). Screening aid — not a diagnosis.
         </p>
       </div>
     </section>

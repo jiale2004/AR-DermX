@@ -45,7 +45,7 @@ class YoloDetectionService:
         self._settings = get_settings()
         self._model: Any = None
         self._weights_path: str | None = None
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
 
     @property
     def weights_path(self) -> str:

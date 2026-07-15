@@ -44,7 +44,7 @@ Handoff (tokens, breakpoints, states): [`figma-handoff.md`](figma-handoff.md).
 6. Shared **design tokens** and **components** on page `01 Design System`
 
 
-Mobile screens are driven by device screenshots in [`UI/`](../UI/). See pages **`02`–`04`** below and [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md).
+Mobile screens are driven by device screenshots in [`UI/`](../UI/). **Canonical Figma page:** `03 Mobile iOS UI (FROZEN)` (`98:13`) — see [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md).
 
 ## Mobile iOS UI (screenshot-driven)
 
@@ -52,10 +52,9 @@ Mobile screens are driven by device screenshots in [`UI/`](../UI/). See pages **
 
 | Figma page | Contents |
 |------------|----------|
-| `02 Mobile — UI screenshot source of truth` (`95:2`) | Cover map + exact `UI/` PNG frames M01–M13 |
-| `03 Mobile — editable (UI/ match)` (`98:13`) | Editable rebuild M01–M13 (BrandColors + SwiftUI copy) + prototype links |
-| `04 Mobile — QA side-by-side` (`105:2`) | Reference vs editable comparison (13 rows) |
-| `01 Mobile UI — editable draft (pre-UI/)` (`0:1`) | Legacy draft — superseded |
+| `03 Mobile iOS UI (FROZEN)` (`98:13`) | **Canonical** editable rebuild M01–M13 + prototype links — **locked; do not edit** |
+
+**Retired (15 Jul 2026):** Pages `01 Mobile UI — editable draft`, `02 Mobile — UI screenshot source of truth`, and `04 Mobile — QA side-by-side` were removed after QA. Screenshot refs remain in repo [`UI/`](../UI/); PNG exports in [`figma-exports/mobile/`](figma-exports/mobile/).
 
 | Frame | Screenshot |
 |-------|------------|
@@ -73,7 +72,7 @@ Mobile screens are driven by device screenshots in [`UI/`](../UI/). See pages **
 | M12 AR / Live Scan | `UI/M12 AR : Live Scan.PNG` |
 | M13 AR / Static Capture | `UI/M13 AR : Static Capture.PNG` |
 
-Phases 0–5 are complete. Prototype flow: M01 auth → M06 tabs → M07 Scan → M11 AR modes → M12/M13. Set **Present** start frame to `M01 Auth / Sign in` (`100:91`). QA results and PNG exports: [`figma-mobile-qa.md`](figma-mobile-qa.md), [`figma-exports/mobile/`](figma-exports/mobile/).
+Phases 0–5 are complete. All 13 frames are frozen on page `03 Mobile iOS UI (FROZEN)` (`98:13`). PNG exports under `docs/figma-exports/mobile/`. Retired Figma pages `01`/`02`/`04` removed 15 Jul 2026.
 
 Do not infer mobile layouts from web frames or [`frontend-web/DESIGN.md`](../frontend-web/DESIGN.md) unless a screenshot shows the same values.
 

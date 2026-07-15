@@ -38,7 +38,7 @@ class Settings(BaseSettings):
     models_dir: str = "models"
     scans_upload_dir: str = "uploads/scans"
     h5_weights_file: str = "run004.weights.h5"
-    #: Warm TensorFlow weights in a background thread at startup (non-blocking).
+    #: Warm TensorFlow weights during the FastAPI lifespan (failure is non-fatal).
     preload_scan_model_at_startup: bool = True
     #: Relative to backend/ unless absolute. Empty uses repo runs/detect/train_tight/weights/best.pt
     #: (Grad-CAM pseudo-label model). Override to try external Ultralytics weights (e.g. Roboflow export).

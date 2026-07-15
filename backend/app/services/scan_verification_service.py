@@ -50,13 +50,49 @@ class ScanVerificationService:
     Coordinates image decoding, model preprocessing, inference, and Grad-CAM summary.
     """
 
-    def __init__(self) -> None:
-        self._inference_service = SkinInferenceService()
-        self._yolo_detection_service = YoloDetectionService()
+    def __init__(
+        self,
+        inference_service: SkinInferenceService | None = None,
+        yolo_detection_service: YoloDetectionService | None = None,
+    ) -> None:
+        self._inference_service = inference_service or SkinInferenceService()
+        self._yolo_detection_service = (
+            yolo_detection_service or YoloDetectionService()
+        )
         self._gradcam_generator = GradCamGenerator(self._inference_service)
         self._image_quality_service = ImageQualityService()
         self._triage_service = TriageService()
         self._model_lock = threading.Lock()
+
+    @property
+    def classifier_ready(self) -> bool:
+        return self._inference_service.is_ready()
+
+    @property
+    def yolo_ready(self) -> bool:
+        return self._yolo_detection_service.is_ready()
+
+    @property
+    def classifier_weights_path(self) -> str:
+        return self._inference_service.weights_path
+
+    @property
+    def yolo_weights_path(self) -> str:
+        return self._yolo_detection_service.weights_path
+
+    def preload_classifier(self) -> bool:
+        """Try to load the classifier and return its resulting readiness."""
+        with self._model_lock:
+            if not self._inference_service.is_ready():
+                self._inference_service.load()
+            return self._inference_service.is_ready()
+
+    def preload_yolo(self) -> bool:
+        """Try to load optional YOLO weights and return resulting readiness."""
+        with self._model_lock:
+            if not self._yolo_detection_service.is_ready():
+                self._yolo_detection_service.load()
+            return self._yolo_detection_service.is_ready()
 
     def ensure_model_loaded(self) -> None:
         """
@@ -66,14 +102,15 @@ class ScanVerificationService:
         weights were deployed (or after a failed first load) can recover without
         a manual restart once ``best_weights_b0.weights.h5`` is valid.
         """
-        with self._model_lock:
-            if not self._inference_service.is_ready():
-                self._inference_service.load()
+        if not self.preload_classifier():
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Classifier model is unavailable.",
+            )
 
     def ensure_yolo_loaded(self) -> None:
         """Load YOLO weights when live detection is enabled."""
-        with self._model_lock:
-            self._yolo_detection_service.load()
+        self.preload_yolo()
 
     def verify_upload(
         self,

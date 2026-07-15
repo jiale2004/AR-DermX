@@ -18,9 +18,9 @@ export default function HomePage() {
       <main className="flex flex-1 flex-col">
         <section
           aria-labelledby="hero-heading"
-          className="mx-auto flex w-full max-w-6xl flex-1 items-center justify-center px-4 py-16 md:px-8 md:py-24"
+          className="mx-auto flex w-full max-w-6xl flex-col items-center justify-center px-4 py-16 md:px-8 md:py-20"
         >
-          <div className="home-hero-panel mx-auto w-full max-w-3xl">
+          <div className="home-hero-panel mx-auto w-full max-w-3xl text-center md:text-left">
             <p className="font-body text-xs font-semibold uppercase tracking-widest text-figma-cyan">
               Screening & triage
             </p>
@@ -34,7 +34,7 @@ export default function HomePage() {
               EfficientNet-B0 classification with Grad-CAM explainability
               supports transparent outputs — not a diagnosis.
             </p>
-            <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center">
+            <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center md:justify-start">
               <a
                 href="https://apps.apple.com/"
                 rel="noopener noreferrer"

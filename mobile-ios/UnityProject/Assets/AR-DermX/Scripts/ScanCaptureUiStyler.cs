@@ -17,11 +17,19 @@ namespace ARDermX.UnityBridge
         private const float GuidanceGapBelowFrame = 20f;
         private const float LiveDistanceGuidanceBottomOffset = 248f;
         private const float LiveScanStatusGapAboveDistance = 16f;
-        public const float LiveScanStatusBottomOffset =
-            LiveDistanceGuidanceBottomOffset + 150f + LiveScanStatusGapAboveDistance;
+        public static float LiveScanStatusBottomOffset =>
+            LiveDistanceGuidanceBottomOffset +
+            150f +
+            LiveScanStatusGapAboveDistance +
+            ResolveBottomSafeAreaInset();
         private const float GuidanceHorizontalPadding = 48f;
         private const string LightingPanelName = "LightingPanel";
         private const string DistancePanelName = "GuidancePanel";
+        private const string DisclaimerPanelName = "DisclaimerPanel";
+        private const string DisclaimerText =
+            "Screening aid only — not a diagnosis. Consult a clinician for medical decisions.";
+        private const float DisclaimerBottomOffset = 52f;
+        private const float DisclaimerHeight = 88f;
         private static readonly Vector2 s_topGuidanceSize = new Vector2(920f, 88f);
         private static readonly Vector2 s_distanceGuidanceSize = new Vector2(920f, 150f);
         private static readonly Vector2 s_distanceLabelPosition = new Vector2(-89f, 51f);
@@ -83,7 +91,7 @@ namespace ARDermX.UnityBridge
 
             ApplyLightingGuidanceAtTop();
             ApplyDistanceGuidanceBelowFrame();
-            ApplyDisclaimerTextAlignment();
+            ApplyDisclaimerPresentation();
             ConfigureDistanceIndicator();
             ApplyBottomButtonRow();
 
@@ -94,13 +102,14 @@ namespace ARDermX.UnityBridge
         private void ApplyBottomButtonRow()
         {
             var includeGallery = s_presentationMode == ScanGuidanceUiMode.StaticCapture;
+            var bottomSafeAreaInset = ResolveBottomSafeAreaInset();
 
             if (includeGallery)
             {
                 EnsureGalleryButton();
                 ApplyBottomAnchoredLayout(
                     "GalleryButton",
-                    new Vector2(-320f, 170f),
+                    new Vector2(-320f, BottomRowY + bottomSafeAreaInset),
                     s_secondaryButtonSize);
                 StyleCircleButton(
                     "GalleryButton",
@@ -118,25 +127,25 @@ namespace ARDermX.UnityBridge
 
             ApplyBottomAnchoredLayout(
                 "TorchButton",
-                isLiveScan ? s_liveTorchPosition : s_staticTorchPosition,
+                AddBottomInset(isLiveScan ? s_liveTorchPosition : s_staticTorchPosition),
                 s_secondaryButtonSize);
             ApplyBottomAnchoredLayout(
                 "Cancel",
-                isLiveScan ? s_liveCancelPosition : s_staticCancelPosition,
+                AddBottomInset(isLiveScan ? s_liveCancelPosition : s_staticCancelPosition),
                 s_secondaryButtonSize);
 
             if (isLiveScan)
             {
                 ApplyBottomAnchoredLayout(
                     "Capture",
-                    new Vector2(0f, BottomRowY),
+                    new Vector2(0f, BottomRowY + bottomSafeAreaInset),
                     s_liveStopSaveSize);
             }
             else
             {
                 ApplyBottomAnchoredLayout(
                     "Capture",
-                    new Vector2(0f, BottomRowY),
+                    new Vector2(0f, BottomRowY + bottomSafeAreaInset),
                     s_captureButtonSize);
             }
 
@@ -217,7 +226,9 @@ namespace ARDermX.UnityBridge
                 panel.anchorMin = new Vector2(0.5f, 0f);
                 panel.anchorMax = new Vector2(0.5f, 0f);
                 panel.pivot = new Vector2(0.5f, 0f);
-                panel.anchoredPosition = new Vector2(0f, LiveDistanceGuidanceBottomOffset);
+                panel.anchoredPosition = new Vector2(
+                    0f,
+                    LiveDistanceGuidanceBottomOffset + ResolveBottomSafeAreaInset());
             }
             else
             {
@@ -394,24 +405,72 @@ namespace ARDermX.UnityBridge
             Object.FindAnyObjectByType<SkinCaptureController>()?.NotifyPresentationApplied();
         }
 
-        private static void ApplyDisclaimerTextAlignment()
+        private static void ApplyDisclaimerPresentation()
         {
-            var disclaimerPanel = GameObject.Find("DisclaimerPanel");
+            var disclaimerPanel = ScanSceneUiLookup.Find(DisclaimerPanelName);
             if (disclaimerPanel == null)
             {
+                Debug.LogWarning(
+                    "[ScanCaptureUiStyler] DisclaimerPanel is missing from ScanGuidanceUI.");
                 return;
+            }
+
+            var panelRect = disclaimerPanel.GetComponent<RectTransform>();
+            if (panelRect != null)
+            {
+                panelRect.anchorMin = new Vector2(0f, 0f);
+                panelRect.anchorMax = new Vector2(1f, 0f);
+                panelRect.pivot = new Vector2(0.5f, 0.5f);
+                panelRect.anchoredPosition = new Vector2(
+                    0f,
+                    DisclaimerBottomOffset + ResolveBottomSafeAreaInset());
+                panelRect.sizeDelta = new Vector2(-48f, DisclaimerHeight);
+            }
+
+            var panelImage = disclaimerPanel.GetComponent<Image>();
+            if (panelImage != null)
+            {
+                panelImage.raycastTarget = false;
             }
 
             foreach (var legacyText in disclaimerPanel.GetComponentsInChildren<Text>(true))
             {
+                legacyText.text = DisclaimerText;
+                legacyText.fontSize = 26;
                 legacyText.alignment = TextAnchor.MiddleCenter;
+                legacyText.horizontalOverflow = HorizontalWrapMode.Wrap;
+                legacyText.verticalOverflow = VerticalWrapMode.Truncate;
+                legacyText.raycastTarget = false;
             }
 
             foreach (var tmpText in disclaimerPanel.GetComponentsInChildren<TextMeshProUGUI>(true))
             {
+                tmpText.text = DisclaimerText;
+                tmpText.fontSize = 26f;
                 tmpText.alignment = TextAlignmentOptions.Center;
                 tmpText.verticalAlignment = VerticalAlignmentOptions.Middle;
+                tmpText.textWrappingMode = TextWrappingModes.Normal;
+                tmpText.overflowMode = TextOverflowModes.Truncate;
+                tmpText.raycastTarget = false;
             }
+        }
+
+        private static Vector2 AddBottomInset(Vector2 position)
+        {
+            position.y += ResolveBottomSafeAreaInset();
+            return position;
+        }
+
+        private static float ResolveBottomSafeAreaInset()
+        {
+            if (!Application.isPlaying)
+            {
+                return 0f;
+            }
+
+            var canvas = ScanSceneUiLookup.Find("ScanGuidanceUI")?.GetComponent<Canvas>();
+            var scaleFactor = canvas != null ? Mathf.Max(canvas.scaleFactor, 0.01f) : 1f;
+            return Mathf.Max(0f, Screen.safeArea.yMin / scaleFactor);
         }
 
         private static void ApplyBottomAnchoredLayout(

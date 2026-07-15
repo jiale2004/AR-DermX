@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 import AppFooter from "../components/AppFooter.jsx";
 import AppShell from "../components/AppShell.jsx";
@@ -11,8 +11,16 @@ import { useAuth } from "../lib/auth.jsx";
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
+const UPLOAD_TIPS = [
+  "Good lighting, lesion in focus",
+  "Consent accepted before first scan",
+  "Raw model output (no body-part prior)",
+  "Results can be exported as PDF/PNG",
+];
+
 export default function ScanUploadPage() {
   const { token } = useAuth();
+  const inputId = useId();
   const [hasConsent, setHasConsent] = useState(() => ConsentStore.hasAccepted());
   const [file, setFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState("");
@@ -21,8 +29,10 @@ export default function ScanUploadPage() {
   const [result, setResult] = useState(null);
 
   useEffect(() => {
-    document.title = "AR-DermX — New scan";
-  }, []);
+    document.title = result
+      ? "AR-DermX — Screening result"
+      : "AR-DermX — New scan";
+  }, [result]);
 
   useEffect(() => {
     if (!file) {
@@ -59,6 +69,12 @@ export default function ScanUploadPage() {
     setFile(selected);
   }
 
+  function handleReset() {
+    setFile(null);
+    setResult(null);
+    setErrorMessage("");
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     setErrorMessage("");
@@ -90,75 +106,112 @@ export default function ScanUploadPage() {
 
   return (
     <AppShell className="min-h-screen">
-      <UserHeader title="New scan" />
+      <UserHeader title={result ? "Screening result" : "New scan"} />
 
-      <main className="figma-page-content mx-auto w-full max-w-5xl flex-1 px-4 py-8 md:px-8">
+      <main className="figma-page-content mx-auto w-full max-w-6xl flex-1 px-4 py-8 md:px-8">
         {!hasConsent ? (
           <ScanConsentGate onAccepted={() => setHasConsent(true)} />
+        ) : result ? (
+          <section aria-labelledby="result-heading">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+              <p
+                id="result-heading"
+                className="font-body text-sm text-figma-lavender"
+              >
+                Screening complete. Review the model output below.
+              </p>
+              <button
+                type="button"
+                onClick={handleReset}
+                className="btn-figma-secondary min-h-10 px-5"
+              >
+                Upload another
+              </button>
+            </div>
+            <ScanResultDisplay
+              result={result}
+              previewUrl={previewUrl}
+              variant="figma"
+            />
+          </section>
         ) : (
-          <section aria-labelledby="upload-heading" className="figma-panel p-6 md:p-8">
-            <h2
-              id="upload-heading"
-              className="font-subheading text-xl font-bold text-figma-navy"
-            >
-              Upload a skin photo
-            </h2>
-            <p className="mt-2 font-body text-sm text-figma-lavender">
-              Submit a clear, well-lit photo for Run 004 triage screening. Blurry
-              or poorly lit images are rejected. This tool does not provide a
-              clinical diagnosis.
+          <section aria-labelledby="upload-heading">
+            <p className="max-w-3xl font-body text-sm text-figma-lavender">
+              Upload a clear JPEG or PNG (max 10 MB). Blurry or dark images are
+              rejected. Screening aid only — not a diagnosis.
             </p>
 
-            <form className="mt-6 space-y-5" onSubmit={handleSubmit}>
-              <div>
-                <label
-                  htmlFor="scan-image"
-                  className="block font-body text-sm font-semibold text-figma-navy"
-                >
-                  Image file
+            <form
+              className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]"
+              onSubmit={handleSubmit}
+            >
+              <div className="space-y-6">
+                <label htmlFor={inputId} className="scan-dropzone cursor-pointer">
+                  <span className="font-subheading text-lg font-semibold text-figma-navy">
+                    Choose a skin photo
+                  </span>
+                  <span className="mt-2 font-body text-sm text-figma-lavender">
+                    JPEG or PNG · quality gate applied before inference
+                  </span>
+                  {file ? (
+                    <span className="mt-4 font-body text-sm font-semibold text-accent">
+                      {file.name}
+                    </span>
+                  ) : null}
+                  <input
+                    id={inputId}
+                    name="scan-image"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="sr-only"
+                    onChange={handleFileChange}
+                  />
                 </label>
-                <input
-                  id="scan-image"
-                  name="scan-image"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  className="mt-2 block w-full font-body text-sm text-figma-navy file:mr-4 file:rounded-lg file:border file:border-figma-lavender file:bg-white file:px-4 file:py-2 file:font-semibold file:text-accent hover:file:bg-figma-sky"
-                  onChange={handleFileChange}
-                />
+
                 {previewUrl ? (
                   <img
                     src={previewUrl}
                     alt="Selected scan preview"
-                    className="mt-4 max-h-64 rounded-lg border border-figma-lavender object-contain"
+                    className="max-h-48 rounded-lg border border-figma-border object-contain"
                   />
                 ) : null}
+
+                {errorMessage ? (
+                  <p
+                    role="alert"
+                    className="rounded-md bg-red-50 px-3 py-2 font-body text-sm text-red-800"
+                  >
+                    {errorMessage}
+                  </p>
+                ) : null}
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="btn-accent min-h-12 px-8"
+                >
+                  {submitting ? "Analysing…" : "Analyse image"}
+                </button>
               </div>
 
-              {errorMessage ? (
-                <p
-                  role="alert"
-                  className="rounded-md bg-red-50 px-3 py-2 font-body text-sm text-red-800"
-                >
-                  {errorMessage}
-                </p>
-              ) : null}
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className="btn-accent w-full sm:w-auto"
-              >
-                {submitting ? "Analysing…" : "Analyse image"}
-              </button>
+              <aside className="scan-tips-panel">
+                <h2 className="font-subheading text-base font-semibold text-figma-navy">
+                  Before you upload
+                </h2>
+                <ul className="mt-4 space-y-3 font-body text-sm text-figma-navy">
+                  {UPLOAD_TIPS.map((tip) => (
+                    <li key={tip} className="flex gap-2">
+                      <span aria-hidden="true" className="text-accent">
+                        •
+                      </span>
+                      <span>{tip}</span>
+                    </li>
+                  ))}
+                </ul>
+              </aside>
             </form>
           </section>
         )}
-
-        {result ? (
-          <section className="card mt-8 p-6 md:p-8">
-            <ScanResultDisplay result={result} previewUrl={previewUrl} />
-          </section>
-        ) : null}
       </main>
 
       <AppFooter compact />

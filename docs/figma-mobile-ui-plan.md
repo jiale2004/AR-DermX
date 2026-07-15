@@ -1,16 +1,16 @@
 # Implementation Plan: Mobile UI → Figma (Pixel-Perfect)
 
-**Status:** Phases 0–5 complete — screenshot refs on page `02`, editable rebuild on page `03`, QA on page `04`  
+**Status:** **FROZEN** — canonical editable rebuild on page `03 Mobile iOS UI (FROZEN)` (`98:13`); retired pages `01`/`02`/`04` removed 15 Jul 2026  
 **Created:** 12 Jul 2026  
-**Updated:** 13 Jul 2026  
+**Updated:** 15 Jul 2026  
 **Specification source:** Device screenshots in repo folder `UI/` + SwiftUI `BrandColors` / feature views  
 **Figma target:** [AR-DermX Web UI Prototype](https://www.figma.com/design/j7UsoTFS7GbEXI0r7H8bLO/AR-DermX-Web-UI-Prototype)  
 
 | Page | Role |
 |------|------|
-| `02 Mobile — UI screenshot source of truth` (`95:2`) | Exact `UI/` PNG frames M01–M13 |
-| `03 Mobile — editable (UI/ match)` (`98:13`) | Editable auto-layout rebuild M01–M13 + prototype links |
-| `04 Mobile — QA side-by-side` (`105:2`) | Reference vs editable comparison rows |
+| `03 Mobile iOS UI (FROZEN)` (`98:13`) | **Canonical** editable auto-layout rebuild M01–M13 + prototype links (all layers locked) |
+
+**Retired:** `01 Mobile UI — editable draft`, `02 Mobile — UI screenshot source of truth`, `04 Mobile — QA side-by-side` (deleted from Figma after QA sign-off).
 
 ---
 
@@ -75,7 +75,8 @@ Rebuild every mobile screen in Figma so that **every word, color, and layout det
 | Figma page | Contents |
 |------------|----------|
 | `00 Web UI Prototype` | Existing web frames — **unchanged** |
-| `01 Mobile iOS UI` | Cover map + `M01`–`M13` frames; screenshot reference layers + editable rebuilds |
+| `03 Mobile iOS UI (FROZEN)` | Cover map + `M01`–`M13` editable frames (locked) |
+| `01 Design System` | Web clinical tokens + shared components |
 
 ### Sampled colors (from `UI/` — refine per screen)
 
@@ -99,12 +100,10 @@ Rebuild every mobile screen in Figma so that **every word, color, and layout det
 - [x] Frame size: 393×852 pt
 - [x] Duplicate M10 noted
 
-### Phase 1 — Place screenshot references in Figma
+### Phase 1 — Place screenshot references in Figma — DONE (archived)
 
-- [x] Create page `02 Mobile — UI screenshot source of truth` (`95:2`)
-- [x] Upload each `UI/M*.PNG` as a named frame (exact pixel fidelity at 393×852)
-- [x] Cover / route map frame added
-- [x] Legacy page renamed to `01 Mobile UI — editable draft (pre-UI/)`
+- [x] Screenshot refs placed on retired page `02` (removed 15 Jul 2026; `UI/` remains source)
+- [x] Cover / route map frame on frozen page `03`
 
 ### Phase 2 — Foundations + components
 
@@ -123,13 +122,14 @@ Rebuild every mobile screen in Figma so that **every word, color, and layout det
 - [x] M12 Live Scan
 - [x] M13 Static Capture
 
-### Phase 5 — QA and docs — DONE
+### Phase 5 — QA and docs — DONE (frozen 15 Jul 2026)
 
 - [x] Update [`figma-instructions.md`](figma-instructions.md) with mobile page IDs
-- [x] Side-by-side pixel QA vs `UI/` on page `04` (spacing/icons tightened where noted)
+- [x] Side-by-side pixel QA vs `UI/` (completed on retired page `04`; removed after sign-off)
 - [x] Prototype links on page `03` (auth → tabs → AR flow)
 - [x] PNG exports under [`figma-exports/mobile/`](figma-exports/mobile/)
 - [x] QA report: [`figma-mobile-qa.md`](figma-mobile-qa.md)
+- [x] Freeze page `03` — rename + lock all layers; delete pages `01`/`02`/`04`
 
 ---
 
