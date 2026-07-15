@@ -54,7 +54,7 @@ build/
 !.cursor/automations/**
 *.swp
 *.swo
-
+backend/runs/*
 # AR-DermX — model weights (no Git LFS; use download_weights.sh)
 backend/models/*
 !backend/models/.gitkeep
