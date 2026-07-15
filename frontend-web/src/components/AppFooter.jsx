@@ -1,12 +1,12 @@
 import { Link } from "react-router-dom";
 
-export default function AppFooter({ compact = false }) {
+export default function AppFooter({ compact = false, landing = false }) {
   return (
     <footer className="site-footer-dark">
       <div
         className={
-          "mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 md:flex-row md:items-center md:justify-between md:px-8 " +
-          (compact ? "py-5" : "py-8")
+          "mx-auto flex w-full max-w-[94.5rem] flex-col gap-4 px-4 md:flex-row md:items-center md:justify-between md:px-12 " +
+          (landing ? "h-[72px] items-center py-0" : compact ? "py-5" : "py-8")
         }
       >
         <div>
@@ -16,7 +16,7 @@ export default function AppFooter({ compact = false }) {
           >
             AR-DermX
           </Link>
-          <p className="mt-1 max-w-2xl font-body text-xs text-primary-200">
+          <p className="mt-1 max-w-2xl font-body text-xs text-gray-400">
             Screening aid only. Always seek professional medical advice.
           </p>
         </div>

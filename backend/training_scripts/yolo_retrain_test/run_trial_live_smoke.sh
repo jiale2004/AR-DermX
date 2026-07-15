@@ -6,9 +6,10 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKEND_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
-RUN_NAME="${1:-pilot}"
+RUN_NAME="${1:-full}"
 WEIGHTS_PATH="${BACKEND_DIR}/../runs/detect/${RUN_NAME}/weights/best.pt"
 IMAGE_PATH="${2:-}"
+CONF="${YOLO_CONFIDENCE_THRESHOLD:-0.15}"
 
 PYTHON_BIN="${PYTHON_BIN:-python3}"
 if [[ -x "${BACKEND_DIR}/.venv/bin/python" ]]; then
@@ -29,4 +30,4 @@ if [[ -n "${IMAGE_PATH}" ]]; then
   CMD+=("--image" "${IMAGE_PATH}")
 fi
 
-YOLO_WEIGHTS_PATH="${WEIGHTS_PATH}" YOLO_CONFIDENCE_THRESHOLD=0.10 "${CMD[@]}"
+YOLO_WEIGHTS_PATH="${WEIGHTS_PATH}" YOLO_CONFIDENCE_THRESHOLD="${CONF}" "${CMD[@]}"

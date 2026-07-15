@@ -1,0 +1,156 @@
+# AR-DermX — Session Handoff
+
+**As of:** 15 Jul 2026  
+**Audience:** Next developer, supervisor, or future you resuming after HPC / device QA.
+
+Related: [`report.md`](report.md) (proposal comparison draft) · [`TODO-list.md`](TODO-list.md) · [`supervisor-progress-report.md`](supervisor-progress-report.md)
+
+---
+
+## Executive summary
+
+AR-DermX is a **working full-stack screening product**: FastAPI + MySQL backend, React web portal, Unity AR iOS app, and Run 004 EfficientNet-B0 classifier in production. Live AR uses a **two-stage pipeline** (YOLO box → EfficientNet crop classification).
+
+**Latest sprint (14–15 Jul 2026):**
+
+1. **HPC YOLO full retrain** completed on partial lesions dataset; evaluated on lesions test and AR-DermX healthy images.
+2. **Full weights** (`runs/detect/full/weights/best.pt`) wired for **Live AR device trial** via `backend/.env` (local only; not committed).
+3. **Backend model lifecycle** — FastAPI lifespan preload + `GET /api/v1/health/ready`.
+4. **Unity** — persistent capture disclaimer above safe area (requires re-export for device).
+5. **Web** — **Try Scan** section restored on landing `/`; **implemented web UI is source of truth** for Figma updates (do not remove product sections to match Figma-only layouts).
+
+---
+
+## Current tech stack
+
+| Layer | Technology | Notes |
+|-------|------------|-------|
+| Backend API | Python 3, FastAPI, Uvicorn, SQLAlchemy | JWT auth; routers / schemas / services separation |
+| Database | MySQL | Scan records, users, diseases, visualizations |
+| Classifier | TensorFlow/Keras EfficientNet-B0 | `run004.weights.h5`; 224×224; Grad-CAM |
+| Detector (live AR) | Ultralytics YOLOv8n | Default prod: `train_tight/best.pt`; trial: `full/best.pt` |
+| Web | React 18, Vite, Tailwind | Marketing, auth, `/scan`, admin, home demo |
+| Mobile | Unity 6000 + AR Foundation/ARKit, SwiftUI host | iOS 15+; native URLSession for live verify/save |
+| ML training (GPU) | WSL2 / Lumiere HPC (L4) | Run 004 prod; YOLO retrain test pipeline under `training_scripts/yolo_retrain_test/` |
+| Design | Figma (web + mobile frozen) | Web code leads; Figma follows implemented UI |
+
+---
+
+## What works today
+
+### Backend
+
+- `POST /api/v1/scans/verify` — static image verify (public demo + optional JWT persist).
+- `POST /api/v1/scans/verify-raw` — live AR polling (`X-Live-Scan-Poll: 1`).
+- `POST /api/v1/scans/live-session` — Stop & Save best live frame.
+- Grad-CAM + original JPEG persistence; `/me/scans/{id}/original` and `/gradcam`.
+- Triage (`red` / `orange` / `green`) + clinical advice; consent and quality gates.
+- Admin: overview, users (`scan_count` only), disease editor.
+- `GET /api/v1/health/ready` — classifier + YOLO readiness (basename only).
+
+### Web (`frontend-web`)
+
+- `/` — hero, **Try the screening model** (`#try-scan`), How it fits together.
+- `/scan` — authenticated upload with Grad-CAM result.
+- `/account`, `/disease-info`, `/admin`, legal pages, triage dashboard.
+
+### iOS / Unity
+
+- Live AR + static capture; quality gates; disclaimer on both modes.
+- Two-stage live labels: full-image vs in-box classifier.
+- History replay + PDF export; consent before first scan.
+
+### ML production baseline
+
+- **Run 004** — ~96.94% test accuracy, 10 triage classes; `run004.weights.h5`.
+- **YOLO production** — `runs/detect/train_tight/weights/best.pt` (Grad-CAM pseudo-label tight train).
+
+---
+
+## YOLO retrain experiment (Jul 2026)
+
+**Location:** `backend/training_scripts/yolo_retrain_test/`
+
+| Run | Epochs | Train images | Lesions test detection | Healthy FP (AR-DermX, conf 0.10) |
+|-----|--------|--------------|------------------------|-------------------------------------|
+| Pilot | 20 | ~3k (partial) | 86.7% | ~97.5% |
+| Full | 40 | 3,722 (partial) | **88.7%**, mAP50 **0.87** | **12.5%** (10/80) |
+
+**Weights:** `runs/detect/full/weights/best.pt` (gitignored; copy from HPC to Mac for trial).
+
+**Dataset gap:** Source `backend/dataset/lesions/` is **partial** on Mac and HPC:
+
+- train: 3,722 images / 8,800 labels
+- val: 0 images / 1,100 labels
+- test: 1,100 / 1,100 OK
+
+Complete retrain needs full zip (~8,800 train + ~1,100 val images) before next HPC run.
+
+**Device trial env** (`backend/.env`, local):
+
+```env
+YOLO_WEIGHTS_PATH=../runs/detect/full/weights/best.pt
+YOLO_CONFIDENCE_THRESHOLD=0.15
+```
+
+Rollback: comment those lines and restart API → restores `train_tight` default.
+
+---
+
+## Open / next steps
+
+| Priority | Task |
+|----------|------|
+| P0 | Replace dev secrets (`SECRET_KEY`, DB passwords) before shared deploy |
+| P1 | Complete lesions dataset upload → HPC `./run_full.sh` retrain |
+| P1 | Live AR phone QA with `full/best.pt`; tune conf (0.15–0.25) |
+| P1 | Unity re-export after disclaimer fix; verify on device |
+| P2 | Run 005 Optuna for class 07 (Psoriasis) recall |
+| P2 | CI tests for auth + scan contracts |
+| Deferred | Find Doctor (FR-07); 3D inspection (FR-09); Alembic migrations |
+
+---
+
+## Key paths
+
+| Item | Path |
+|------|------|
+| Backend env example | `backend/.env.example` |
+| YOLO retrain pipeline | `backend/training_scripts/yolo_retrain_test/` |
+| Full weights (local trial) | `runs/detect/full/weights/best.pt` |
+| Production YOLO | `runs/detect/train_tight/weights/best.pt` |
+| Classifier weights | `backend/models/run004.weights.h5` |
+| Live AR Unity doc | `mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md` |
+| API contract | `docs/api-contract.md` |
+| Proposal report draft | `docs/report.md` |
+
+---
+
+## HPC quick reference
+
+```bash
+cd ~/AR-DermX && source .venv-hpc/bin/activate
+cd backend/training_scripts/yolo_retrain_test
+
+# After complete lesions.zip upload:
+export LESIONS_ZIP=~/uploads/lesions.zip
+python unpack_lesions_zip.py --zip "$LESIONS_ZIP"
+python check_lesions_dataset.py
+./run_full.sh
+```
+
+---
+
+## Git / commit note
+
+Uncommitted local config: `backend/.env` (gitignored). Do not commit weights or `.env`.
+
+Suggested commit for doc + web restore:
+
+```
+docs: add handoff and report draft; restore Try Scan on landing
+```
+
+---
+
+*Last updated: 15 Jul 2026*

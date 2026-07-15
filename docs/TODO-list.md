@@ -6,6 +6,16 @@ This TODO list treats AR-DermX as a full application, not only an ML experiment.
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
 
+### YOLO full retrain, device trial, handoff docs, and Try Scan restore (15 Jul 2026)
+
+- **HPC full retrain** — YOLOv8n 40 ep on partial lesions data (`runs/detect/full/weights/best.pt`); lesions test **88.7%** detection, mAP50 **0.87**; AR-DermX healthy FP **12.5%** @ conf 0.10 (vs pilot ~97.5%).
+- **Device trial** — `backend/.env` override points Live AR at `full/best.pt` @ conf **0.15**; production code default remains `train_tight`.
+- **Complete dataset retrain** — documented in `run_full.sh` + [`handoff.md`](handoff.md); current lesions zip partial (~3,722 train images).
+- **Model lifecycle** — `ModelLifecycleService` + `GET /api/v1/health/ready` (classifier + YOLO readiness).
+- **Unity disclaimer** — persistent above safe area on static + Live AR; re-export required for device QA.
+- **Web landing** — **Try Scan** (`HomeScanDemo` / `#try-scan`) restored on `/`; web UI is source of truth over Figma-only trims.
+- **Docs** — [`handoff.md`](handoff.md), [`report.md`](report.md) Section 1 (tech stack + progress for proposal comparison); logbook Week 13.
+
 ### Mobile Figma freeze (15 Jul 2026)
 
 - **Frozen** — `03 Mobile iOS UI (FROZEN)` (`98:13`): M01–M13 editable rebuild + prototype links; all layers locked.

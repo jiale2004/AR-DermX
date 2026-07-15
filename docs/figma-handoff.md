@@ -8,7 +8,7 @@ Related: [`figma-instructions.md`](figma-instructions.md) · [`frontend-web/DESI
 
 | Page | Contents |
 |------|----------|
-| `00 Web UI Prototype` | Desktop frames **00–12** (marketing, auth, account, admin, scan) |
+| `00 Web UI Prototype` | Desktop frames **00–15** plus **05b** / **11b** state variants — **FROZEN** (locked 15 Jul 2026) |
 | `01 Design System` | Token swatches + shared components (`Button`, `Input`, `Alert`, `Panel`, `Metric`, `Result / Confidence`) |
 | `03 Mobile iOS UI (FROZEN)` | Mobile frames **M01–M13** (393×852) — **locked canonical** editable rebuild + prototype links (`98:13`) |
 
@@ -55,16 +55,21 @@ Figma collection: **`AR-DermX / Clinical`** (mode: Light).
 
 | Frame | Route |
 |-------|-------|
-| 01 Home / Landing | `/` |
+| 01 Home / Landing | `/` (hero + **Try Scan** `#try-scan` + How it fits together) |
 | 02 Auth / Sign in | `/login` |
 | 03 Auth / Create account | `/register` |
 | 04 Auth / Forgot password | `/forgot-password` |
 | 10 Auth / Reset password | `/reset-password` |
 | 05 User / My results | `/account` (history) |
+| 05b User / Scan detail | `/account` (detail panel open) |
 | 06 User / Disease info | `/disease-info` |
-| 11 Scan / Upload | `/scan` |
-| 12 Scan / Result | `/scan` (result state) |
 | 07–09 Admin | `/admin` (overview / users / diseases) |
+| 11 Scan / Upload | `/scan` |
+| 11b Scan / Consent | `/scan` (consent gate) |
+| 12 Scan / Result | `/scan` (result state) |
+| 13 Legal / Terms | `/terms` |
+| 14 Legal / Privacy | `/privacy` |
+| 15 Triage | `/triage` |
 
 Admin **Users** shows account metadata + **scan count only** (no per-user diagnoses or media) — privacy constraint.
 
@@ -112,3 +117,4 @@ Safe rule: keep primary content in a centered `max-w-6xl` / `max-w-7xl` column; 
 3. Confidence is **0–100** in APIs and UI.
 4. Admin users: **count only** — never list diagnoses in sysadmin UI.
 5. When adding a screen, add a Figma frame + update the Cover route map and this table.
+6. **Web UI leads Figma** — do not remove implemented product sections (e.g. Try Scan on `/`) to match a slimmer Figma frame; update Figma to reflect the live web app instead.

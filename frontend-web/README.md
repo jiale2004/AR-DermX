@@ -24,17 +24,15 @@ Default sysadmin credentials (from `app/db/init_db.py`):
 
 ## Landing and auth visuals
 
-Marketing and auth routes use **`MarketingShell`**: light clinical gradient backdrop (`#F7FAFC` → `#EAF1FB`) with navy header/footer bands (`#0A2947`). Primary actions use **`btn-accent`** (`#4274D9` → navy gradient). Content uses **`home-hero-panel`** white cards.
+Marketing and auth routes use **`FigmaLandingShell`** on `/` (clinical page wash `#F0F4F8`, navy header/footer). Primary actions use **`btn-marketing-primary`** / **`btn-accent`**. Content uses white bordered panels (`home-hero-panel-figma`).
 
-Design tokens: [`tailwind.config.js`](tailwind.config.js), [`src/index.css`](src/index.css), [`DESIGN.md`](DESIGN.md). Figma reference: page `00 Web UI Prototype` in file `j7UsoTFS7GbEXI0r7H8bLO`.
-
-Prefer reduced motion: gradient remains static (no WebGL animation).
+Design tokens: [`tailwind.config.js`](tailwind.config.js), [`src/index.css`](src/index.css), [`DESIGN.md`](DESIGN.md). Figma reference: page `00 Web UI Prototype` in file `j7UsoTFS7GbEXI0r7H8bLO`. **Implemented web UI is canonical** — update Figma to match the app, not the reverse.
 
 ## Routes
 
 | Path | Purpose |
 |------|---------|
-| `/` | Marketing home with **sample scan demo** (`#try-scan`, no login) |
+| `/` | Marketing home — hero, **Try the screening model** (`#try-scan`), How it fits together |
 | `/login` | Single sign-in for everyone (email or username + password); sysadmins are sent to `/admin` |
 | `/register` | Create account |
 | `/forgot-password` | Request password reset |
@@ -55,7 +53,7 @@ Authenticated users can update optional profile fields via `PATCH /api/v1/me/pro
 
 ## Scan flows
 
-**Home demo (`#try-scan`)** — visitors pick one of three bundled sample images from `public/samples/`; `api.verifyScan()` runs without JWT and without `body_part` (raw Run 004 classifier + Grad-CAM). Samples: psoriasis `sample_scan_10(P).png`, acne `sample_scan_03(AC).png`, fungal ringworm `sample_scan_13(FR).png`.
+**Home demo (`/` — `#try-scan`)** — visitors pick one of three bundled sample images from `public/samples/`; `api.verifyScan()` runs without JWT and without `body_part` (raw Run 004 classifier + Grad-CAM). Samples: psoriasis `sample_scan_10(P).png`, acne `sample_scan_03(AC).png`, fungal ringworm `sample_scan_13(FR).png`.
 
 **Protected `/scan`** — signed-in users upload their own image; same raw-model contract (no anatomical prior picker). History persistence requires backend support when `body_part` is omitted.
 

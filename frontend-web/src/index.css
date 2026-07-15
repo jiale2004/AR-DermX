@@ -147,15 +147,93 @@
     @apply figma-panel p-6 md:p-8;
   }
 
+  /* Figma 01 Home / Landing — plain white panels, no gradient */
+  .marketing-landing-shell {
+    @apply overflow-x-hidden;
+    background-color: #f0f4f8;
+  }
+
+  .marketing-landing-wash {
+    @apply pointer-events-none fixed inset-0 z-0;
+  }
+
+  .marketing-landing-wash::before,
+  .marketing-landing-wash::after {
+    content: "";
+    position: absolute;
+    border-radius: 9999px;
+    background-color: #e5e7eb;
+    pointer-events: none;
+  }
+
+  .marketing-landing-wash::before {
+    top: -5rem;
+    left: -7.5rem;
+    width: 26.25rem;
+    height: 20rem;
+    opacity: 0.08;
+  }
+
+  .marketing-landing-wash::after {
+    right: -3rem;
+    bottom: -2rem;
+    width: 26.25rem;
+    height: 21.25rem;
+    opacity: 0.06;
+  }
+
+  .home-hero-panel-figma {
+    @apply rounded-xl border bg-white p-8;
+    border-color: #e5e7eb;
+  }
+
+  .home-eyebrow {
+    @apply font-body text-xs font-semibold uppercase tracking-widest text-secondary-500;
+  }
+
+  .home-feature-card-figma {
+    @apply min-h-[120px] rounded-xl border bg-white p-5;
+    border-color: #e5e7eb;
+  }
+
+  .figma-home-feature-band {
+    @apply border-y py-10 md:py-12;
+    background-color: #f0f4f8;
+    border-color: #e5e7eb;
+  }
+
+  .btn-marketing-primary {
+    @apply inline-flex min-h-12 items-center justify-center rounded-lg px-6
+      font-body text-sm font-semibold text-white transition
+      focus:outline-none focus:ring-2 focus:ring-accent-500 focus:ring-offset-2
+      disabled:cursor-not-allowed disabled:opacity-60;
+    background-color: theme("colors.accent.DEFAULT");
+  }
+
+  .btn-marketing-primary:hover {
+    background-color: theme("colors.accent.600");
+  }
+
+  .btn-marketing-header-primary {
+    @apply inline-flex min-h-9 items-center justify-center rounded-lg px-4 py-2
+      font-body text-sm font-semibold text-white transition
+      focus:outline-none focus:ring-2 focus:ring-accent-500;
+    background-color: theme("colors.accent.DEFAULT");
+  }
+
+  .btn-marketing-header-primary:hover {
+    background-color: theme("colors.accent.600");
+  }
+
   .home-feature-card {
     @apply figma-panel p-6 transition hover:-translate-y-0.5;
     box-shadow: 0 10px 24px 0 rgb(0 0 0 / 0.15);
   }
 
   .site-header-dark {
-    @apply sticky top-0 z-10 border-b backdrop-blur-sm;
-    background-color: theme("colors.figma.navy");
-    border-color: rgb(66 116 217 / 0.55);
+    @apply sticky top-0 z-10 border-b;
+    background-color: #111827;
+    border-color: #e5e7eb;
   }
 
   .site-header-light {
@@ -170,8 +248,8 @@
 
   .site-footer-dark {
     @apply mt-auto border-t;
-    background-color: theme("colors.figma.navy");
-    border-color: rgb(66 116 217 / 0.4);
+    background-color: #111827;
+    border-color: #374151;
   }
 
   .figma-feature-band {

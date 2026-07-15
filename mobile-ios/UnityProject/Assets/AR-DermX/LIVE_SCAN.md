@@ -109,7 +109,10 @@ Enable in `backend/.env`:
 
 ```env
 YOLO_DETECTION_ENABLED=true
-# YOLO_WEIGHTS_PATH=runs/detect/train_tight/weights/best.pt  # default when unset
+# Production default when unset: runs/detect/train_tight/weights/best.pt
+# Device trial (HPC full retrain): ../runs/detect/full/weights/best.pt @ conf 0.15
+# YOLO_WEIGHTS_PATH=../runs/detect/full/weights/best.pt
+# YOLO_CONFIDENCE_THRESHOLD=0.15
 PRELOAD_YOLO_AT_STARTUP=true
 ```
 

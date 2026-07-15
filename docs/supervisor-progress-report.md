@@ -1,6 +1,6 @@
 # AR-DermX Supervisor Progress Report
 
-Weekly logbook for supervisors and stakeholders. Reporting period: **22 Apr – 12 Jul 2026** (Weeks 1–11). Week 1 includes all foundation work completed before 4 May 2026.
+Weekly logbook for supervisors and stakeholders. Reporting period: **22 Apr – 15 Jul 2026** (Weeks 1–13). Week 1 includes all foundation work completed before 4 May 2026.
 
 Related documents: [`TODO-list.md`](TODO-list.md) · [`README.md`](README.md)
 
@@ -747,21 +747,89 @@ Week 11 closes the highest-priority P1 gap from Weeks 9–10: authenticated user
 
 ---
 
-## Cumulative status (as of 13 Jul 2026)
+## Week 13 — 14 to 15 Jul 2026
 
-| Component | Status |
-|-----------|--------|
-| FastAPI backend + MySQL | Auth, **profile**, admin (**disease editor**, user `scan_count` only), scan verify (public + optional persist), Grad-CAM persistence, triage, live AR, media routes; **`api-contract.md`** |
-| EfficientNet-B0 ML | **Run 004 production** (~96.94% test); anatomical prior layer; Run 005 for class 07 |
-| YOLO detection | **train_tight** model; two-stage live `detections[]` |
-| Explainability | Grad-CAM + disk persistence; history replay and export |
-| React web portal | Consent, profile, encyclopedia search, **3-card home demo**, `/scan` upload, **admin dashboard** (overview/users/diseases), history replay + export, Figma clinical theme |
-| Unity AR project | Live AR + static capture; quality gates; native live-session save |
-| Native iOS (SwiftUI) | Consent, profile, encyclopedia, Grad-CAM results, triage badge, history replay + export; body-part picker off by default |
-| Documentation | Week 12 log through **13 Jul**; P0 contract docs; [`TODO-list.md`](TODO-list.md) |
+### Objectives for the week
 
-For the full task backlog, see [`TODO-list.md`](TODO-list.md). For training experiment details, see [`training-runs/README.md`](training-runs/README.md).
+1. Complete **HPC YOLO full retrain** on lesions single-class data and evaluate domain shift on AR-DermX images.
+2. Wire **experimental full weights** for Live AR **device trial** without changing production code defaults.
+3. Close **backend model lifecycle** (lifespan preload + readiness health).
+4. Fix **Unity disclaimer** persistence on static and live AR capture.
+5. Align **web landing** with product needs — retain **Try Scan** on `/`; treat **implemented web UI as source of truth** for Figma.
+
+### Activities completed
+
+**YOLO full retrain on HPC (14–15 Jul 2026)**
+
+- Prepared single-class lesions dataset from partial upload (3,722 train + 1,100 test; 10% train holdout for val).
+- Trained YOLOv8n **40 epochs** (`runs/detect/full/weights/best.pt`).
+- **Lesions test eval** (conf 0.15): detection rate **88.7%**, mAP50 **0.87**, precision **0.93**, recall **0.81**.
+- **AR-DermX healthy eval** (conf 0.10, 80 images): false positive rate **12.5%** vs pilot **~97.5%** — major improvement for Live AR.
+- Documented complete-dataset retrain path when full `lesions.zip` (~8,800 train images) is uploaded.
+
+**Live AR device trial configuration (15 Jul 2026)**
+
+- Local `backend/.env` override: `YOLO_WEIGHTS_PATH=../runs/detect/full/weights/best.pt`, `YOLO_CONFIDENCE_THRESHOLD=0.15`.
+- Production default in code remains `train_tight/best.pt`; rollback by removing env override.
+
+**Backend model lifecycle (15 Jul 2026)**
+
+- **`ModelLifecycleService`** — FastAPI lifespan-owned shared preload for classifier and YOLO.
+- **`GET /api/v1/health/ready`** — `classifier_ready`, `yolo_ready`, weight basenames only (path-safe).
+- Classifier missing → HTTP 503; YOLO optional failure → degraded 200.
+
+**Unity capture disclaimer (15 Jul 2026)**
+
+- Persistent screening disclaimer above safe area on **static capture** and **Live AR**; non-blocking raycasts.
+- Updated `LIVE_SCAN.md` and `mobile-ios-unity-integration.md`; requires Unity iOS re-export before device verification.
+
+**Web landing and documentation (15 Jul 2026)**
+
+- Restored **`HomeScanDemo`** (`#try-scan`) on `/` after Figma-only trim removed it; removed separate `/try` route.
+- Added **`docs/handoff.md`** (session handoff), **`docs/report.md`** (report Section 1: tech stack + progress for proposal comparison).
+- Updated logbook, TODO changelog, Figma handoff note: **web UI leads, Figma follows**.
+
+### Challenges encountered
+
+1. **Partial lesions dataset** — Mac and HPC archives share the same gap (3,722 train images, no `images/val/`); full retrain quality limited until complete upload.
+2. **Oversized YOLO boxes** — improved metrics but ~31% of lesion-test detections still >50% frame area; display clamp remains important for Live AR.
+3. **Figma vs product scope** — trimming landing to match Figma frame 01 removed the public Try Scan demo; reversed per product requirement.
+
+### Solution / Actions taken
+
+1. **Proceed with partial-data full run** for device trial; documented complete-dataset retrain in `run_full.sh` and `handoff.md`.
+2. **Threshold and eval scripts** — `run_eval_ardermx.sh`, `compare_yolo_thresholds.py` for healthy FP tuning.
+3. **Restore Try Scan on `/`** — keep `HomeScanDemo` on landing; Figma updates should reflect implemented UI, not replace it.
+
+### Progress reflection
+
+Week 13 delivers a **credible path to better Live AR boxes**: full retrain dramatically reduced healthy false positives while improving lesion-test mAP. Backend readiness and Unity disclaimer improve production shape. Web landing again exposes the public screening demo. Next: phone QA with full weights, complete lesions retrain, and report sections mapped to the original proposal.
+
+### Plans for next week
+
+1. **Device QA** — Live AR with `full/best.pt`; tune `YOLO_CONFIDENCE_THRESHOLD` (0.15–0.25).
+2. **Complete lesions upload** → HPC `./run_full.sh` on ~11k images.
+3. **Unity re-export** — verify disclaimer and live-save on physical iPhone.
+4. **Report** — extend `report.md` with objectives mapping and evaluation after proposal comparison.
+5. **Run 005** / production secrets / CI tests as capacity allows.
 
 ---
 
-*Last updated: 13 Jul 2026*
+## Cumulative status (as of 15 Jul 2026)
+
+| Component | Status |
+|-----------|--------|
+| FastAPI backend + MySQL | Auth, profile, admin, scan verify, Grad-CAM persistence, triage, live AR, media routes; **`/health/ready`**; **`api-contract.md`** |
+| EfficientNet-B0 ML | **Run 004 production** (~96.94% test); anatomical prior layer; Run 005 planned |
+| YOLO detection | **train_tight** production default; **full** experimental weights under device trial |
+| Explainability | Grad-CAM + disk persistence; history replay and export |
+| React web portal | **Try Scan on `/`**, `/scan` upload, admin, history, Figma clinical theme (web UI canonical) |
+| Unity AR project | Live AR + static capture; persistent disclaimer; native live-session save |
+| Native iOS (SwiftUI) | Consent, profile, encyclopedia, triage, history replay + export |
+| Documentation | Week 13 log through **15 Jul**; **`handoff.md`**, **`report.md`** (Section 1) |
+
+For the full task backlog, see [`TODO-list.md`](TODO-list.md). For session resume, see [`handoff.md`](handoff.md). For training experiment details, see [`training-runs/README.md`](training-runs/README.md).
+
+---
+
+*Last updated: 15 Jul 2026*

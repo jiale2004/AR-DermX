@@ -17,6 +17,11 @@
 #   EVAL_CONF     default 0.15
 #   SKIP_UNPACK=1 if backend/dataset/lesions already exists and is complete
 #   SKIP_PREPARE=1 if lesions_single_class already prepared
+#
+# Complete dataset (re-run after full lesions.zip upload):
+#   train ~8800 images, val ~1100, test ~1100 (check_lesions_dataset.py warnings = none)
+#   export LESIONS_ZIP=~/uploads/lesions.zip && ./run_full.sh
+#   or: python unpack_lesions_zip.py --zip "$LESIONS_ZIP" && ./run_full.sh
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
