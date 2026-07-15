@@ -74,6 +74,8 @@ Mobile screens are driven by device screenshots in [`UI/`](../UI/). **Canonical 
 
 Phases 0–5 are complete. All 13 frames are frozen on page `03 Mobile iOS UI (FROZEN)` (`98:13`). PNG exports under `docs/figma-exports/mobile/`. Retired Figma pages `01`/`02`/`04` removed 15 Jul 2026.
 
+**Web UI exports:** Desktop frames W00–W15 (plus 05b / 11b) under [`figma-exports/WebUI/`](figma-exports/WebUI/) — page `00 Web UI Prototype` (`3:2`), frozen 15 Jul 2026.
+
 Do not infer mobile layouts from web frames or [`frontend-web/DESIGN.md`](../frontend-web/DESIGN.md) unless a screenshot shows the same values.
 
 ## Visual direction
