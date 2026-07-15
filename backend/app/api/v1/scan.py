@@ -1,6 +1,9 @@
 """Scan verification endpoint: upload an image and receive inference output."""
 
+from __future__ import annotations
+
 import asyncio
+from typing import TYPE_CHECKING
 
 from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Request, UploadFile
 from sqlalchemy.orm import Session
@@ -15,7 +18,9 @@ from app.schemas.scan import (
     ScanVerifyResponse,
 )
 from app.services.scan_persistence_service import ScanPersistenceService
-from app.services.scan_verification_service import ScanVerificationService
+
+if TYPE_CHECKING:
+    from app.services.scan_verification_service import ScanVerificationService
 
 router = APIRouter(prefix="/scans", tags=["scans"])
 
@@ -152,4 +157,3 @@ def _is_live_scan_poll_header(value: str | None) -> bool:
     if value is None:
         return False
     return value.strip().lower() in {"1", "true", "yes"}
-

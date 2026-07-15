@@ -91,6 +91,25 @@ FastAPI lifespan owns one `ModelLifecycleService` and one shared
 accepts traffic; missing weights or ML dependencies are logged but do not stop
 auth or liveness routes. A later scan request retries classifier loading.
 
+### Automated contract tests
+
+Authentication, scan-upload, live-poll, persistence, and response-schema
+contracts run without MySQL or model weights. Tests use an isolated in-memory
+SQLite database and inject a deterministic scan service; production continues
+to use MySQL and the configured EfficientNet/YOLO services.
+
+From the repository root:
+
+```bash
+python -m pip install -r backend/requirements-ci.txt
+cd backend
+python -m unittest discover -s tests -v
+```
+
+GitHub Actions runs the same command for backend changes using
+`.github/workflows/backend-contract-tests.yml`. The lightweight CI dependency
+set intentionally excludes TensorFlow, OpenCV, and Ultralytics.
+
 ## User profile
 
 Authenticated users can read and update optional profile fields.

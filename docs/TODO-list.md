@@ -6,13 +6,19 @@ This TODO list treats AR-DermX as a full application, not only an ML experiment.
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
 
+### Backend contract CI and Unity device QA (15 Jul 2026)
+
+- **Unity device QA** — Re-export after the persistent disclaimer fix completed and verified on device.
+- **Backend API contracts** — Added model-free FastAPI tests for registration, login, JWT-protected `/auth/me`, multipart/raw scan verification, live-poll persistence rules, response aliases, and live-session validation.
+- **CI** — Added `.github/workflows/backend-contract-tests.yml` with an in-memory SQLite contract-test database and lightweight `backend/requirements-ci.txt` dependency set.
+
 ### YOLO full retrain, device trial, handoff docs, and Try Scan restore (15 Jul 2026)
 
 - **HPC full retrain** — YOLOv8n 40 ep on partial lesions data (`runs/detect/full/weights/best.pt`); lesions test **88.7%** detection, mAP50 **0.87**; AR-DermX healthy FP **12.5%** @ conf 0.10 (vs pilot ~97.5%).
 - **Device trial** — `backend/.env` override points Live AR at `full/best.pt` @ conf **0.15**; production code default remains `train_tight`.
 - **Complete dataset retrain** — documented in `run_full.sh` + [`handoff.md`](handoff.md); current lesions zip partial (~3,722 train images).
 - **Model lifecycle** — `ModelLifecycleService` + `GET /api/v1/health/ready` (classifier + YOLO readiness).
-- **Unity disclaimer** — persistent above safe area on static + Live AR; re-export required for device QA.
+- **Unity disclaimer** — persistent above safe area on static + Live AR; re-export and device QA completed.
 - **Web landing** — **Try Scan** (`HomeScanDemo` / `#try-scan`) restored on `/`; web UI is source of truth over Figma-only trims.
 - **Docs** — [`handoff.md`](handoff.md), [`report.md`](report.md) Section 1 (tech stack + progress for proposal comparison); logbook Week 13.
 
@@ -293,11 +299,13 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 - [ ] Add Python unit tests for auth schemas, JWT helpers, password reset tokens, scan preprocessing, and DB services.
 - [ ] Add FastAPI integration tests for health, auth, admin stats, scan upload, and `/me/scans`.
-- [ ] Add test database setup using MySQL or a clearly documented compatible test strategy.
+- [x] Add automated FastAPI contract tests for auth and scan APIs (model-free registration/login/JWT, multipart/raw verify, live-poll persistence, response aliases, and live-session validation).
+- [x] Add test database setup using MySQL or a clearly documented compatible test strategy. Contract CI uses isolated in-memory SQLite; production remains MySQL.
 - [ ] Add frontend lint/build/test CI for `frontend-web`.
 - [ ] Add backend lint/test CI for `backend`.
+- [x] Add GitHub Actions backend contract-test CI with lightweight dependencies and no model artifacts.
 - [ ] Add Docker Compose smoke CI for health and auth scripts.
-- [ ] Add model-free tests that assert graceful `model_ready=false` behavior when weights are missing.
+- [x] Add model-free tests that assert graceful `model_ready=false` behavior when weights are missing (`test_failed_model_startup_keeps_liveness_available`).
 - [ ] Add model-present tests in the WSL/GPU training workflow or a separate manual validation checklist.
 
 ## P2: Deployment And Operations

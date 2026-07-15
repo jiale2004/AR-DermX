@@ -37,7 +37,11 @@ namespace ARDermX.UnityBridge
         private static readonly Vector2 s_secondaryButtonSize = new Vector2(130f, 130f);
         private static readonly Vector2 s_captureButtonSize = new Vector2(150f, 150f);
         private const float BottomRowY = 170f;
+        private const float StaticSecondaryButtonSpacing = 160f;
         private static readonly Vector2 s_staticTorchPosition = new Vector2(-160f, BottomRowY);
+        private static readonly Vector2 s_staticGalleryPosition = new Vector2(
+            -160f - StaticSecondaryButtonSpacing,
+            BottomRowY);
         private static readonly Vector2 s_staticCancelPosition = new Vector2(160f, BottomRowY);
         // Figma M09 live scan: torch/cancel sit farther from the wide Stop & Save pill.
         private static readonly Vector2 s_liveTorchPosition = new Vector2(-265f, BottomRowY);
@@ -102,14 +106,16 @@ namespace ARDermX.UnityBridge
         private void ApplyBottomButtonRow()
         {
             var includeGallery = s_presentationMode == ScanGuidanceUiMode.StaticCapture;
-            var bottomSafeAreaInset = ResolveBottomSafeAreaInset();
+            var isLiveScan = s_presentationMode == ScanGuidanceUiMode.LiveScan;
+            var torchPosition = AddBottomInset(isLiveScan ? s_liveTorchPosition : s_staticTorchPosition);
 
             if (includeGallery)
             {
+                SetGalleryButtonVisible(true);
                 EnsureGalleryButton();
                 ApplyBottomAnchoredLayout(
                     "GalleryButton",
-                    new Vector2(-320f, BottomRowY + bottomSafeAreaInset),
+                    ResolveGalleryPosition(torchPosition),
                     s_secondaryButtonSize);
                 StyleCircleButton(
                     "GalleryButton",
@@ -123,11 +129,9 @@ namespace ARDermX.UnityBridge
                 SetGalleryButtonVisible(false);
             }
 
-            var isLiveScan = s_presentationMode == ScanGuidanceUiMode.LiveScan;
-
             ApplyBottomAnchoredLayout(
                 "TorchButton",
-                AddBottomInset(isLiveScan ? s_liveTorchPosition : s_staticTorchPosition),
+                torchPosition,
                 s_secondaryButtonSize);
             ApplyBottomAnchoredLayout(
                 "Cancel",
@@ -138,14 +142,14 @@ namespace ARDermX.UnityBridge
             {
                 ApplyBottomAnchoredLayout(
                     "Capture",
-                    new Vector2(0f, BottomRowY + bottomSafeAreaInset),
+                    new Vector2(0f, torchPosition.y),
                     s_liveStopSaveSize);
             }
             else
             {
                 ApplyBottomAnchoredLayout(
                     "Capture",
-                    new Vector2(0f, BottomRowY + bottomSafeAreaInset),
+                    new Vector2(0f, torchPosition.y),
                     s_captureButtonSize);
             }
 
@@ -383,7 +387,7 @@ namespace ARDermX.UnityBridge
             galleryRect.anchorMax = torchRect.anchorMax;
             galleryRect.pivot = torchRect.pivot;
             galleryRect.sizeDelta = torchRect.sizeDelta;
-            galleryRect.anchoredPosition = new Vector2(-320f, 170f);
+            galleryRect.anchoredPosition = s_staticGalleryPosition;
 
             var galleryImage = galleryObject.GetComponent<Image>();
             var torchImage = torchButton.GetComponent<Image>();
@@ -473,12 +477,17 @@ namespace ARDermX.UnityBridge
             return Mathf.Max(0f, Screen.safeArea.yMin / scaleFactor);
         }
 
+        private static Vector2 ResolveGalleryPosition(Vector2 torchPosition)
+        {
+            return new Vector2(s_staticGalleryPosition.x, torchPosition.y);
+        }
+
         private static void ApplyBottomAnchoredLayout(
             string objectName,
             Vector2 anchoredPosition,
             Vector2 size)
         {
-            var rect = GameObject.Find(objectName)?.GetComponent<RectTransform>();
+            var rect = ScanSceneUiLookup.Find(objectName)?.GetComponent<RectTransform>();
             if (rect == null)
             {
                 return;
@@ -607,7 +616,7 @@ namespace ARDermX.UnityBridge
             Vector2 size,
             bool hideLabel)
         {
-            var buttonObject = GameObject.Find(objectName);
+            var buttonObject = ScanSceneUiLookup.Find(objectName);
             if (buttonObject == null)
             {
                 return;

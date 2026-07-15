@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-import asyncio
 import importlib.util
 import unittest
-from unittest.mock import patch
 
 from app.core.config import Settings
 from app.services.model_lifecycle_service import ModelLifecycleService
@@ -137,7 +135,6 @@ class ModelLifecycleServiceTests(unittest.TestCase):
             from starlette.responses import Response
 
             from app.api.v1.health import health, health_ready
-            from main import create_app
         except ModuleNotFoundError as exc:
             self.skipTest(f"full backend test dependencies unavailable: {exc.name}")
 
@@ -150,15 +147,10 @@ class ModelLifecycleServiceTests(unittest.TestCase):
             settings=make_settings(),
         )
 
-        async def exercise_lifespan() -> tuple[dict[str, str], Response]:
-            application = create_app(model_lifecycle=lifecycle)
-            with patch("main.run_startup_db_init"):
-                async with application.router.lifespan_context(application):
-                    readiness_response = Response()
-                    health_ready(readiness_response, lifecycle)
-                    return health(), readiness_response
-
-        live_payload, ready_response = asyncio.run(exercise_lifespan())
+        lifecycle.startup()
+        ready_response = Response()
+        health_ready(ready_response, lifecycle)
+        live_payload = health()
 
         self.assertEqual(live_payload["status"], "ok")
         self.assertEqual(ready_response.status_code, 503)

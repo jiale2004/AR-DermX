@@ -16,8 +16,9 @@ AR-DermX is a **working full-stack screening product**: FastAPI + MySQL backend,
 1. **HPC YOLO full retrain** completed on partial lesions dataset; evaluated on lesions test and AR-DermX healthy images.
 2. **Full weights** (`runs/detect/full/weights/best.pt`) wired for **Live AR device trial** via `backend/.env` (local only; not committed).
 3. **Backend model lifecycle** — FastAPI lifespan preload + `GET /api/v1/health/ready`.
-4. **Unity** — persistent capture disclaimer above safe area (requires re-export for device).
-5. **Web** — **Try Scan** section restored on landing `/`; **implemented web UI is source of truth** for Figma updates (do not remove product sections to match Figma-only layouts).
+4. **Unity** — persistent capture disclaimer above safe area; re-export and device QA completed.
+5. **Backend CI** — model-free authentication and scan API contract tests run in GitHub Actions.
+6. **Web** — **Try Scan** section restored on landing `/`; **implemented web UI is source of truth** for Figma updates (do not remove product sections to match Figma-only layouts).
 
 ---
 
@@ -104,9 +105,7 @@ Rollback: comment those lines and restart API → restores `train_tight` default
 | P0 | Replace dev secrets (`SECRET_KEY`, DB passwords) before shared deploy |
 | P1 | Complete lesions dataset upload → HPC `./run_full.sh` retrain |
 | P1 | Live AR phone QA with `full/best.pt`; tune conf (0.15–0.25) |
-| P1 | Unity re-export after disclaimer fix; verify on device |
 | P2 | Run 005 Optuna for class 07 (Psoriasis) recall |
-| P2 | CI tests for auth + scan contracts |
 | Deferred | Find Doctor (FR-07); 3D inspection (FR-09); Alembic migrations |
 
 ---
@@ -122,6 +121,8 @@ Rollback: comment those lines and restart API → restores `train_tight` default
 | Classifier weights | `backend/models/run004.weights.h5` |
 | Live AR Unity doc | `mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md` |
 | API contract | `docs/api-contract.md` |
+| Backend contract tests | `backend/tests/test_auth_contract.py`, `backend/tests/test_scan_contract.py` |
+| Backend contract CI | `.github/workflows/backend-contract-tests.yml` |
 | Proposal report draft | `docs/report.md` |
 
 ---

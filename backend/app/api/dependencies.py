@@ -1,9 +1,15 @@
 """FastAPI dependencies for application-owned shared services."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from fastapi import Depends, HTTPException, Request, status
 
 from app.services.model_lifecycle_service import ModelLifecycleService
-from app.services.scan_verification_service import ScanVerificationService
+
+if TYPE_CHECKING:
+    from app.services.scan_verification_service import ScanVerificationService
 
 
 def get_model_lifecycle(request: Request) -> ModelLifecycleService:

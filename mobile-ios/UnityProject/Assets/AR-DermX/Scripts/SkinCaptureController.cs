@@ -357,8 +357,13 @@ namespace ARDermX.UnityBridge
                     m_captureButton.interactable = true;
                 }
 
-                RaiseInteractiveButtons();
+                RaiseInteractiveButtons(includeGallery: false);
                 return;
+            }
+
+            if (mode == ScanGuidanceUiMode.StaticCapture)
+            {
+                RaiseInteractiveButtons(includeGallery: true);
             }
 
             HideLiveStatusLabel();
@@ -433,8 +438,13 @@ namespace ARDermX.UnityBridge
             rect.anchoredPosition = new Vector2(0f, ScanCaptureUiStyler.LiveScanStatusBottomOffset);
         }
 
-        private void RaiseInteractiveButtons()
+        private void RaiseInteractiveButtons(bool includeGallery = false)
         {
+            if (includeGallery)
+            {
+                RaiseButton("GalleryButton");
+            }
+
             RaiseButton("TorchButton");
             RaiseButton("Cancel");
             RaiseButton("Capture");
