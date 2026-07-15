@@ -23,7 +23,7 @@ Suggested chapter placement (adjust when structure is final):
 | — | `04-erd.drawio` | Entity-relationship diagram of the MySQL persistence layer. Image and heatmap binaries are stored as file paths. |
 | — | `05-class-backend.drawio` | Class diagram of the backend scan verification and persistence services. |
 | — | `06-class-mobile.drawio` | Class diagram of the Swift host and Unity AR modules for static and live scan paths. |
-| — | `07-sequence-static-scan.drawio` | Sequence diagram of static AR capture: Unity capture, body-part selection, verify with anatomical priors and Grad-CAM. |
+| — | `07-sequence-static-scan.drawio` | Sequence diagram of static AR capture: Unity capture, optional body-part selection, verify with Grad-CAM and authenticated persistence. |
 | — | `08-sequence-live-ar.drawio` | Sequence diagram of Live AR Scan: 2 s polling via native URLSession, YOLO box + EfficientNet crop classify, and live-session save. |
 | — | `09-activity-scan-journey.drawio` | Activity diagram of the end-to-end user screening journey across static, live, and gallery paths. |
 | — | `10-state-scan-coordinator.drawio` | State machine diagrams for ScanCoordinator (Swift) and ARLiveScanManager (Unity). |
@@ -69,12 +69,14 @@ Replace figure numbers (`Figure X.X`) when the report chapter is known.
 
 - UML 2.x notation; neutral grey entity fill (`#f5f5f5`), dark strokes (`#333333`).
 - Layer colours: presentation blue, services green, ML yellow (component diagram only).
-- Diagrams reflect **implemented** behaviour as of Jul 2026; planned items (e.g. `visualization_records` disk persistence, U-Net) are noted in diagram footnotes where relevant.
+- Diagrams reflect **implemented** behaviour as of Jul 2026; planned items (U-Net segmentation, Run 005 production merge) are noted in diagram footnotes where relevant.
 
 ## Accuracy notes
 
-- **Persistence:** Static verify persists when JWT is present and persistence rules are met (`body_part` optional; web/iOS often omit it when raw-model-only). Live polls (`X-Live-Scan-Poll: 1`) skip DB writes. Live session save uses `POST /scans/live-session`.
+- **Persistence:** Static verify persists when JWT is present and `live_poll` is false (`body_part` optional; web/iOS omit it when raw-model-only). Live polls (`X-Live-Scan-Poll: 1`) skip DB writes. Live session save uses `POST /scans/live-session`.
+- **Grad-CAM storage:** `ScanPersistenceService.persist_verified_scan` writes Grad-CAM JPEGs to disk and creates `visualization_records` rows when `gradcam_image_base64` is present.
 - **Profile:** `users` stores optional `display_name`, `age`, `sex`, `phone`, `city`; `PATCH /me/profile` (Jul 2026).
+- **Body-part priors:** Optional `body_part` field; disabled by default in iOS (`ScanFeatureFlags.isBodyPartSelectionEnabled = false`) and web upload flows.
 - **Live AR `detections[]`:** YOLO supplies box coordinates; `label` and `confidence (%)` come from EfficientNet-B0 on each YOLO crop (Jul 2026). Unity shows **Full image** (status) vs **In box** (overlay).
 - **Confidence:** User-facing APIs return **0–100** (verify `confidence (%)`, history/admin `confidence_score`). `scan_records.confidence_score` stores **0–1** (÷100 on persist, ×100 on read via `ScanPersistenceService.to_api_percent`).
-- **`visualization_records`:** Schema exists; Grad-CAM JPEG path persistence is planned (P1 TODO), not yet wired in `ScanPersistenceService`.
+- **Web Try Scan:** Public demo on `/` (`#try-scan`) calls `POST /scans/verify` without JWT; no persistence.

@@ -4,7 +4,7 @@
 |-------|--------|
 | **Run ID** | 005 |
 | **Date planned** | 2026-06-06 |
-| **Status** | planned |
+| **Status** | planned | (Deferred)
 | **Baseline** | [Run 004](./run-004-seeded-optuna-all-images.md) — val **96.77%** / test **~96.94%** |
 | **Host** | Lumiere `gpu-24c-l4-4g` (192 GB RAM) — **required** |
 | **Git commit** | Fill with `git rev-parse --short HEAD` on Lumiere |

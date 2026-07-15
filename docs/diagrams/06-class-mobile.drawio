@@ -25,7 +25,7 @@
         <mxCell id="m6" value="P/Invoke" style="endArrow=open;endFill=0;html=1;strokeColor=#333333;fontSize=9;dashed=1;" edge="1" parent="1" source="nlv" target="uls"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="680" y="360"/><mxPoint x="680" y="400"/></Array></mxGeometry></mxCell>
         <mxCell id="m7" value="" style="endArrow=open;endFill=0;html=1;strokeColor=#333333;" edge="1" parent="1" source="scc" target="ncb"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="900" y="400"/><mxPoint x="400" y="400"/></Array></mxGeometry></mxCell>
         <mxCell id="m8" value="" style="endArrow=open;endFill=0;html=1;strokeColor=#333333;" edge="1" parent="1" source="lnm" target="ldo"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="note" value="Live AR scan orchestration runs in Unity; ScanCoordinator handles static capture and gallery batch upload." style="text;html=1;strokeColor=#999999;fillColor=#ffffff;align=left;fontSize=10;" vertex="1" parent="1"><mxGeometry x="40" y="520" width="600" height="30" as="geometry"/></mxCell>
+        <mxCell id="note" value="Live AR scan orchestration runs in Unity; ScanCoordinator handles static capture and gallery batch upload. Body-part picker gated by ScanFeatureFlags." style="text;html=1;strokeColor=#999999;fillColor=#ffffff;align=left;fontSize=10;" vertex="1" parent="1"><mxGeometry x="40" y="520" width="640" height="30" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>

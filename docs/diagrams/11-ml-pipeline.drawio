@@ -33,7 +33,9 @@
         <mxCell id="e12" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="n12" target="n13"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="e13" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="n13" target="n14"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="e14" style="endArrow=open;dashed=1;html=1;strokeColor=#666666;" edge="1" parent="1" source="n3" target="n15"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="note" value="Production classifier: Run 004 (~96.94% test). U-Net segmentation not implemented (planned in TODO)." style="text;html=1;strokeColor=#999999;fillColor=#ffffff;align=left;fontSize=10;" vertex="1" parent="1"><mxGeometry x="40" y="520" width="600" height="30" as="geometry"/></mxCell>
+        <mxCell id="n16" value="YOLO lesions retrain&#xa;(experimental full/best.pt)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;dashed=1;" vertex="1" parent="1"><mxGeometry x="700" y="440" width="200" height="50" as="geometry"/></mxCell>
+        <mxCell id="e15" style="endArrow=open;dashed=1;html=1;strokeColor=#666666;" edge="1" parent="1" source="n12" target="n16"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="note" value="Production classifier: Run 004 (~96.94% test). Production YOLO: train_tight/best.pt. U-Net segmentation not implemented." style="text;html=1;strokeColor=#999999;fillColor=#ffffff;align=left;fontSize=10;" vertex="1" parent="1"><mxGeometry x="40" y="520" width="680" height="30" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>

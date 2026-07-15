@@ -15,7 +15,8 @@
         <mxCell id="s_fail" value="failure" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="grp_swift"><mxGeometry x="520" y="250" width="100" height="50" as="geometry"/></mxCell>
         <mxCell id="t1" value="startScan()" style="endArrow=block;html=1;strokeColor=#333333;fontSize=9;" edge="1" parent="grp_swift" source="s_idle" target="s_launch"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="t2" value="Unity ready" style="endArrow=block;html=1;strokeColor=#333333;fontSize=9;" edge="1" parent="grp_swift" source="s_launch" target="s_cap"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="t3" value="capture complete" style="endArrow=block;html=1;strokeColor=#333333;fontSize=9;" edge="1" parent="grp_swift" source="s_cap" target="s_body"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="t3" value="priors enabled" style="endArrow=block;html=1;strokeColor=#333333;fontSize=9;dashed=1;" edge="1" parent="grp_swift" source="s_cap" target="s_body"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="t3b" value="priors disabled (default)" style="endArrow=block;html=1;strokeColor=#333333;fontSize=9;" edge="1" parent="grp_swift" source="s_cap" target="s_up"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="430" y="130"/><mxPoint x="250" y="130"/></Array></mxGeometry></mxCell>
         <mxCell id="t4" value="submitBodyPart()" style="endArrow=block;html=1;strokeColor=#333333;fontSize=9;" edge="1" parent="grp_swift" source="s_body" target="s_up"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="t5" value="1 image" style="endArrow=block;html=1;strokeColor=#333333;fontSize=9;" edge="1" parent="grp_swift" source="s_up" target="s_res"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="t6" value="N images" style="endArrow=block;html=1;strokeColor=#333333;fontSize=9;" edge="1" parent="grp_swift" source="s_up" target="s_batch"><mxGeometry relative="1" as="geometry"/></mxCell>
@@ -34,7 +35,7 @@
         <mxCell id="lt4" value="Stop and Save" style="endArrow=block;html=1;strokeColor=#333333;fontSize=9;" edge="1" parent="grp_live" source="l_run" target="l_save"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="lt5" value="live-session OK" style="endArrow=block;html=1;strokeColor=#333333;fontSize=9;" edge="1" parent="grp_live" source="l_save" target="l_done"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="lt6" value="cancel / mode menu" style="endArrow=block;html=1;strokeColor=#333333;fontSize=9;" edge="1" parent="grp_live" source="l_run" target="l_idle"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="290" y="300"/><mxPoint x="90" y="300"/></Array></mxGeometry></mxCell>
-        <mxCell id="note" value="States derived from ScanCoordinator.State (Swift) and ARLiveScanManager flags (m_isRunning, m_requestInFlight, m_isSaving)." style="text;html=1;strokeColor=#999999;fillColor=#ffffff;align=left;fontSize=10;" vertex="1" parent="1"><mxGeometry x="40" y="480" width="700" height="30" as="geometry"/></mxCell>
+        <mxCell id="note" value="States derived from ScanCoordinator.State (Swift) and ARLiveScanManager flags. Default path skips selectingBodyPart when priors are disabled." style="text;html=1;strokeColor=#999999;fillColor=#ffffff;align=left;fontSize=10;" vertex="1" parent="1"><mxGeometry x="40" y="480" width="760" height="30" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>

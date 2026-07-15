@@ -10,7 +10,7 @@
         <mxCell id="uc1" value="Register account" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="280" y="120" width="160" height="60" as="geometry"/></mxCell>
         <mxCell id="uc2" value="Sign in" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="480" y="120" width="140" height="60" as="geometry"/></mxCell>
         <mxCell id="uc3" value="Reset password" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="660" y="120" width="160" height="60" as="geometry"/></mxCell>
-        <mxCell id="uc4" value="Static AR capture scan&#xa;(body-part priors + Grad-CAM)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="260" y="240" width="220" height="70" as="geometry"/></mxCell>
+        <mxCell id="uc4" value="Static AR capture scan&#xa;(raw model + Grad-CAM)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="260" y="240" width="220" height="70" as="geometry"/></mxCell>
         <mxCell id="uc5" value="Live AR scan&#xa;(raw model + YOLO overlay)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="520" y="240" width="200" height="70" as="geometry"/></mxCell>
         <mxCell id="uc6" value="Batch gallery upload&#xa;(up to 100 images)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="760" y="240" width="180" height="70" as="geometry"/></mxCell>
         <mxCell id="uc7" value="View scan history" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="360" y="380" width="160" height="60" as="geometry"/></mxCell>
@@ -19,6 +19,8 @@
         <mxCell id="uc10" value="View admin statistics" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="560" y="480" width="170" height="60" as="geometry"/></mxCell>
         <mxCell id="uc11" value="Browse disease encyclopedia&#xa;(admin console)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="360" y="480" width="170" height="70" as="geometry"/></mxCell>
         <mxCell id="uc12" value="Web portal access&#xa;(marketing + auth)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="280" y="560" width="170" height="70" as="geometry"/></mxCell>
+        <mxCell id="uc13" value="Try Scan demo&#xa;(public, no login)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="480" y="560" width="170" height="70" as="geometry"/></mxCell>
+        <mxCell id="uc14" value="Manage user profile" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="680" y="560" width="160" height="60" as="geometry"/></mxCell>
         <mxCell id="e_u1" style="endArrow=none;html=1;strokeColor=#333333;" edge="1" parent="1" source="actor_user" target="uc1"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="e_u2" style="endArrow=none;html=1;strokeColor=#333333;" edge="1" parent="1" source="actor_user" target="uc2"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="e_u3" style="endArrow=none;html=1;strokeColor=#333333;" edge="1" parent="1" source="actor_user" target="uc3"><mxGeometry relative="1" as="geometry"/></mxCell>
@@ -28,11 +30,14 @@
         <mxCell id="e_u7" style="endArrow=none;html=1;strokeColor=#333333;" edge="1" parent="1" source="actor_user" target="uc7"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="e_u8" style="endArrow=none;html=1;strokeColor=#333333;" edge="1" parent="1" source="actor_user" target="uc8"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="e_u12" style="endArrow=none;html=1;strokeColor=#333333;" edge="1" parent="1" source="actor_user" target="uc12"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e_u13" style="endArrow=none;html=1;strokeColor=#333333;" edge="1" parent="1" source="actor_user" target="uc13"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e_u14" style="endArrow=none;html=1;strokeColor=#333333;" edge="1" parent="1" source="actor_user" target="uc14"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="e_a9" style="endArrow=none;html=1;strokeColor=#333333;" edge="1" parent="1" source="actor_admin" target="uc9"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="e_a10" style="endArrow=none;html=1;strokeColor=#333333;" edge="1" parent="1" source="actor_admin" target="uc10"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="e_a11" style="endArrow=none;html=1;strokeColor=#333333;" edge="1" parent="1" source="actor_admin" target="uc11"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="inc" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;&#xa;Sign in required" style="endArrow=open;dashed=1;html=1;strokeColor=#666666;fontSize=9;" edge="1" parent="1" source="uc4" target="uc2"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="note" value="iOS app implements scan flows; web portal provides auth, history, and admin surfaces." style="text;html=1;strokeColor=#999999;fillColor=#ffffff;align=left;fontSize=10;" vertex="1" parent="1"><mxGeometry x="200" y="720" width="500" height="40" as="geometry"/></mxCell>
+        <mxCell id="inc2" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;&#xa;Sign in required" style="endArrow=open;dashed=1;html=1;strokeColor=#666666;fontSize=9;" edge="1" parent="1" source="uc14" target="uc2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="note" value="iOS implements scan flows; web provides Try Scan demo (no auth), auth, history, and admin. Body-part priors optional (off by default)." style="text;html=1;strokeColor=#999999;fillColor=#ffffff;align=left;fontSize=10;" vertex="1" parent="1"><mxGeometry x="200" y="720" width="560" height="40" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
