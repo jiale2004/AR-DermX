@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import List, Optional
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -21,11 +21,11 @@ class Settings(BaseSettings):
     api_v1_prefix: str = "/api/v1"
     environment: str = "development"
 
-    secret_key: str = "change-me"
+    secret_key: str = Field(min_length=32)
     access_token_expire_minutes: int = 60
     algorithm: str = "HS256"
 
-    database_url: str = "mysql+pymysql://ardermx:ardermx_secret@localhost:3306/ar_dermx"
+    database_url: str
 
     cors_origins: List[str] = [
         "http://localhost:3000",

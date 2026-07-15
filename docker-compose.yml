@@ -4,10 +4,10 @@ services:
     container_name: ar-dermx-mysql
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-ardermx_root}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in the repository root .env}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-ar_dermx}
       MYSQL_USER: ${MYSQL_USER:-ardermx}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ardermx_secret}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in the repository root .env}
     ports:
       - "${MYSQL_PORT:-3306}:3306"
     volumes:
@@ -27,7 +27,8 @@ services:
     ports:
       - "${API_PORT:-8000}:8000"
     environment:
-      DATABASE_URL: ${DATABASE_URL:-mysql+pymysql://ardermx:ardermx_secret@db:3306/ar_dermx}
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in the repository root .env}
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in the repository root .env}
     depends_on:
       db:
         condition: service_healthy

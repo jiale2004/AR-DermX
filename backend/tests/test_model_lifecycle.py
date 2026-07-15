@@ -44,6 +44,8 @@ class FakeScanVerificationService:
 
 def make_settings(**overrides: bool) -> Settings:
     values = {
+        "secret_key": "contract-test-secret-key-at-least-32-bytes",
+        "database_url": "sqlite+pysqlite:///:memory:",
         "preload_scan_model_at_startup": True,
         "yolo_detection_enabled": True,
         "preload_yolo_at_startup": True,
