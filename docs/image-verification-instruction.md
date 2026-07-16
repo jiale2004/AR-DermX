@@ -47,7 +47,7 @@ Use your existing local environment (recommended):
    - Key: `image` | Type: **File** | Value: choose a file from `assets/sample_scans/`
    - Key: `body_part` | Type: **Text** | Value: e.g. `face`, `trunk`, `legs_feet` (optional — omit for no prior)
 6. Do **not** manually add a `Content-Type` header (Postman sets multipart boundary automatically).
-7. **Authorization is optional.** Without a Bearer token the model still runs (home demo / anonymous Postman). With a valid JWT and without `X-Live-Scan-Poll`, the result is also persisted to history. See [`api-contract.md`](api-contract.md).
+7. **Authorization is optional.** Without a Bearer token the model still runs (home demo / anonymous Postman). The web home demo deliberately uses a tokenless client method even for signed-in visitors, so its bundled samples are not persisted. With a valid JWT and without `X-Live-Scan-Poll`, a normal user upload is persisted to history. See [`api-contract.md`](api-contract.md).
 8. Click **Send**.
 
 ### Valid `body_part` values

@@ -83,7 +83,7 @@ The backend delivers an end-to-end screening API aligned with the dissertation f
 
 | Feature | Status |
 |---------|--------|
-| Marketing landing with Try Scan demo | **Functional** — must force anonymous/non-persistent requests for signed-in visitors |
+| Marketing landing with Try Scan demo | **Complete at prototype level** — dedicated tokenless API method keeps bundled samples anonymous/non-persistent for signed-in visitors; regression tested |
 | Auth flows (login, register, reset) | **Partial** — reset delivery and auth rate limiting pending |
 | Protected scan upload with Grad-CAM | **Complete** |
 | Account history + detail replay + export | **Complete** |
@@ -118,16 +118,16 @@ The backend delivers an end-to-end screening API aligned with the dissertation f
 | Dissertation diagrams (draw.io) | **Complete** — `docs/diagrams/` |
 | Session handoff | **Current** — `handoff.md` |
 | Backend contract CI | **Complete** — GitHub Actions + model-free unittest suite |
-| Cross-stack code review | **Complete** — findings in `cross-stack-review-2026-07-16.md`; fixes pending |
-| Full-stack quality gates | **Incomplete** — web lint is broken; no web test CI, real-app/MySQL startup CI, type CI, or native CI |
+| Cross-stack code review | **Complete** — findings in `cross-stack-review-2026-07-16.md`; demo-history finding resolved, remaining fixes pending |
+| Full-stack quality gates | **Incomplete** — one web API authorization regression suite exists, but web lint/CI, component/route tests, real-app/MySQL startup CI, type CI, and native CI remain missing |
 | Full project report | **Expanded draft generated** — includes proposal material, recent literature, dataset rationale, 11 implementation diagrams, and complete web/mobile Figma catalogues under `docs/Final_Report/` |
 
 #### Known gaps vs a complete proposal delivery
 
-1. **P0 security and integrity** — remove admin password hashes, redact sensitive validation logs, verify live-session results server-side, and prevent authenticated demo-history writes.
+1. **P0 security and integrity** — remove admin password hashes, redact sensitive validation logs, and verify live-session results server-side. Authenticated demo-history writes were prevented on 16 Jul 2026.
 2. **Production authentication/privacy** — auth rate limits, reset email delivery, TLS-only client config, XSS-resistant web sessions, versioned consent, retention, and deletion are incomplete.
 3. **Persistence and schema operations** — decoded-pixel caps, rollback-safe media writes, Alembic migrations, pagination, scan timestamps, and model provenance remain pending.
-4. **Quality gates** — backend 26-test suite passes, but real app startup/MySQL, web tests/lint, type checks, and native CI are not covered.
+4. **Quality gates** — backend 26-test suite and the two-test web API authorization regression pass, but real app startup/MySQL, browser/component/route tests, web lint/CI, type checks, and native CI are not covered.
 5. **iOS/Unity reliability** — Swift-only project generation currently links Unity; Stop & Save can race a late verify response.
 6. **YOLO on complete lesions data** — current full retrain used partial upload; production still on `train_tight`; complete retrain postponed until further notice.
 7. **Find Doctor (FR-07)** — cancelled by product decision.

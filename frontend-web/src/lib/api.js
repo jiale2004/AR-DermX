@@ -6,7 +6,7 @@ function defaultApiBaseUrl() {
   return "http://localhost:8000";
 }
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || defaultApiBaseUrl();
+const BASE_URL = import.meta.env?.VITE_API_BASE_URL || defaultApiBaseUrl();
 const API_PREFIX = "/api/v1";
 
 export const TOKEN_STORAGE_KEY = "ardermx.adminToken";
@@ -160,6 +160,14 @@ export const api = {
       method: "POST",
       formData,
       token,
+    });
+  },
+  verifyDemoScan: (file) => {
+    const formData = new FormData();
+    formData.append("image", file);
+    return requestMultipart("/scans/verify", {
+      method: "POST",
+      formData,
     });
   },
   getAdminStats: (token) => request("/admin/stats", { token }),

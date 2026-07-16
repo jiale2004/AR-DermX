@@ -807,7 +807,7 @@ Week 11 closes the highest-priority P1 gap from Weeks 9–10: authenticated user
 
 - Reviewed backend security, auth, persistence, ML lifecycle, React web, SwiftUI, Unity live scanning, Docker, CI, and build structure. Full findings: [`cross-stack-review-2026-07-16.md`](cross-stack-review-2026-07-16.md).
 - Verification baseline: backend **26/26 tests passed**; Vite production build passed with a large-chunk warning; web lint failed because ESLint is missing; the current generic Swift-only build incorrectly pulled Unity and failed on `il2cpp.a`.
-- Highest-priority findings: `/admin/users` exposes bcrypt hashes; validation logs may capture sensitive rejected input; `/scans/live-session` trusts client-asserted diagnoses; signed-in home-demo requests can persist sample scans.
+- Highest-priority findings at review time: `/admin/users` exposes bcrypt hashes; validation logs may capture sensitive rejected input; `/scans/live-session` trusts client-asserted diagnoses; signed-in home-demo requests could persist sample scans. The demo-history issue was resolved later on 16 Jul 2026.
 - Corrected roadmap/report status: password reset delivery, consent separation, admin privacy, live-session integrity, decoded-image limits, Swift-only project generation, and full-stack CI are incomplete rather than complete.
 - This activity was read-only. No production code was changed; remediation is scheduled as P0/P1 work.
 
@@ -818,6 +818,13 @@ Week 11 closes the highest-priority P1 gap from Weeks 9–10: authenticated user
 - Synchronized Figma by deleting `15 Triage`, removing the badge from `12 Scan / Result`, and updating the landing eyebrow; removed the W15 export/catalogue entry.
 - Updated the project README, web design guide, TODO, handoff, report, final-report source, and Figma handoff documentation. Backend/mobile FR-06 behaviour remains outside this web-only removal.
 
+**Home demo non-persistence hardening (16 Jul 2026)**
+
+- Replaced the home demo's session-aware `api.verifyScan(...)` call with dedicated `api.verifyDemoScan(file)`, which accepts no token and cannot send an `Authorization` header.
+- Preserved authenticated `/scan` uploads and their expected history persistence through the existing token-aware API method.
+- Added two dependency-free Node regression tests: demo requests remain anonymous and authenticated uploads retain Bearer auth.
+- Verification: `npm test` **2/2 passed** and the Vite production build passed; the existing large-chunk warning remains.
+
 ### Challenges encountered
 
 1. **Partial lesions dataset** — Mac and HPC archives share the same gap (3,722 train images, no `images/val/`); full retrain quality limited until complete upload.
@@ -825,7 +832,7 @@ Week 11 closes the highest-priority P1 gap from Weeks 9–10: authenticated user
 3. **Figma vs product scope** — trimming landing to match Figma frame 01 removed the public Try Scan demo; reversed per product requirement.
 4. **Public scan endpoints** — anonymous verify/demo must remain usable while resisting oversized payloads and burst traffic; Live AR polling needs a higher allowance than static uploads.
 5. **Completion-label drift** — several documents described prototype flows as production-complete even though reset delivery, consent records, admin responses, and CI still have material gaps.
-6. **Cross-client integrity** — the server cannot currently distinguish a real live inference result from a fabricated client payload, and the web demo does not remain non-persistent after sign-in.
+6. **Cross-client integrity** — the server cannot currently distinguish a real live inference result from a fabricated client payload. The web demo non-persistence issue identified during review was resolved later on 16 Jul 2026.
 
 ### Solution / Actions taken
 
@@ -835,6 +842,7 @@ Week 11 closes the highest-priority P1 gap from Weeks 9–10: authenticated user
 4. **Separate rate scopes** — static / live-poll / live-session buckets so Unity’s ~2 s poll cadence is not starved by static scan quotas; keep transport and application-layer size checks so chunked bodies cannot bypass `Content-Length`.
 5. **Create one audit source of truth** — added `cross-stack-review-2026-07-16.md` and linked the TODO, handoff, report, API, testing, backend, web, and mobile documentation to it.
 6. **Re-prioritize remediation** — security/integrity findings now precede report polish and postponed detector training.
+7. **Force home demos anonymous** — introduced a tokenless client method plus request-header regression tests so signed-in sessions cannot persist bundled samples.
 
 ### Progress reflection
 
@@ -843,7 +851,7 @@ Week 13 delivers a **credible path to better Live AR boxes**, plus useful **prod
 ### Plans for next week
 
 1. **P0 security** — remove admin password hashes and redact sensitive validation-log input.
-2. **P0 integrity** — make live-session persistence server-verifiable and keep home demos out of authenticated history.
+2. **P0 integrity** — make live-session persistence server-verifiable. Home demo history isolation is complete.
 3. **P1 hardening** — auth rate limits/reset delivery, consent separation, decoded-pixel caps, and rollback-safe media persistence.
 4. **Build / CI** — repair Swift-only XcodeGen output; restore web lint and add full-stack quality gates.
 5. **Rotate** bootstrap sysadmin password `123` before any shared deploy.
@@ -859,7 +867,7 @@ Week 13 delivers a **credible path to better Live AR boxes**, plus useful **prod
 | EfficientNet-B0 ML | **Run 004 production** (~96.94% test); anatomical prior layer; Run 005 planned |
 | YOLO detection | **train_tight** production default; **full** experimental weights under device trial; complete retrain postponed |
 | Explainability | Grad-CAM + disk persistence; history replay and export |
-| React web portal | **Try Scan on `/`**, `/scan`, admin/history/theme work; web triage UI removed by product decision; demo persistence, consent separation, token storage, lint/tests pending |
+| React web portal | **Try Scan on `/`** is tokenless/non-persistent with request regression coverage; `/scan`, admin/history/theme work; web triage UI removed by product decision; consent separation, token storage, lint/CI and broader tests pending |
 | Unity AR project | Live AR + static capture work; in-flight verify/save race pending |
 | Native iOS (SwiftUI) | Profile, encyclopedia, triage, history/export work; release API config and Swift-only scheme separation pending |
 | CI / docs | Backend contract CI passes; full-stack gates incomplete; audit + Week 13 log current through **16 Jul** |

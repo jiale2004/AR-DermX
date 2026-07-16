@@ -51,7 +51,7 @@ Auth routes are not rate-limited yet. Add IP/account-aware limits before shared 
 
 Live poll (`X-Live-Scan-Poll: 1` / `true` / `yes`) also skips the image quality gate and Grad-CAM, and may return `detections[]` (YOLO box + EfficientNet crop).
 
-Home sample demo and anonymous Postman uploads work **without** `Authorization`. History persistence requires a Bearer token and a non-live request. **Known bug:** the current web demo forwards a JWT for signed-in visitors, which can persist bundled samples; the client must force demo requests to remain anonymous.
+Home sample demo and anonymous Postman uploads work **without** `Authorization`. History persistence requires a Bearer token and a non-live request. The web home demo uses the dedicated `api.verifyDemoScan(file)` client method, which accepts no token and therefore remains anonymous/non-persistent even while the visitor is signed in. Authenticated uploads on `/scan` continue to use `api.verifyScan(token, file)` and are persisted normally.
 
 ### Upload and rate limits
 

@@ -6,6 +6,13 @@ This TODO list treats AR-DermX as a full application, not only an ML experiment.
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
 
+### Home demo non-persistence hardening (16 Jul 2026)
+
+- **Anonymous boundary** — `HomeScanDemo` now calls `api.verifyDemoScan(file)`, a dedicated method that accepts no token and cannot add an `Authorization` header, even when a user is signed in.
+- **Authenticated flow preserved** — user-owned uploads on `/scan` still use `api.verifyScan(token, file)` and retain normal history persistence.
+- **Regression coverage** — `npm test` runs two Node tests proving the demo request is tokenless and authenticated uploads still send Bearer auth.
+- **Verification** — web tests **2/2 passed** and the Vite production build passed; the existing large JavaScript chunk warning remains.
+
 ### Web triage feature removal (16 Jul 2026)
 
 - **Product decision** — Removed the web-only medical triage feature rather than leaving it hidden or partially available.
@@ -17,9 +24,9 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 - **Review scope** — Backend/security/persistence/ML, React web, SwiftUI, Unity live scan, Docker, CI, and deployment structure reviewed. Canonical findings: [`cross-stack-review-2026-07-16.md`](cross-stack-review-2026-07-16.md).
 - **Verification** — Backend **26/26 tests passed**; web production build passed with a large-chunk warning; web lint failed because ESLint is not installed; current Swift-only generic iOS build pulled Unity and failed on `il2cpp.a`.
-- **P0 findings** — Remove password hashes from `/admin/users`; redact validation logs; stop trusting client-asserted live-session diagnoses; prevent authenticated home-demo samples from entering history.
+- **P0 findings** — Remove password hashes from `/admin/users`; redact validation logs; stop trusting client-asserted live-session diagnoses; prevent authenticated home-demo samples from entering history (demo-history item resolved later on 16 Jul 2026).
 - **Status corrections** — Password reset, consent, admin privacy, live-session integrity, decoded-image safety, and full-stack CI are now explicitly marked incomplete.
-- **No code fix in this entry** — Review was read-only; all findings remain pending below.
+- **No code fix in this entry** — The review itself was read-only; subsequent remediation status is tracked below.
 
 ### Scan abuse protection and secret hardening (16 Jul 2026)
 
@@ -104,7 +111,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 ### Web home demo, raw-model uploads, iOS prior flag (8 Jul 2026)
 
-- **Home sample demo** — `HomeScanDemo` on `/` (`#try-scan`): three bundled sample images, no login; uses `api.verifyScan()` without `body_part`.
+- **Home sample demo** — `HomeScanDemo` on `/` (`#try-scan`): three bundled sample images, no login; originally used `api.verifyScan()` without `body_part`, and now uses tokenless `api.verifyDemoScan()` so signed-in sessions also remain non-persistent.
 - **Web `/scan`** — protected upload uses **raw model only** (no body-part picker); inference without history persistence unless backend contract extended.
 - **iOS anatomical prior** — `ScanFeatureFlags.isBodyPartSelectionEnabled = false`; `BodyPartSelectionView` retained for re-enable.
 
@@ -224,7 +231,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [ ] Remove `encrypted_password` / bcrypt hashes from the `/admin/users` response schema and add a regression test.
 - [ ] Redact passwords, reset tokens, authorization data, and Pydantic `input` values from validation/error logs.
 - [ ] Replace client-asserted `/scans/live-session` label/confidence persistence with a server-issued or signed inference/session result.
-- [ ] Ensure `HomeScanDemo` never sends an authenticated token or persists bundled samples to user history.
+- [x] Ensure `HomeScanDemo` never sends an authenticated token or persists bundled samples to user history (`api.verifyDemoScan`, 16 Jul 2026).
 
 ## P1: Backend Application Work
 
@@ -271,7 +278,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [ ] Improve auth token storage strategy. Current localStorage use is simple but raises XSS exposure risk.
 - [ ] Add frontend tests for protected routes, admin route gating, login/register/reset flows, and API error handling.
 - [ ] Separate Terms/Privacy acceptance from explicit scan image processing/storage consent; do not set scan consent during registration.
-- [ ] Keep signed-in home demo execution anonymous/non-persistent and add a history regression test.
+- [x] Keep signed-in home demo execution anonymous/non-persistent and add regression coverage proving the demo omits authorization while authenticated uploads retain it (16 Jul 2026).
 - [ ] Add ESLint and a valid lint configuration; `npm run lint` currently exits 127.
 - [ ] Code-split PDF/export and dashboard dependencies; current production build emits a ~630 kB chunk warning.
 
@@ -357,7 +364,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] Add model-free tests that assert graceful `model_ready=false` behavior when weights are missing (`test_failed_model_startup_keeps_liveness_available`).
 - [ ] Add model-present tests in the WSL/GPU training workflow or a separate manual validation checklist.
 - [ ] Add admin-response regression coverage proving password hashes are never serialized.
-- [ ] Add live-session integrity tests, demo non-persistence tests, consent-state tests, decompression-bomb tests, and persistence rollback cleanup tests.
+- [ ] Add live-session integrity tests, consent-state tests, decompression-bomb tests, and persistence rollback cleanup tests. Demo non-persistence request coverage was added on 16 Jul 2026.
 
 ## P2: Deployment And Operations
 

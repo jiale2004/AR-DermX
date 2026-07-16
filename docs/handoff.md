@@ -22,6 +22,7 @@ AR-DermX is a **working full-stack screening prototype**: FastAPI + MySQL backen
 7. **Secret hardening** — JWT/MySQL fallbacks removed; ignored environment values are required (`SECRET_KEY` ≥ 32 chars, `DATABASE_URL`, Compose MySQL passwords). Bootstrap sysadmin password remains `123` by project-owner instruction.
 8. **Scan abuse protection** — Configurable **10 MiB** transport/file cap (`MAX_SCAN_UPLOAD_BYTES`) and separate per-IP rolling limits for static scan (**10**/60s), Live AR poll (**60**/60s), and live-session (**10**/60s). HTTP **413** / **429** (+ `Retry-After`). Process-local limiter — use Redis before multi-worker deploy.
 9. **Cross-stack audit** — Read-only backend/web/iOS/Unity/CI review completed. Backend 26/26 tests and web build passed; web lint and current Swift-only build failed. P0/P1 findings are tracked in [`cross-stack-review-2026-07-16.md`](cross-stack-review-2026-07-16.md).
+10. **Home demo non-persistence** — `HomeScanDemo` now uses a dedicated tokenless API method, so signed-in visitors cannot save bundled samples to history. Web authorization-boundary tests pass **2/2** and the production build passes.
 
 ---
 
@@ -56,6 +57,7 @@ AR-DermX is a **working full-stack screening prototype**: FastAPI + MySQL backen
 ### Web (`frontend-web`)
 
 - `/` — hero, **Try the screening model** (`#try-scan`), How it fits together.
+- Home demo requests are always anonymous/non-persistent, even when a valid web session exists; `/scan` remains authenticated and persistent.
 - `/scan` — authenticated upload with Grad-CAM result.
 - `/account`, `/disease-info`, `/admin`, and legal pages. The former `/triage` route and all web triage/advice presentation were removed on 16 Jul 2026.
 
@@ -107,7 +109,7 @@ Rollback: comment those lines and restart API → restores `train_tight` default
 | Priority | Task |
 |----------|------|
 | P0 | Remove password hashes from `/admin/users` and redact sensitive validation-log input |
-| P0 | Persist live-session results from server-issued proof; keep authenticated home demos out of history |
+| P0 | Persist live-session results from server-issued proof |
 | P0 | Rotate retained bootstrap sysadmin password `123` before shared deploy |
 | P1 | Add auth rate limits, production reset delivery, decoded-pixel caps, and rollback-safe media persistence |
 | P1 | Separate legal/scan consent and replace release HTTP/LAN/token-storage defaults |

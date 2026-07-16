@@ -2,7 +2,7 @@
 
 **Scope:** FastAPI/MySQL backend, ML inference and persistence, React/Vite web portal, native SwiftUI host, Unity live scan, Docker, tests, and CI.
 
-**Status:** Review complete. Findings are recorded as pending work; no application fixes were made during the review.
+**Status:** Review complete. The review itself was read-only; finding 4 was subsequently resolved on 16 Jul 2026 and the remaining findings are pending.
 
 Related: [`TODO-list.md`](TODO-list.md) · [`handoff.md`](handoff.md) · [`api-contract.md`](api-contract.md) · [`testing-instruction.md`](testing-instruction.md)
 
@@ -27,7 +27,7 @@ The passing backend suite uses partial FastAPI applications, SQLite, and a fake 
 1. **Remove password hashes from `/admin/users`.** `AdminUserDetail.encrypted_password` exposes each bcrypt hash even though the dashboard does not use it.
 2. **Redact validation logs.** `RequestValidationError.errors()` may contain rejected password/reset-token input and is currently written in full to disk.
 3. **Stop trusting live-session diagnosis payloads.** Authenticated clients can submit any recognized label/confidence to `/scans/live-session`; persistence must use a server-issued result/session identifier or signed proof.
-4. **Keep home demo scans non-persistent.** `HomeScanDemo` forwards the current JWT, so a signed-in user can silently store bundled sample images in personal history.
+4. **Resolved 16 Jul 2026 — keep home demo scans non-persistent.** `HomeScanDemo` now calls tokenless `api.verifyDemoScan(file)`, which cannot add an `Authorization` header. A two-test Node regression proves demo requests are anonymous while user-owned `/scan` uploads retain Bearer auth.
 
 ### P1 — security, privacy, and correctness
 
@@ -61,7 +61,7 @@ The passing backend suite uses partial FastAPI applications, SQLite, and a fake 
 ## Recommended execution order
 
 1. Remove password hashes and sanitize sensitive logs.
-2. Secure live-session persistence and prevent demo-history writes.
+2. Secure live-session persistence. Demo-history writes were prevented on 16 Jul 2026.
 3. Separate consent records and add auth rate limits/password-reset delivery.
 4. Add decoded-image limits and transactional media persistence.
 5. Repair the iOS scheme split and live-request cancellation.

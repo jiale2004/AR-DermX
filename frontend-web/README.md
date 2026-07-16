@@ -53,9 +53,7 @@ Authenticated users can update optional profile fields via `PATCH /api/v1/me/pro
 
 ## Scan flows
 
-**Home demo (`/` — `#try-scan`)** — visitors pick one of three bundled sample images from `public/samples/`; `api.verifyScan()` runs without JWT and without `body_part` (raw Run 004 classifier + Grad-CAM). Samples: psoriasis `sample_scan_10(P).png`, acne `sample_scan_03(AC).png`, fungal ringworm `sample_scan_13(FR).png`.
-
-**Known review issue:** when a visitor is already signed in, the current demo forwards the JWT and the backend may persist the bundled sample in that user's history. Until fixed, do not treat signed-in demo runs as non-persistent.
+**Home demo (`/` — `#try-scan`)** — visitors pick one of three bundled sample images from `public/samples/`; `api.verifyDemoScan()` always omits the JWT and `body_part` (raw Run 004 classifier + Grad-CAM), including when the visitor is signed in. Because the backend persists static scans only when a valid Bearer token is present, bundled demo samples cannot enter user history. Samples: psoriasis `sample_scan_10(P).png`, acne `sample_scan_03(AC).png`, fungal ringworm `sample_scan_13(FR).png`.
 
 **Protected `/scan`** — signed-in users upload their own image; same raw-model contract (no anatomical prior picker). History persistence requires backend support when `body_part` is omitted.
 

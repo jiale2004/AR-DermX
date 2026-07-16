@@ -32,7 +32,7 @@ export default function HomeScanDemo() {
 
     try {
       const file = await fetchSampleFile(sample.filename);
-      const response = await api.verifyScan(token ?? null, file);
+      const response = await api.verifyDemoScan(file);
       const parsed = parseVerifyScanResponse(response);
       if (!parsed) {
         throw new Error("Unexpected response from the server.");
@@ -65,7 +65,8 @@ export default function HomeScanDemo() {
             an account.
           </p>
           <p className="mt-2 font-body text-sm text-figma-navy/80">
-            Screening aid only — sample outputs are not a medical diagnosis.
+            Screening aid only — sample outputs are not a medical diagnosis and
+            are never saved to your account history.
           </p>
         </div>
 

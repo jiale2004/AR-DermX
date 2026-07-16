@@ -25,13 +25,14 @@ This guide gives copy-paste test scripts for your AR-DermX health checks and the
 |---|---|
 | `python -m unittest discover -s backend/tests -v` | **26 passed** with the repository virtual environment |
 | `npm run build` in `frontend-web` | **Passed**; large ~630 kB JavaScript chunk warning |
+| `npm test` in `frontend-web` | **2 passed** — demo requests omit `Authorization`; authenticated uploads retain Bearer auth |
 | `npm run lint` in `frontend-web` | **Failed** — ESLint is not installed/declared |
 | Real `main.app` startup under lightweight CI dependencies | **Not covered** |
 | MySQL migration/integration suite | **Not covered** |
-| Web component/auth/route tests | **Not present** |
+| Web component/auth/route tests | **Not present beyond the API authorization-header regression** |
 | iOS tests | One placeholder Keychain round-trip test; no network/scan tests |
 
-Passing contract tests use SQLite and a fake scan service. They do not prove MySQL, TensorFlow/OpenCV imports, real model startup, media rollback, web behaviour, or iOS/Unity behaviour.
+Passing backend contract tests use SQLite and a fake scan service. The web Node test proves the request authorization boundary but does not exercise a browser-rendered component or a real backend/history database. The suites do not prove MySQL, TensorFlow/OpenCV imports, real model startup, media rollback, full web behaviour, or iOS/Unity behaviour.
 
 ## 2) Create a Postman Environment
 
