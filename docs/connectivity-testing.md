@@ -102,6 +102,19 @@ The `Auth — Login (sysadmin, by user_id)` request uses these collection variab
 
 `POST /scans/verify` is **public**. JWT is optional. Persistence runs only when a valid JWT is present **and** `X-Live-Scan-Poll` is not set. Full matrix: [`api-contract.md`](api-contract.md).
 
+Upload and traffic limits (defaults):
+
+- Image larger than **10 MiB** → HTTP **413** (before inference).
+- Too many requests from the same client IP in the rolling window → HTTP **429** with `Retry-After` (static **10**/60s; live poll **60**/60s; live-session **10**/60s).
+
+Model-free contract coverage (no TensorFlow required):
+
+```bash
+cd backend
+python -m unittest tests.test_auth_contract tests.test_scan_contract \
+  tests.test_request_body_limit tests.test_request_rate_limiter
+```
+
 ## CI-friendly commands
 
 Fail the pipeline on regressions:

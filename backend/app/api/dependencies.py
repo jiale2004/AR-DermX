@@ -7,9 +7,12 @@ from typing import TYPE_CHECKING
 from fastapi import Depends, HTTPException, Request, status
 
 from app.services.model_lifecycle_service import ModelLifecycleService
+from app.services.request_rate_limiter import SlidingWindowRateLimiter
 
 if TYPE_CHECKING:
     from app.services.scan_verification_service import ScanVerificationService
+
+_scan_rate_limiter = SlidingWindowRateLimiter()
 
 
 def get_model_lifecycle(request: Request) -> ModelLifecycleService:
@@ -28,3 +31,8 @@ def get_scan_verification_service(
 ) -> ScanVerificationService:
     """Resolve the shared scan service owned by the application lifecycle."""
     return lifecycle.scan_service
+
+
+def get_scan_rate_limiter() -> SlidingWindowRateLimiter:
+    """Resolve the process-local scan request limiter."""
+    return _scan_rate_limiter

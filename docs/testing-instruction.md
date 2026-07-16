@@ -7,6 +7,7 @@ This guide gives copy-paste test scripts for your AR-DermX health checks and the
 - Image upload verification (`POST /api/v1/scans/verify`) using `assets/sample_scans/`:
   - [`image-verification-instruction.md`](image-verification-instruction.md)
   - Optional `body_part` form field for **anatomical prior filtering** — see [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md)
+- Auth / scan persistence / **upload size + rate limits** (HTTP **413** / **429**): [`api-contract.md`](api-contract.md)
 - Requires local **`backend/models/run004.weights.h5`** (default), `"model_ready": true`, and non-null `gradcam_image_base64` when Grad-CAM succeeds.
 
 ## 1) Prerequisites

@@ -3,7 +3,7 @@
 **Purpose:** Compare current implementation against the original project proposal.  
 **Status:** Full-report revision in progress. The Word draft must absorb all substantive material from `PS_22059034.pdf`, while distinguishing the original proposal from the final implementation.
 
-**As of:** 15 Jul 2026
+**As of:** 16 Jul 2026
 
 ---
 
@@ -58,6 +58,8 @@ The backend delivers an end-to-end screening API aligned with the dissertation f
 | Admin dashboard (stats, users, disease editor) | **Complete** — user privacy: scan count only |
 | Model readiness health check | **Complete** — `GET /health/ready` |
 | API contract documentation | **Complete** — `docs/api-contract.md` |
+| Required secrets (no committed defaults) | **Complete** — root + backend `.env.example`; Compose fails closed |
+| Scan upload size + rate limits | **Complete** — 10 MiB default; static/live/live-session windows; HTTP 413/429 |
 
 #### Machine learning
 
@@ -102,25 +104,26 @@ The backend delivers an end-to-end screening API aligned with the dissertation f
 | Batch gallery upload (up to 100) | **Complete** |
 | Scan history + detail + PDF export | **Complete** |
 | Consent before first scan | **Complete** |
-| Persistent screening disclaimer (static + live) | **Complete** in Unity — **re-export required** for device |
+| Persistent screening disclaimer (static + live) | **Complete** — Unity re-export and device QA done |
 
 #### Documentation and process
 
 | Item | Status |
 |------|--------|
-| Weekly supervisor logbook | **Through 15 Jul 2026** — `supervisor-progress-report.md` |
+| Weekly supervisor logbook | **Through 16 Jul 2026** — `supervisor-progress-report.md` |
 | Training run log | **Run 001–005 documented** |
 | Installation, Docker, training, API testing guides | **Complete** |
 | Dissertation diagrams (draw.io) | **Complete** — `docs/diagrams/` |
-| Session handoff | **This sprint** — `handoff.md` |
+| Session handoff | **Current** — `handoff.md` |
+| Backend contract CI | **Complete** — GitHub Actions + model-free unittest suite |
 | Full project report | **Section 1 draft** — this file |
 
 #### Known gaps vs a complete proposal delivery
 
-1. **YOLO on complete lesions data** — current full retrain used partial upload; production still on `train_tight` until complete retrain and phone QA sign-off.
-2. **Production deployment** — development secrets and local `.env` patterns; no production TLS/hosting checklist closed yet.
+1. **YOLO on complete lesions data** — current full retrain used partial upload; production still on `train_tight`; complete retrain postponed until further notice.
+2. **Production deployment** — local `.env` required; no production TLS/hosting checklist closed yet; rotate bootstrap sysadmin password before shared deploy.
 3. **Find Doctor (FR-07)** — cancelled by product decision.
-4. **Automated CI test suite** — manual Postman/smoke tests; limited automated regression.
+4. **Multi-worker rate limiting** — current limiter is process-local; shared store (e.g. Redis) needed before horizontal scale-out.
 5. **Run 005 / class 07** — weakest Run 004 class (Psoriasis recall ~83%); improvement run not merged to production.
 
 ---
@@ -172,4 +175,4 @@ The revision should incorporate, at minimum, the following recent evidence theme
 | Urticaria burden | Pu et al. (2024), PMID `38818613` |
 | Melanoma burden | Arnold et al. (2022), DOI `10.1001/jamadermatol.2022.0160` |
 
-*Last updated: 15 Jul 2026*
+*Last updated: 16 Jul 2026*

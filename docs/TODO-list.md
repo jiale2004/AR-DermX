@@ -6,6 +6,15 @@ This TODO list treats AR-DermX as a full application, not only an ML experiment.
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
 
+### Scan abuse protection and secret hardening (16 Jul 2026)
+
+- **Upload cap** — `BoundedUploadReader` + `ScanRequestProtectionMiddleware`; default **10 MiB** (`MAX_SCAN_UPLOAD_BYTES`); oversized multipart/raw → **413** before inference.
+- **Rate limits** — process-local sliding window (default **60 s**): static verify **10**, Live AR poll **60**, live-session **10** per client IP; **429** + `Retry-After`.
+- **Config** — knobs in root `.env.example`, `backend/.env.example`, and Compose `api` environment; documented in [`api-contract.md`](api-contract.md) and `backend/README.md`.
+- **Tests** — contract + unit coverage for 413/429 (`test_scan_contract.py`, `test_request_body_limit.py`, `test_request_rate_limiter.py`).
+- **Secrets** — required `SECRET_KEY` / `DATABASE_URL` / Compose MySQL passwords (no committed defaults); bootstrap sysadmin `123` retained for local workflow only.
+- **Backlog** — rate-limiting / upload-limits checklist item marked done; Redis-backed limiter still needed before multi-worker deploy.
+
 ### Backend contract CI and Unity device QA (15 Jul 2026)
 
 - **Unity device QA** — Re-export after the persistent disclaimer fix completed and verified on device.
@@ -13,6 +22,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - **CI** — Added `.github/workflows/backend-contract-tests.yml` with an in-memory SQLite contract-test database and lightweight `backend/requirements-ci.txt` dependency set.
 - **Secret hardening** — Removed committed JWT and MySQL password fallbacks; backend and Compose now require ignored environment values. Bootstrap sysadmin password `123` intentionally retained for the current local workflow.
 - **YOLO scheduling** — Complete-dataset retraining and further detector phone tuning postponed until further notice.
+- **Gallery alignment** — Static AR gallery button shares torch row / safe-area layout.
 
 ### YOLO full retrain, device trial, handoff docs, and Try Scan restore (15 Jul 2026)
 
@@ -205,7 +215,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [ ] Replace `Base.metadata.create_all()` startup schema creation with Alembic migrations for application environments.
 - [x] Move scan service initialization into the FastAPI lifespan so model loading is explicit and testable (`ModelLifecycleService` owns shared classifier/YOLO preload and router injection).
 - [x] Add API endpoints for admin scan records, users, and disease metadata, or remove placeholder sections from the admin dashboard until implemented. (`GET/PATCH /admin/diseases`; users show `scan_count` only for privacy).
-- [ ] Add rate limiting and upload limits for image verification.
+- [x] Add rate limiting and upload limits for image verification (configurable streaming cap; separate static/live/live-session per-IP windows; HTTP 413/429 + `Retry-After`).
 - [x] Add `body_part` to scan records for anatomical-context audit.
 - [ ] Add structured audit fields to scan records: `created_at`, model version, preprocessing version, raw vs adjusted labels, and client source.
 - [x] Add YOLO detection to live verify response (`detections[]`) with optional Ultralytics weights preload.

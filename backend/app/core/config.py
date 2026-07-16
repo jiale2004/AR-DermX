@@ -27,6 +27,16 @@ class Settings(BaseSettings):
 
     database_url: str
 
+    max_scan_upload_bytes: int = Field(
+        default=10 * 1024 * 1024,
+        ge=1024,
+        le=50 * 1024 * 1024,
+    )
+    scan_rate_limit_window_seconds: int = Field(default=60, ge=1, le=3600)
+    scan_static_rate_limit_requests: int = Field(default=10, ge=1, le=10_000)
+    scan_live_rate_limit_requests: int = Field(default=60, ge=1, le=10_000)
+    scan_live_session_rate_limit_requests: int = Field(default=10, ge=1, le=10_000)
+
     cors_origins: List[str] = [
         "http://localhost:3000",
         "http://127.0.0.1:3000",

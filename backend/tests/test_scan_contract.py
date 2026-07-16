@@ -106,6 +106,57 @@ class ScanContractTests(unittest.TestCase):
         self.assertEqual(call.content_type, "image/jpeg")
         self.assertTrue(call.live_poll)
 
+    def test_multipart_verify_rejects_file_above_configured_limit(self) -> None:
+        response = self.client.post(
+            "/api/v1/scans/verify",
+            files={"image": ("large.jpg", b"x" * 1025, "image/jpeg")},
+        )
+
+        self.assertEqual(response.status_code, 413)
+        self.assertIn("maximum upload size", response.json()["detail"])
+        self.assertEqual(self.scan_service.calls, [])
+
+    def test_raw_verify_rejects_body_above_transport_limit(self) -> None:
+        response = self.client.post(
+            "/api/v1/scans/verify-raw",
+            content=b"x" * 1025,
+            headers={"Content-Type": "image/jpeg"},
+        )
+
+        self.assertEqual(response.status_code, 413)
+        self.assertIn("transport limit", response.json()["detail"])
+        self.assertEqual(self.scan_service.calls, [])
+
+    def test_static_scan_rate_limit_returns_retry_after(self) -> None:
+        responses = [
+            self.client.post(
+                "/api/v1/scans/verify",
+                files={"image": (f"skin-{index}.jpg", b"jpeg", "image/jpeg")},
+            )
+            for index in range(3)
+        ]
+
+        self.assertEqual([response.status_code for response in responses], [200, 200, 429])
+        self.assertGreaterEqual(int(responses[-1].headers["Retry-After"]), 1)
+
+    def test_live_poll_has_separate_higher_rate_limit(self) -> None:
+        responses = [
+            self.client.post(
+                "/api/v1/scans/verify-raw",
+                content=b"frame",
+                headers={
+                    "Content-Type": "image/jpeg",
+                    "X-Live-Scan-Poll": "1",
+                },
+            )
+            for _ in range(4)
+        ]
+
+        self.assertEqual(
+            [response.status_code for response in responses],
+            [200, 200, 200, 429],
+        )
+
     def test_live_session_without_auth_returns_unsaved_contract(self) -> None:
         response = self.client.post(
             "/api/v1/scans/live-session",
@@ -131,6 +182,23 @@ class ScanContractTests(unittest.TestCase):
         )
 
         self.assertEqual(response.status_code, 422)
+
+    def test_live_session_has_independent_rate_limit(self) -> None:
+        payload = {
+            "predicted_label": "Healthy",
+            "confidence_percent": 88.5,
+            "mode": "live_ar",
+        }
+
+        responses = [
+            self.client.post("/api/v1/scans/live-session", json=payload)
+            for _ in range(3)
+        ]
+
+        self.assertEqual(
+            [response.status_code for response in responses],
+            [200, 200, 429],
+        )
 
 
 if __name__ == "__main__":

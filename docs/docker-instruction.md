@@ -62,8 +62,15 @@ Compose reads variables from your shell or from a **`.env` file in the same dire
 | `API_PORT` | `8000` | Host port published for the API. |
 | `SECRET_KEY` | **Required** | At least 32 characters; signs API JWTs. |
 | `DATABASE_URL` | **Required** | SQLAlchemy URL used by the API container; password must match `MYSQL_PASSWORD`. |
+| `MAX_SCAN_UPLOAD_BYTES` | `10485760` (10 MiB) | Max multipart/raw scan body; oversized requests return HTTP **413**. |
+| `SCAN_RATE_LIMIT_WINDOW_SECONDS` | `60` | Rolling window for per-IP scan rate limits. |
+| `SCAN_STATIC_RATE_LIMIT_REQUESTS` | `10` | Max static `/scans/verify` requests per IP per window. |
+| `SCAN_LIVE_RATE_LIMIT_REQUESTS` | `60` | Max Live AR poll requests (`X-Live-Scan-Poll`) per IP per window. |
+| `SCAN_LIVE_SESSION_RATE_LIMIT_REQUESTS` | `10` | Max `/scans/live-session` saves per IP per window. |
 
 If you change `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`, or the DB service name, update `DATABASE_URL` accordingly.
+
+Scan rate limits are process-local inside the API container. Exceeding an allowance returns HTTP **429** with `Retry-After`. See [`api-contract.md`](api-contract.md) for the full matrix.
 
 Compose fails immediately when a required secret is missing. If the MySQL volume
 was initialized with an older password, update that database user's password or

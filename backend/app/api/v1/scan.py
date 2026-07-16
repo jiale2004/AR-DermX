@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_scan_verification_service
 from app.api.v1.auth import get_optional_current_user
+from app.core.config import Settings, get_settings
 from app.db.models import User
 from app.db.session import get_db
 from app.schemas.scan import (
@@ -17,6 +18,7 @@ from app.schemas.scan import (
     LiveSessionSaveResponse,
     ScanVerifyResponse,
 )
+from app.services.bounded_upload_reader import BoundedUploadReader
 from app.services.scan_persistence_service import ScanPersistenceService
 
 if TYPE_CHECKING:
@@ -45,10 +47,14 @@ async def verify_scan(
     scan_service: ScanVerificationService = Depends(
         get_scan_verification_service
     ),
+    settings: Settings = Depends(get_settings),
 ) -> ScanVerifyResponse:
-    image_bytes = await image.read()
-    filename = image.filename or "uploaded-image"
     live_poll = _is_live_scan_poll_header(x_live_scan_poll)
+    image_bytes = await BoundedUploadReader.read_upload(
+        image,
+        settings.max_scan_upload_bytes,
+    )
+    filename = image.filename or "uploaded-image"
     response = await asyncio.to_thread(
         scan_service.verify_upload,
         image_bytes,
@@ -86,14 +92,18 @@ async def verify_scan_raw(
     scan_service: ScanVerificationService = Depends(
         get_scan_verification_service
     ),
+    settings: Settings = Depends(get_settings),
 ) -> ScanVerifyResponse:
-    image_bytes = await request.body()
+    live_poll = _is_live_scan_poll_header(x_live_scan_poll)
+    image_bytes = await BoundedUploadReader.read_request(
+        request,
+        settings.max_scan_upload_bytes,
+    )
     if not image_bytes:
         raise HTTPException(status_code=400, detail="Empty image payload.")
 
     filename = (x_upload_filename or "uploaded-image.jpg").strip() or "uploaded-image.jpg"
     content_type = request.headers.get("content-type")
-    live_poll = _is_live_scan_poll_header(x_live_scan_poll)
     response = await asyncio.to_thread(
         scan_service.verify_upload,
         image_bytes,

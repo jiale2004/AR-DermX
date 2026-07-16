@@ -1,6 +1,6 @@
 # AR-DermX — Session Handoff
 
-**As of:** 15 Jul 2026  
+**As of:** 16 Jul 2026  
 **Audience:** Next developer, supervisor, or future you resuming after HPC / device QA.
 
 Related: [`report.md`](report.md) (proposal comparison draft) · [`TODO-list.md`](TODO-list.md) · [`supervisor-progress-report.md`](supervisor-progress-report.md)
@@ -11,15 +11,16 @@ Related: [`report.md`](report.md) (proposal comparison draft) · [`TODO-list.md`
 
 AR-DermX is a **working full-stack screening product**: FastAPI + MySQL backend, React web portal, Unity AR iOS app, and Run 004 EfficientNet-B0 classifier in production. Live AR uses a **two-stage pipeline** (YOLO box → EfficientNet crop classification).
 
-**Latest sprint (14–15 Jul 2026):**
+**Latest sprint (14–16 Jul 2026):**
 
 1. **HPC YOLO full retrain** completed on partial lesions dataset; evaluated on lesions test and AR-DermX healthy images.
 2. **Full weights** (`runs/detect/full/weights/best.pt`) wired for **Live AR device trial** via `backend/.env` (local only; not committed).
 3. **Backend model lifecycle** — FastAPI lifespan preload + `GET /api/v1/health/ready`.
-4. **Unity** — persistent capture disclaimer above safe area; re-export and device QA completed.
-5. **Backend CI** — model-free authentication and scan API contract tests run in GitHub Actions.
+4. **Unity** — persistent capture disclaimer above safe area; gallery button aligned with torch; re-export and device QA completed.
+5. **Backend CI** — model-free authentication and scan API contract tests run in GitHub Actions (includes 413/429 scan abuse cases).
 6. **Web** — **Try Scan** section restored on landing `/`; **implemented web UI is source of truth** for Figma updates (do not remove product sections to match Figma-only layouts).
-7. **Secret hardening** — JWT/MySQL fallbacks removed; ignored environment values are required. Bootstrap sysadmin password remains `123` by project-owner instruction.
+7. **Secret hardening** — JWT/MySQL fallbacks removed; ignored environment values are required (`SECRET_KEY` ≥ 32 chars, `DATABASE_URL`, Compose MySQL passwords). Bootstrap sysadmin password remains `123` by project-owner instruction.
+8. **Scan abuse protection** — Configurable **10 MiB** transport/file cap (`MAX_SCAN_UPLOAD_BYTES`) and separate per-IP rolling limits for static scan (**10**/60s), Live AR poll (**60**/60s), and live-session (**10**/60s). HTTP **413** / **429** (+ `Retry-After`). Process-local limiter — use Redis before multi-worker deploy.
 
 ---
 
@@ -49,6 +50,7 @@ AR-DermX is a **working full-stack screening product**: FastAPI + MySQL backend,
 - Triage (`red` / `orange` / `green`) + clinical advice; consent and quality gates.
 - Admin: overview, users (`scan_count` only), disease editor.
 - `GET /api/v1/health/ready` — classifier + YOLO readiness (basename only).
+- Scan abuse protection — streaming size cap + per-route per-IP rate limits (see [`api-contract.md`](api-contract.md)).
 
 ### Web (`frontend-web`)
 
@@ -105,6 +107,7 @@ Rollback: comment those lines and restart API → restores `train_tight` default
 |----------|------|
 | P0 | Rotate retained bootstrap sysadmin password `123` before shared deploy |
 | P2 | Run 005 Optuna for class 07 (Psoriasis) recall |
+| P2 | Shared (Redis) rate limiter before multi-worker / multi-instance API deploy |
 | Postponed | Complete-dataset YOLO retraining and further detector phone tuning, until further notice |
 | Deferred | Find Doctor (FR-07); 3D inspection (FR-09); Alembic migrations |
 
@@ -114,7 +117,11 @@ Rollback: comment those lines and restart API → restores `train_tight` default
 
 | Item | Path |
 |------|------|
+| Root Compose env example | `.env.example` |
 | Backend env example | `backend/.env.example` |
+| Scan body-limit middleware | `backend/app/core/request_body_limit.py` |
+| Bounded upload reader | `backend/app/services/bounded_upload_reader.py` |
+| Sliding-window rate limiter | `backend/app/services/request_rate_limiter.py` |
 | YOLO retrain pipeline | `backend/training_scripts/yolo_retrain_test/` |
 | Full weights (local trial) | `runs/detect/full/weights/best.pt` |
 | Production YOLO | `runs/detect/train_tight/weights/best.pt` |
@@ -144,14 +151,8 @@ python check_lesions_dataset.py
 
 ## Git / commit note
 
-Uncommitted local config: `backend/.env` (gitignored). Do not commit weights or `.env`.
-
-Suggested commit for doc + web restore:
-
-```
-docs: add handoff and report draft; restore Try Scan on landing
-```
+Uncommitted local config: root `.env` and `backend/.env` (gitignored). Do not commit weights or populated `.env` files. Copy from `.env.example` / `backend/.env.example` and fill secrets before Compose or Uvicorn.
 
 ---
 
-*Last updated: 15 Jul 2026*
+*Last updated: 16 Jul 2026*

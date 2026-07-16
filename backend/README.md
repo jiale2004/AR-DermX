@@ -110,6 +110,19 @@ GitHub Actions runs the same command for backend changes using
 `.github/workflows/backend-contract-tests.yml`. The lightweight CI dependency
 set intentionally excludes TensorFlow, OpenCV, and Ultralytics.
 
+### Scan request limits
+
+The scan routes enforce a 10 MiB image limit by default. Multipart and raw
+payloads are bounded before inference, and oversized requests return HTTP 413.
+Per-IP rolling limits default to 10 static scans, 60 live polls, and 10
+live-session saves per 60 seconds. HTTP 429 responses include `Retry-After`.
+
+Configure these values with `MAX_SCAN_UPLOAD_BYTES`,
+`SCAN_RATE_LIMIT_WINDOW_SECONDS`, `SCAN_STATIC_RATE_LIMIT_REQUESTS`,
+`SCAN_LIVE_RATE_LIMIT_REQUESTS`, and
+`SCAN_LIVE_SESSION_RATE_LIMIT_REQUESTS`. The limiter is process-local; use a
+shared Redis-backed implementation before scaling to multiple API workers.
+
 ## User profile
 
 Authenticated users can read and update optional profile fields.

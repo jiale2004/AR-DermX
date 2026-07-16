@@ -49,6 +49,17 @@ Live poll (`X-Live-Scan-Poll: 1` / `true` / `yes`) also skips the image quality 
 
 Home sample demo and anonymous Postman uploads work **without** `Authorization`. History persistence requires a Bearer token and a non-live request.
 
+### Upload and rate limits
+
+- Scan images are limited to `MAX_SCAN_UPLOAD_BYTES` bytes (default **10 MiB**).
+- Oversized multipart or raw requests return **413** before inference or persistence.
+- Static verification allows `SCAN_STATIC_RATE_LIMIT_REQUESTS` requests per rolling window (default **10 per 60 seconds** per client IP).
+- Live polling has a separate allowance, `SCAN_LIVE_RATE_LIMIT_REQUESTS` (default **60 per 60 seconds**) so two-second Unity polling is not consumed by static scans.
+- Live-session saves default to **10 per 60 seconds**.
+- Exceeding an allowance returns **429** with a `Retry-After` response header.
+
+The current limiter is process-local and resets on API restart. A multi-worker or multi-instance deployment should use a shared store such as Redis.
+
 ## Account (`/me`)
 
 | Method | Path | Auth | Notes |

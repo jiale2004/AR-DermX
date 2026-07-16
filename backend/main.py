@@ -14,9 +14,11 @@ from starlette.middleware.cors import CORSMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
+from app.api.dependencies import get_scan_rate_limiter
 from app.api.v1 import router as v1_router
 from app.core.config import get_settings
 from app.core.error_logger import DailyErrorLogger
+from app.core.request_body_limit import ScanRequestProtectionMiddleware
 from app.db.init_db import run_startup_db_init
 from app.services.model_lifecycle_service import ModelLifecycleService
 
@@ -54,6 +56,18 @@ def create_app(
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    application.add_middleware(
+        ScanRequestProtectionMiddleware,
+        api_v1_prefix=settings.api_v1_prefix,
+        max_upload_bytes=settings.max_scan_upload_bytes,
+        rate_limiter=get_scan_rate_limiter(),
+        rate_limit_window_seconds=settings.scan_rate_limit_window_seconds,
+        static_rate_limit_requests=settings.scan_static_rate_limit_requests,
+        live_rate_limit_requests=settings.scan_live_rate_limit_requests,
+        live_session_rate_limit_requests=(
+            settings.scan_live_session_rate_limit_requests
+        ),
+    )
     application.include_router(v1_router, prefix=settings.api_v1_prefix)
 
     @application.exception_handler(HTTPException)
@@ -72,7 +86,11 @@ def create_app(
                 "detail": exc.detail,
             },
         )
-        return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={"detail": exc.detail},
+            headers=exc.headers,
+        )
 
     @application.exception_handler(RequestValidationError)
     async def request_validation_exception_handler(

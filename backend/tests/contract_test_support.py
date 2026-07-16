@@ -12,9 +12,12 @@ from sqlalchemy.pool import StaticPool
 
 from app.api.dependencies import get_scan_verification_service
 from app.api.v1 import auth, scan
+from app.core.config import Settings, get_settings
+from app.core.request_body_limit import ScanRequestProtectionMiddleware
 from app.db.base import Base
 from app.db.session import get_db
 from app.schemas.scan import HeatmapSummary, PredictionItem, ScanVerifyResponse
+from app.services.request_rate_limiter import SlidingWindowRateLimiter
 
 
 class ContractTestDatabase:
@@ -114,9 +117,36 @@ def create_auth_test_app(database: ContractTestDatabase) -> FastAPI:
 def create_scan_test_app(
     database: ContractTestDatabase,
     scan_service: FakeScanVerificationService,
+    *,
+    max_upload_bytes: int = 1024,
+    static_rate_limit: int = 2,
+    live_rate_limit: int = 3,
+    live_session_rate_limit: int = 2,
 ) -> FastAPI:
+    settings = Settings(
+        _env_file=None,
+        secret_key="contract-test-secret-key-at-least-32-bytes",
+        database_url="sqlite+pysqlite:///:memory:",
+        max_scan_upload_bytes=max_upload_bytes,
+        scan_rate_limit_window_seconds=60,
+        scan_static_rate_limit_requests=static_rate_limit,
+        scan_live_rate_limit_requests=live_rate_limit,
+        scan_live_session_rate_limit_requests=live_session_rate_limit,
+    )
+    rate_limiter = SlidingWindowRateLimiter()
     app = FastAPI()
+    app.add_middleware(
+        ScanRequestProtectionMiddleware,
+        api_v1_prefix="/api/v1",
+        max_upload_bytes=max_upload_bytes,
+        rate_limiter=rate_limiter,
+        rate_limit_window_seconds=60,
+        static_rate_limit_requests=static_rate_limit,
+        live_rate_limit_requests=live_rate_limit,
+        live_session_rate_limit_requests=live_session_rate_limit,
+    )
     app.include_router(scan.router, prefix="/api/v1")
     app.dependency_overrides[get_db] = database.dependency
     app.dependency_overrides[get_scan_verification_service] = lambda: scan_service
+    app.dependency_overrides[get_settings] = lambda: settings
     return app

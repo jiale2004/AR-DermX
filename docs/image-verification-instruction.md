@@ -100,6 +100,8 @@ Successful response returns HTTP `200` with JSON (representative example):
 - `gradcam_image_base64: null` with `heatmap_summary.max_value: 0` means Grad-CAM failed (check server logs). Non-null base64 indicates a working overlay.
 - `triage_level` is `red`, `orange`, or `green`; `clinical_advice` supplies FR-06 user-facing guidance for the predicted class.
 - Blurry or under-exposed web uploads may return HTTP **422** before inference (`ImageQualityService`).
+- Images larger than the configured upload cap (default **10 MiB**, `MAX_SCAN_UPLOAD_BYTES`) return HTTP **413**.
+- Burst traffic above the per-IP rolling limits returns HTTP **429** with `Retry-After` (see [`api-contract.md`](api-contract.md)).
 - Compare `body_part=face` vs `body_part=legs_feet` on the same image to see prior shift (ringworm typically gains mass on legs, loses on face).
 
 ## 5) Postman Test Script (Optional)
