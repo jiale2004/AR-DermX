@@ -94,7 +94,7 @@ Static multipart verify remains at `POST {baseUrl}/scans/verify` (multipart `ima
 
 Requires JWT. Persists to `scan_records` with `scan_mode = live_ar` and `original_image_path = "(live-ar-session)"`.
 
-**Current integrity limitation:** the save payload is client-asserted; the backend does not bind it to a server-issued verify result. A modified client can submit a recognized label/confidence without proving inference origin.
+**Current integrity limitation:** the save payload is client-asserted; the backend does not bind it to a server-issued verify result. A modified client can submit a recognized label/confidence without proving inference origin. Saved live-session rows are prototype/demo records and are **not suitable for trusted clinical records** until server-issued or signed inference proof is implemented.
 
 Static captures saved via authenticated `/scans/verify` use `scan_mode = static_capture`.
 

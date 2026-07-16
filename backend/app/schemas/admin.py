@@ -27,13 +27,12 @@ class DashboardStatsResponse(BaseModel):
 class AdminUserDetail(BaseModel):
     """Account metadata for sysadmin review.
 
-    Individual scan payloads (disease, confidence, image paths) are omitted for
-    privacy — only ``scan_count`` is exposed.
+    Password hashes and individual scan payloads (disease, confidence, image
+    paths) are omitted for privacy — only ``scan_count`` is exposed.
     """
 
     username: str
     email: str
-    encrypted_password: str
     is_sysadmin: bool
     register_date: Optional[datetime] = None
     last_login_date: Optional[datetime] = None

@@ -6,6 +6,14 @@ This TODO list treats AR-DermX as a full application, not only an ML experiment.
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
 
+### P0 admin privacy and log redaction (16 Jul 2026)
+
+- **Admin response privacy** — Removed `encrypted_password` from `AdminUserDetail` and `/admin/users`; an API regression test proves neither schema field nor bcrypt value is serialized.
+- **Secret-safe error logs** — `DailyErrorLogger` now recursively redacts Pydantic `input`, password/token/authorization/cookie/secret fields, Bearer credentials, and common unstructured secret formats while preserving safe diagnostics.
+- **Live-session freeze limitation** — The client-asserted `/scans/live-session` record is explicitly documented as a prototype/demo record that is unsuitable for trusted clinical records until server-issued proof is implemented.
+- **Accepted local-only constraint** — The project owner cancelled sysadmin password rotation and retained `123`; the frozen build must not be exposed to other users or a shared/public deployment with that password.
+- **Verification** — Backend suite **29/29 passed**, including the new admin-response and log-redaction regressions.
+
 ### Home demo non-persistence hardening (16 Jul 2026)
 
 - **Anonymous boundary** — `HomeScanDemo` now calls `api.verifyDemoScan(file)`, a dedicated method that accepts no token and cannot add an `Authorization` header, even when a user is signed in.
@@ -24,8 +32,8 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 - **Review scope** — Backend/security/persistence/ML, React web, SwiftUI, Unity live scan, Docker, CI, and deployment structure reviewed. Canonical findings: [`cross-stack-review-2026-07-16.md`](cross-stack-review-2026-07-16.md).
 - **Verification** — Backend **26/26 tests passed**; web production build passed with a large-chunk warning; web lint failed because ESLint is not installed; current Swift-only generic iOS build pulled Unity and failed on `il2cpp.a`.
-- **P0 findings** — Remove password hashes from `/admin/users`; redact validation logs; stop trusting client-asserted live-session diagnoses; prevent authenticated home-demo samples from entering history (demo-history item resolved later on 16 Jul 2026).
-- **Status corrections** — Password reset, consent, admin privacy, live-session integrity, decoded-image safety, and full-stack CI are now explicitly marked incomplete.
+- **P0 findings** — Remove password hashes from `/admin/users`; redact validation logs; stop trusting client-asserted live-session diagnoses; prevent authenticated home-demo samples from entering history. Hash exposure, log leakage, and demo history were resolved later on 16 Jul 2026; live-session trust remains open.
+- **Status corrections** — Password reset delivery, consent separation, live-session integrity, decoded-image safety, and full-stack CI remain incomplete. Admin response privacy and error-log redaction were closed later on 16 Jul 2026.
 - **No code fix in this entry** — The review itself was read-only; subsequent remediation status is tracked below.
 
 ### Scan abuse protection and secret hardening (16 Jul 2026)
@@ -66,7 +74,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 - **`disease_info` seed** — `seed_disease_info` upserts all 10 Run 004 rows (insert missing; refresh name/description/clinical_advice).
 - **Admin Disease Info** — `GET/PATCH /admin/diseases`; dashboard edits DB-backed rows.
-- **Admin Users privacy** — `/admin/users` returns `scan_count` only (no per-user diagnoses, confidence, or image paths). The 16 Jul 2026 review subsequently found that the response also serializes password hashes; P0 removal remains pending.
+- **Admin Users privacy** — `/admin/users` returns `scan_count` only (no per-user diagnoses, confidence, image paths, or password hashes). The hash exposure found during the 16 Jul review was subsequently removed and regression tested.
 - **Clinical disclaimers** — history detail panel, home sample demo intro, iOS `ScanResultView` banner above diagnosis.
 - **P0 docs** — [`api-contract.md`](api-contract.md); `connectivity-testing.md` corrected for email/`user_id` login; verify public + optional persist documented.
 - **Home demo** — three sample cards (`sample_scan_10(P).png`, `sample_scan_03(AC).png`, `sample_scan_13(FR).png`); atopic sample removed.
@@ -227,10 +235,10 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] Decide whether `POST /api/v1/scans/verify` is public or authenticated. **Public** with optional JWT; persist only when JWT present and `X-Live-Scan-Poll` absent — documented in [`api-contract.md`](api-contract.md).
 - [x] Add one source of truth for API contracts because Swagger and ReDoc are disabled in `backend/main.py` — [`api-contract.md`](api-contract.md).
 - [x] Remove committed `SECRET_KEY` and Compose database password defaults; require strong ignored environment values.
-- [ ] Replace the bootstrap sysadmin password `123` before any shared deployment. Intentionally retained for the current local workflow by project-owner instruction (15 Jul 2026).
-- [ ] Remove `encrypted_password` / bcrypt hashes from the `/admin/users` response schema and add a regression test.
-- [ ] Redact passwords, reset tokens, authorization data, and Pydantic `input` values from validation/error logs.
-- [ ] Replace client-asserted `/scans/live-session` label/confidence persistence with a server-issued or signed inference/session result.
+- [ ] Replace the bootstrap sysadmin password `123` before any shared deployment. Rotation was cancelled and `123` intentionally retained for the frozen local workflow by project-owner instruction (16 Jul 2026); this build must remain private/local.
+- [x] Remove `encrypted_password` / bcrypt hashes from the `/admin/users` response schema and add a regression test (16 Jul 2026).
+- [x] Redact passwords, reset tokens, authorization data, cookies/secrets, and Pydantic `input` values from validation/error logs (16 Jul 2026).
+- [ ] Replace client-asserted `/scans/live-session` label/confidence persistence with a server-issued or signed inference/session result. Until then, records are prototype/demo-only and unsuitable for trusted clinical records.
 - [x] Ensure `HomeScanDemo` never sends an authenticated token or persists bundled samples to user history (`api.verifyDemoScan`, 16 Jul 2026).
 
 ## P1: Backend Application Work
@@ -363,7 +371,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [ ] Add Docker Compose smoke CI for health and auth scripts.
 - [x] Add model-free tests that assert graceful `model_ready=false` behavior when weights are missing (`test_failed_model_startup_keeps_liveness_available`).
 - [ ] Add model-present tests in the WSL/GPU training workflow or a separate manual validation checklist.
-- [ ] Add admin-response regression coverage proving password hashes are never serialized.
+- [x] Add admin-response regression coverage proving password hashes are never serialized (16 Jul 2026).
 - [ ] Add live-session integrity tests, consent-state tests, decompression-bomb tests, and persistence rollback cleanup tests. Demo non-persistence request coverage was added on 16 Jul 2026.
 
 ## P2: Deployment And Operations

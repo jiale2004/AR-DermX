@@ -38,7 +38,7 @@ Auth routes are not rate-limited yet. Add IP/account-aware limits before shared 
 | ------ | ---- | ---- | ----- |
 | POST | `/scans/verify` | **Public** (optional JWT) | Multipart `image` + optional `body_part` |
 | POST | `/scans/verify-raw` | **Public** (optional JWT) | Raw JPEG body; used by live AR |
-| POST | `/scans/live-session` | Optional JWT | Soft auth: without JWT returns `saved: false`; authenticated label/confidence are currently client-asserted |
+| POST | `/scans/live-session` | Optional JWT | Soft auth: without JWT returns `saved: false`; authenticated label/confidence are client-asserted prototype data, not trusted clinical records |
 
 ### Auth and persistence matrix (`/scans/verify`, `/scans/verify-raw`)
 
@@ -80,9 +80,27 @@ The current limiter is process-local and resets on API restart. A multi-worker o
 | Method | Path | Notes |
 | ------ | ---- | ----- |
 | GET | `/admin/stats` | Overview + scans-per-disease |
-| GET | `/admin/users` | Users + `scan_count`, but currently also exposes `encrypted_password` (bcrypt hash). **P0 removal pending.** |
+| GET | `/admin/users` | Users + `scan_count`; password hashes and per-user scan details are never serialized |
 | GET | `/admin/diseases` | `disease_info` rows + scan counts |
 | PATCH | `/admin/diseases/{code}` | Update name / description / clinical advice |
+
+## Error-log privacy
+
+Disk error logs retain safe operational context such as method, path, status,
+field location, and validation message. Before writing, the logger recursively
+redacts Pydantic `input` values and password, token, authorization, cookie,
+API-key, and secret fields. Bearer credentials and common unstructured
+key/value secret formats are also redacted. API validation responses retain
+their existing HTTP contract; the redaction boundary applies to server logs.
+
+## Live-session integrity limitation
+
+`POST /scans/live-session` currently persists the label and confidence supplied
+by the authenticated client without binding them to a server-issued inference
+result. A modified client can therefore submit a recognized but fabricated
+result. These rows are suitable only for prototype demonstrations and are
+**not suitable for trusted clinical records**. Server-issued or signed inference
+proof remains required before this endpoint can provide trustworthy history.
 
 ## Health
 

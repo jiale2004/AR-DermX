@@ -2,7 +2,7 @@
 
 **Scope:** FastAPI/MySQL backend, ML inference and persistence, React/Vite web portal, native SwiftUI host, Unity live scan, Docker, tests, and CI.
 
-**Status:** Review complete. The review itself was read-only; finding 4 was subsequently resolved on 16 Jul 2026 and the remaining findings are pending.
+**Status:** Review complete. The review itself was read-only; findings 1, 2, and 4 were subsequently resolved on 16 Jul 2026. Finding 3 and the remaining hardening work are pending.
 
 Related: [`TODO-list.md`](TODO-list.md) · [`handoff.md`](handoff.md) · [`api-contract.md`](api-contract.md) · [`testing-instruction.md`](testing-instruction.md)
 
@@ -10,7 +10,7 @@ Related: [`TODO-list.md`](TODO-list.md) · [`handoff.md`](handoff.md) · [`api-c
 
 | Check | Result |
 |---|---|
-| Backend unit/contract suite | **Pass** — 26 tests |
+| Backend unit/contract suite | **Pass at review** — 26 tests; **29/29 after 16 Jul P0 remediations** |
 | Web production build | **Pass** — Vite emitted a 630 kB chunk warning |
 | Web lint | **Fail** — `eslint: command not found`; ESLint is not declared |
 | Backend static type check | **Not run** — Pyright is not installed |
@@ -24,9 +24,9 @@ The passing backend suite uses partial FastAPI applications, SQLite, and a fake 
 
 ### P0 — immediate security and integrity work
 
-1. **Remove password hashes from `/admin/users`.** `AdminUserDetail.encrypted_password` exposes each bcrypt hash even though the dashboard does not use it.
-2. **Redact validation logs.** `RequestValidationError.errors()` may contain rejected password/reset-token input and is currently written in full to disk.
-3. **Stop trusting live-session diagnosis payloads.** Authenticated clients can submit any recognized label/confidence to `/scans/live-session`; persistence must use a server-issued result/session identifier or signed proof.
+1. **Resolved 16 Jul 2026 — remove password hashes from `/admin/users`.** `AdminUserDetail` no longer contains `encrypted_password`; an API regression test proves hashes are absent.
+2. **Resolved 16 Jul 2026 — redact validation logs.** Structured and unstructured logging now removes Pydantic `input`, passwords, reset/access tokens, authorization/cookie values, Bearer credentials, API keys, and secrets while retaining safe diagnostics.
+3. **Stop trusting live-session diagnosis payloads.** Authenticated clients can submit any recognized label/confidence to `/scans/live-session`; persistence must use a server-issued result/session identifier or signed proof. Until then, these rows are prototype/demo-only and unsuitable for trusted clinical records.
 4. **Resolved 16 Jul 2026 — keep home demo scans non-persistent.** `HomeScanDemo` now calls tokenless `api.verifyDemoScan(file)`, which cannot add an `Authorization` header. A two-test Node regression proves demo requests are anonymous while user-owned `/scan` uploads retain Bearer auth.
 
 ### P1 — security, privacy, and correctness
@@ -52,15 +52,15 @@ The passing backend suite uses partial FastAPI applications, SQLite, and a fake 
 
 - Password reset is **prototype-only**, not production-complete, until delivery exists.
 - Consent is **partially implemented**, because legal acceptance and scan-storage consent share one client key.
-- Admin scan details are hidden, but admin privacy is **not complete** while password hashes remain in the response.
-- Live-session save works functionally, but stored results are **client-asserted** and require integrity hardening.
+- Admin scan details and password hashes are omitted; the response privacy regression is covered.
+- Live-session save works functionally, but stored results are **client-asserted**, require integrity hardening, and are not trusted clinical records.
 - The 10 MiB upload cap is complete at the transport/file level; decoded image dimensions remain unbounded.
 - Backend contract CI is useful but **not full-stack CI**.
 - The repository is a working prototype, not production-ready or deployable to external users without the P0/P1 controls above.
 
 ## Recommended execution order
 
-1. Remove password hashes and sanitize sensitive logs.
+1. **Completed 16 Jul 2026:** remove password hashes and sanitize sensitive logs.
 2. Secure live-session persistence. Demo-history writes were prevented on 16 Jul 2026.
 3. Separate consent records and add auth rate limits/password-reset delivery.
 4. Add decoded-image limits and transactional media persistence.

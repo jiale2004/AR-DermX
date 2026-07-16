@@ -77,7 +77,7 @@ def create_app(
         error_logger.log_json_full_error(
             title=(
                 f"HTTPException {exc.status_code} at {request.method} "
-                f"{request.url.path}: {exc.detail}"
+                f"{request.url.path}"
             ),
             payload={
                 "status_code": exc.status_code,

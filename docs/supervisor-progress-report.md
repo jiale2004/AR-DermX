@@ -825,6 +825,16 @@ Week 11 closes the highest-priority P1 gap from Weeks 9–10: authenticated user
 - Added two dependency-free Node regression tests: demo requests remain anonymous and authenticated uploads retain Bearer auth.
 - Verification: `npm test` **2/2 passed** and the Vite production build passed; the existing large-chunk warning remains.
 
+**P0 admin privacy and error-log redaction (16 Jul 2026)**
+
+- Removed `encrypted_password` from `AdminUserDetail` and `/admin/users`; the API now returns account metadata plus `scan_count` without exposing bcrypt hashes.
+- Added an admin API regression proving password field names and stored hash values never appear in the serialized response.
+- Added recursive structured-log redaction for Pydantic `input`, passwords, tokens, authorization/cookie data, API keys, and secrets, plus Bearer/unstructured secret filtering.
+- Added two error-logger regressions proving safe diagnostics remain while submitted validation input and credentials are absent.
+- Full backend verification: **29/29 tests passed**.
+- Recorded the freeze limitation: `/scans/live-session` saves client-asserted prototype data and is not suitable for trusted clinical records until server-issued or signed proof is implemented.
+- Project-owner decision: retain bootstrap sysadmin password `123` for the frozen private/local workflow; do not expose this build to shared or public access.
+
 ### Challenges encountered
 
 1. **Partial lesions dataset** — Mac and HPC archives share the same gap (3,722 train images, no `images/val/`); full retrain quality limited until complete upload.
@@ -850,12 +860,11 @@ Week 13 delivers a **credible path to better Live AR boxes**, plus useful **prod
 
 ### Plans for next week
 
-1. **P0 security** — remove admin password hashes and redact sensitive validation-log input.
-2. **P0 integrity** — make live-session persistence server-verifiable. Home demo history isolation is complete.
-3. **P1 hardening** — auth rate limits/reset delivery, consent separation, decoded-pixel caps, and rollback-safe media persistence.
-4. **Build / CI** — repair Swift-only XcodeGen output; restore web lint and add full-stack quality gates.
-5. **Rotate** bootstrap sysadmin password `123` before any shared deploy.
-6. **Postponed** — complete-dataset YOLO retrain and further detector phone tuning until further notice; Run 005 resumes only when capacity allows.
+1. **P0 integrity** — make live-session persistence server-verifiable. Admin response/log privacy and home demo history isolation are complete.
+2. **P1 hardening** — auth rate limits/reset delivery, consent separation, decoded-pixel caps, and rollback-safe media persistence.
+3. **Build / CI** — repair Swift-only XcodeGen output; restore web lint and add full-stack quality gates.
+4. **Freeze constraint** — retain bootstrap sysadmin password `123` only while the build remains private/local; rotation is required if access scope changes.
+5. **Postponed** — complete-dataset YOLO retrain and further detector phone tuning until further notice; Run 005 resumes only when capacity allows.
 
 ---
 
@@ -863,7 +872,7 @@ Week 13 delivers a **credible path to better Live AR boxes**, plus useful **prod
 
 | Component | Status |
 |-----------|--------|
-| FastAPI backend + MySQL | Integrated prototype; auth/profile/admin/scan/Grad-CAM/triage/live/media routes work. **P0:** remove hash exposure/log leakage and secure live-session trust. |
+| FastAPI backend + MySQL | Integrated prototype; auth/profile/admin/scan/Grad-CAM/triage/live/media routes work. Hash exposure and log leakage fixed with 29/29 tests; live-session trust remains P0. |
 | EfficientNet-B0 ML | **Run 004 production** (~96.94% test); anatomical prior layer; Run 005 planned |
 | YOLO detection | **train_tight** production default; **full** experimental weights under device trial; complete retrain postponed |
 | Explainability | Grad-CAM + disk persistence; history replay and export |

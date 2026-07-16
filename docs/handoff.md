@@ -23,6 +23,7 @@ AR-DermX is a **working full-stack screening prototype**: FastAPI + MySQL backen
 8. **Scan abuse protection** — Configurable **10 MiB** transport/file cap (`MAX_SCAN_UPLOAD_BYTES`) and separate per-IP rolling limits for static scan (**10**/60s), Live AR poll (**60**/60s), and live-session (**10**/60s). HTTP **413** / **429** (+ `Retry-After`). Process-local limiter — use Redis before multi-worker deploy.
 9. **Cross-stack audit** — Read-only backend/web/iOS/Unity/CI review completed. Backend 26/26 tests and web build passed; web lint and current Swift-only build failed. P0/P1 findings are tracked in [`cross-stack-review-2026-07-16.md`](cross-stack-review-2026-07-16.md).
 10. **Home demo non-persistence** — `HomeScanDemo` now uses a dedicated tokenless API method, so signed-in visitors cannot save bundled samples to history. Web authorization-boundary tests pass **2/2** and the production build passes.
+11. **P0 privacy closure** — `/admin/users` no longer serializes password hashes; validation/error logs redact submitted input and secrets. Backend suite passes **29/29**. Live-session records remain client-asserted prototype data and are not suitable for trusted clinical records.
 
 ---
 
@@ -47,10 +48,11 @@ AR-DermX is a **working full-stack screening prototype**: FastAPI + MySQL backen
 
 - `POST /api/v1/scans/verify` — static image verify (public demo + optional JWT persist).
 - `POST /api/v1/scans/verify-raw` — live AR polling (`X-Live-Scan-Poll: 1`).
-- `POST /api/v1/scans/live-session` — Stop & Save best live frame.
+- `POST /api/v1/scans/live-session` — Stop & Save best live frame; currently client-asserted and unsuitable for trusted clinical records.
 - Grad-CAM + original JPEG persistence; `/me/scans/{id}/original` and `/gradcam`.
 - Triage (`red` / `orange` / `green`) + clinical advice; consent and quality gates.
-- Admin: overview, user scan counts, disease editor. **Known P0:** `/admin/users` currently also serializes password hashes; remove before shared use.
+- Admin: overview, user scan counts, disease editor. `/admin/users` omits password hashes and per-user scan details.
+- Error logs redact validation input, passwords, tokens, authorization/cookie values, and other common secrets.
 - `GET /api/v1/health/ready` — classifier + YOLO readiness (basename only).
 - Scan abuse protection — streaming size cap + per-route per-IP rate limits (see [`api-contract.md`](api-contract.md)).
 
@@ -108,9 +110,8 @@ Rollback: comment those lines and restart API → restores `train_tight` default
 
 | Priority | Task |
 |----------|------|
-| P0 | Remove password hashes from `/admin/users` and redact sensitive validation-log input |
 | P0 | Persist live-session results from server-issued proof |
-| P0 | Rotate retained bootstrap sysadmin password `123` before shared deploy |
+| Constraint | Bootstrap sysadmin password `123` intentionally retained by owner; keep the frozen build private/local and do not share or publicly deploy it |
 | P1 | Add auth rate limits, production reset delivery, decoded-pixel caps, and rollback-safe media persistence |
 | P1 | Separate legal/scan consent and replace release HTTP/LAN/token-storage defaults |
 | P1 | Repair Swift-only XcodeGen scheme and cancel in-flight live verify before save |
@@ -138,7 +139,7 @@ Rollback: comment those lines and restart API → restores `train_tight` default
 | Live AR Unity doc | `mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md` |
 | API contract | `docs/api-contract.md` |
 | Cross-stack review | `docs/cross-stack-review-2026-07-16.md` |
-| Backend contract tests | `backend/tests/test_auth_contract.py`, `backend/tests/test_scan_contract.py` |
+| Backend contract tests | `backend/tests/test_auth_contract.py`, `backend/tests/test_scan_contract.py`, `backend/tests/test_admin_contract.py`, `backend/tests/test_error_logger.py` |
 | Backend contract CI | `.github/workflows/backend-contract-tests.yml` |
 | Proposal report draft | `docs/report.md` |
 

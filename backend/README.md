@@ -128,12 +128,13 @@ shared Redis-backed implementation before scaling to multiple API workers.
 
 ### Security review status
 
-The 16 Jul 2026 cross-stack review passed all 26 existing backend tests but
-identified production blockers outside the current contract suite: admin
-password-hash exposure, sensitive validation-log input, client-asserted
-live-session results, missing auth-route rate limits/reset delivery,
-decoded-pixel limits, and rollback-safe media persistence. Treat this backend
-as an integrated prototype until the P0/P1 findings in
+The 16 Jul 2026 cross-stack review initially identified admin password-hash
+exposure and sensitive validation-log input; both are now fixed and covered by
+the **29-test** backend suite. Client-asserted live-session results, missing
+auth-route rate limits/reset delivery, decoded-pixel limits, and rollback-safe
+media persistence remain production blockers. Live-session rows are prototype
+data and are not suitable for trusted clinical records. Treat this backend as
+an integrated prototype until the remaining P0/P1 findings in
 [`docs/cross-stack-review-2026-07-16.md`](../docs/cross-stack-review-2026-07-16.md) are closed.
 
 ## User profile

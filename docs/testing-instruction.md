@@ -23,7 +23,7 @@ This guide gives copy-paste test scripts for your AR-DermX health checks and the
 
 | Check | Current result |
 |---|---|
-| `python -m unittest discover -s backend/tests -v` | **26 passed** with the repository virtual environment |
+| `python -m unittest discover -s backend/tests -v` | **29 passed** with the repository virtual environment, including admin hash-exposure and log-redaction regressions |
 | `npm run build` in `frontend-web` | **Passed**; large ~630 kB JavaScript chunk warning |
 | `npm test` in `frontend-web` | **2 passed** — demo requests omit `Authorization`; authenticated uploads retain Bearer auth |
 | `npm run lint` in `frontend-web` | **Failed** — ESLint is not installed/declared |

@@ -15,7 +15,7 @@ The API exposes routes under `/api/v1`. Key auth and health routes:
 | GET    | `/auth/me`       | Bearer JWT          | Current user + profile fields; **401** when token missing/invalid |
 | PATCH  | `/me/profile`    | Bearer JWT          | Update optional profile fields (`display_name`, `age`, `sex`, `phone`, `city`) |
 | GET    | `/admin/stats`   | Bearer JWT (sysadmin) | Overview totals + scans-per-disease series for the chart |
-| GET    | `/admin/users`   | Bearer JWT (sysadmin) | User directory with per-user `scan_count` (no scan details) |
+| GET    | `/admin/users`   | Bearer JWT (sysadmin) | User directory with per-user `scan_count` (no password hashes or scan details) |
 | GET    | `/admin/diseases`| Bearer JWT (sysadmin) | `disease_info` rows with scan counts                     |
 
 ## Login identifiers

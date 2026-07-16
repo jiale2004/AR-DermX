@@ -51,12 +51,12 @@ The backend delivers an end-to-end screening API aligned with the dissertation f
 | Authenticated scan persistence | **Complete** — original + Grad-CAM stored |
 | Scan history (`/me/scans`) with media download | **Complete** |
 | Live AR verify (`verify-raw`, polling) | **Complete** |
-| Live session save (`live-session`) | **Functional, integrity hardening pending** — client currently asserts label/confidence |
+| Live session save (`live-session`) | **Functional prototype only** — client asserts label/confidence; records are unsuitable for trusted clinical use until server-issued proof is added |
 | Two-stage live pipeline (YOLO + EfficientNet) | **Complete** |
 | Triage status and clinical advice | **Complete** |
 | Image quality gate (blur/brightness) | **Complete** (web); Unity gates on mobile |
 | Consent gate (FR-02) | **Partial** — web/iOS gates exist; legal acceptance and scan-storage consent need separate versioned records |
-| Admin dashboard (stats, users, disease editor) | **Functional; P0 privacy fix pending** — remove password hashes from `/admin/users` |
+| Admin dashboard (stats, users, disease editor) | **Complete at prototype level** — `/admin/users` omits password hashes and has regression coverage |
 | Model readiness health check | **Complete** — `GET /health/ready` |
 | API contract documentation | **Complete** — `docs/api-contract.md` |
 | Required secrets (no committed defaults) | **Complete** — root + backend `.env.example`; Compose fails closed |
@@ -124,10 +124,10 @@ The backend delivers an end-to-end screening API aligned with the dissertation f
 
 #### Known gaps vs a complete proposal delivery
 
-1. **P0 security and integrity** — remove admin password hashes, redact sensitive validation logs, and verify live-session results server-side. Authenticated demo-history writes were prevented on 16 Jul 2026.
+1. **P0 integrity** — verify live-session results server-side. Current saved labels/confidences are client-asserted prototype data and are unsuitable for trusted clinical records. Admin hash exposure, sensitive log leakage, and authenticated demo-history writes were resolved on 16 Jul 2026.
 2. **Production authentication/privacy** — auth rate limits, reset email delivery, TLS-only client config, XSS-resistant web sessions, versioned consent, retention, and deletion are incomplete.
 3. **Persistence and schema operations** — decoded-pixel caps, rollback-safe media writes, Alembic migrations, pagination, scan timestamps, and model provenance remain pending.
-4. **Quality gates** — backend 26-test suite and the two-test web API authorization regression pass, but real app startup/MySQL, browser/component/route tests, web lint/CI, type checks, and native CI are not covered.
+4. **Quality gates** — backend 29-test suite and the two-test web API authorization regression pass, but real app startup/MySQL, browser/component/route tests, web lint/CI, type checks, and native CI are not covered.
 5. **iOS/Unity reliability** — Swift-only project generation currently links Unity; Stop & Save can race a late verify response.
 6. **YOLO on complete lesions data** — current full retrain used partial upload; production still on `train_tight`; complete retrain postponed until further notice.
 7. **Find Doctor (FR-07)** — cancelled by product decision.

@@ -104,7 +104,6 @@ def list_users(db: Session = Depends(get_db)) -> list[AdminUserDetail]:
         AdminUserDetail(
             username=user.id,
             email=user.email,
-            encrypted_password=user.hashed_password,
             is_sysadmin=user.is_sysadmin,
             register_date=StoredUtcNormalizer.ensure_optional_utc(
                 user.register_date
