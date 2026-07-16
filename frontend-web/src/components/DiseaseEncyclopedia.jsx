@@ -25,8 +25,8 @@ export default function DiseaseEncyclopedia({ className = "mt-6" }) {
           Supported condition encyclopedia
         </h3>
         <p className="mt-2 font-body text-sm text-figma-lavender">
-          Reference notes for the ten classifier categories aligned with the
-          EfficientNet-B0 triage model. Overviews paraphrase WHO or NIH public
+          Reference notes for the ten classifier categories used by the
+          EfficientNet-B0 screening model. Overviews paraphrase WHO or NIH public
           guidance; AR-DermX is screening support only and not a clinical
           diagnosis.
         </p>
@@ -71,13 +71,6 @@ export default function DiseaseEncyclopedia({ className = "mt-6" }) {
                     <li key={sign}>{sign}</li>
                   ))}
                 </ul>
-              </div>
-
-              <div className="mt-4 rounded-lg border border-figma-cyan/30 bg-white/60 px-3 py-2">
-                <p className="font-body text-sm text-figma-navy">
-                  <span className="font-semibold">Triage note:</span>{" "}
-                  {disease.guidance}
-                </p>
               </div>
 
               <p className="mt-4 font-body text-xs text-figma-lavender">

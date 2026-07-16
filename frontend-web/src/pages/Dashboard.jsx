@@ -176,7 +176,6 @@ function AdminDiseasesSection({
       next[row.disease_code] = {
         disease_name: row.disease_name,
         description: row.description,
-        clinical_advice: row.clinical_advice,
       };
     }
     setDrafts(next);
@@ -201,8 +200,8 @@ function AdminDiseasesSection({
         Disease info (database)
       </h3>
       <p className="mt-1 font-body text-sm text-figma-lavender">
-        Run 004 triage categories from disease_info. Edits update clinical advice
-        returned on scan results. {SCREENING_DISCLAIMER}
+        Run 004 classifier categories from disease_info. Edit the user-facing
+        name and description. {SCREENING_DISCLAIMER}
       </p>
 
       {status === "loading" ? (
@@ -231,7 +230,6 @@ function AdminDiseasesSection({
               const draft = drafts[row.disease_code] || {
                 disease_name: row.disease_name,
                 description: row.description,
-                clinical_advice: row.clinical_advice,
               };
               const isSaving = savingCode === row.disease_code;
               return (
@@ -274,22 +272,6 @@ function AdminDiseasesSection({
                         updateDraft(
                           row.disease_code,
                           "description",
-                          event.target.value,
-                        )
-                      }
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="font-body text-xs uppercase tracking-wide text-secondary-500">
-                      Clinical advice
-                    </span>
-                    <textarea
-                      className="figma-input mt-1 min-h-[72px] w-full"
-                      value={draft.clinical_advice}
-                      onChange={(event) =>
-                        updateDraft(
-                          row.disease_code,
-                          "clinical_advice",
                           event.target.value,
                         )
                       }
@@ -489,7 +471,7 @@ export default function Dashboard() {
               {activeSection === "overview"
                 ? "System-wide counts refreshed from the backend on every sign-in."
                 : activeSection === "diseases"
-                  ? "Editable disease_info rows used for triage clinical advice."
+                  ? "Editable classifier names and descriptions from disease_info."
                   : "Registered user accounts and scan counts (no per-scan details)."}
             </p>
           </section>

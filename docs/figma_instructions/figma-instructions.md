@@ -28,6 +28,8 @@ Use this document when continuing the AR-DermX Figma build or syncing design wit
 | 10 | Auth / Reset password | `/reset-password` |
 | 11 | Scan / Upload | `/scan` |
 | 12 | Scan / Result | `/scan` (result state) |
+| 13 | Legal / Terms | `/terms` |
+| 14 | Legal / Privacy | `/privacy` |
 
 **Design System page:** `01 Design System` — clinical variables (`AR-DermX / Clinical`) + shared components (buttons, input, alerts, panel, metric, confidence).
 
@@ -74,7 +76,7 @@ Mobile screens are driven by device screenshots in [`UI/`](../UI/). **Canonical 
 
 Phases 0–5 are complete. All 13 frames are frozen on page `03 Mobile iOS UI (FROZEN)` (`98:13`). PNG exports under `docs/figma-exports/mobile/`. Retired Figma pages `01`/`02`/`04` removed 15 Jul 2026.
 
-**Web UI exports:** Desktop frames W00–W15 (plus 05b / 11b) under [`figma-exports/WebUI/`](figma-exports/WebUI/) — page `00 Web UI Prototype` (`3:2`), frozen 15 Jul 2026.
+**Web UI exports:** Desktop frames W00–W14 (plus 05b / 11b) under [`figma-exports/WebUI/`](figma-exports/WebUI/) — page `00 Web UI Prototype` (`3:2`). W15 triage was removed by product decision on 16 Jul 2026; remaining frames are locked.
 
 Do not infer mobile layouts from web frames or [`frontend-web/DESIGN.md`](../frontend-web/DESIGN.md) unless a screenshot shows the same values.
 
@@ -88,7 +90,7 @@ Do not infer mobile layouts from web frames or [`frontend-web/DESIGN.md`](../fro
 
 - Use design tokens/variables for color, spacing, radius, and typography.
 - Reuse design components whenever possible (Material 3, Simple Design System, and iOS kits are subscribed in the file).
-- Build consistent component variants (buttons, inputs, cards, tabs, chips, status badges).
+- Build consistent component variants (buttons, inputs, cards, tabs, and chips). Do not add web triage status badges or clinical-advice panels.
 - Ensure accessibility-conscious contrast and readable hierarchy.
 
 ## Output expectations

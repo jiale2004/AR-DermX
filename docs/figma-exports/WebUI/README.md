@@ -1,6 +1,6 @@
 # Web UI exports (Figma vs `frontend-web`)
 
-PNG exports for the desktop web prototype (page `00 Web UI Prototype`, **FROZEN** 15 Jul 2026).
+PNG exports for the desktop web prototype (page `00 Web UI Prototype`; triage removed and retained frames re-locked 16 Jul 2026).
 
 | Folder | Source | Size |
 |--------|--------|------|
@@ -29,7 +29,6 @@ PNG exports for the desktop web prototype (page `00 Web UI Prototype`, **FROZEN*
 | W12 | Scan / Result | `/scan` (result state) | `editable/W12-scan-result.png` |
 | W13 | Legal / Terms | `/terms` | `editable/W13-legal-terms.png` |
 | W14 | Legal / Privacy | `/privacy` | `editable/W14-legal-privacy.png` |
-| W15 | Triage | `/triage` | `editable/W15-triage.png` |
 
 ## Figma file
 
@@ -38,7 +37,7 @@ PNG exports for the desktop web prototype (page `00 Web UI Prototype`, **FROZEN*
 ## Regenerating editable exports
 
 1. Open page `00 Web UI Prototype` in Figma.
-2. Export each W00–W15 frame at 1× (1512 px wide) or use Figma MCP `get_screenshot` with `maxDimension: 2048`.
+2. Export each W00–W14 frame (including W05b and W11b state variants) at 1× (1512 px wide) or use Figma MCP `get_screenshot` with `maxDimension: 2048`.
 3. Save into `editable/` using the filenames above.
 
 See [`figma-handoff.md`](../figma-handoff.md) for route mapping and design tokens.

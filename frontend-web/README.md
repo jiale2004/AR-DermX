@@ -69,6 +69,8 @@ iOS static capture still supports optional body-part priors when `ScanFeatureFla
 
 See `.env.example` and [`DESIGN.md`](DESIGN.md) for the web design system.
 
+The retired `/triage` patient queue, scan-result triage badges, clinical-advice panels, disease-page triage notes, and admin clinical-advice editor were removed on 16 Jul 2026. The web client presents model labels, confidence, alternatives, Grad-CAM, and screening disclaimers only.
+
 ## Quality and security status (16 Jul 2026)
 
 - `npm run build` passes, with a warning for a roughly 630 kB JavaScript chunk.

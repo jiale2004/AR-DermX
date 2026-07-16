@@ -6,6 +6,13 @@ This TODO list treats AR-DermX as a full application, not only an ML experiment.
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
 
+### Web triage feature removal (16 Jul 2026)
+
+- **Product decision** — Removed the web-only medical triage feature rather than leaving it hidden or partially available.
+- **React** — Deleted `/triage`, mock patient data, patient queue/layout components, result triage badges/advice, encyclopedia triage notes, and the admin clinical-advice editor; removed triage-only styles and response mapping.
+- **Figma** — Deleted frame `15 Triage` (`165:2`), removed the status badge from `12 Scan / Result`, and replaced the landing “Screening & triage” eyebrow with “AI skin screening.”
+- **Scope boundary** — Backend response fields and the iOS/Unity FR-06 presentation remain unchanged; this decision removes the web interface only.
+
 ### Cross-stack code review and backlog correction (16 Jul 2026)
 
 - **Review scope** — Backend/security/persistence/ML, React web, SwiftUI, Unity live scan, Docker, CI, and deployment structure reviewed. Canonical findings: [`cross-stack-review-2026-07-16.md`](cross-stack-review-2026-07-16.md).
@@ -86,7 +93,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 - **FR-02 Consent** — Terms/Privacy pages (`/terms`, `/privacy`); register checkbox; iOS `ConsentView` + `ConsentStore` before first AR/gallery scan; web `ScanConsentGate` before `/scan` upload.
 - **FR-04 Pre-processing** — Unity Capture disabled until lighting + distance OK; Laplacian focus check before JPEG handoff; backend `ImageQualityService` rejects blurry/dark web uploads (422).
-- **FR-06 Triage** — `TriageService` maps disease codes to red/orange/green + `clinical_advice`; fields on `ScanVerifyResponse`; iOS/web result UIs show `TriageStatusBadge` and advice.
+- **FR-06 Triage** — `TriageService` maps disease codes to red/orange/green + `clinical_advice`; fields on `ScanVerifyResponse`; iOS displays `TriageStatusBadge` and advice. The web presentation was removed by product decision on 16 Jul 2026.
 - **FR-07 / FR-09** — cancelled by product decision (Find Doctor, 3D inspection).
 
 ### Profile + encyclopedia search (9 Jul 2026)
@@ -164,7 +171,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - **Figma-aligned theme** — Primary `#4274D9`, navy `#0A2947`, light clinical page backgrounds, white cards; `tailwind.config.js` + `index.css` component classes (`btn-accent`, `site-header-dark`, `figma-panel`).
 - **`MarketingShell`**: light clinical gradient backdrop (replaces prior WebGL fluid shell on marketing routes).
 - Landing with **sample scan demo** (`HomeScanDemo`, `#try-scan`) — three equal-height sample cards; login, register, forgot/reset password, account (profile + history), disease encyclopedia with **search**, admin dashboard (sysadmin user roster, HK timestamps).
-- **Scan upload (`/scan`)** — consent gate, multipart verify, quality check, raw model only, Grad-CAM overlay, top-3 list, low-confidence banner, triage badge, PDF/PNG export.
+- **Scan upload (`/scan`)** — consent gate, multipart verify, quality check, raw model only, Grad-CAM overlay, top-3 list, low-confidence banner, PDF/PNG export. Web triage badges/advice were removed by product decision on 16 Jul 2026.
 - **Account history** — `UserScanDetailPanel` replays saved original + Grad-CAM; export actions on result and history views.
 - LAN-friendly API host resolution for mobile QA.
 

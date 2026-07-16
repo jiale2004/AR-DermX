@@ -78,11 +78,6 @@ export default {
           muted: "#64748B",
           "fluid-teal": "#00796B",
           "fluid-mint": "#B2DFDB",
-          triage: {
-            red: "#D32F2F",
-            orange: "#F57C00",
-            green: "#388E3C",
-          },
         },
       },
       ringColor: {

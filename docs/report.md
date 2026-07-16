@@ -30,7 +30,7 @@ AR-DermX is implemented as a **multi-platform clinical screening application** w
 - **Postman** collections and connectivity scripts for API verification.
 - **Pydantic** schemas for strict request/response typing.
 - **Scan persistence** — file paths in DB (not binary blobs); originals and Grad-CAM JPEGs on disk.
-- **Triage layer** — post-classification risk tier (`red` / `orange` / `green`) with clinical advice text.
+- **Backend/mobile triage layer** — post-classification risk tier (`red` / `orange` / `green`) with clinical advice text; intentionally not presented by the web client.
 - **Anatomical prior filtering** — Bayesian body-zone priors (implemented; disabled by default on web/iOS for raw-model demos).
 
 ---
@@ -90,6 +90,7 @@ The backend delivers an end-to-end screening API aligned with the dissertation f
 | Disease encyclopedia with search | **Complete** — 10 Run 004 classes |
 | Sysadmin console | **Complete** |
 | Figma-aligned clinical theme | **In progress** — landing refreshed; **product sections retained** |
+| Web triage dashboard, badges, and advice | **Removed by product decision (16 Jul 2026)** — `/triage`, patient queue, result badges/advice, encyclopedia triage notes, and admin advice editor deleted |
 
 #### Mobile (iOS + Unity)
 
@@ -136,7 +137,7 @@ The backend delivers an end-to-end screening API aligned with the dissertation f
 
 ### 1.3 Summary statement for proposal comparison
 
-The project has moved from a **prototype API** to an **integrated multi-client screening prototype**: users can register, scan skin images on web or iPhone, receive EfficientNet-B0 predictions with Grad-CAM explainability and triage advice, review history, and export reports. Live AR adds real-time region localization via YOLO with crop-level classification. The core proposal stack (FastAPI, MySQL, React, Unity/ARKit, EfficientNet, explainability) is implemented and integrated, but the 16 Jul cross-stack review confirms that it is **not ready for external production use** until the P0/P1 security, privacy, integrity, build, and CI findings are resolved.
+The project has moved from a **prototype API** to an **integrated multi-client screening prototype**: users can register, scan skin images on web or iPhone, receive EfficientNet-B0 predictions with Grad-CAM explainability, review history, and export reports. Backend/mobile flows retain FR-06 triage fields, while the web client intentionally presents screening output without triage levels or clinical advice. Live AR adds real-time region localization via YOLO with crop-level classification. The core proposal stack (FastAPI, MySQL, React, Unity/ARKit, EfficientNet, explainability) is implemented and integrated, but the 16 Jul cross-stack review confirms that it is **not ready for external production use** until the P0/P1 security, privacy, integrity, build, and CI findings are resolved.
 
 ---
 

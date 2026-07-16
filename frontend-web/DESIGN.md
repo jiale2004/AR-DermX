@@ -8,11 +8,11 @@ Implementation reference: [`tailwind.config.js`](tailwind.config.js), [`src/inde
 
 ## 1. Visual Theme and Atmosphere
 
-AR-DermX presents as a **clinical, trustworthy** screening and triage companion—not entertainment, not hype. The web experience should feel **calm, legible, and precise**: light clinical backgrounds, navy chrome, and blue primary actions.
+AR-DermX presents as a **clinical, trustworthy** screening companion—not entertainment, not hype. The web experience should feel **calm, legible, and precise**: light clinical backgrounds, navy chrome, and blue primary actions.
 
 - **Voice**: Clear, professional, suitable for health-adjacent messaging. Prefer **sentence case** for body copy and headings unless a short label calls for title case.
 - **Trust**: Generous contrast (WCAG AA minimum for text), no gimmicky motion, forms that read like serious tools.
-- **Product context**: Machine-learning-assisted skin condition **triage** and **screening**, with AR-assisted capture on mobile—not a replacement for professional diagnosis.
+- **Product context**: Machine-learning-assisted skin condition **screening**, with AR-assisted capture on mobile—not a replacement for professional diagnosis. The web client does not present triage levels or clinical advice.
 
 **Key characteristics (Figma-aligned, Jul 2026)**
 

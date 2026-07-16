@@ -684,7 +684,7 @@ The app now satisfies technical test items **#4** (profile update) and **#7** (e
 
 - **FR-02 Consent** — `/terms` and `/privacy` legal pages; register checkbox; iOS `ConsentView` + `ConsentStore` before first AR/gallery scan; web `ScanConsentGate` before `/scan` upload.
 - **FR-04 Pre-processing** — Unity capture disabled until lighting and distance gates pass; Laplacian focus check in `CaptureImageQualityAssessor` before JPEG handoff; backend `ImageQualityService` rejects blurry or under-exposed web uploads (HTTP 422).
-- **FR-06 Triage** — `TriageService` maps disease codes to `red` / `orange` / `green` with `clinical_advice` from `disease_seed.py`; fields on `ScanVerifyResponse`; iOS `TriageStatusBadge` and web result UI show risk tier and advice text.
+- **FR-06 Triage** — `TriageService` maps disease codes to `red` / `orange` / `green` with `clinical_advice` from `disease_seed.py`; fields on `ScanVerifyResponse`; iOS `TriageStatusBadge` shows the tier and advice. The web presentation implemented in this sprint was removed by product decision on 16 Jul 2026.
 - **FR-07 / FR-09** — Find Doctor and 3D inspection cancelled by product decision.
 
 **Web home demo polish (10 Jul 2026)**
@@ -811,6 +811,13 @@ Week 11 closes the highest-priority P1 gap from Weeks 9–10: authenticated user
 - Corrected roadmap/report status: password reset delivery, consent separation, admin privacy, live-session integrity, decoded-image limits, Swift-only project generation, and full-stack CI are incomplete rather than complete.
 - This activity was read-only. No production code was changed; remediation is scheduled as P0/P1 work.
 
+**Web triage feature removal (16 Jul 2026)**
+
+- Removed the dedicated React `/triage` patient queue and all supporting mock data/components.
+- Removed triage level badges and clinical advice from web scan results, disease encyclopedia cards, and the admin disease editor; the web now presents labels, confidence, alternatives, Grad-CAM, and disclaimers only.
+- Synchronized Figma by deleting `15 Triage`, removing the badge from `12 Scan / Result`, and updating the landing eyebrow; removed the W15 export/catalogue entry.
+- Updated the project README, web design guide, TODO, handoff, report, final-report source, and Figma handoff documentation. Backend/mobile FR-06 behaviour remains outside this web-only removal.
+
 ### Challenges encountered
 
 1. **Partial lesions dataset** — Mac and HPC archives share the same gap (3,722 train images, no `images/val/`); full retrain quality limited until complete upload.
@@ -852,7 +859,7 @@ Week 13 delivers a **credible path to better Live AR boxes**, plus useful **prod
 | EfficientNet-B0 ML | **Run 004 production** (~96.94% test); anatomical prior layer; Run 005 planned |
 | YOLO detection | **train_tight** production default; **full** experimental weights under device trial; complete retrain postponed |
 | Explainability | Grad-CAM + disk persistence; history replay and export |
-| React web portal | **Try Scan on `/`**, `/scan`, admin/history/theme work; demo persistence, consent separation, token storage, lint/tests pending |
+| React web portal | **Try Scan on `/`**, `/scan`, admin/history/theme work; web triage UI removed by product decision; demo persistence, consent separation, token storage, lint/tests pending |
 | Unity AR project | Live AR + static capture work; in-flight verify/save race pending |
 | Native iOS (SwiftUI) | Profile, encyclopedia, triage, history/export work; release API config and Swift-only scheme separation pending |
 | CI / docs | Backend contract CI passes; full-stack gates incomplete; audit + Week 13 log current through **16 Jul** |

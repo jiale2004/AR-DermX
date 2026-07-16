@@ -57,7 +57,7 @@ AR-DermX is a **working full-stack screening prototype**: FastAPI + MySQL backen
 
 - `/` — hero, **Try the screening model** (`#try-scan`), How it fits together.
 - `/scan` — authenticated upload with Grad-CAM result.
-- `/account`, `/disease-info`, `/admin`, legal pages, triage dashboard.
+- `/account`, `/disease-info`, `/admin`, and legal pages. The former `/triage` route and all web triage/advice presentation were removed on 16 Jul 2026.
 
 ### iOS / Unity
 

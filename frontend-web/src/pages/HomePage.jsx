@@ -37,7 +37,7 @@ export default function HomePage() {
           className="mx-auto w-full max-w-3xl px-4 pb-6 pt-12 md:px-8 md:pt-14"
         >
           <div className="home-hero-panel-figma">
-            <p className="home-eyebrow">Screening & triage</p>
+            <p className="home-eyebrow">AI skin screening</p>
             <h1
               id="hero-heading"
               className="mt-4 font-heading text-[44px] font-bold leading-tight text-gray-900"

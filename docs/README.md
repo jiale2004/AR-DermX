@@ -15,7 +15,7 @@ Use these guides for local setup and verification:
 - **Figma handoff (tokens, components, breakpoints, states):** [`figma_instructions/figma-handoff.md`](figma_instructions/figma-handoff.md)
 - Figma mobile plan + `UI/` screenshot inventory: [`figma_instructions/figma-mobile-ui-plan.md`](figma_instructions/figma-mobile-ui-plan.md) — canonical page `03 Mobile iOS UI (FROZEN)`
 - Figma mobile QA (Phase 5) + exports: [`figma_instructions/figma-mobile-qa.md`](figma_instructions/figma-mobile-qa.md), [`figma-exports/mobile/`](figma-exports/mobile/)
-- Figma web UI exports (desktop W00–W15): [`figma-exports/WebUI/`](figma-exports/WebUI/)
+- Figma web UI exports (desktop W00–W14 plus W05b/W11b states; W15 triage retired): [`figma-exports/WebUI/`](figma-exports/WebUI/)
 - iOS + Unity integration: [`mobile-ios-unity-integration.md`](mobile-ios-unity-integration.md)
 - **Live AR Scan (Unity):** [`../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md`](../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md) — two-stage live pipeline: YOLO box + EfficientNet crop classification
 - Installation (macOS + Windows WSL2 GPU): [`install-instruction.md`](install-instruction.md)

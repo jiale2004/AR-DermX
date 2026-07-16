@@ -1,5 +1,4 @@
 import ScanResultExportActions from "./ScanResultExportActions.jsx";
-import TriageStatusBadge from "./triage/TriageStatusBadge.jsx";
 
 function formatPercent(value) {
   if (typeof value !== "number" || Number.isNaN(value)) return "—";
@@ -9,13 +8,6 @@ function formatPercent(value) {
 function readPredictionConfidence(item) {
   if (!item || typeof item !== "object") return 0;
   return Number(item["confidence (%)"] ?? item.confidence_percent ?? item.confidence ?? 0);
-}
-
-function normalizeTriageLevel(level) {
-  if (level === "red" || level === "green" || level === "orange") {
-    return level;
-  }
-  return "orange";
 }
 
 function ScreeningDisclaimer({ lowConfidence }) {
@@ -43,8 +35,6 @@ function FigmaResultLayout({ result, subtitle, previewUrl }) {
   const displayLabel = result.rawPredictedLabel || result.predictedLabel || "—";
   const displayConfidence =
     result.rawConfidencePercent ?? result.confidencePercent ?? 0;
-  const triageLevel = normalizeTriageLevel(result.triageLevel);
-
   return (
     <div className="space-y-6">
       <ScreeningDisclaimer lowConfidence={result.lowConfidence} />
@@ -61,14 +51,6 @@ function FigmaResultLayout({ result, subtitle, previewUrl }) {
             <p className="mt-2 font-body text-base text-figma-navy">
               Confidence {formatPercent(displayConfidence)}
             </p>
-            <div className="mt-4">
-              <TriageStatusBadge level={triageLevel} />
-            </div>
-            {result.clinicalAdvice ? (
-              <p className="mt-4 font-body text-sm text-figma-lavender">
-                {result.clinicalAdvice}
-              </p>
-            ) : null}
             {subtitle ? (
               <p className="mt-3 font-body text-xs text-figma-lavender">{subtitle}</p>
             ) : null}
@@ -147,8 +129,6 @@ function StackedResultLayout({ result, subtitle, previewUrl }) {
   const displayLabel = result.rawPredictedLabel || result.predictedLabel || "—";
   const displayConfidence =
     result.rawConfidencePercent ?? result.confidencePercent ?? 0;
-  const triageLevel = normalizeTriageLevel(result.triageLevel);
-
   return (
     <div className="space-y-6">
       <header>
@@ -164,24 +144,15 @@ function StackedResultLayout({ result, subtitle, previewUrl }) {
       <ScreeningDisclaimer lowConfidence={result.lowConfidence} />
 
       <div className="figma-panel p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="font-body text-xs font-semibold uppercase tracking-wide text-figma-lavender">
-            Model prediction
-          </p>
-          <TriageStatusBadge level={triageLevel} />
-        </div>
+        <p className="font-body text-xs font-semibold uppercase tracking-wide text-figma-lavender">
+          Model prediction
+        </p>
         <p className="mt-2 font-heading text-2xl font-bold text-figma-navy">
           {displayLabel}
         </p>
         <p className="mt-1 font-body text-sm text-figma-lavender">
           Confidence: {formatPercent(displayConfidence)}
         </p>
-        {result.clinicalAdvice ? (
-          <p className="mt-4 rounded-lg border border-figma-lavender/50 bg-white/70 px-3 py-2 font-body text-sm text-figma-navy">
-            <span className="font-semibold">Advice: </span>
-            {result.clinicalAdvice}
-          </p>
-        ) : null}
       </div>
 
       {result.topPredictions.length > 0 ? (

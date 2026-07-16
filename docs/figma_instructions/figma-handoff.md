@@ -8,7 +8,7 @@ Related: [`figma-instructions.md`](figma-instructions.md) · [`frontend-web/DESI
 
 | Page | Contents |
 |------|----------|
-| `00 Web UI Prototype` | Desktop frames **00–15** plus **05b** / **11b** state variants — **FROZEN** (locked 15 Jul 2026) |
+| `00 Web UI Prototype` | Desktop frames **00–14** plus **05b** / **11b** state variants — triage frame removed 16 Jul 2026; remaining frames locked |
 | `01 Design System` | Token swatches + shared components (`Button`, `Input`, `Alert`, `Panel`, `Metric`, `Result / Confidence`) |
 | `03 Mobile iOS UI (FROZEN)` | Mobile frames **M01–M13** (393×852) — **locked canonical** editable rebuild + prototype links (`98:13`) |
 
@@ -28,9 +28,6 @@ Figma collection: **`AR-DermX / Clinical`** (mode: Light).
 | `color/muted` | `#64748B` | `figma.lavender`, `clinical.muted` |
 | `color/border` | `#D9E2EC` | `figma.border`, `clinical.border` |
 | `color/surface` | `#FFFFFF` | `primary-surface` |
-| `color/warning` | `#F57C00` | `clinical.triage.orange` |
-| `color/danger` | `#D32F2F` | `clinical.triage.red` |
-| `color/success` | `#388E3C` | `clinical.triage.green` |
 | `space/xs`–`xl` | 4–32 | Prefer Tailwind spacing scale (`p-1`…`p-8`) |
 | `radius/sm`–`lg` | 6 / 8 / 12 | `rounded-md` / `rounded-lg` / custom 12px |
 
@@ -69,7 +66,8 @@ Figma collection: **`AR-DermX / Clinical`** (mode: Light).
 | 12 Scan / Result | `/scan` (result state) |
 | 13 Legal / Terms | `/terms` |
 | 14 Legal / Privacy | `/privacy` |
-| 15 Triage | `/triage` |
+
+The former `15 Triage` frame and `/triage` route were removed by product decision on 16 Jul 2026. Web scan-result frames must not include triage levels or clinical-advice panels.
 
 Admin **Users** shows account metadata + **scan count only** (no per-user diagnoses or media) — privacy constraint.
 

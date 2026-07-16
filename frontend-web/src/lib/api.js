@@ -194,9 +194,6 @@ export function parseVerifyScanResponse(data) {
     anatomicalPriorApplied: Boolean(data.anatomical_prior_applied),
     lowConfidence: Boolean(data.low_confidence),
     diseaseCode: data.disease_code ?? null,
-    triageLevel: data.triage_level ?? "orange",
-    clinicalAdvice:
-      typeof data.clinical_advice === "string" ? data.clinical_advice : "",
     bodyPart: data.body_part ?? "unspecified",
     topPredictions: Array.isArray(data.top_predictions) ? data.top_predictions : [],
     gradcamBase64:

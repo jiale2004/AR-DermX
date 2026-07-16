@@ -15,8 +15,6 @@ export const DISEASE_ENCYCLOPEDIA = [
       "Moles that stay stable in size, shape, and colour over time",
       "No painful, weeping, or rapidly enlarging skin lesions",
     ],
-    guidance:
-      "Continue periodic self-checks and sun protection. Seek clinician review if any spot changes, bleeds, itches persistently, or looks different from your other lesions.",
     source: {
       organization: "NIH National Cancer Institute",
       title: "Skin Cancer Screening (PDQ)",
@@ -34,8 +32,6 @@ export const DISEASE_ENCYCLOPEDIA = [
       "Thickened skin in chronically rubbed areas",
       "Common involvement of face, neck, or flexural sites",
     ],
-    guidance:
-      "Moisturise regularly and avoid known triggers. Seek care for widespread flares, signs of infection, or sleep disruption.",
     source: {
       organization: "NIH NIAMS",
       title: "Atopic Dermatitis (Eczema)",
@@ -53,8 +49,6 @@ export const DISEASE_ENCYCLOPEDIA = [
       "Rosacea: central facial redness, visible vessels, or acne-like bumps without comedones",
       "Rosacea may include burning, stinging, or eye irritation",
     ],
-    guidance:
-      "Escalate painful nodular acne, scarring acne, or persistent rosacea affecting eyes or quality of life for dermatology review.",
     source: {
       organization: "NIH NIAMS",
       title: "Rosacea",
@@ -72,8 +66,6 @@ export const DISEASE_ENCYCLOPEDIA = [
       "Itching or peeling at the site",
       "May spread outward on trunk, limbs, or exposed skin",
     ],
-    guidance:
-      "Keep the area dry and use directed antifungal treatment. Seek care if lesions are extensive, scalp or nail involvement is suspected, or treatment fails.",
     source: {
       organization: "NIH NCBI StatPearls",
       title: "Tinea Corporis",
@@ -91,8 +83,6 @@ export const DISEASE_ENCYCLOPEDIA = [
       "Tenderness over the affected area",
       "Possible fever or systemic illness in more severe cases",
     ],
-    guidance:
-      "Treat rapidly spreading, painful, or fever-associated infection as urgent. Prompt antibiotics are often required.",
     source: {
       organization: "NIH NCBI StatPearls",
       title: "Cellulitis",
@@ -110,8 +100,6 @@ export const DISEASE_ENCYCLOPEDIA = [
       "Raised, rough, or cauliflower-like warts (HPV)",
       "Genital, perianal, or oral mucosal lesions with sexual transmission risk",
     ],
-    guidance:
-      "Seek clinician confirmation and partner counselling. Genital lesions, immunocompromise, or eye involvement warrant prompt medical review.",
     source: {
       organization: "NIH NIAID",
       title: "Herpes",
@@ -129,8 +117,6 @@ export const DISEASE_ENCYCLOPEDIA = [
       "Lichen planus: flat-topped purple papules, often on wrists or ankles",
       "Nail changes or joint symptoms may accompany psoriasis",
     ],
-    guidance:
-      "Medical management is often needed. Refer extensive, painful, nail-involved, or joint-symptom cases for specialist care.",
     source: {
       organization: "NIH NIAMS",
       title: "Psoriasis",
@@ -148,8 +134,6 @@ export const DISEASE_ENCYCLOPEDIA = [
       "Lyme: expanding erythema migrans, sometimes with central clearing, at a tick bite site",
       "Linear or grouped papules after insect bites",
     ],
-    guidance:
-      "Treat suspected scabies promptly and consider household contacts. Treat erythema migrans or spreading post-tick rash without delay.",
     source: {
       organization: "WHO",
       title: "Scabies fact sheet",
@@ -167,8 +151,6 @@ export const DISEASE_ENCYCLOPEDIA = [
       "Lip, eyelid, or soft-tissue swelling (angioedema)",
       "Triggers may include infection, medicines, or physical stimuli",
     ],
-    guidance:
-      "Seek emergency care for breathing difficulty, throat tightness, or facial swelling. Persistent or recurrent hives warrant clinician review.",
     source: {
       organization: "NIH NCBI StatPearls",
       title: "Chronic Urticaria",
@@ -186,8 +168,6 @@ export const DISEASE_ENCYCLOPEDIA = [
       "Diameter increase or a lesion larger than a pea (~6 mm)",
       "Evolving size, shape, colour, bleeding, or non-healing pigmented spot",
     ],
-    guidance:
-      "Treat any changing, bleeding, or suspicious pigmented lesion as high priority for professional dermatology evaluation.",
     source: {
       organization: "NIH National Cancer Institute",
       title: "What Does Melanoma Look Like?",
@@ -198,7 +178,7 @@ export const DISEASE_ENCYCLOPEDIA = [
 
 /**
  * Case-insensitive substring filter across name, category, overview,
- * guidance, and common signs. Empty query returns all entries.
+ * and common signs. Empty query returns all entries.
  *
  * @param {string} query
  * @param {typeof DISEASE_ENCYCLOPEDIA} [entries=DISEASE_ENCYCLOPEDIA]
@@ -213,7 +193,6 @@ export function filterEncyclopediaEntries(query, entries = DISEASE_ENCYCLOPEDIA)
     if (disease.name.toLowerCase().includes(needle)) return true;
     if (disease.category.toLowerCase().includes(needle)) return true;
     if (disease.overview.toLowerCase().includes(needle)) return true;
-    if (disease.guidance.toLowerCase().includes(needle)) return true;
     return disease.commonSigns.some((sign) =>
       sign.toLowerCase().includes(needle),
     );
