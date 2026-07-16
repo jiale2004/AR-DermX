@@ -3,13 +3,13 @@
 **As of:** 16 Jul 2026  
 **Audience:** Next developer, supervisor, or future you resuming after HPC / device QA.
 
-Related: [`report.md`](report.md) (proposal comparison draft) · [`TODO-list.md`](TODO-list.md) · [`supervisor-progress-report.md`](supervisor-progress-report.md)
+Related: [`report.md`](report.md) (proposal comparison draft) · [`TODO-list.md`](TODO-list.md) · [`cross-stack-review-2026-07-16.md`](cross-stack-review-2026-07-16.md) · [`supervisor-progress-report.md`](supervisor-progress-report.md)
 
 ---
 
 ## Executive summary
 
-AR-DermX is a **working full-stack screening product**: FastAPI + MySQL backend, React web portal, Unity AR iOS app, and Run 004 EfficientNet-B0 classifier in production. Live AR uses a **two-stage pipeline** (YOLO box → EfficientNet crop classification).
+AR-DermX is a **working full-stack screening prototype**: FastAPI + MySQL backend, React web portal, Unity AR iOS app, and the current Run 004 EfficientNet-B0 classifier baseline. Live AR uses a **two-stage pipeline** (YOLO box → EfficientNet crop classification).
 
 **Latest sprint (14–16 Jul 2026):**
 
@@ -21,6 +21,7 @@ AR-DermX is a **working full-stack screening product**: FastAPI + MySQL backend,
 6. **Web** — **Try Scan** section restored on landing `/`; **implemented web UI is source of truth** for Figma updates (do not remove product sections to match Figma-only layouts).
 7. **Secret hardening** — JWT/MySQL fallbacks removed; ignored environment values are required (`SECRET_KEY` ≥ 32 chars, `DATABASE_URL`, Compose MySQL passwords). Bootstrap sysadmin password remains `123` by project-owner instruction.
 8. **Scan abuse protection** — Configurable **10 MiB** transport/file cap (`MAX_SCAN_UPLOAD_BYTES`) and separate per-IP rolling limits for static scan (**10**/60s), Live AR poll (**60**/60s), and live-session (**10**/60s). HTTP **413** / **429** (+ `Retry-After`). Process-local limiter — use Redis before multi-worker deploy.
+9. **Cross-stack audit** — Read-only backend/web/iOS/Unity/CI review completed. Backend 26/26 tests and web build passed; web lint and current Swift-only build failed. P0/P1 findings are tracked in [`cross-stack-review-2026-07-16.md`](cross-stack-review-2026-07-16.md).
 
 ---
 
@@ -48,7 +49,7 @@ AR-DermX is a **working full-stack screening product**: FastAPI + MySQL backend,
 - `POST /api/v1/scans/live-session` — Stop & Save best live frame.
 - Grad-CAM + original JPEG persistence; `/me/scans/{id}/original` and `/gradcam`.
 - Triage (`red` / `orange` / `green`) + clinical advice; consent and quality gates.
-- Admin: overview, users (`scan_count` only), disease editor.
+- Admin: overview, user scan counts, disease editor. **Known P0:** `/admin/users` currently also serializes password hashes; remove before shared use.
 - `GET /api/v1/health/ready` — classifier + YOLO readiness (basename only).
 - Scan abuse protection — streaming size cap + per-route per-IP rate limits (see [`api-contract.md`](api-contract.md)).
 
@@ -62,7 +63,7 @@ AR-DermX is a **working full-stack screening product**: FastAPI + MySQL backend,
 
 - Live AR + static capture; quality gates; disclaimer on both modes.
 - Two-stage live labels: full-image vs in-box classifier.
-- History replay + PDF export; consent before first scan.
+- History replay + PDF export; client consent gate exists. **Known gaps:** consent purposes share one client key, and Stop & Save can race an in-flight verify.
 
 ### ML production baseline
 
@@ -105,11 +106,17 @@ Rollback: comment those lines and restart API → restores `train_tight` default
 
 | Priority | Task |
 |----------|------|
+| P0 | Remove password hashes from `/admin/users` and redact sensitive validation-log input |
+| P0 | Persist live-session results from server-issued proof; keep authenticated home demos out of history |
 | P0 | Rotate retained bootstrap sysadmin password `123` before shared deploy |
+| P1 | Add auth rate limits, production reset delivery, decoded-pixel caps, and rollback-safe media persistence |
+| P1 | Separate legal/scan consent and replace release HTTP/LAN/token-storage defaults |
+| P1 | Repair Swift-only XcodeGen scheme and cancel in-flight live verify before save |
+| P2 | Expand CI to real app startup/MySQL, web lint/tests, type checks, and native builds |
 | P2 | Run 005 Optuna for class 07 (Psoriasis) recall |
 | P2 | Shared (Redis) rate limiter before multi-worker / multi-instance API deploy |
 | Postponed | Complete-dataset YOLO retraining and further detector phone tuning, until further notice |
-| Deferred | Find Doctor (FR-07); 3D inspection (FR-09); Alembic migrations |
+| Deferred | Find Doctor (FR-07); 3D inspection (FR-09) |
 
 ---
 
@@ -128,6 +135,7 @@ Rollback: comment those lines and restart API → restores `train_tight` default
 | Classifier weights | `backend/models/run004.weights.h5` |
 | Live AR Unity doc | `mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md` |
 | API contract | `docs/api-contract.md` |
+| Cross-stack review | `docs/cross-stack-review-2026-07-16.md` |
 | Backend contract tests | `backend/tests/test_auth_contract.py`, `backend/tests/test_scan_contract.py` |
 | Backend contract CI | `.github/workflows/backend-contract-tests.yml` |
 | Proposal report draft | `docs/report.md` |

@@ -803,12 +803,22 @@ Week 11 closes the highest-priority P1 gap from Weeks 9–10: authenticated user
 - **Per-IP rolling limits** (default window **60 s**): static verify **10**, Live AR poll **60**, live-session save **10**. Exceeding returns **429** with `Retry-After`. Limiter is process-local (Redis recommended before multi-worker scale-out).
 - Contract tests cover 413/429 behaviour; Compose and both `.env.example` files document the knobs. [`api-contract.md`](api-contract.md) documents the matrix.
 
+**Cross-stack code review and documentation correction (16 Jul 2026)**
+
+- Reviewed backend security, auth, persistence, ML lifecycle, React web, SwiftUI, Unity live scanning, Docker, CI, and build structure. Full findings: [`cross-stack-review-2026-07-16.md`](cross-stack-review-2026-07-16.md).
+- Verification baseline: backend **26/26 tests passed**; Vite production build passed with a large-chunk warning; web lint failed because ESLint is missing; the current generic Swift-only build incorrectly pulled Unity and failed on `il2cpp.a`.
+- Highest-priority findings: `/admin/users` exposes bcrypt hashes; validation logs may capture sensitive rejected input; `/scans/live-session` trusts client-asserted diagnoses; signed-in home-demo requests can persist sample scans.
+- Corrected roadmap/report status: password reset delivery, consent separation, admin privacy, live-session integrity, decoded-image limits, Swift-only project generation, and full-stack CI are incomplete rather than complete.
+- This activity was read-only. No production code was changed; remediation is scheduled as P0/P1 work.
+
 ### Challenges encountered
 
 1. **Partial lesions dataset** — Mac and HPC archives share the same gap (3,722 train images, no `images/val/`); full retrain quality limited until complete upload.
 2. **Oversized YOLO boxes** — improved metrics but ~31% of lesion-test detections still >50% frame area; display clamp remains important for Live AR.
 3. **Figma vs product scope** — trimming landing to match Figma frame 01 removed the public Try Scan demo; reversed per product requirement.
 4. **Public scan endpoints** — anonymous verify/demo must remain usable while resisting oversized payloads and burst traffic; Live AR polling needs a higher allowance than static uploads.
+5. **Completion-label drift** — several documents described prototype flows as production-complete even though reset delivery, consent records, admin responses, and CI still have material gaps.
+6. **Cross-client integrity** — the server cannot currently distinguish a real live inference result from a fabricated client payload, and the web demo does not remain non-persistent after sign-in.
 
 ### Solution / Actions taken
 
@@ -816,18 +826,21 @@ Week 11 closes the highest-priority P1 gap from Weeks 9–10: authenticated user
 2. **Threshold and eval scripts** — `run_eval_ardermx.sh`, `compare_yolo_thresholds.py` for healthy FP tuning.
 3. **Restore Try Scan on `/`** — keep `HomeScanDemo` on landing; Figma updates should reflect implemented UI, not replace it.
 4. **Separate rate scopes** — static / live-poll / live-session buckets so Unity’s ~2 s poll cadence is not starved by static scan quotas; keep transport and application-layer size checks so chunked bodies cannot bypass `Content-Length`.
+5. **Create one audit source of truth** — added `cross-stack-review-2026-07-16.md` and linked the TODO, handoff, report, API, testing, backend, web, and mobile documentation to it.
+6. **Re-prioritize remediation** — security/integrity findings now precede report polish and postponed detector training.
 
 ### Progress reflection
 
-Week 13 delivers a **credible path to better Live AR boxes**, plus clearer **production-shaped backend controls**: model readiness, required secrets, contract CI, and scan abuse protection. Web landing again exposes the public screening demo. Detector work on the complete lesions set remains postponed; next capacity goes to report writing and Run 005 when scheduled.
+Week 13 delivers a **credible path to better Live AR boxes**, plus useful **production-shaped backend controls**: model readiness, required secrets, contract CI, and scan abuse protection. The cross-stack audit also establishes an important boundary: AR-DermX is an integrated screening prototype, not yet safe for external production use. Security, privacy, result integrity, build separation, and full-stack CI now take precedence over optional model work.
 
 ### Plans for next week
 
-1. **Report** — extend `report.md` with objectives mapping and evaluation after proposal comparison.
-2. **Run 005** Optuna focus for class 07 (Psoriasis) recall when capacity allows.
-3. **Rotate** bootstrap sysadmin password `123` before any shared deploy.
-4. **Postponed** — complete-dataset YOLO retrain and further detector phone tuning until further notice.
-5. Before multi-instance API deploy: replace process-local rate limiter with a **shared store** (e.g. Redis).
+1. **P0 security** — remove admin password hashes and redact sensitive validation-log input.
+2. **P0 integrity** — make live-session persistence server-verifiable and keep home demos out of authenticated history.
+3. **P1 hardening** — auth rate limits/reset delivery, consent separation, decoded-pixel caps, and rollback-safe media persistence.
+4. **Build / CI** — repair Swift-only XcodeGen output; restore web lint and add full-stack quality gates.
+5. **Rotate** bootstrap sysadmin password `123` before any shared deploy.
+6. **Postponed** — complete-dataset YOLO retrain and further detector phone tuning until further notice; Run 005 resumes only when capacity allows.
 
 ---
 
@@ -835,14 +848,14 @@ Week 13 delivers a **credible path to better Live AR boxes**, plus clearer **pro
 
 | Component | Status |
 |-----------|--------|
-| FastAPI backend + MySQL | Auth, profile, admin, scan verify, Grad-CAM persistence, triage, live AR, media routes; **`/health/ready`**; **required secrets**; **10 MiB + per-route rate limits**; **`api-contract.md`** |
+| FastAPI backend + MySQL | Integrated prototype; auth/profile/admin/scan/Grad-CAM/triage/live/media routes work. **P0:** remove hash exposure/log leakage and secure live-session trust. |
 | EfficientNet-B0 ML | **Run 004 production** (~96.94% test); anatomical prior layer; Run 005 planned |
 | YOLO detection | **train_tight** production default; **full** experimental weights under device trial; complete retrain postponed |
 | Explainability | Grad-CAM + disk persistence; history replay and export |
-| React web portal | **Try Scan on `/`**, `/scan` upload, admin, history, Figma clinical theme (web UI canonical) |
-| Unity AR project | Live AR + static capture; persistent disclaimer; gallery/torch alignment; native live-session save |
-| Native iOS (SwiftUI) | Consent, profile, encyclopedia, triage, history replay + export |
-| CI / docs | Backend contract tests in GitHub Actions; Week 13 log through **16 Jul**; **`handoff.md`**, **`report.md`** (Section 1) |
+| React web portal | **Try Scan on `/`**, `/scan`, admin/history/theme work; demo persistence, consent separation, token storage, lint/tests pending |
+| Unity AR project | Live AR + static capture work; in-flight verify/save race pending |
+| Native iOS (SwiftUI) | Profile, encyclopedia, triage, history/export work; release API config and Swift-only scheme separation pending |
+| CI / docs | Backend contract CI passes; full-stack gates incomplete; audit + Week 13 log current through **16 Jul** |
 
 For the full task backlog, see [`TODO-list.md`](TODO-list.md). For session resume, see [`handoff.md`](handoff.md). For training experiment details, see [`training-runs/README.md`](training-runs/README.md).
 

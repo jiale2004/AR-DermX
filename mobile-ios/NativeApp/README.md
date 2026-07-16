@@ -145,6 +145,8 @@ Full steps: [`docs/mobile-ios-unity-integration.md`](../../docs/mobile-ios-unity
 
 `AppEnvironment.makeDefault()` uses **`UnityBridgeFactory.makeBridge()`** — real Unity when the framework is linked, otherwise no-op.
 
+> **Known build issue (16 Jul 2026):** after generating with `project.unity.yml`, the current project carries the Unity framework dependency into the documented Swift-only scheme. A generic `ARDermX` build attempted to build Unity and failed on `il2cpp.a`. Regenerate from `project.yml` for Swift-only work; do not assume both modes coexist correctly until the XcodeGen split is repaired.
+
 ## Configuring the API Base URL
 
 Edit `Configuration/APIConfig.swift` or set the `ARDERMX_API_BASE_URL`
@@ -157,6 +159,8 @@ machine's IP and confirm Uvicorn is bound with `--host 0.0.0.0`. See
 ## Consent (FR-02)
 
 Before the first AR or gallery scan, **`ConsentView`** presents terms and privacy copy. Acceptance is stored in **`ConsentStore`** (UserDefaults). Register flow on web also requires the terms checkbox.
+
+Consent is currently a client-only boolean. Versioned purpose, timestamp, withdrawal, retention, and server-side deletion records remain pending.
 
 ## Settings and profile
 
@@ -189,6 +193,8 @@ The **Settings** tab shows read-only account identifiers (username, email) and a
 3. **Stop & Save** — Unity posts best result to `/scans/live-session` (JWT required).
 4. **History** — row labelled **Live AR Scan** when `scan_mode=live_ar`.
 
+**Known race:** stopping polling does not cancel the independently started in-flight verify request. A late result can arrive during or after best-result save and session clear.
+
 Technical references:
 
 - Static priors + Grad-CAM: [`docs/anatomical-prior-filtering.md`](../../docs/anatomical-prior-filtering.md)
@@ -204,4 +210,4 @@ Use `./scripts/build-unity-framework.sh` then scheme **ARDermX-Unity**. Do not b
 
 ## Future Work
 
-See `docs/TODO-list.md` for the rolling implementation roadmap, including prior calibration from production logs, `disease_info` seed, and lifespan model preload.
+See [`docs/TODO-list.md`](../../docs/TODO-list.md) and [`docs/cross-stack-review-2026-07-16.md`](../../docs/cross-stack-review-2026-07-16.md) for the current roadmap and production-hardening findings.

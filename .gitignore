@@ -24,7 +24,7 @@ docs/figma-exports/**
 !docs/figma-exports/**/
 !docs/figma-exports/**/README.md
 docs/git-commit-messages.md
-
+docs/code-review-2026-07-16.md
 # HPC / conda environment (Lumiere); ignore extracted env layout at repo root
 .venv-hpc
 bin

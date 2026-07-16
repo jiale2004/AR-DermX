@@ -8,6 +8,7 @@ This guide gives copy-paste test scripts for your AR-DermX health checks and the
   - [`image-verification-instruction.md`](image-verification-instruction.md)
   - Optional `body_part` form field for **anatomical prior filtering** — see [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md)
 - Auth / scan persistence / **upload size + rate limits** (HTTP **413** / **429**): [`api-contract.md`](api-contract.md)
+- Cross-stack verification baseline and uncovered risks: [`cross-stack-review-2026-07-16.md`](cross-stack-review-2026-07-16.md)
 - Requires local **`backend/models/run004.weights.h5`** (default), `"model_ready": true`, and non-null `gradcam_image_base64` when Grad-CAM succeeds.
 
 ## 1) Prerequisites
@@ -17,6 +18,20 @@ This guide gives copy-paste test scripts for your AR-DermX health checks and the
   - `GET /api/v1/health`
   - `GET /api/v1/health/db`
 - MySQL running (for DB health to pass)
+
+## Automated verification status (16 Jul 2026)
+
+| Check | Current result |
+|---|---|
+| `python -m unittest discover -s backend/tests -v` | **26 passed** with the repository virtual environment |
+| `npm run build` in `frontend-web` | **Passed**; large ~630 kB JavaScript chunk warning |
+| `npm run lint` in `frontend-web` | **Failed** — ESLint is not installed/declared |
+| Real `main.app` startup under lightweight CI dependencies | **Not covered** |
+| MySQL migration/integration suite | **Not covered** |
+| Web component/auth/route tests | **Not present** |
+| iOS tests | One placeholder Keychain round-trip test; no network/scan tests |
+
+Passing contract tests use SQLite and a fake scan service. They do not prove MySQL, TensorFlow/OpenCV imports, real model startup, media rollback, web behaviour, or iOS/Unity behaviour.
 
 ## 2) Create a Postman Environment
 

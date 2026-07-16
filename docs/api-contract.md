@@ -2,13 +2,15 @@
 
 Base path: `/api/v1`. OpenAPI UI (Swagger / ReDoc) is **disabled** in `backend/main.py`. Schemas live under `backend/app/schemas/`. Detailed scan field docs: [`image-verification-instruction.md`](image-verification-instruction.md), [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md). Auth smoke tests: [`connectivity-testing.md`](connectivity-testing.md).
 
+> **Security review status (16 Jul 2026):** This documents current runtime behaviour, including known unsafe behaviour. Do not treat the contract as production-approved. See [`cross-stack-review-2026-07-16.md`](cross-stack-review-2026-07-16.md).
+
 ## Auth
 
 | Method | Path | Auth | Notes |
 | ------ | ---- | ---- | ----- |
 | POST | `/auth/register` | Public | Body: `username`, `email`, `password` → JWT |
 | POST | `/auth/login` | Public | Exactly one of `email` **or** `user_id` + `password` → JWT |
-| POST | `/auth/forgot-password` | Public | May return `debug_reset_token` when `EXPOSE_PASSWORD_RESET_TOKEN=true` |
+| POST | `/auth/forgot-password` | Public | Creates a token; may return `debug_reset_token` locally. **No production email delivery exists yet.** |
 | POST | `/auth/reset-password` | Public | One-time token + new password |
 | GET | `/auth/me` | Bearer JWT | Current user + profile fields |
 
@@ -28,13 +30,15 @@ Bootstrap sysadmin (and tools that key by username) use `user_id`:
 
 Sending both or neither returns **422**.
 
+Auth routes are not rate-limited yet. Add IP/account-aware limits before shared deployment. Invalid bearer tokens supplied to optional-auth scan routes are currently treated as anonymous rather than returning 401; this downgrade is pending correction.
+
 ## Scans
 
 | Method | Path | Auth | Notes |
 | ------ | ---- | ---- | ----- |
 | POST | `/scans/verify` | **Public** (optional JWT) | Multipart `image` + optional `body_part` |
 | POST | `/scans/verify-raw` | **Public** (optional JWT) | Raw JPEG body; used by live AR |
-| POST | `/scans/live-session` | Optional JWT | Soft auth: without JWT returns `saved: false` |
+| POST | `/scans/live-session` | Optional JWT | Soft auth: without JWT returns `saved: false`; authenticated label/confidence are currently client-asserted |
 
 ### Auth and persistence matrix (`/scans/verify`, `/scans/verify-raw`)
 
@@ -47,7 +51,7 @@ Sending both or neither returns **422**.
 
 Live poll (`X-Live-Scan-Poll: 1` / `true` / `yes`) also skips the image quality gate and Grad-CAM, and may return `detections[]` (YOLO box + EfficientNet crop).
 
-Home sample demo and anonymous Postman uploads work **without** `Authorization`. History persistence requires a Bearer token and a non-live request.
+Home sample demo and anonymous Postman uploads work **without** `Authorization`. History persistence requires a Bearer token and a non-live request. **Known bug:** the current web demo forwards a JWT for signed-in visitors, which can persist bundled samples; the client must force demo requests to remain anonymous.
 
 ### Upload and rate limits
 
@@ -57,6 +61,7 @@ Home sample demo and anonymous Postman uploads work **without** `Authorization`.
 - Live polling has a separate allowance, `SCAN_LIVE_RATE_LIMIT_REQUESTS` (default **60 per 60 seconds**) so two-second Unity polling is not consumed by static scans.
 - Live-session saves default to **10 per 60 seconds**.
 - Exceeding an allowance returns **429** with a `Retry-After` response header.
+- The byte cap does **not** yet enforce decoded width, height, or total pixels; decompression-bomb protection remains pending.
 
 The current limiter is process-local and resets on API restart. A multi-worker or multi-instance deployment should use a shared store such as Redis.
 
@@ -75,7 +80,7 @@ The current limiter is process-local and resets on API restart. A multi-worker o
 | Method | Path | Notes |
 | ------ | ---- | ----- |
 | GET | `/admin/stats` | Overview + scans-per-disease |
-| GET | `/admin/users` | Users + `scan_count` only (no per-scan details; privacy) |
+| GET | `/admin/users` | Users + `scan_count`, but currently also exposes `encrypted_password` (bcrypt hash). **P0 removal pending.** |
 | GET | `/admin/diseases` | `disease_info` rows + scan counts |
 | PATCH | `/admin/diseases/{code}` | Update name / description / clinical advice |
 

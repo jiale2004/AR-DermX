@@ -6,6 +6,14 @@ This TODO list treats AR-DermX as a full application, not only an ML experiment.
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
 
+### Cross-stack code review and backlog correction (16 Jul 2026)
+
+- **Review scope** — Backend/security/persistence/ML, React web, SwiftUI, Unity live scan, Docker, CI, and deployment structure reviewed. Canonical findings: [`cross-stack-review-2026-07-16.md`](cross-stack-review-2026-07-16.md).
+- **Verification** — Backend **26/26 tests passed**; web production build passed with a large-chunk warning; web lint failed because ESLint is not installed; current Swift-only generic iOS build pulled Unity and failed on `il2cpp.a`.
+- **P0 findings** — Remove password hashes from `/admin/users`; redact validation logs; stop trusting client-asserted live-session diagnoses; prevent authenticated home-demo samples from entering history.
+- **Status corrections** — Password reset, consent, admin privacy, live-session integrity, decoded-image safety, and full-stack CI are now explicitly marked incomplete.
+- **No code fix in this entry** — Review was read-only; all findings remain pending below.
+
 ### Scan abuse protection and secret hardening (16 Jul 2026)
 
 - **Upload cap** — `BoundedUploadReader` + `ScanRequestProtectionMiddleware`; default **10 MiB** (`MAX_SCAN_UPLOAD_BYTES`); oversized multipart/raw → **413** before inference.
@@ -44,7 +52,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 
 - **`disease_info` seed** — `seed_disease_info` upserts all 10 Run 004 rows (insert missing; refresh name/description/clinical_advice).
 - **Admin Disease Info** — `GET/PATCH /admin/diseases`; dashboard edits DB-backed rows.
-- **Admin Users privacy** — `/admin/users` returns `scan_count` only (no per-user diagnoses, confidence, or image paths).
+- **Admin Users privacy** — `/admin/users` returns `scan_count` only (no per-user diagnoses, confidence, or image paths). The 16 Jul 2026 review subsequently found that the response also serializes password hashes; P0 removal remains pending.
 - **Clinical disclaimers** — history detail panel, home sample demo intro, iOS `ScanResultView` banner above diagnosis.
 - **P0 docs** — [`api-contract.md`](api-contract.md); `connectivity-testing.md` corrected for email/`user_id` login; verify public + optional persist documented.
 - **Home demo** — three sample cards (`sample_scan_10(P).png`, `sample_scan_03(AC).png`, `sample_scan_13(FR).png`); atopic sample removed.
@@ -206,6 +214,10 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] Add one source of truth for API contracts because Swagger and ReDoc are disabled in `backend/main.py` — [`api-contract.md`](api-contract.md).
 - [x] Remove committed `SECRET_KEY` and Compose database password defaults; require strong ignored environment values.
 - [ ] Replace the bootstrap sysadmin password `123` before any shared deployment. Intentionally retained for the current local workflow by project-owner instruction (15 Jul 2026).
+- [ ] Remove `encrypted_password` / bcrypt hashes from the `/admin/users` response schema and add a regression test.
+- [ ] Redact passwords, reset tokens, authorization data, and Pydantic `input` values from validation/error logs.
+- [ ] Replace client-asserted `/scans/live-session` label/confidence persistence with a server-issued or signed inference/session result.
+- [ ] Ensure `HomeScanDemo` never sends an authenticated token or persists bundled samples to user history.
 
 ## P1: Backend Application Work
 
@@ -220,6 +232,9 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [ ] Add structured audit fields to scan records: `created_at`, model version, preprocessing version, raw vs adjusted labels, and client source.
 - [x] Add YOLO detection to live verify response (`detections[]`) with optional Ultralytics weights preload.
 - [ ] Add consistent error response schemas for auth, validation, scan upload, and ML failures.
+- [ ] Make original/Grad-CAM file writes transactional with DB persistence and clean staged files on rollback.
+- [ ] Treat an invalid supplied bearer token as HTTP 401 instead of silently downgrading optional auth to anonymous.
+- [ ] Add pagination to `/me/scans` and `/admin/users` before data volume grows.
 
 ## P1: ML Inference And Explainability
 
@@ -248,6 +263,10 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] Add user-facing clinical disclaimers around screening results and confidence values.
 - [ ] Improve auth token storage strategy. Current localStorage use is simple but raises XSS exposure risk.
 - [ ] Add frontend tests for protected routes, admin route gating, login/register/reset flows, and API error handling.
+- [ ] Separate Terms/Privacy acceptance from explicit scan image processing/storage consent; do not set scan consent during registration.
+- [ ] Keep signed-in home demo execution anonymous/non-persistent and add a history regression test.
+- [ ] Add ESLint and a valid lint configuration; `npm run lint` currently exits 127.
+- [ ] Code-split PDF/export and dashboard dependencies; current production build emits a ~630 kB chunk warning.
 
 ## P1: Mobile iOS — Native Swift Host (`mobile-ios/NativeApp`)
 
@@ -265,6 +284,8 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [ ] Add unit tests for `APIClient` using `URLProtocol` stubs, and SwiftUI snapshot tests for Login / Home / History.
 - [ ] Add an in-app build/version footer in Settings that reads `CFBundleShortVersionString` and the API base URL.
 - [ ] Add structured logging (e.g. `OSLog`) for auth, network, and scan-flow events.
+- [ ] Repair XcodeGen scheme separation: `ARDermX` must build without Unity; only `ARDermX-Unity` should link the prebuilt framework.
+- [ ] Remove the hard-coded LAN API address from release configuration and fail release builds that do not provide an HTTPS endpoint.
 
 ## P1: Mobile iOS — Unity AR Capture Module (`mobile-ios/UnityProject`)
 
@@ -282,6 +303,8 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [x] Display a persistent non-diagnostic screening disclaimer on both Unity static capture and Live AR screens; reuse the scene panel, keep it above the iPhone safe area, and disable its raycasts.
 - [ ] Avoid expensive `GetComponent` or object lookup calls inside `Update()` loops.
 - [ ] Add an iOS device testing checklist for camera permissions, network failures, AR session reset, poor lighting, **live AR verify polling**, and gallery picker.
+- [ ] Cancel or drain the independently started in-flight verify request before Stop & Save chooses and clears the best session result.
+- [ ] Replace regex-based live response parsing with a typed JSON parser and contract tests.
 
 ## P1: Diagrams And Figma
 
@@ -302,24 +325,32 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - [ ] Enforce HTTPS/TLS 1.3 at deployment and document local vs production transport expectations.
 - [ ] Move all secrets into environment variables or a secret manager. Do not ship default credentials.
 - [ ] Add password reset email delivery for production; only expose debug reset tokens in local development.
+- [ ] Rate-limit login, registration, forgot-password, and reset-password by IP/account with suitable lockout/backoff behaviour.
 - [ ] Add image retention policy and user data deletion workflow.
 - [ ] Add input validation for file size, file type, image dimensions, and malformed uploads.
+- [ ] Enforce decoded width, height, and total-pixel limits before OpenCV decodes/allocates image data.
 - [ ] Add CORS configuration for production domains only.
 - [ ] Review logs so uploaded image paths, user identifiers, and medical-adjacent content are not overexposed.
+- [ ] Replace browser `localStorage` JWT storage with an XSS-resistant session strategy.
+- [ ] Add explicit consent version, timestamp, purpose, withdrawal, retention, and deletion records rather than a client-only boolean.
 - [ ] Add privacy copy explaining that AR-DermX is a screening aid, not a diagnosis.
 
 ## P2: Testing And CI
 
 - [ ] Add Python unit tests for auth schemas, JWT helpers, password reset tokens, scan preprocessing, and DB services.
 - [ ] Add FastAPI integration tests for health, auth, admin stats, scan upload, and `/me/scans`.
+- [ ] Add a real-application startup test that imports/boots `main.app` with the CI dependency profile and verifies liveness without model artifacts.
 - [x] Add automated FastAPI contract tests for auth and scan APIs (model-free registration/login/JWT, multipart/raw verify, live-poll persistence, response aliases, and live-session validation).
 - [x] Add test database setup using MySQL or a clearly documented compatible test strategy. Contract CI uses isolated in-memory SQLite; production remains MySQL.
 - [ ] Add frontend lint/build/test CI for `frontend-web`.
 - [ ] Add backend lint/test CI for `backend`.
+- [ ] Add backend type-check CI (Pyright or equivalent) and pin/install the tool.
 - [x] Add GitHub Actions backend contract-test CI with lightweight dependencies and no model artifacts.
 - [ ] Add Docker Compose smoke CI for health and auth scripts.
 - [x] Add model-free tests that assert graceful `model_ready=false` behavior when weights are missing (`test_failed_model_startup_keeps_liveness_available`).
 - [ ] Add model-present tests in the WSL/GPU training workflow or a separate manual validation checklist.
+- [ ] Add admin-response regression coverage proving password hashes are never serialized.
+- [ ] Add live-session integrity tests, demo non-persistence tests, consent-state tests, decompression-bomb tests, and persistence rollback cleanup tests.
 
 ## P2: Deployment And Operations
 

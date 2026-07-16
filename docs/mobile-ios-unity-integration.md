@@ -89,6 +89,8 @@ Use scheme **`ARDermX-Unity`** when testing embedded Unity.
 
 Use scheme **`ARDermX`** (default `project.yml`) for Swift-only development without Unity linked.
 
+> **Known generator limitation (16 Jul 2026):** a project generated from `project.unity.yml` currently applies the prebuilt Unity framework dependency to all configurations, so the `ARDermX` scheme in that generated project is not reliably Swift-only. Run `xcodegen generate --spec project.yml` for Swift-only work, or use `ARDermX-Unity` with the prebuilt framework. A configuration-safe split is pending.
+
 ## Step 5 — Merge Xcode projects in the workspace
 
 1. In **ARDermX.xcworkspace**, **File → Add Files to "ARDermX"…**
@@ -149,6 +151,8 @@ Feature reference: [`anatomical-prior-filtering.md`](anatomical-prior-filtering.
 6. Cancel to the mode menu and confirm the capture disclaimer is hidden; re-enter Live AR to continue.
 7. Tap red **Stop & Save** → `POST /api/v1/scans/live-session` (requires sign-in).
 8. **History** shows the record as **Live AR Scan**.
+
+**Known Stop & Save race:** `ARLiveScanManager` starts the verify coroutine independently, while `StopPolling()` only stops the outer poll loop. A late response can mutate the session while the best result is being saved/cleared. This remains pending in [`cross-stack-review-2026-07-16.md`](cross-stack-review-2026-07-16.md).
 
 Feature reference: [`../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md`](../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md)
 

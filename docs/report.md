@@ -43,23 +43,24 @@ The backend delivers an end-to-end screening API aligned with the dissertation f
 
 | Capability | Status |
 |------------|--------|
-| User registration, login, password reset | **Complete** |
+| User registration and login | **Complete at prototype level** — auth rate limiting still required |
+| Password reset | **Partial** — token lifecycle works; production email delivery is not implemented |
 | User profile (display name, age, sex, phone, city) | **Complete** |
 | Scan verify (multipart image → prediction + Grad-CAM) | **Complete** |
 | Public demo verify (no auth) | **Complete** — used by web home Try Scan |
 | Authenticated scan persistence | **Complete** — original + Grad-CAM stored |
 | Scan history (`/me/scans`) with media download | **Complete** |
 | Live AR verify (`verify-raw`, polling) | **Complete** |
-| Live session save (`live-session`) | **Complete** |
+| Live session save (`live-session`) | **Functional, integrity hardening pending** — client currently asserts label/confidence |
 | Two-stage live pipeline (YOLO + EfficientNet) | **Complete** |
 | Triage status and clinical advice | **Complete** |
 | Image quality gate (blur/brightness) | **Complete** (web); Unity gates on mobile |
-| Consent gate (FR-02) | **Complete** (web + iOS) |
-| Admin dashboard (stats, users, disease editor) | **Complete** — user privacy: scan count only |
+| Consent gate (FR-02) | **Partial** — web/iOS gates exist; legal acceptance and scan-storage consent need separate versioned records |
+| Admin dashboard (stats, users, disease editor) | **Functional; P0 privacy fix pending** — remove password hashes from `/admin/users` |
 | Model readiness health check | **Complete** — `GET /health/ready` |
 | API contract documentation | **Complete** — `docs/api-contract.md` |
 | Required secrets (no committed defaults) | **Complete** — root + backend `.env.example`; Compose fails closed |
-| Scan upload size + rate limits | **Complete** — 10 MiB default; static/live/live-session windows; HTTP 413/429 |
+| Scan upload size + rate limits | **Transport cap complete** — 10 MiB + scan-route 413/429; decoded-pixel and auth-route limits pending |
 
 #### Machine learning
 
@@ -82,8 +83,8 @@ The backend delivers an end-to-end screening API aligned with the dissertation f
 
 | Feature | Status |
 |---------|--------|
-| Marketing landing with Try Scan demo | **Complete** — three sample images, live API, no login |
-| Auth flows (login, register, reset) | **Complete** |
+| Marketing landing with Try Scan demo | **Functional** — must force anonymous/non-persistent requests for signed-in visitors |
+| Auth flows (login, register, reset) | **Partial** — reset delivery and auth rate limiting pending |
 | Protected scan upload with Grad-CAM | **Complete** |
 | Account history + detail replay + export | **Complete** |
 | Disease encyclopedia with search | **Complete** — 10 Run 004 classes |
@@ -100,10 +101,10 @@ The backend delivers an end-to-end screening API aligned with the dissertation f
 | Quality gate before capture | **Complete** |
 | Live detection overlay (YOLO boxes) | **Complete** |
 | Two-stage labels (full image vs in-box) | **Complete** |
-| Stop & Save live session | **Complete** — native bridge + watchdog |
+| Stop & Save live session | **Functional** — native bridge + watchdog; cancel/drain race pending |
 | Batch gallery upload (up to 100) | **Complete** |
 | Scan history + detail + PDF export | **Complete** |
-| Consent before first scan | **Complete** |
+| Consent before first scan | **Partial** — client gate exists; purpose/version/storage separation pending |
 | Persistent screening disclaimer (static + live) | **Complete** — Unity re-export and device QA done |
 
 #### Documentation and process
@@ -116,25 +117,30 @@ The backend delivers an end-to-end screening API aligned with the dissertation f
 | Dissertation diagrams (draw.io) | **Complete** — `docs/diagrams/` |
 | Session handoff | **Current** — `handoff.md` |
 | Backend contract CI | **Complete** — GitHub Actions + model-free unittest suite |
-| Full project report | **Section 1 draft** — this file |
+| Cross-stack code review | **Complete** — findings in `cross-stack-review-2026-07-16.md`; fixes pending |
+| Full-stack quality gates | **Incomplete** — web lint is broken; no web test CI, real-app/MySQL startup CI, type CI, or native CI |
+| Full project report | **Expanded draft generated** — includes proposal material, recent literature, dataset rationale, 11 implementation diagrams, and complete web/mobile Figma catalogues under `docs/Final_Report/` |
 
 #### Known gaps vs a complete proposal delivery
 
-1. **YOLO on complete lesions data** — current full retrain used partial upload; production still on `train_tight`; complete retrain postponed until further notice.
-2. **Production deployment** — local `.env` required; no production TLS/hosting checklist closed yet; rotate bootstrap sysadmin password before shared deploy.
-3. **Find Doctor (FR-07)** — cancelled by product decision.
-4. **Multi-worker rate limiting** — current limiter is process-local; shared store (e.g. Redis) needed before horizontal scale-out.
-5. **Run 005 / class 07** — weakest Run 004 class (Psoriasis recall ~83%); improvement run not merged to production.
+1. **P0 security and integrity** — remove admin password hashes, redact sensitive validation logs, verify live-session results server-side, and prevent authenticated demo-history writes.
+2. **Production authentication/privacy** — auth rate limits, reset email delivery, TLS-only client config, XSS-resistant web sessions, versioned consent, retention, and deletion are incomplete.
+3. **Persistence and schema operations** — decoded-pixel caps, rollback-safe media writes, Alembic migrations, pagination, scan timestamps, and model provenance remain pending.
+4. **Quality gates** — backend 26-test suite passes, but real app startup/MySQL, web tests/lint, type checks, and native CI are not covered.
+5. **iOS/Unity reliability** — Swift-only project generation currently links Unity; Stop & Save can race a late verify response.
+6. **YOLO on complete lesions data** — current full retrain used partial upload; production still on `train_tight`; complete retrain postponed until further notice.
+7. **Find Doctor (FR-07)** — cancelled by product decision.
+8. **Run 005 / class 07** — weakest Run 004 class (Psoriasis recall ~83%); improvement run not merged to production.
 
 ---
 
 ### 1.3 Summary statement for proposal comparison
 
-The project has moved from a **prototype API** to a **deployable multi-client screening system**: users can register, scan skin images on web or iPhone, receive EfficientNet-B0 predictions with Grad-CAM explainability and triage advice, review history, and export reports. Live AR adds real-time region localization via YOLO with crop-level classification. The core proposal stack (FastAPI, MySQL, React, Unity/ARKit, EfficientNet, explainability) is **implemented and integrated**. Remaining work is concentrated on **detector quality with full training data**, **production hardening**, and **formal evaluation chapters** for the written report.
+The project has moved from a **prototype API** to an **integrated multi-client screening prototype**: users can register, scan skin images on web or iPhone, receive EfficientNet-B0 predictions with Grad-CAM explainability and triage advice, review history, and export reports. Live AR adds real-time region localization via YOLO with crop-level classification. The core proposal stack (FastAPI, MySQL, React, Unity/ARKit, EfficientNet, explainability) is implemented and integrated, but the 16 Jul cross-stack review confirms that it is **not ready for external production use** until the P0/P1 security, privacy, integrity, build, and CI findings are resolved.
 
 ---
 
-*The expanded draft now includes objectives mapping, methodology, evaluation, limitations, timeline, and references. Remaining work is evidence verification, figure insertion, final QA, and results updates after outstanding detector/device testing.*
+*The expanded draft now includes objectives mapping, methodology, evaluation, limitations, timeline, references, implementation diagrams, and complete Figma UI evidence. Remaining work is evidence verification, final submission QA, and results updates after outstanding detector/device testing.*
 
 ## 2. Final report revision requirements
 
@@ -150,6 +156,8 @@ The final report draft (`docs/Final_Report/AR-DermX_Final_Report_Draft.md` and `
 8. **Honest evaluation language** — report Run 004 results as performance on the recorded held-out dataset, not clinical diagnostic accuracy. State the need for external, prospective, demographic, and device-level validation.
 9. **Reference verification** — verify author names, titles, years, journals, DOI/URLs, and remove or flag references that do not support the associated claim.
 10. **Submission formatting** — Word output must use **Arial 12 pt** for body text, **1.5 line spacing**, and **full justification**. Headings may use larger Arial sizes for hierarchy; tables may use a smaller Arial size only where necessary for legibility.
+11. **System diagrams** — include and discuss all 11 final draw.io artefacts from `docs/diagrams/`: use case, component, deployment, ERD, backend class, mobile class, static-scan sequence, live-AR sequence, scan-journey activity, scan-coordinator state, and ML pipeline.
+12. **Figma UI evidence** — include both delivery channels using the complete editable export sets in `docs/figma-exports/WebUI/editable/` and `docs/figma-exports/mobile/editable/`. Discuss route and workflow coverage, consent, result presentation, history, education, administration, and mobile AR capture rather than presenting screenshots without interpretation.
 
 ### 2.1 Recent evidence set for the literature review
 

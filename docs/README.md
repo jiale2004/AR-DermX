@@ -3,6 +3,7 @@
 Use these guides for local setup and verification:
 
 - Application TODO / roadmap: [`TODO-list.md`](TODO-list.md) (rolling **recent implementation progress** at top)
+- **Cross-stack code review (16 Jul 2026):** [`cross-stack-review-2026-07-16.md`](cross-stack-review-2026-07-16.md) — prioritized backend, web, iOS, Unity, security, persistence, and CI findings
 - **Session handoff (current state):** [`handoff.md`](handoff.md) — resume after HPC, device QA, or team change
 - **Project report draft:** [`report.md`](report.md) — Section 1: tech stack and progress (for proposal comparison)
 - **Weekly logbook / supervisor progress report:** [`supervisor-progress-report.md`](supervisor-progress-report.md) — narrative account of work done each week (from 4 May 2026 through **16 Jul 2026**), including rationale, technical decisions, and cumulative status

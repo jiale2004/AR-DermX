@@ -88,8 +88,11 @@ reduce basic API readiness.
 
 FastAPI lifespan owns one `ModelLifecycleService` and one shared
 `ScanVerificationService`. Configured startup preload runs there before the app
-accepts traffic; missing weights or ML dependencies are logged but do not stop
-auth or liveness routes. A later scan request retries classifier loading.
+accepts traffic. Weight or model-load failures after service construction are
+logged without stopping auth or liveness routes, and a later scan request retries
+classifier loading. Required runtime packages are still imported during real app
+startup; the lightweight CI suite does not yet boot `main.app`, so startup coverage
+remains pending.
 
 ### Automated contract tests
 
@@ -122,6 +125,16 @@ Configure these values with `MAX_SCAN_UPLOAD_BYTES`,
 `SCAN_LIVE_RATE_LIMIT_REQUESTS`, and
 `SCAN_LIVE_SESSION_RATE_LIMIT_REQUESTS`. The limiter is process-local; use a
 shared Redis-backed implementation before scaling to multiple API workers.
+
+### Security review status
+
+The 16 Jul 2026 cross-stack review passed all 26 existing backend tests but
+identified production blockers outside the current contract suite: admin
+password-hash exposure, sensitive validation-log input, client-asserted
+live-session results, missing auth-route rate limits/reset delivery,
+decoded-pixel limits, and rollback-safe media persistence. Treat this backend
+as an integrated prototype until the P0/P1 findings in
+[`docs/cross-stack-review-2026-07-16.md`](../docs/cross-stack-review-2026-07-16.md) are closed.
 
 ## User profile
 

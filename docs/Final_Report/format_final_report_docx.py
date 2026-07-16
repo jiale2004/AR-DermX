@@ -57,7 +57,7 @@ def format_styles(styles_path: Path) -> None:
     set_body_paragraph(child(child(defaults, "pPrDefault"), "pPr"))
 
     body_styles = {"Normal", "BodyText", "FirstParagraph", "Compact"}
-    centred_styles = {"Title", "Subtitle", "Author", "Date"}
+    centred_styles = {"Title", "Subtitle", "Author", "Date", "ImageCaption"}
 
     for style in root.findall(f"{W}style"):
         style_id = style.get(f"{W}styleId", "")

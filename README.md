@@ -12,7 +12,7 @@ The application combines a FastAPI backend, MySQL persistence, an EfficientNet-B
 - Applies **anatomical prior filtering** when the user tags the body zone (face, trunk, legs, etc.) — favours clinically plausible conditions without retraining the model.
 - Returns prediction confidence, **top-3 alternatives**, low-confidence triage flags, **triage level and clinical advice** (FR-06), **Grad-CAM** explainability overlays, and (live AR) **YOLO bounding-box detections** when enabled.
 - Enforces **capture quality gates** (lighting, distance, focus on mobile; blur/brightness on web) before accepting uploads (FR-04).
-- Requires **informed consent** before first scan on web and iOS (FR-02).
+- Presents client-side **consent gates** before first scan on web and iOS; versioned, server-side consent records remain pending (FR-02 hardening).
 - Stores authenticated user scan history with **saved original images and Grad-CAM overlays**; iOS and web support **history replay and PDF export**.
 - Gives sysadmins visibility into aggregate scan and disease statistics.
 - Provides web and mobile surfaces for account access, results, and operational review.
@@ -59,6 +59,7 @@ Training and evaluation details: `docs/training-runs/run-004-seeded-optuna-all-i
 Start here for project planning and implementation context:
 
 - Application TODO and roadmap: `docs/TODO-list.md` (includes a short **recent implementation progress** log)
+- Cross-stack code review and production-hardening findings: `docs/cross-stack-review-2026-07-16.md`
 - **Anatomical prior filtering + Grad-CAM:** `docs/anatomical-prior-filtering.md`
 - **Live AR Scan (Unity):** `mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md`
 - Supervisor progress report: `docs/supervisor-progress-report.md`

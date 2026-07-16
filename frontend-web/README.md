@@ -55,6 +55,8 @@ Authenticated users can update optional profile fields via `PATCH /api/v1/me/pro
 
 **Home demo (`/` — `#try-scan`)** — visitors pick one of three bundled sample images from `public/samples/`; `api.verifyScan()` runs without JWT and without `body_part` (raw Run 004 classifier + Grad-CAM). Samples: psoriasis `sample_scan_10(P).png`, acne `sample_scan_03(AC).png`, fungal ringworm `sample_scan_13(FR).png`.
 
+**Known review issue:** when a visitor is already signed in, the current demo forwards the JWT and the backend may persist the bundled sample in that user's history. Until fixed, do not treat signed-in demo runs as non-persistent.
+
 **Protected `/scan`** — signed-in users upload their own image; same raw-model contract (no anatomical prior picker). History persistence requires backend support when `body_part` is omitted.
 
 iOS static capture still supports optional body-part priors when `ScanFeatureFlags.isBodyPartSelectionEnabled` is `true` — see [`docs/anatomical-prior-filtering.md`](../docs/anatomical-prior-filtering.md).
@@ -66,3 +68,13 @@ iOS static capture still supports optional body-part priors when `ScanFeatureFla
 | `VITE_API_BASE_URL` | `http://localhost:8000` | FastAPI host (API prefix `/api/v1` is appended in code) |
 
 See `.env.example` and [`DESIGN.md`](DESIGN.md) for the web design system.
+
+## Quality and security status (16 Jul 2026)
+
+- `npm run build` passes, with a warning for a roughly 630 kB JavaScript chunk.
+- `npm run lint` currently fails because ESLint is not declared or installed.
+- No frontend automated test suite or CI job is present.
+- JWTs are stored in `localStorage`; replace this before production use.
+- Registration currently marks the same client key used for explicit scan consent; separate legal acceptance from image processing/storage consent.
+
+See [`docs/cross-stack-review-2026-07-16.md`](../docs/cross-stack-review-2026-07-16.md).

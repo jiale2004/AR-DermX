@@ -94,6 +94,8 @@ Static multipart verify remains at `POST {baseUrl}/scans/verify` (multipart `ima
 
 Requires JWT. Persists to `scan_records` with `scan_mode = live_ar` and `original_image_path = "(live-ar-session)"`.
 
+**Current integrity limitation:** the save payload is client-asserted; the backend does not bind it to a server-issued verify result. A modified client can submit a recognized label/confidence without proving inference origin.
+
 Static captures saved via authenticated `/scans/verify` use `scan_mode = static_capture`.
 
 ## YOLO + classifier regions (backend)
@@ -129,6 +131,8 @@ Requires `ultralytics` (`pip install ultralytics`). When weights are missing or 
 7. Cancel to the mode menu and confirm the capture disclaimer is no longer visible.
 8. Choose **AR Capturing** and confirm the same disclaimer remains visible without covering Torch, Gallery, Cancel, or Capture.
 9. **Stop & Save** in Live AR → History shows **Live AR Scan**.
+
+> **Known race (16 Jul 2026):** Stop & Save stops the outer poll coroutine but does not reliably cancel/drain the independently started verify request. A late result may arrive during or after session save/clear.
 
 ## Troubleshooting
 
