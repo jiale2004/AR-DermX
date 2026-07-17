@@ -2,11 +2,12 @@
 
 Use these guides for local setup and verification:
 
-- Application TODO / roadmap: [`TODO-list.md`](TODO-list.md) (rolling **recent implementation progress** at top)
-- **Cross-stack code review (16 Jul 2026):** [`cross-stack-review-2026-07-16.md`](cross-stack-review-2026-07-16.md) — prioritized findings; P0 items 1, 2, and 4 closed the same day; live-session integrity remains open
-- **Session handoff (current state):** [`handoff.md`](handoff.md) — resume after HPC, device QA, or team change
+- **Development freeze (17 Jul 2026):** [`development-freeze.md`](development-freeze.md) — feature work frozen at `d42700f`; private/local only; report writing may continue
+- Application TODO / roadmap: [`TODO-list.md`](TODO-list.md) (rolling **recent implementation progress** at top; open items deferred until unfreeze)
+- **Cross-stack code review (16 Jul 2026):** [`cross-stack-review-2026-07-16.md`](cross-stack-review-2026-07-16.md) — prioritized findings; P0 items 1, 2, and 4 closed the same day; live-session integrity remains open (deferred under freeze)
+- **Session handoff (current state):** [`handoff.md`](handoff.md) — resume after report writing, HPC, device QA, or team change
 - **Project report draft:** [`report.md`](report.md) — Section 1: tech stack and progress (for proposal comparison)
-- **Weekly logbook / supervisor progress report:** [`supervisor-progress-report.md`](supervisor-progress-report.md) — narrative account of work done each week (from 4 May 2026 through **16 Jul 2026**), including rationale, technical decisions, and cumulative status
+- **Weekly logbook / supervisor progress report:** [`supervisor-progress-report.md`](supervisor-progress-report.md) — narrative account of work done each week (from 4 May 2026 through **17 Jul 2026**), including rationale, technical decisions, and cumulative status
 - **Training run log:** [`training-runs/README.md`](training-runs/README.md) — Run 004 is current production baseline (`run004.weights.h5`)
 - Web app (routes, auth, profile, UI stack): [`frontend-web/README.md`](../frontend-web/README.md)
 - Web design system (colors, typography, shells): [`frontend-web/DESIGN.md`](../frontend-web/DESIGN.md)

@@ -19,6 +19,8 @@ The application combines a FastAPI backend, MySQL persistence, an EfficientNet-B
 
 AR-DermX is not a clinical diagnosis system. Its outputs should be presented as screening information and should encourage users to seek qualified medical advice when appropriate.
 
+**Development status (17 Jul 2026):** Feature and application development is **frozen** at commit `d42700f` for private/local use and dissertation writing. See [`docs/development-freeze.md`](docs/development-freeze.md).
+
 ## Diagnostic Scope
 
 Run 004 uses **10 triage classes** (one DermNet raw folder per class). User-facing labels include Healthy, Atopic Dermatitis, Acne and Rosacea, Fungal Ringworm, Bacterial Cellulitis, Herpes/HPV/STDs, Psoriasis/Lichen group, Scabies/Lyme/infestations, Urticaria (Hives), and Melanoma/skin cancer/nevi/moles. These cover the original product areas:
@@ -58,7 +60,8 @@ Training and evaluation details: `docs/training-runs/run-004-seeded-optuna-all-i
 
 Start here for project planning and implementation context:
 
-- Application TODO and roadmap: `docs/TODO-list.md` (includes a short **recent implementation progress** log)
+- **Development freeze (17 Jul 2026):** `docs/development-freeze.md` — feature work frozen at `d42700f`; private/local only
+- Application TODO and roadmap: `docs/TODO-list.md` (includes a short **recent implementation progress** log; open items deferred until unfreeze)
 - Cross-stack code review and production-hardening findings: `docs/cross-stack-review-2026-07-16.md`
 - **Anatomical prior filtering + Grad-CAM:** `docs/anatomical-prior-filtering.md`
 - **Live AR Scan (Unity):** `mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md`

@@ -1,9 +1,10 @@
 # AR-DermX — Session Handoff
 
-**As of:** 16 Jul 2026  
-**Audience:** Next developer, supervisor, or future you resuming after HPC / device QA.
+**As of:** 17 Jul 2026  
+**Development status:** **FROZEN** (private/local only) — see [`development-freeze.md`](development-freeze.md)  
+**Audience:** Next developer, supervisor, or future you resuming after report writing / HPC / device QA.
 
-Related: [`report.md`](report.md) (proposal comparison draft) · [`TODO-list.md`](TODO-list.md) · [`cross-stack-review-2026-07-16.md`](cross-stack-review-2026-07-16.md) · [`supervisor-progress-report.md`](supervisor-progress-report.md)
+Related: [`report.md`](report.md) (proposal comparison draft) · [`TODO-list.md`](TODO-list.md) · [`cross-stack-review-2026-07-16.md`](cross-stack-review-2026-07-16.md) · [`supervisor-progress-report.md`](supervisor-progress-report.md) · [`development-freeze.md`](development-freeze.md)
 
 ---
 
@@ -11,7 +12,9 @@ Related: [`report.md`](report.md) (proposal comparison draft) · [`TODO-list.md`
 
 AR-DermX is a **working full-stack screening prototype**: FastAPI + MySQL backend, React web portal, Unity AR iOS app, and the current Run 004 EfficientNet-B0 classifier baseline. Live AR uses a **two-stage pipeline** (YOLO box → EfficientNet crop classification).
 
-**Latest sprint (14–16 Jul 2026):**
+**Development freeze (17 Jul 2026):** Feature/application work stops at commit **`d42700f`**. Further effort is dissertation/report writing and private supervisor demos. Do not share or publicly deploy this build.
+
+**Latest sprint before freeze (14–16 Jul 2026):**
 
 1. **HPC YOLO full retrain** completed on partial lesions dataset; evaluated on lesions test and AR-DermX healthy images.
 2. **Full weights** (`runs/detect/full/weights/best.pt`) wired for **Live AR device trial** via `backend/.env` (local only; not committed).
@@ -24,6 +27,7 @@ AR-DermX is a **working full-stack screening prototype**: FastAPI + MySQL backen
 9. **Cross-stack audit** — Read-only backend/web/iOS/Unity/CI review completed. Backend 26/26 tests and web build passed; web lint and current Swift-only build failed. P0/P1 findings are tracked in [`cross-stack-review-2026-07-16.md`](cross-stack-review-2026-07-16.md).
 10. **Home demo non-persistence** — `HomeScanDemo` now uses a dedicated tokenless API method, so signed-in visitors cannot save bundled samples to history. Web authorization-boundary tests pass **2/2** and the production build passes.
 11. **P0 privacy closure** — `/admin/users` no longer serializes password hashes; validation/error logs redact submitted input and secrets. Backend suite passes **29/29**. Live-session records remain client-asserted prototype data and are not suitable for trusted clinical records.
+12. **Web triage removal** — `/triage` and web triage/advice UI removed by product decision; backend/mobile FR-06 fields retained.
 
 ---
 
@@ -108,17 +112,20 @@ Rollback: comment those lines and restart API → restores `train_tight` default
 
 ## Open / next steps
 
+**During freeze:** do not implement the items below unless the owner lifts the freeze in [`development-freeze.md`](development-freeze.md). Prefer report writing and private demos from commit `d42700f`.
+
 | Priority | Task |
 |----------|------|
-| P0 | Persist live-session results from server-issued proof |
-| Constraint | Bootstrap sysadmin password `123` intentionally retained by owner; keep the frozen build private/local and do not share or publicly deploy it |
-| P1 | Add auth rate limits, production reset delivery, decoded-pixel caps, and rollback-safe media persistence |
-| P1 | Separate legal/scan consent and replace release HTTP/LAN/token-storage defaults |
-| P1 | Repair Swift-only XcodeGen scheme and cancel in-flight live verify before save |
-| P2 | Expand CI to real app startup/MySQL, web lint/tests, type checks, and native builds |
-| P2 | Run 005 Optuna for class 07 (Psoriasis) recall |
-| P2 | Shared (Redis) rate limiter before multi-worker / multi-instance API deploy |
-| Postponed | Complete-dataset YOLO retraining and further detector phone tuning, until further notice |
+| Freeze | Feature/application development frozen 17 Jul 2026 at `d42700f` — private/local only |
+| Deferred (P0) | Persist live-session results from server-issued proof |
+| Constraint | Bootstrap sysadmin password `123` intentionally retained; keep the frozen build private/local |
+| Deferred (P1) | Auth rate limits, production reset delivery, decoded-pixel caps, rollback-safe media persistence |
+| Deferred (P1) | Separate legal/scan consent; replace release HTTP/LAN/token-storage defaults |
+| Deferred (P1) | Repair Swift-only XcodeGen scheme; cancel in-flight live verify before save |
+| Deferred (P2) | Expand CI to real app startup/MySQL, web lint/tests, type checks, and native builds |
+| Deferred (P2) | Run 005 Optuna for class 07 (Psoriasis) recall |
+| Deferred (P2) | Shared (Redis) rate limiter before multi-worker / multi-instance API deploy |
+| Postponed | Complete-dataset YOLO retraining and further detector phone tuning |
 | Deferred | Find Doctor (FR-07); 3D inspection (FR-09) |
 
 ---
@@ -138,6 +145,7 @@ Rollback: comment those lines and restart API → restores `train_tight` default
 | Classifier weights | `backend/models/run004.weights.h5` |
 | Live AR Unity doc | `mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md` |
 | API contract | `docs/api-contract.md` |
+| Development freeze notice | `docs/development-freeze.md` |
 | Cross-stack review | `docs/cross-stack-review-2026-07-16.md` |
 | Backend contract tests | `backend/tests/test_auth_contract.py`, `backend/tests/test_scan_contract.py`, `backend/tests/test_admin_contract.py`, `backend/tests/test_error_logger.py` |
 | Backend contract CI | `.github/workflows/backend-contract-tests.yml` |
@@ -164,6 +172,8 @@ python check_lesions_dataset.py
 
 Uncommitted local config: root `.env` and `backend/.env` (gitignored). Do not commit weights or populated `.env` files. Copy from `.env.example` / `backend/.env.example` and fill secrets before Compose or Uvicorn.
 
+**Frozen application baseline:** `d42700f` (17 Jul 2026). See [`development-freeze.md`](development-freeze.md).
+
 ---
 
-*Last updated: 16 Jul 2026*
+*Last updated: 17 Jul 2026*

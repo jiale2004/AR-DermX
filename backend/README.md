@@ -132,10 +132,13 @@ The 16 Jul 2026 cross-stack review initially identified admin password-hash
 exposure and sensitive validation-log input; both are now fixed and covered by
 the **29-test** backend suite. Client-asserted live-session results, missing
 auth-route rate limits/reset delivery, decoded-pixel limits, and rollback-safe
-media persistence remain production blockers. Live-session rows are prototype
-data and are not suitable for trusted clinical records. Treat this backend as
-an integrated prototype until the remaining P0/P1 findings in
-[`docs/cross-stack-review-2026-07-16.md`](../docs/cross-stack-review-2026-07-16.md) are closed.
+media persistence remain production blockers and are **deferred under the
+17 Jul 2026 development freeze** (baseline `d42700f`). Live-session rows are
+prototype data and are not suitable for trusted clinical records. Treat this
+backend as an integrated private prototype until the remaining findings in
+[`docs/cross-stack-review-2026-07-16.md`](../docs/cross-stack-review-2026-07-16.md)
+are closed after an explicit unfreeze — see
+[`docs/development-freeze.md`](../docs/development-freeze.md).
 
 ## User profile
 

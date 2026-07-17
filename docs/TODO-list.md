@@ -2,9 +2,19 @@
 
 This TODO list treats AR-DermX as a full application, not only an ML experiment. It is based on the current repository state: FastAPI + MySQL backend, React/Vite web portal, Unity AR Foundation iOS project, EfficientNet-B0 classifier pipeline, Docker Compose, Postman docs, and project rules.
 
+**Development freeze (17 Jul 2026):** Feature and application development is frozen at commit `d42700f`. Open checklist items below remain valid backlog but are **deferred until unfreeze**. Canonical freeze notice: [`development-freeze.md`](development-freeze.md).
+
 ## Recent implementation progress
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
+
+### Development freeze declared (17 Jul 2026)
+
+- **Freeze point** — Application baseline locked at git commit **`d42700f`** on `main`.
+- **Allowed** — Dissertation/report writing, documentation accuracy fixes that do not change code behaviour, private supervisor demos.
+- **Not allowed without unfreeze** — New features, ML production swaps, architecture changes, shared/public deployment.
+- **Constraints retained** — Sysadmin `123` for private/local only; live-session saves remain client-asserted prototype data.
+- **Backlog** — Remaining cross-stack review items stay open but deferred; see [`development-freeze.md`](development-freeze.md).
 
 ### P0 admin privacy and log redaction (16 Jul 2026)
 

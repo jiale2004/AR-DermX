@@ -2,9 +2,9 @@
 
 **Scope:** FastAPI/MySQL backend, ML inference and persistence, React/Vite web portal, native SwiftUI host, Unity live scan, Docker, tests, and CI.
 
-**Status:** Review complete. The review itself was read-only; findings 1, 2, and 4 were subsequently resolved on 16 Jul 2026. Finding 3 and the remaining hardening work are pending.
+**Status:** Review complete. Findings 1, 2, and 4 were resolved on 16 Jul 2026. Finding 3 and remaining hardening work are **deferred under the 17 Jul 2026 development freeze** (baseline `d42700f`) until the owner unfreezes — see [`development-freeze.md`](development-freeze.md).
 
-Related: [`TODO-list.md`](TODO-list.md) · [`handoff.md`](handoff.md) · [`api-contract.md`](api-contract.md) · [`testing-instruction.md`](testing-instruction.md)
+Related: [`TODO-list.md`](TODO-list.md) · [`handoff.md`](handoff.md) · [`api-contract.md`](api-contract.md) · [`testing-instruction.md`](testing-instruction.md) · [`development-freeze.md`](development-freeze.md)
 
 ## Verification baseline
 
@@ -60,6 +60,8 @@ The passing backend suite uses partial FastAPI applications, SQLite, and a fake 
 
 ## Recommended execution order
 
+*Deferred until development unfreeze ([`development-freeze.md`](development-freeze.md)).*
+
 1. **Completed 16 Jul 2026:** remove password hashes and sanitize sensitive logs.
 2. Secure live-session persistence. Demo-history writes were prevented on 16 Jul 2026.
 3. Separate consent records and add auth rate limits/password-reset delivery.
@@ -67,4 +69,4 @@ The passing backend suite uses partial FastAPI applications, SQLite, and a fake 
 5. Repair the iOS scheme split and live-request cancellation.
 6. Expand CI and introduce Alembic, audit fields, pagination, retention, and deletion.
 
-*Last updated: 16 Jul 2026*
+*Last updated: 17 Jul 2026*

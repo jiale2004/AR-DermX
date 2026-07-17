@@ -3,7 +3,8 @@
 **Purpose:** Compare current implementation against the original project proposal.  
 **Status:** Full-report revision in progress. The Word draft must absorb all substantive material from `PS_22059034.pdf`, while distinguishing the original proposal from the final implementation.
 
-**As of:** 16 Jul 2026
+**As of:** 17 Jul 2026  
+**Development status:** **Frozen** at commit `d42700f` (private/local only). See [`development-freeze.md`](development-freeze.md).
 
 ---
 
@@ -118,11 +119,14 @@ The backend delivers an end-to-end screening API aligned with the dissertation f
 | Dissertation diagrams (draw.io) | **Complete** — `docs/diagrams/` |
 | Session handoff | **Current** — `handoff.md` |
 | Backend contract CI | **Complete** — GitHub Actions + model-free unittest suite |
-| Cross-stack code review | **Complete** — findings in `cross-stack-review-2026-07-16.md`; demo-history finding resolved, remaining fixes pending |
+| Cross-stack code review | **Complete** — findings in `cross-stack-review-2026-07-16.md`; demo-history finding resolved; remaining remediations deferred under freeze |
+| Development freeze | **Declared 17 Jul 2026** — application baseline `d42700f`; see `development-freeze.md` |
 | Full-stack quality gates | **Incomplete** — one web API authorization regression suite exists, but web lint/CI, component/route tests, real-app/MySQL startup CI, type CI, and native CI remain missing |
 | Full project report | **Expanded draft generated** — includes proposal material, recent literature, dataset rationale, 11 implementation diagrams, and complete web/mobile Figma catalogues under `docs/Final_Report/` |
 
 #### Known gaps vs a complete proposal delivery
+
+*Open items below are deferred under the 17 Jul 2026 development freeze ([`development-freeze.md`](development-freeze.md)) unless the owner unfreezes.*
 
 1. **P0 integrity** — verify live-session results server-side. Current saved labels/confidences are client-asserted prototype data and are unsuitable for trusted clinical records. Admin hash exposure, sensitive log leakage, and authenticated demo-history writes were resolved on 16 Jul 2026.
 2. **Production authentication/privacy** — auth rate limits, reset email delivery, TLS-only client config, XSS-resistant web sessions, versioned consent, retention, and deletion are incomplete.
@@ -137,7 +141,7 @@ The backend delivers an end-to-end screening API aligned with the dissertation f
 
 ### 1.3 Summary statement for proposal comparison
 
-The project has moved from a **prototype API** to an **integrated multi-client screening prototype**: users can register, scan skin images on web or iPhone, receive EfficientNet-B0 predictions with Grad-CAM explainability, review history, and export reports. Backend/mobile flows retain FR-06 triage fields, while the web client intentionally presents screening output without triage levels or clinical advice. Live AR adds real-time region localization via YOLO with crop-level classification. The core proposal stack (FastAPI, MySQL, React, Unity/ARKit, EfficientNet, explainability) is implemented and integrated, but the 16 Jul cross-stack review confirms that it is **not ready for external production use** until the P0/P1 security, privacy, integrity, build, and CI findings are resolved.
+The project has moved from a **prototype API** to an **integrated multi-client screening prototype**: users can register, scan skin images on web or iPhone, receive EfficientNet-B0 predictions with Grad-CAM explainability, review history, and export reports. Backend/mobile flows retain FR-06 triage fields, while the web client intentionally presents screening output without triage levels or clinical advice. Live AR adds real-time region localization via YOLO with crop-level classification. The core proposal stack (FastAPI, MySQL, React, Unity/ARKit, EfficientNet, explainability) is implemented and integrated. As of **17 Jul 2026**, feature development is **frozen** at commit `d42700f` for private/local dissertation use; it is **not ready for external production use** until remaining P0/P1 findings are closed after an explicit unfreeze.
 
 ---
 
@@ -184,4 +188,4 @@ The revision should incorporate, at minimum, the following recent evidence theme
 | Urticaria burden | Pu et al. (2024), PMID `38818613` |
 | Melanoma burden | Arnold et al. (2022), DOI `10.1001/jamadermatol.2022.0160` |
 
-*Last updated: 16 Jul 2026*
+*Last updated: 17 Jul 2026*

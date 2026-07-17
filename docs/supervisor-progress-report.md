@@ -1,6 +1,6 @@
 # AR-DermX Supervisor Progress Report
 
-Weekly logbook for supervisors and stakeholders. Reporting period: **22 Apr – 16 Jul 2026** (Weeks 1–13). Week 1 includes all foundation work completed before 4 May 2026.
+Weekly logbook for supervisors and stakeholders. Reporting period: **22 Apr – 17 Jul 2026** (Weeks 1–14). Week 1 includes all foundation work completed before 4 May 2026.
 
 Related documents: [`TODO-list.md`](TODO-list.md) · [`README.md`](README.md)
 
@@ -860,29 +860,65 @@ Week 13 delivers a **credible path to better Live AR boxes**, plus useful **prod
 
 ### Plans for next week
 
-1. **P0 integrity** — make live-session persistence server-verifiable. Admin response/log privacy and home demo history isolation are complete.
-2. **P1 hardening** — auth rate limits/reset delivery, consent separation, decoded-pixel caps, and rollback-safe media persistence.
-3. **Build / CI** — repair Swift-only XcodeGen output; restore web lint and add full-stack quality gates.
-4. **Freeze constraint** — retain bootstrap sysadmin password `123` only while the build remains private/local; rotation is required if access scope changes.
-5. **Postponed** — complete-dataset YOLO retrain and further detector phone tuning until further notice; Run 005 resumes only when capacity allows.
+1. **Development freeze** — lock the application baseline and shift to report writing (declared 17 Jul 2026).
+2. Remaining hardening (live-session integrity, auth limits, CI expansion) deferred until unfreeze.
+3. **Postponed** — complete-dataset YOLO retrain and further detector phone tuning until further notice; Run 005 resumes only when capacity allows.
 
 ---
 
-## Cumulative status (as of 16 Jul 2026)
+## Week 14 — 17 Jul 2026
+
+### Objectives for the week
+
+1. Formally freeze feature and application development for dissertation/report writing.
+2. Document freeze constraints (private/local only, live-session prototype limitation, deferred backlog).
+
+### Activities completed
+
+**Development freeze declared (17 Jul 2026)**
+
+- Owner decision: stop feature/application development at git commit **`d42700f`** on `main`.
+- Added canonical freeze notice [`development-freeze.md`](development-freeze.md) and linked from handoff, TODO, docs index, root README, report, and cross-stack review.
+- Allowed work during freeze: report/dissertation writing, non-behavioural documentation fixes, private supervisor demos.
+- Retained constraints: bootstrap sysadmin `123` for private/local only; `/scans/live-session` remains client-asserted prototype data unsuitable for trusted clinical records.
+- Open P0/P1/P2 remediations remain on the backlog but are deferred until an explicit unfreeze.
+
+### Challenges encountered
+
+1. **Incomplete production hardening** — live-session integrity and several P1 controls remain open; freeze accepts this for private dissertation use only.
+
+### Solution / Actions taken
+
+1. **Freeze with explicit scope** — document what is allowed vs what requires unfreeze so report writing can proceed without silent feature creep.
+
+### Progress reflection
+
+Week 14 closes active product development for the current dissertation cycle. The repository is a coherent private screening prototype with documented limitations, not a production deployment.
+
+### Plans for next week
+
+1. Continue Final Report / `report.md` writing against the frozen baseline.
+2. Use private demos from `d42700f` for supervisor evidence as needed.
+3. Do not implement deferred review items unless the freeze is lifted.
+
+---
+
+## Cumulative status (as of 17 Jul 2026)
 
 | Component | Status |
 |-----------|--------|
-| FastAPI backend + MySQL | Integrated prototype; auth/profile/admin/scan/Grad-CAM/triage/live/media routes work. Hash exposure and log leakage fixed with 29/29 tests; live-session trust remains P0. |
-| EfficientNet-B0 ML | **Run 004 production** (~96.94% test); anatomical prior layer; Run 005 planned |
+| Development | **Frozen** at `d42700f` (17 Jul 2026); private/local only — [`development-freeze.md`](development-freeze.md) |
+| FastAPI backend + MySQL | Integrated prototype; auth/profile/admin/scan/Grad-CAM/live/media routes work. Hash exposure and log leakage fixed with 29/29 tests; live-session trust deferred |
+| EfficientNet-B0 ML | **Run 004 production** (~96.94% test); anatomical prior layer; Run 005 deferred |
 | YOLO detection | **train_tight** production default; **full** experimental weights under device trial; complete retrain postponed |
 | Explainability | Grad-CAM + disk persistence; history replay and export |
-| React web portal | **Try Scan on `/`** is tokenless/non-persistent with request regression coverage; `/scan`, admin/history/theme work; web triage UI removed by product decision; consent separation, token storage, lint/CI and broader tests pending |
-| Unity AR project | Live AR + static capture work; in-flight verify/save race pending |
-| Native iOS (SwiftUI) | Profile, encyclopedia, triage, history/export work; release API config and Swift-only scheme separation pending |
-| CI / docs | Backend contract CI passes; full-stack gates incomplete; audit + Week 13 log current through **16 Jul** |
+| React web portal | **Try Scan on `/`** tokenless; `/scan`, admin/history/theme; web triage UI removed |
+| Unity AR project | Live AR + static capture work; in-flight verify/save race deferred |
+| Native iOS (SwiftUI) | Profile, encyclopedia, history/export work; release API config deferred |
+| CI / docs | Backend contract CI passes; freeze + audit docs current through **17 Jul** |
 
 For the full task backlog, see [`TODO-list.md`](TODO-list.md). For session resume, see [`handoff.md`](handoff.md). For training experiment details, see [`training-runs/README.md`](training-runs/README.md).
 
 ---
 
-*Last updated: 16 Jul 2026*
+*Last updated: 17 Jul 2026*
