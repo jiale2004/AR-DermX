@@ -1,6 +1,6 @@
 # AR-DermX Supervisor Progress Report
 
-Weekly logbook for supervisors and stakeholders. Reporting period: **22 Apr – 17 Jul 2026** (Weeks 1–14). Week 1 includes all foundation work completed before 4 May 2026.
+Weekly logbook for supervisors and stakeholders. Reporting period: **22 Apr – 19 Jul 2026** (Weeks 1–15). Week 1 includes all foundation work completed before 4 May 2026.
 
 Related documents: [`TODO-list.md`](TODO-list.md) · [`README.md`](README.md)
 
@@ -903,7 +903,43 @@ Week 14 closes active product development for the current dissertation cycle. Th
 
 ---
 
-## Cumulative status (as of 17 Jul 2026)
+## Week 15 — 18 to 19 Jul 2026
+
+### Objectives for the week
+
+1. Maintain documentation accuracy during the development freeze without changing application behaviour.
+2. Run the scheduled weekly logbook sync from repository state on `main`.
+3. Continue Final Report / `report.md` writing against the frozen baseline.
+
+### Activities completed
+
+**Weekly documentation sync (19 Jul 2026)**
+
+- Reviewed `git log --since="7 days ago"` on `main`: no application commits after the **17 Jul freeze** (`d42700f` / docs commit `a696e04`).
+- Refreshed supervisor logbook cumulative status, TODO rolling progress, and docs index dates through **19 Jul 2026**.
+- Confirmed frozen baseline unchanged: backend **29/29** tests, web demo auth-boundary **2/2**, private/local constraints per [`development-freeze.md`](development-freeze.md).
+
+### Challenges encountered
+
+1. **No new implementation progress** — Expected under freeze; report writing and doc hygiene are the only active workstreams.
+
+### Solution / Actions taken
+
+1. **Document-only weekly sync** — Updated logbook footer and indexes; no code or README behaviour changes required.
+
+### Progress reflection
+
+Week 15 confirms the repository remains stable at the frozen dissertation baseline. Supervisors can rely on `d42700f` for private demos; deferred P0/P1 items (notably live-session integrity) stay on the backlog until unfreeze.
+
+### Plans for next week
+
+1. Continue Final Report / `report.md` writing and figure export from frozen diagrams.
+2. Repeat weekly logbook sync on schedule; skip application commits unless the owner lifts the freeze.
+3. Do not deploy or share the build beyond the private local workflow.
+
+---
+
+## Cumulative status (as of 19 Jul 2026)
 
 | Component | Status |
 |-----------|--------|
@@ -915,10 +951,10 @@ Week 14 closes active product development for the current dissertation cycle. Th
 | React web portal | **Try Scan on `/`** tokenless; `/scan`, admin/history/theme; web triage UI removed |
 | Unity AR project | Live AR + static capture work; in-flight verify/save race deferred |
 | Native iOS (SwiftUI) | Profile, encyclopedia, history/export work; release API config deferred |
-| CI / docs | Backend contract CI passes; freeze + audit docs current through **17 Jul** |
+| CI / docs | Backend contract CI passes; freeze + audit docs current through **19 Jul** (weekly sync; no post-freeze code commits) |
 
 For the full task backlog, see [`TODO-list.md`](TODO-list.md). For session resume, see [`handoff.md`](handoff.md). For training experiment details, see [`training-runs/README.md`](training-runs/README.md).
 
 ---
 
-*Last updated: 17 Jul 2026*
+*Last updated: 19 Jul 2026 — weekly sync; no application code changes since 17 Jul freeze*

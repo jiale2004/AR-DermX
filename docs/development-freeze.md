@@ -51,4 +51,4 @@ Related: [`handoff.md`](handoff.md) · [`TODO-list.md`](TODO-list.md) · [`cross
 2. Re-open the prioritized backlog from [`cross-stack-review-2026-07-16.md`](cross-stack-review-2026-07-16.md).
 3. Prefer starting from freeze commit `d42700f` (or a later freeze tag if one is created).
 
-*Last updated: 17 Jul 2026*
+*Last updated: 19 Jul 2026 (weekly sync; freeze unchanged)*

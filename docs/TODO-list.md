@@ -8,6 +8,12 @@ This TODO list treats AR-DermX as a full application, not only an ML experiment.
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
 
+### Weekly logbook sync — no post-freeze code changes (19 Jul 2026)
+
+- **Repository state** — `main` unchanged since development freeze at **`d42700f`** (17 Jul); latest docs commit **`a696e04`** records the freeze notice only.
+- **Weekly automation** — Refreshed supervisor logbook Week 15 (18–19 Jul), cumulative status, and docs index dates; no application README or behaviour updates required.
+- **Active workstream** — Final Report / `report.md` writing continues under freeze scope; deferred backlog items remain until unfreeze.
+
 ### Development freeze declared (17 Jul 2026)
 
 - **Freeze point** — Application baseline locked at git commit **`d42700f`** on `main`.
