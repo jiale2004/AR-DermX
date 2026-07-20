@@ -10,9 +10,11 @@ Related: [`figma-instructions.md`](figma-instructions.md) · [`frontend-web/DESI
 |------|----------|
 | `00 Web UI Prototype` | Desktop frames **00–14** plus **05b** / **11b** state variants — triage frame removed 16 Jul 2026; remaining frames locked |
 | `01 Design System` | Token swatches + shared components (`Button`, `Input`, `Alert`, `Panel`, `Metric`, `Result / Confidence`) |
-| `03 Mobile iOS UI (FROZEN)` | Mobile frames **M01–M13** (393×852) — **locked canonical** editable rebuild + prototype links (`98:13`) |
+| `03 Mobile iOS UI (FROZEN)` | Mobile frames **M01–M13** (393×852) — **locked canonical** editable rebuild + prototype links (`98:13`); plus **M13b AR / Static Capture — Reminder popup** (`212:2`) added 20 Jul 2026 |
 
 Mobile screenshot PNGs remain in repo [`UI/`](../UI/). Retired Figma pages `01 Mobile draft`, `02 screenshot refs`, and `04 QA side-by-side` were removed 15 Jul 2026 after freeze. See [`figma-mobile-ui-plan.md`](figma-mobile-ui-plan.md).
+
+**M13b Static Capture reminder (20 Jul 2026, owner-authorized UX hotfix):** New state frame beside M13 showing the non-blocking `CaptureConditionReminderPopup` — a "Capture Tip" modal (dark scrim + panel) with **Cancel** / **Continue** actions shown when lighting/distance are suboptimal. Capture stays enabled; the original frozen M13 is unchanged. Unity Laplacian focus gate is disabled. See [`development-freeze.md`](../development-freeze.md).
 
 ## Design tokens → code
 

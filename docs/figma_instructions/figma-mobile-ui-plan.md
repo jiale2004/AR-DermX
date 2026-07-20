@@ -121,6 +121,7 @@ Rebuild every mobile screen in Figma so that **every word, color, and layout det
 - [x] M11 Choose Mode
 - [x] M12 Live Scan
 - [x] M13 Static Capture
+- [x] M13b Static Capture — Reminder popup (`212:2`, added 20 Jul 2026, owner-authorized UX hotfix): non-blocking `CaptureConditionReminderPopup` "Capture Tip" modal with Cancel/Continue; frozen M13 left untouched
 
 ### Phase 5 — QA and docs — DONE (frozen 15 Jul 2026)
 

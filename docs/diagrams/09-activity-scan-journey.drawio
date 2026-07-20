@@ -10,7 +10,7 @@
         <mxCell id="a2" value="Register or sign in&#xa;(JWT issued)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="300" y="200" width="160" height="60" as="geometry"/></mxCell>
         <mxCell id="a3" value="Choose screening path" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="500" y="300" width="180" height="50" as="geometry"/></mxCell>
         <mxCell id="d2" value="Scan mode?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="530" y="380" width="120" height="80" as="geometry"/></mxCell>
-        <mxCell id="a4" value="Static AR capture&#xa;Unity guidance + JPEG" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="80" y="500" width="180" height="60" as="geometry"/></mxCell>
+        <mxCell id="a4" value="Static AR capture&#xa;soft lighting/distance reminder&#xa;(Continue/Cancel) + JPEG" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="80" y="495" width="180" height="70" as="geometry"/></mxCell>
         <mxCell id="a5" value="Live AR scan&#xa;2s verify polling + YOLO" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="340" y="500" width="200" height="60" as="geometry"/></mxCell>
         <mxCell id="a6" value="Gallery batch upload&#xa;up to 100 images" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="620" y="500" width="180" height="60" as="geometry"/></mxCell>
         <mxCell id="a7" value="Body-part zone&#xa;(if priors enabled)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;dashed=1;" vertex="1" parent="1"><mxGeometry x="80" y="600" width="180" height="50" as="geometry"/></mxCell>
@@ -48,7 +48,7 @@
         <mxCell id="e2b" value="web visitor" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="d1" target="a13"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="e2c" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="a13" target="a14"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="e2d" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="a14" target="d3"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="900" y="800"/><mxPoint x="570" y="800"/></Array></mxGeometry></mxCell>
-        <mxCell id="note" value="Body-part priors disabled by default on iOS/web. Web Try Scan skips auth and persistence." style="text;html=1;strokeColor=#999999;fillColor=#ffffff;align=left;fontSize=10;" vertex="1" parent="1"><mxGeometry x="80" y="1020" width="520" height="30" as="geometry"/></mxCell>
+        <mxCell id="note" value="Body-part priors disabled by default on iOS/web. Web Try Scan skips auth and persistence. Static capture lighting/distance are non-blocking reminders (Continue/Cancel); Unity Laplacian focus gate disabled (20 Jul 2026)." style="text;html=1;strokeColor=#999999;fillColor=#ffffff;align=left;fontSize=10;" vertex="1" parent="1"><mxGeometry x="80" y="1020" width="700" height="40" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>

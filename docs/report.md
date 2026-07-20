@@ -55,7 +55,7 @@ The backend delivers an end-to-end screening API aligned with the dissertation f
 | Live session save (`live-session`) | **Functional prototype only** — client asserts label/confidence; records are unsuitable for trusted clinical use until server-issued proof is added |
 | Two-stage live pipeline (YOLO + EfficientNet) | **Complete** |
 | Triage status and clinical advice | **Complete** |
-| Image quality gate (blur/brightness) | **Complete** (web); Unity gates on mobile |
+| Image quality gate (blur/brightness) | **Complete** (web); Unity uses a soft lighting/distance reminder popup, Laplacian focus gate disabled (20 Jul 2026) |
 | Consent gate (FR-02) | **Partial** — web/iOS gates exist; legal acceptance and scan-storage consent need separate versioned records |
 | Admin dashboard (stats, users, disease editor) | **Complete at prototype level** — `/admin/users` omits password hashes and has regression coverage |
 | Model readiness health check | **Complete** — `GET /health/ready` |
