@@ -22,7 +22,8 @@ Static **AR Capturing** may use anatomical priors when enabled: Unity returns a 
 | `ScanSceneUiLookup.cs` | Finds UI objects when `ScanGuidanceUI` is inactive |
 | `ScanGuidanceUiMode.cs` | Static vs live presentation enum |
 | `SwiftBridgeHost.cs` | Swift messages: config, mode menu, static/live start |
-| `SkinCaptureController.cs` | Shared distance/lighting/torch guidance; live **Stop & Save** on capture button |
+| `SkinCaptureController.cs` | Soft lighting/distance tip labels + reminder popup on Capture; focus gate disabled; live **Stop & Save** on capture button |
+| `CaptureConditionReminderPopup.cs` | Modal Continue/Cancel reminder for suboptimal lighting/distance |
 
 ## UI (shared with static capture)
 
@@ -31,7 +32,9 @@ Live AR reuses **`ScanGuidanceUI`** from `SkinScanScene` (not a separate minimal
 | Element | Live AR | Static capture |
 |---------|---------|----------------|
 | Targeting frame + instruction | Yes | Yes |
-| Distance + lighting guidance | Yes | Yes |
+| Distance + lighting guidance | Soft tip labels (non-blocking) | Soft tip labels (non-blocking) |
+| Capture condition reminder | N/A (Stop & Save) | Popup on Capture when lighting/distance suboptimal; Continue allowed |
+| Focus (Laplacian) gate | N/A for live poll frames | Disabled (class retained for optional re-enable) |
 | Torch | Yes | Yes |
 | YOLO detection boxes | Yes (YOLO box + classifier label on crop) | No |
 | Cancel | Yes (returns to mode menu) | Yes (returns to Swift) |

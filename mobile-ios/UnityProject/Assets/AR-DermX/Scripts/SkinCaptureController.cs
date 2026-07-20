@@ -10,8 +10,8 @@ using UnityEngine.XR.ARSubsystems;
 namespace ARDermX.UnityBridge
 {
     /// <summary>
-    /// Drives the SkinScanScene UI, distance/lighting guidance, and JPEG capture
-    /// handoff back to the Swift host application.
+    /// Drives the SkinScanScene UI, soft lighting/distance reminders,
+    /// and JPEG capture handoff back to the Swift host application.
     /// </summary>
     public sealed class SkinCaptureController : MonoBehaviour
     {
@@ -35,6 +35,7 @@ namespace ARDermX.UnityBridge
         private bool m_distanceAcceptable;
         private CameraTorchController m_torchController;
         private SkinDistanceEstimator m_distanceEstimator;
+        private CaptureConditionReminderPopup m_conditionReminderPopup;
         private TextMeshProUGUI m_liveStatusLabel;
         private GameObject m_galleryButtonRoot;
         private GameObject m_disclaimerPanelRoot;
@@ -156,8 +157,9 @@ namespace ARDermX.UnityBridge
             ApplyGuidanceSession(guidance, ScanGuidanceUiMode.StaticCapture);
             ScanTargetingFrame.Instance?.SetFrameChromeVisible(true);
             ConfigureUiForMode(ScanGuidanceUiMode.StaticCapture);
-            // FR-04: keep Capture disabled until lighting and distance are acceptable.
-            SetCaptureEnabled(false);
+            // Lighting/distance are soft reminders only; Capture stays available.
+            SetCaptureEnabled(true);
+            EnsureConditionReminderPopup();
 
             if (m_cancelButton == null || m_captureButton == null)
             {
@@ -194,6 +196,7 @@ namespace ARDermX.UnityBridge
 
             m_isActive = false;
             m_uiMode = ScanGuidanceUiMode.Inactive;
+            m_conditionReminderPopup?.Hide();
             m_torchController?.SetEnabled(false);
             ScanTargetingFrame.Instance?.SetInstructionOverlayVisible(false);
             ScanTargetingFrame.Instance?.SetFrameChromeVisible(true);
@@ -364,6 +367,7 @@ namespace ARDermX.UnityBridge
             if (mode == ScanGuidanceUiMode.StaticCapture)
             {
                 RaiseInteractiveButtons(includeGallery: true);
+                SetCaptureEnabled(true);
             }
 
             HideLiveStatusLabel();
@@ -498,9 +502,9 @@ namespace ARDermX.UnityBridge
                 return;
             }
 
-            // FR-04: block static capture until lighting and distance gates pass.
-            var ready = m_isActive && m_lightingAcceptable && m_distanceAcceptable;
-            SetCaptureEnabled(ready);
+            // Lighting/distance no longer disable Capture; only session activity does.
+            var reminderOpen = m_conditionReminderPopup != null && m_conditionReminderPopup.IsVisible;
+            SetCaptureEnabled(m_isActive && !reminderOpen);
         }
 
         private void OnCameraFrameReceived(ARCameraFrameEventArgs args)
@@ -599,19 +603,81 @@ namespace ARDermX.UnityBridge
                 return;
             }
 
-            if (!m_lightingAcceptable)
+            if (m_conditionReminderPopup != null && m_conditionReminderPopup.IsVisible)
             {
-                Debug.LogWarning("[SkinCaptureController] Capture blocked: lighting below threshold.");
                 return;
             }
 
-            if (!m_distanceAcceptable)
+            if (!m_lightingAcceptable || !m_distanceAcceptable)
             {
-                Debug.LogWarning("[SkinCaptureController] Capture blocked: distance out of range.");
+                ShowLightingDistanceReminderThenCapture();
                 return;
             }
 
             StartCoroutine(CaptureFrameCoroutine());
+        }
+
+        private void ShowLightingDistanceReminderThenCapture()
+        {
+            var popup = EnsureConditionReminderPopup();
+            if (popup == null)
+            {
+                StartCoroutine(CaptureFrameCoroutine());
+                return;
+            }
+
+            SetCaptureEnabled(false);
+            popup.ShowReminder(
+                "Capture Tip",
+                BuildLightingDistanceReminderMessage(),
+                "Continue",
+                () =>
+                {
+                    if (!m_isActive || m_uiMode != ScanGuidanceUiMode.StaticCapture)
+                    {
+                        return;
+                    }
+
+                    SetCaptureEnabled(true);
+                    StartCoroutine(CaptureFrameCoroutine());
+                },
+                "Cancel",
+                () => SetCaptureEnabled(m_isActive));
+        }
+
+        private string BuildLightingDistanceReminderMessage()
+        {
+            var parts = new List<string>();
+            if (!m_lightingAcceptable)
+            {
+                parts.Add("Lighting looks low — move to brighter light or turn on the torch.");
+            }
+
+            if (!m_distanceAcceptable)
+            {
+                parts.Add(
+                    $"Try holding the phone about {m_guidance.minDistanceCm:F0}-{m_guidance.maxDistanceCm:F0} cm from the skin.");
+            }
+
+            parts.Add("You can continue anyway if you still want to capture.");
+            return string.Join("\n\n", parts);
+        }
+
+        private CaptureConditionReminderPopup EnsureConditionReminderPopup()
+        {
+            if (m_conditionReminderPopup != null)
+            {
+                return m_conditionReminderPopup;
+            }
+
+            var canvasRoot = ScanSceneUiLookup.Find("ScanGuidanceUI")?.transform;
+            if (canvasRoot == null && m_captureButton != null)
+            {
+                canvasRoot = m_captureButton.GetComponentInParent<Canvas>()?.transform;
+            }
+
+            m_conditionReminderPopup = CaptureConditionReminderPopup.EnsureOnCanvas(canvasRoot);
+            return m_conditionReminderPopup;
         }
 
         private void OnCancelPressed()
@@ -665,6 +731,7 @@ namespace ARDermX.UnityBridge
         {
             m_isActive = false;
             m_uiMode = ScanGuidanceUiMode.Inactive;
+            m_conditionReminderPopup?.Hide();
             SetCaptureEnabled(false);
             m_torchController?.SetEnabled(false);
             ConfigureUiForMode(ScanGuidanceUiMode.Inactive);
@@ -738,7 +805,7 @@ namespace ARDermX.UnityBridge
 
             m_distanceLabel.text = inRange
                 ? $"Distance OK ({distanceCm:F0} cm)"
-                : $"Move to {m_guidance.minDistanceCm:F0}-{m_guidance.maxDistanceCm:F0} cm (now {distanceCm:F0} cm)";
+                : $"Tip: {m_guidance.minDistanceCm:F0}-{m_guidance.maxDistanceCm:F0} cm works best (now {distanceCm:F0} cm)";
 
             if (m_distanceSlider != null)
             {
@@ -760,13 +827,13 @@ namespace ARDermX.UnityBridge
             {
                 m_lightingLabel.text = acceptable
                     ? "Lighting OK"
-                    : "Move to brighter light or use torch";
+                    : "Tip: brighter light or torch helps";
                 return;
             }
 
             m_lightingLabel.text = acceptable
                 ? $"Lighting OK ({score:F2})"
-                : $"Improve lighting ({score:F2}) or use torch";
+                : $"Tip: improve lighting ({score:F2}) or use torch";
         }
 
         private void SetCaptureEnabled(bool enabled)
@@ -801,21 +868,8 @@ namespace ARDermX.UnityBridge
             texture.ReadPixels(captureRect, 0, 0);
             texture.Apply();
 
-            // FR-04: reject blurry frames before handing JPEG to Swift.
-            var focusAssessor = new CaptureImageQualityAssessor();
-            if (!focusAssessor.IsFocusAcceptable(
-                    texture,
-                    CaptureImageQualityAssessor.DefaultMinimumFocusScore))
-            {
-                Destroy(texture);
-                UpdateLightingLabel(false, m_lightingScore);
-                if (m_lightingLabel != null)
-                {
-                    m_lightingLabel.text = "Image too blurry — hold steady and retry";
-                }
-                SetCaptureEnabled(m_isActive && m_lightingAcceptable && m_distanceAcceptable);
-                yield break;
-            }
+            // Focus Laplacian gate disabled (owner UX request, 20 Jul 2026).
+            // CaptureImageQualityAssessor remains available if focus gating is re-enabled later.
 
             var jpegData = texture.EncodeToJPG(92);
             Destroy(texture);

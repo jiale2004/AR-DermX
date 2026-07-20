@@ -134,7 +134,7 @@ If Xcode reports **No such module UnityFramework**, run `build-unity-framework.s
 4. Sign in → **Scan** → **Start AR scan**.
 5. Unity shows the **mode menu** → choose **AR Capturing**.
 6. Confirm the persistent screening disclaimer is centered and wrapped above the iPhone bottom safe area, does not cover Torch, Gallery, Cancel, or Capture, and does not block taps.
-7. When distance and lighting are OK, tap **Capture** (or **Gallery** for photo library).
+7. Tap **Capture** (or **Gallery** for photo library). If lighting or distance looks suboptimal, a reminder popup appears — choose **Continue** to capture anyway, or **Cancel**. Unity focus gating is disabled; web/gallery uploads still use backend quality checks.
 8. Swift shows **“Where on the body is this?”** — select a zone or **Not sure — skip**.
 9. Swift uploads JPEG + `body_part` to `POST /api/v1/scans/verify`.
 10. Result screen shows: **Original scan**, **Grad-CAM explainability**, adjusted diagnosis, top-3 alternatives, low-confidence warning when appropriate.

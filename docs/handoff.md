@@ -69,7 +69,7 @@ AR-DermX is a **working full-stack screening prototype**: FastAPI + MySQL backen
 
 ### iOS / Unity
 
-- Live AR + static capture; quality gates; disclaimer on both modes.
+- Live AR + static capture; soft lighting/distance reminder popup (Capture always available); Unity focus gate disabled; disclaimer on both modes.
 - Two-stage live labels: full-image vs in-box classifier.
 - History replay + PDF export; client consent gate exists. **Known gaps:** consent purposes share one client key, and Stop & Save can race an in-flight verify.
 

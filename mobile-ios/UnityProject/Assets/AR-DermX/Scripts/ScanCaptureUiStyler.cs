@@ -540,11 +540,18 @@ namespace ARDermX.UnityBridge
                 image.raycastTarget = true;
             }
 
-            var captureIcon = buttonObject.transform.Find("CaptureIcon")?.GetComponent<Image>();
-            if (captureIcon != null)
+            // Hide shutter icon while the centre control is the live Stop & Save pill.
+            // StyleCircleButton must re-enable this when returning to static capture.
+            var captureIconTransform = buttonObject.transform.Find("CaptureIcon");
+            if (captureIconTransform != null)
             {
-                captureIcon.enabled = false;
-                captureIcon.raycastTarget = false;
+                captureIconTransform.gameObject.SetActive(false);
+                var captureIcon = captureIconTransform.GetComponent<Image>();
+                if (captureIcon != null)
+                {
+                    captureIcon.enabled = false;
+                    captureIcon.raycastTarget = false;
+                }
             }
 
             HideNonActionLabels(buttonObject);
@@ -650,6 +657,7 @@ namespace ARDermX.UnityBridge
                 }
             }
 
+            // Live Stop & Save disables CaptureIcon; always restore it for circle buttons.
             var iconPadding = Mathf.Max(18f, size.x * 0.2f);
             var iconObjectName = $"{objectName}Icon";
             var existingIcon = buttonObject.transform.Find(iconObjectName);
@@ -657,7 +665,9 @@ namespace ARDermX.UnityBridge
                 ? existingIcon.GetComponent<RectTransform>()
                 : CreateIconChild(buttonObject.transform, iconObjectName);
 
+            iconRect.gameObject.SetActive(true);
             var iconImage = iconRect.GetComponent<Image>() ?? iconRect.gameObject.AddComponent<Image>();
+            iconImage.enabled = true;
             iconImage.sprite = iconSprite;
             iconImage.color = Color.white;
             iconImage.raycastTarget = false;
@@ -666,6 +676,31 @@ namespace ARDermX.UnityBridge
             iconRect.anchorMax = Vector2.one;
             iconRect.offsetMin = new Vector2(iconPadding, iconPadding);
             iconRect.offsetMax = new Vector2(-iconPadding, -iconPadding);
+
+            if (objectName == "Capture")
+            {
+                RestoreStaticCaptureActionChrome(buttonObject.transform);
+            }
+        }
+
+        private static void RestoreStaticCaptureActionChrome(Transform buttonTransform)
+        {
+            buttonTransform.gameObject.SetActive(true);
+
+            var actionLabel = buttonTransform.Find("CaptureActionLabel");
+            if (actionLabel != null)
+            {
+                actionLabel.gameObject.SetActive(false);
+            }
+
+            var button = buttonTransform.GetComponent<Button>();
+            var background = buttonTransform.GetComponent<Image>();
+            if (button != null && background != null)
+            {
+                button.targetGraphic = background;
+                background.enabled = true;
+                background.raycastTarget = true;
+            }
         }
 
         private static RectTransform CreateIconChild(Transform parent, string iconObjectName)

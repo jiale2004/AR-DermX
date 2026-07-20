@@ -11,6 +11,7 @@ Related: [`handoff.md`](handoff.md) · [`TODO-list.md`](TODO-list.md) · [`cross
 - No new product features, ML production swaps, or architecture changes unless the owner explicitly lifts the freeze.
 - Documentation and dissertation/report writing may continue (typos, figures, proposal comparison) without changing application behaviour.
 - Bug-fix commits are allowed only if the owner authorises them for dissertation evidence or private demo stability.
+- Owner-authorized UX hotfix (20 Jul 2026): Unity static lighting/distance Capture hard-gates replaced with a Continue/Cancel reminder popup; Laplacian focus gate disabled. Re-export Unity to iOS before device check.
 - The frozen build is **private / local only**. Do not share accounts, deploy publicly, or invite external users.
 
 ## Frozen baseline (what works)
@@ -51,4 +52,4 @@ Related: [`handoff.md`](handoff.md) · [`TODO-list.md`](TODO-list.md) · [`cross
 2. Re-open the prioritized backlog from [`cross-stack-review-2026-07-16.md`](cross-stack-review-2026-07-16.md).
 3. Prefer starting from freeze commit `d42700f` (or a later freeze tag if one is created).
 
-*Last updated: 19 Jul 2026 (weekly sync; freeze unchanged)*
+*Last updated: 20 Jul 2026 (owner-authorized capture reminder UX hotfix)*

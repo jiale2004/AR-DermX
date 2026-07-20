@@ -2,17 +2,26 @@
 
 This TODO list treats AR-DermX as a full application, not only an ML experiment. It is based on the current repository state: FastAPI + MySQL backend, React/Vite web portal, Unity AR Foundation iOS project, EfficientNet-B0 classifier pipeline, Docker Compose, Postman docs, and project rules.
 
-**Development freeze (17 Jul 2026):** Feature and application development is frozen at commit `d42700f`. Open checklist items below remain valid backlog but are **deferred until unfreeze**. Canonical freeze notice: [`development-freeze.md`](development-freeze.md).
+**Development freeze (17 Jul 2026):** Feature and application development is frozen at commit `d42700f`. Open checklist items below remain valid backlog but are **deferred until unfreeze**. Canonical freeze notice: [`development-freeze.md`](development-freeze.md). Owner-authorized UX hotfix (20 Jul 2026): static AR lighting/distance hard-gate replaced with reminder popup; Laplacian focus gate disabled.
 
 ## Recent implementation progress
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
+
+### Static capture lighting/distance reminder UX (20 Jul 2026)
+
+- **Owner-authorized during freeze** — Hard lighting/distance Capture locks removed from Unity static AR capture for usability.
+- **Reminder popup** — `CaptureConditionReminderPopup` shows Continue/Cancel when Capture is pressed under suboptimal lighting or distance; capture proceeds on Continue.
+- **Focus gate disabled** — Laplacian focus reject before JPEG handoff removed; `CaptureImageQualityAssessor` kept in tree for optional re-enable.
+- **Status labels** — Distance/lighting HUD text remains as soft tips only (non-blocking).
+- **Requires** Unity iOS re-export before device verification.
 
 ### Weekly logbook sync — no post-freeze code changes (19 Jul 2026)
 
 - **Repository state** — `main` unchanged since development freeze at **`d42700f`** (17 Jul); latest docs commit **`a696e04`** records the freeze notice only.
 - **Weekly automation** — Refreshed supervisor logbook Week 15 (18–19 Jul), cumulative status, and docs index dates; no application README or behaviour updates required.
 - **Active workstream** — Final Report / `report.md` writing continues under freeze scope; deferred backlog items remain until unfreeze.
+- **Later note (20 Jul)** — Owner-authorized Unity capture UX hotfix landed after this sync; see entry above.
 
 ### Development freeze declared (17 Jul 2026)
 
@@ -123,7 +132,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 ### Consent, quality gate, and triage (10 Jul 2026)
 
 - **FR-02 Consent** — Terms/Privacy pages (`/terms`, `/privacy`); register checkbox; iOS `ConsentView` + `ConsentStore` before first AR/gallery scan; web `ScanConsentGate` before `/scan` upload.
-- **FR-04 Pre-processing** — Unity Capture disabled until lighting + distance OK; Laplacian focus check before JPEG handoff; backend `ImageQualityService` rejects blurry/dark web uploads (422).
+- **FR-04 Pre-processing** — Unity static Capture stays enabled; suboptimal lighting/distance shows a Continue/Cancel reminder popup (20 Jul 2026); Unity Laplacian focus gate disabled; backend `ImageQualityService` still rejects blurry/dark web uploads (422).
 - **FR-06 Triage** — `TriageService` maps disease codes to red/orange/green + `clinical_advice`; fields on `ScanVerifyResponse`; iOS displays `TriageStatusBadge` and advice. The web presentation was removed by product decision on 16 Jul 2026.
 - **FR-07 / FR-09** — cancelled by product decision (Find Doctor, 3D inspection).
 
@@ -214,7 +223,7 @@ Rolling changelog for planners and supervisors. Maintain the longer supervisor n
 - Scan verify: EfficientNet-B0, 10-class softmax, anatomical prior filtering (optional), real Grad-CAM overlays, top-3 predictions, low-confidence triage flag.
 - Live AR: two-stage `detections[]` (YOLO box + EfficientNet crop classify); session save via `POST /api/v1/scans/live-session` (JWT, `scan_mode=live_ar`).
 - **Triage** — `TriageService` returns `triage_level` (`red`/`orange`/`green`) and `clinical_advice` on verify responses.
-- **Image quality** — `ImageQualityService` rejects blurry or dark web uploads (422); Unity `CaptureImageQualityAssessor` gates capture before JPEG handoff.
+- **Image quality** — `ImageQualityService` rejects blurry or dark web uploads (422); Unity static Capture uses soft lighting/distance reminder popup only (`CaptureConditionReminderPopup`); Laplacian focus gate disabled.
 - **Scan media** — `GET /me/scans/{id}/original|gradcam`; `has_original_image` / `has_gradcam` on list responses.
 
 ### Mobile iOS (`mobile-ios/NativeApp` + `UnityProject`)
