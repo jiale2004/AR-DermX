@@ -1,0 +1,81 @@
+{
+  "summary": {
+    "test_directory": "/Users/jiale/Developer/AR-DermX/backend/dataset/merged_run_eval/final_split/test",
+    "weights_path": "/Users/jiale/Developer/AR-DermX/backend/models/run000.weights.h5",
+    "taxonomy": "merged_10_class_run000_run001",
+    "images_per_class_cap": 6500,
+    "sampling_seed": 1337,
+    "num_samples": 6500,
+    "accuracy": 0.8081538461538461,
+    "macro_precision": 0.8180522261688354,
+    "macro_recall": 0.8081538461538461,
+    "macro_f1": 0.8087492284843233,
+    "weighted_f1": 0.8087492284843233,
+    "mean_confidence": 0.6113281481976692,
+    "mean_confidence_when_correct": 0.6570870810359086,
+    "mean_confidence_when_wrong": 0.41856818492640085
+  },
+  "per_class": {
+    "01_Healthy": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 650
+    },
+    "02_Acne_And_Rosacea": {
+      "precision": 0.7831149927219796,
+      "recall": 0.8276923076923077,
+      "f1": 0.8047868362004488,
+      "support": 650
+    },
+    "03_Eczema_Atopic_Dermatitis": {
+      "precision": 0.6701986754966888,
+      "recall": 0.7784615384615384,
+      "f1": 0.7202846975088968,
+      "support": 650
+    },
+    "04_Bacterial_Infections": {
+      "precision": 0.9175084175084175,
+      "recall": 0.8384615384615385,
+      "f1": 0.8762057877813505,
+      "support": 650
+    },
+    "05_Fungal_Infections": {
+      "precision": 0.9016949152542373,
+      "recall": 0.8184615384615385,
+      "f1": 0.8580645161290322,
+      "support": 650
+    },
+    "06_Viral_Infections": {
+      "precision": 0.7087126137841352,
+      "recall": 0.8384615384615385,
+      "f1": 0.7681465821000705,
+      "support": 650
+    },
+    "07_Psoriasis_Lichen_Planus": {
+      "precision": 0.6346666666666667,
+      "recall": 0.7323076923076923,
+      "f1": 0.68,
+      "support": 650
+    },
+    "08_Benign": {
+      "precision": 0.8458333333333333,
+      "recall": 0.6246153846153846,
+      "f1": 0.7185840707964601,
+      "support": 650
+    },
+    "09_Malignant": {
+      "precision": 0.8724928366762178,
+      "recall": 0.936923076923077,
+      "f1": 0.9035608308605341,
+      "support": 650
+    },
+    "10_Pigmentation_Disorders": {
+      "precision": 0.8462998102466793,
+      "recall": 0.6861538461538461,
+      "f1": 0.7578589634664401,
+      "support": 650
+    }
+  },
+  "classification_report": "                             precision    recall  f1-score   support\n\n                 01_Healthy     1.0000    1.0000    1.0000       650\n        02_Acne_And_Rosacea     0.7831    0.8277    0.8048       650\n03_Eczema_Atopic_Dermatitis     0.6702    0.7785    0.7203       650\n    04_Bacterial_Infections     0.9175    0.8385    0.8762       650\n       05_Fungal_Infections     0.9017    0.8185    0.8581       650\n        06_Viral_Infections     0.7087    0.8385    0.7681       650\n 07_Psoriasis_Lichen_Planus     0.6347    0.7323    0.6800       650\n                  08_Benign     0.8458    0.6246    0.7186       650\n               09_Malignant     0.8725    0.9369    0.9036       650\n  10_Pigmentation_Disorders     0.8463    0.6862    0.7579       650\n\n                   accuracy                         0.8082      6500\n                  macro avg     0.8181    0.8082    0.8087      6500\n               weighted avg     0.8181    0.8082    0.8087      6500\n"
+}

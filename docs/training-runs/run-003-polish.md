@@ -31,7 +31,7 @@ Improve **test** accuracy vs Run 002 by lowering MixUp, milder augmentation, hig
 
 ## Results
 
-**Val report:** `backend/logs/Evaluation_Report_b0(7).pdf`  
+**Val report:** `backend/logs/Evaluation_Report_b0_003.pdf`  
 **Test eval:** `evaluate_test_split.py` (6,500 images)
 
 | Metric | Run 002 val | **Run 003 val** | Run 002 test | **Run 003 test** |

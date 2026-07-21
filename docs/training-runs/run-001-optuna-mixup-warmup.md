@@ -12,7 +12,7 @@
 
 ## Goal
 
-First full pipeline with expanded Optuna search (batch size, MixUp, LR warmup) after baseline ~**76.8%** val accuracy (Run 0 / pre-Optuna, `Evaluation_Report_b0(4).pdf`).
+First full pipeline with expanded Optuna search (batch size, MixUp, LR warmup) after baseline ~**76.8%** val accuracy (Run 0 / pre-Optuna, `Evaluation_Report_b0_001.pdf`).
 
 ## Optuna study
 

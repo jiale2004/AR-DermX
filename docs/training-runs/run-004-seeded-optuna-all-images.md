@@ -167,7 +167,7 @@ On **Lumiere**, use the **Primary command** above (no Optuna).
 | Final validation accuracy (history) | **96.72%** |
 | Test accuracy (weighted, from per-class report) | **~96.94%** |
 | Test macro F1 | **~96.70%** |
-| Report PDF | `backend/logs/Evaluation_Report_b0(8).pdf` |
+| Report PDF | `backend/logs/Evaluation_Report_b0_004.pdf` |
 
 ### Test per-class report (`run004.weights.h5`)
 
