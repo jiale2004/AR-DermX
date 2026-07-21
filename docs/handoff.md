@@ -1,6 +1,6 @@
 # AR-DermX — Session Handoff
 
-**As of:** 17 Jul 2026  
+**As of:** 21 Jul 2026  
 **Development status:** **FROZEN** (private/local only) — see [`development-freeze.md`](development-freeze.md)  
 **Audience:** Next developer, supervisor, or future you resuming after report writing / HPC / device QA.
 
@@ -11,6 +11,8 @@ Related: [`report.md`](report.md) (proposal comparison draft) · [`TODO-list.md`
 ## Executive summary
 
 AR-DermX is a **working full-stack screening prototype**: FastAPI + MySQL backend, React web portal, Unity AR iOS app, and the current Run 004 EfficientNet-B0 classifier baseline. Live AR uses a **two-stage pipeline** (YOLO box → EfficientNet crop classification).
+
+**Proposal change (localisation):** Planned **U-Net lesion segmentation was cancelled** and **replaced by YOLO** bounding-box localisation (plus Grad-CAM for explainability on static verify). No U-Net model, mask dataset, or segmentation API exists in the repo; do not resume U-Net unless the freeze is lifted and scope is reopened explicitly.
 
 **Development freeze (17 Jul 2026):** Feature/application work stops at commit **`d42700f`**. Further effort is dissertation/report writing and private supervisor demos. Do not share or publicly deploy this build.
 
@@ -38,7 +40,7 @@ AR-DermX is a **working full-stack screening prototype**: FastAPI + MySQL backen
 | Backend API | Python 3, FastAPI, Uvicorn, SQLAlchemy | JWT auth; routers / schemas / services separation |
 | Database | MySQL | Scan records, users, diseases, visualizations |
 | Classifier | TensorFlow/Keras EfficientNet-B0 | `run004.weights.h5`; 224×224; Grad-CAM |
-| Detector (live AR) | Ultralytics YOLOv8n | Default prod: `train_tight/best.pt`; trial: `full/best.pt` |
+| Localisation | Ultralytics YOLOv8n (not U-Net) | U-Net segmentation cancelled; YOLO boxes for Live AR; default prod: `train_tight/best.pt`; trial: `full/best.pt` |
 | Web | React 18, Vite, Tailwind | Marketing, auth, `/scan`, admin, home demo |
 | Mobile | Unity 6000 + AR Foundation/ARKit, SwiftUI host | iOS 15+; native URLSession for live verify/save |
 | ML training (GPU) | WSL2 / Lumiere HPC (L4) | Run 004 prod; YOLO retrain test pipeline under `training_scripts/yolo_retrain_test/` |
@@ -76,7 +78,7 @@ AR-DermX is a **working full-stack screening prototype**: FastAPI + MySQL backen
 ### ML production baseline
 
 - **Run 004** — ~96.94% test accuracy, 10 triage classes; `run004.weights.h5`.
-- **YOLO production** — `runs/detect/train_tight/weights/best.pt` (Grad-CAM pseudo-label tight train).
+- **Localisation** — **YOLO** (`runs/detect/train_tight/weights/best.pt`, Grad-CAM pseudo-label tight train). **U-Net segmentation cancelled** (replaced by YOLO boxes + Grad-CAM overlays).
 
 ---
 
@@ -126,6 +128,7 @@ Rollback: comment those lines and restart API → restores `train_tight` default
 | Deferred (P2) | Run 005 Optuna for class 07 (Psoriasis) recall |
 | Deferred (P2) | Shared (Redis) rate limiter before multi-worker / multi-instance API deploy |
 | Postponed | Complete-dataset YOLO retraining and further detector phone tuning |
+| Cancelled | U-Net lesion segmentation — replaced by YOLO localisation + Grad-CAM |
 | Deferred | Find Doctor (FR-07); 3D inspection (FR-09) |
 
 ---
@@ -176,4 +179,4 @@ Uncommitted local config: root `.env` and `backend/.env` (gitignored). Do not co
 
 ---
 
-*Last updated: 17 Jul 2026*
+*Last updated: 21 Jul 2026 (U-Net cancelled → YOLO localisation recorded)*

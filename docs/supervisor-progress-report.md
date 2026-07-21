@@ -1,8 +1,8 @@
 # AR-DermX Supervisor Progress Report
 
-Weekly logbook for supervisors and stakeholders. Reporting period: **22 Apr – 19 Jul 2026** (Weeks 1–15). Week 1 includes all foundation work completed before 4 May 2026.
+Weekly logbook for supervisors and stakeholders. Reporting period: **22 Apr – 21 Jul 2026** (Weeks 1–16). Week 1 includes all foundation work completed before 4 May 2026.
 
-Related documents: [`TODO-list.md`](TODO-list.md) · [`README.md`](README.md)
+Related documents: `[TODO-list.md](TODO-list.md)` · `[README.md](README.md)`
 
 ---
 
@@ -238,23 +238,23 @@ Week 3 addressed the two largest ML risks (folder mapping and class imbalance) a
 
 **Machine learning — reproducibility and experiment logging**
 
-- Created **`docs/training-runs/`** folder with run log template, index (`README.md`), and per-run markdown files (Runs 001–004).
-- Added **`seed_manager.py`** (`TrainingSeedManager`) to set Python, NumPy, and TensorFlow seeds consistently (`TRAINING_SEED = 1337`).
+- Created `**docs/training-runs/**` folder with run log template, index (`README.md`), and per-run markdown files (Runs 001–004).
+- Added `**seed_manager.py**` (`TrainingSeedManager`) to set Python, NumPy, and TensorFlow seeds consistently (`TRAINING_SEED = 1337`).
 - Added reproducible test-set evaluation reports via `visualize.py` and `evaluate_test_split.py` updates.
-- Introduced **`active_training_hparams.json`** written after each successful training run; inference reads this file so the deployed model graph matches training architecture (dropout, dense units, L2).
-- Authored **`docs/training-runs/meeting.md`** — ML expert meeting brief with run history, hyperparameter tables, and open questions.
+- Introduced `**active_training_hparams.json**` written after each successful training run; inference reads this file so the deployed model graph matches training architecture (dropout, dense units, L2).
+- Authored `**docs/training-runs/meeting.md**` — ML expert meeting brief with run history, hyperparameter tables, and open questions.
 - Planned **Run 004**: 120-trial seeded Optuna on 10 triage-aligned raw folders, all valid images (no 6,500 cap), documented in `run-004-seeded-optuna-all-images.md`.
 
 **Machine learning — data pipeline (Run 004 prep)**
 
-- Refactored `config.py` to **`RAW_CLASS_FOLDERS`** tuple (10 WHO/triage-aligned DermNet folders, one folder = one class).
+- Refactored `config.py` to `**RAW_CLASS_FOLDERS**` tuple (10 WHO/triage-aligned DermNet folders, one folder = one class).
 - Updated `dataset_manager.py`: removed `os.link` usage (cross-filesystem failures on Mac/HPC), switched to `shutil.copy2`, added `--skip-prune-invalid-images` flag to `start_process.py`.
 - Iterated `tune_optuna.py` for Run 004 Optuna study configuration (120 trials, batch sizes 32/64, TPE sampler seed).
 
 **Backend — inference fix**
 
 - Fixed image verification model loading in `SkinInferenceService` and `ScanVerificationService` to read `active_training_hparams.json` for architecture parity with Run 002 weights.
-- Added Postman **`scan-verify.request.yaml`** and corrected auth login request fixtures.
+- Added Postman `**scan-verify.request.yaml**` and corrected auth login request fixtures.
 
 **Mobile iOS — Unity integration**
 
@@ -281,9 +281,9 @@ Week 3 addressed the two largest ML risks (folder mapping and class imbalance) a
 ### Solution / Actions taken
 
 1. **Hand-tuned Run 002 recipe** — Enabled focal loss, stronger MixUp (0.3), milder augmentation (60° rotation, no vertical flip), and targeted weak-class weighting; documented in `run-002-focal-mixup-mild-aug.md`.
-2. **`active_training_hparams.json`** — Training runner now persists the hparams used for each successful run; `SkinInferenceService` reads this file first (fallback: `optuna_best_hparams.json`) to rebuild the identical Keras graph before loading weights.
+2. `**active_training_hparams.json**` — Training runner now persists the hparams used for each successful run; `SkinInferenceService` reads this file first (fallback: `optuna_best_hparams.json`) to rebuild the identical Keras graph before loading weights.
 3. **Discarded Run 003 weights** — Kept Run 002 as production; logged regression analysis in `run-003-polish.md` to avoid repeating the same changes.
-4. **`shutil.copy2` in DatasetManager** — Replaced hardlinks with file copies for reliable Mac → HPC dataset upload workflow.
+4. `**shutil.copy2` in DatasetManager** — Replaced hardlinks with file copies for reliable Mac → HPC dataset upload workflow.
 5. **Run 004 class layout** — Defined 10 triage-aligned raw folders in `RAW_CLASS_FOLDERS`; auto-generates prefixed directory names; syncs with `classifier_constants.py` for inference.
 6. **Unity bridge protocol** — Implemented notification-based capture callback (`UnityCaptureNotificationBridge`) so Swift resumes scan flow on capture, cancel, or lighting failure without blocking the main thread.
 
@@ -298,7 +298,7 @@ Week 4 was dominated by disciplined ML experimentation. The project now has a be
 3. **Persist scan verifications** to `scan_records` and store image/heatmap paths on disk.
 4. Resolve **confidence scale** contract drift (scan verify 0–100 vs account history 0–1).
 5. Complete **Unity AR capture scripts** (distance guidance, torch, lighting score) and validate Swift handoff on a physical iPhone.
-6. Align deployed **`classifier_constants.py`** with Run 004 class layout if Run 004 becomes the new production model.
+6. Align deployed `**classifier_constants.py**` with Run 004 class layout if Run 004 becomes the new production model.
 
 ---
 
@@ -321,9 +321,9 @@ Week 4 was dominated by disciplined ML experimentation. The project now has a be
 - Achieved **96.77% validation accuracy** and **~96.94% test accuracy** (~96.70% macro F1). Weights saved as `run004.weights.h5`; evaluation report `Evaluation_Report_b0(8).pdf`.
 - Weakest class: **07 Psoriasis/Lichen** at 82.95% test recall; melanoma (10) at 99.35% recall.
 - Added **resume training** support in `training_runner.py` for OOM recovery between Phase 2 and Phase 3.
-- Created **`run_artifacts.py`**, **`run_manifest.py`**, and **`training_job.py`** for run-scoped weights, history, and manifest metadata (`training_run_manifest.json`).
+- Created `**run_artifacts.py**`, `**run_manifest.py**`, and `**training_job.py**` for run-scoped weights, history, and manifest metadata (`training_run_manifest.json`).
 - Updated inference to load weights from manifest when present; aligned `classifier_constants.py` with Run 004 directory names and labels.
-- Added **`report_labels.py`** for consistent evaluation report class labels.
+- Added `**report_labels.py**` for consistent evaluation report class labels.
 - Planned **Run 005** (focused 20-trial Optuna to lift class 07 recall) in `run-005-optuna-class07-focus.md`.
 
 **Frontend web — fluid marketing backdrop**
@@ -374,7 +374,7 @@ Week 5 delivered the strongest model to date (Run 004: ~97% test accuracy) on th
 
 ### Plans for next week
 
-1. Deploy **`run004.weights.h5`** as the production inference artifact and verify scan verify responses against the new 10-class labels.
+1. Deploy `**run004.weights.h5**` as the production inference artifact and verify scan verify responses against the new 10-class labels.
 2. Execute **Run 005** (optional): focused Optuna to improve class 07 recall while holding melanoma recall ≥ 98%.
 3. Implement real **Grad-CAM** heatmap generation in the inference pipeline.
 4. **Persist scan verifications** to `scan_records` with on-disk image and heatmap paths.
@@ -402,7 +402,7 @@ Week 5 delivered the strongest model to date (Run 004: ~97% test accuracy) on th
 - Applied soft Bayesian multipliers to raw softmax: `posterior ∝ likelihood × prior`, renormalised. **Melanoma (class 10) never suppressed.**
 - Extended `POST /api/v1/scans/verify` with optional `body_part` form field; response includes `raw_predicted_label`, `anatomical_prior_applied`, `top_predictions` (top-3), `low_confidence` (threshold 45%).
 - Persisted `body_part` on `scan_records`; startup column migration in `init_db.py`.
-- Authored [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md) as the canonical technical reference.
+- Authored `[anatomical-prior-filtering.md](anatomical-prior-filtering.md)` as the canonical technical reference.
 
 **Grad-CAM explainability**
 
@@ -425,22 +425,22 @@ Week 5 delivered the strongest model to date (Run 004: ~97% test accuracy) on th
 
 **Unity ↔ Xcode integration and AR distance guidance (9–11 Jun 2026)**
 
-- Hardened **`build-unity-framework.sh`**: stale-export warning when Unity C# scripts are newer than the last iOS export; codesign recovery via clean staging copy; IL2CPP archive verification before linking.
-- Fixed Unity ↔ Swift connection reliability in **`prepare-unity-integration.sh`** (integration path and export repair ordering).
-- Introduced **`SkinDistanceEstimator`**: environment depth via `AROcclusionManager` when available, with throttled AR raycast fallback at the targeting-frame centre; plausible range clamped to **3–80 cm**.
-- Added **`ArScreenCoordinateMapper`** for UI-to-raycast coordinate conversion; refactored **`SkinCaptureController`** distance loop and **`ScanTargetingFrame`** sampling point.
-- Fixed bogus distance readings (e.g. **40297 cm**) caused by stale Unity exports and incorrect screen-to-raycast mapping; documented re-export requirement in [`mobile-ios-unity-integration.md`](mobile-ios-unity-integration.md).
+- Hardened `**build-unity-framework.sh**`: stale-export warning when Unity C# scripts are newer than the last iOS export; codesign recovery via clean staging copy; IL2CPP archive verification before linking.
+- Fixed Unity ↔ Swift connection reliability in `**prepare-unity-integration.sh**` (integration path and export repair ordering).
+- Introduced `**SkinDistanceEstimator**`: environment depth via `AROcclusionManager` when available, with throttled AR raycast fallback at the targeting-frame centre; plausible range clamped to **3–80 cm**.
+- Added `**ArScreenCoordinateMapper**` for UI-to-raycast coordinate conversion; refactored `**SkinCaptureController**` distance loop and `**ScanTargetingFrame**` sampling point.
+- Fixed bogus distance readings (e.g. **40297 cm**) caused by stale Unity exports and incorrect screen-to-raycast mapping; documented re-export requirement in `[mobile-ios-unity-integration.md](mobile-ios-unity-integration.md)`.
 
 **Mobile iOS scan history (11 Jun 2026)**
 
-- Extended **`ScanHistoryView`**: list rows navigate to **`UserScanDetailView`** with disease name, confidence percentage, scan ID, disease code, and screening disclaimer.
+- Extended `**ScanHistoryView**`: list rows navigate to `**UserScanDetailView**` with disease name, confidence percentage, scan ID, disease code, and screening disclaimer.
 - Detail view notes that original images and Grad-CAM overlays remain available only immediately post-capture until the backend exposes saved scan media paths.
 
 **Live AR Scan — continuous raw-model inference (15–25 Jun 2026)**
 
 - **Supervisor-driven feature** — Demonstrate Run 004 classifier strength **without** body-part priors: continuous inference every **2 s** from the AR camera feed, separate from static photo capture + anatomical adjustment.
 - **Unity mode menu** — `ARModeSelector` at scene entry: **AR Live Scan** vs **AR Capturing** (existing static flow). Runtime UI built by `LiveScanSceneBootstrap` (no manual scene YAML edits).
-- **Shared capture UI** — Live mode reuses **`ScanGuidanceUI`**: targeting frame, distance/lighting labels, torch, cancel; centre button becomes red **Stop & Save**; gallery hidden in live mode. Static capture unchanged (gallery + body-part upload in Swift).
+- **Shared capture UI** — Live mode reuses `**ScanGuidanceUI`**: targeting frame, distance/lighting labels, torch, cancel; centre button becomes red **Stop & Save**; gallery hidden in live mode. Static capture unchanged (gallery + body-part upload in Swift).
 - **Unity networking (live only)** — `LiveNetworkManager` posts JPEG frames to `POST /api/v1/scans/verify` (no `body_part`); parses `raw_predicted_label` / `raw confidence (%)`. **Stop & Save** calls `POST /api/v1/scans/live-session` with session best result.
 - **Swift JWT handoff** — `UnityScanHostConfig` + `ConfigureLiveScanNetwork` pass API base URL and bearer token before `BeginScanScene`. `ApplyStoredLiveScanNetworkConfig()` re-applies config after scene load (fixes early message arriving before managers exist).
 - **Backend persistence** — `scan_mode` column on `scan_records` (`live_ar` | `static_capture`); live sessions stored without image blob (`original_image_path = "(live-ar-session)"`).
@@ -504,23 +504,23 @@ By **25 Jun**, **Live AR Scan** completes the supervisor's request for a raw-mod
 
 **Live AR transport and reliability**
 
-- Added **`POST /api/v1/scans/verify-raw`** — raw JPEG body (no multipart) for high-frequency live polls.
+- Added `**POST /api/v1/scans/verify-raw**` — raw JPEG body (no multipart) for high-frequency live polls.
 - Native iOS **URLSession** bridge (`UnityLiveVerifyService`, `NativeLiveVerifyBridge`) bypasses UnityWebRequest stalls on device.
 - Verify **watchdog timeout** (30 s) with forced abort on hung requests; `X-Live-Scan-Poll: 1` skips DB persistence on live polls.
 - Switched live verify from multipart to raw endpoint; fast poll path after 0.5 s warm-up.
 
 **YOLO detection overlay (live AR)**
 
-- Backend **`YoloDetectionService`** (Ultralytics) returns normalised `detections[]` on live verify when enabled.
-- Unity **`LiveDetectionOverlay`** renders server boxes and disease labels on the AR camera feed.
+- Backend `**YoloDetectionService**` (Ultralytics) returns normalised `detections[]` on live verify when enabled.
+- Unity `**LiveDetectionOverlay**` renders server boxes and disease labels on the AR camera feed.
 - Oversized pseudo-label boxes **clamped for display** (65% max side, 42% max area) instead of hidden.
 - **Grad-CAM → YOLO pseudo-label pipeline** — `gradcam_bbox.py`, `pseudo_label_yolo.py`; HPC training runs (`yolo_pseudo`, `train_tight`).
-- Deployed **tight pseudo-label weights** at `runs/detect/train_tight/weights/best.pt` as production default; added **`yolo_live_smoke_test.py`** for direct inference and HTTP verification.
+- Deployed **tight pseudo-label weights** at `runs/detect/train_tight/weights/best.pt` as production default; added `**yolo_live_smoke_test.py`** for direct inference and HTTP verification.
 
 **Mobile iOS — batch upload and UI**
 
 - **Gallery batch upload** — select up to **100 images** from photo library; concurrent uploads with `BatchUploadProgressView` + `BatchScanResultsView`; body-part priors per image.
-- **Clinical card UI** — removed Metal fluid backdrop; layered **`ClinicalCard`** surfaces aligned with Figma mobile designs (`DESIGN.md`).
+- **Clinical card UI** — removed Metal fluid backdrop; layered `**ClinicalCard`** surfaces aligned with Figma mobile designs (`DESIGN.md`).
 
 **Machine learning**
 
@@ -555,8 +555,8 @@ Week 9 completes the supervisor's live AR demonstration path with visible detect
 1. **Live overlay UX** — ~~flag all plausible diseases on one screen~~ → **done (Jul 7):** dual readout (full image + in-box classifier on YOLO crop); field QA on box clamp remains.
 2. **Persist** Grad-CAM and detection metadata to `visualization_records`; expose in `/me/scans` history replay.
 3. **Calibrate** anatomical prior multipliers from logged `raw_predicted_label` vs adjusted outcomes.
-5. ~~**Web portal** — scan upload flow~~ **done (Jul 7):** `/scan` route; Grad-CAM replay on history pending `visualization_records`.
-6. Resolve **confidence scale** contract drift (verify 0–100 vs history 0–1).
+4. ~~**Web portal** — scan upload flow~~ **done (Jul 7):** `/scan` route; Grad-CAM replay on history pending `visualization_records`.
+5. Resolve **confidence scale** contract drift (verify 0–100 vs history 0–1).
 
 ---
 
@@ -572,22 +572,22 @@ Week 9 completes the supervisor's live AR demonstration path with visible detect
 
 **Final-report diagrams**
 
-- Added version-controlled draw.io sources under [`diagrams/`](diagrams/): use case, component, deployment, ERD, backend/mobile class, static + live AR sequence, activity, state machine, ML pipeline.
-- Word export guide and suggested figure captions in [`diagrams/README.md`](diagrams/README.md).
+- Added version-controlled draw.io sources under `[diagrams/](diagrams/)`: use case, component, deployment, ERD, backend/mobile class, static + live AR sequence, activity, state machine, ML pipeline.
+- Word export guide and suggested figure captions in `[diagrams/README.md](diagrams/README.md)`.
 
 **Live AR two-stage pipeline**
 
 - Refactored `ScanVerificationService._run_live_detections`: YOLO supplies normalized box coordinates; each crop is resized to 224×224 and classified by **EfficientNet-B0** (raw softmax, no anatomical prior on live path).
 - Updated `DetectionItem` schema/docs: `label` and `confidence (%)` on `detections[]` are classifier outputs on the crop, not YOLO class-head labels.
-- Unity **`LiveDetectionOverlay`** / **`SkinCaptureController`**: status line `Full image: …`; box label `In box: …`; confidence displayed as percent.
+- Unity `**LiveDetectionOverlay**` / `**SkinCaptureController**`: status line `Full image: …`; box label `In box: …`; confidence displayed as percent.
 
 **Documentation sync**
 
-- Updated [`TODO-list.md`](TODO-list.md), [`README.md`](README.md), [`LIVE_SCAN.md`](../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md), [`backend/README.md`](../backend/README.md), [`anatomical-prior-filtering.md`](anatomical-prior-filtering.md), [`image-verification-instruction.md`](image-verification-instruction.md), and live AR sequence diagram notes.
+- Updated `[TODO-list.md](TODO-list.md)`, `[README.md](README.md)`, `[LIVE_SCAN.md](../mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md)`, `[backend/README.md](../backend/README.md)`, `[anatomical-prior-filtering.md](anatomical-prior-filtering.md)`, `[image-verification-instruction.md](image-verification-instruction.md)`, and live AR sequence diagram notes.
 
 **Web scan upload**
 
-- Added protected **`/scan`** route in `frontend-web` with `api.verifyScan()` (multipart `FormData`), Grad-CAM display, top-3 alternatives, and low-confidence warning (raw model; no body-part picker on web).
+- Added protected `**/scan**` route in `frontend-web` with `api.verifyScan()` (multipart `FormData`), Grad-CAM display, top-3 alternatives, and low-confidence warning (raw model; no body-part picker on web).
 
 ### Challenges encountered
 
@@ -627,14 +627,14 @@ Week 10 closes the conceptual gap between detection and classification in live A
 
 **Web portal**
 
-- **`HomeScanDemo`** on `/` (`#try-scan`) — four sample images from `public/samples/`; raw verify without login.
-- **`/scan`** — protected upload uses raw model only (no body-part picker); Grad-CAM + top-3 + low-confidence UI via `ScanResultDisplay`.
+- `**HomeScanDemo**` on `/` (`#try-scan`) — four sample images from `public/samples/`; raw verify without login.
+- `**/scan**` — protected upload uses raw model only (no body-part picker); Grad-CAM + top-3 + low-confidence UI via `ScanResultDisplay`.
 - **Profile** — `/account` form for display name, age, sex, phone, city; `api.updateProfile()` → `PATCH /me/profile`.
 - **Encyclopedia search** — `filterEncyclopediaEntries()` + search input on `/disease-info`.
 
 **iOS native app**
 
-- **`ScanFeatureFlags.isBodyPartSelectionEnabled = false`** — skips `BodyPartSelectionView`; uploads omit `body_part` (source retained for re-enable).
+- `**ScanFeatureFlags.isBodyPartSelectionEnabled = false**` — skips `BodyPartSelectionView`; uploads omit `body_part` (source retained for re-enable).
 - **Settings profile editor** — display name, age, sex picker, phone, city; keyboard dismiss on save.
 - **Encyclopedia search** — `.searchable` on `DiseaseInfoView` (offline bundled data).
 - **Home greeting** — uses `displayName` when set.
@@ -674,9 +674,9 @@ The app now satisfies technical test items **#4** (profile update) and **#7** (e
 
 **Scan media persistence and history replay (10 Jul 2026)**
 
-- **`ScanPersistenceService`** now writes original JPEGs under `backend/uploads/scans/` and Grad-CAM overlays to `visualization_records.heatmap_path` on authenticated static verify.
-- **`ScanMediaService`** resolves owned scans and serves binary media via `GET /api/v1/me/scans/{id}/original` and `GET /api/v1/me/scans/{id}/gradcam`.
-- **`/me/scans` list** includes `has_original_image` and `has_gradcam` flags; detail route returns `body_part` when stored.
+- `**ScanPersistenceService**` now writes original JPEGs under `backend/uploads/scans/` and Grad-CAM overlays to `visualization_records.heatmap_path` on authenticated static verify.
+- `**ScanMediaService**` resolves owned scans and serves binary media via `GET /api/v1/me/scans/{id}/original` and `GET /api/v1/me/scans/{id}/gradcam`.
+- `**/me/scans` list** includes `has_original_image` and `has_gradcam` flags; detail route returns `body_part` when stored.
 - **Web** — `UserScanDetailPanel` fetches and displays saved original + Grad-CAM; `ScanResultExportActions` + `scanReportExport.js` build PDF/PNG exports from live or history results.
 - **iOS** — `ScanHistoryView` detail loads media from API; `ScanReportExporter` + `ScanResultExportBar` share PDF reports via `ShareSheet`.
 
@@ -689,7 +689,7 @@ The app now satisfies technical test items **#4** (profile update) and **#7** (e
 
 **Web home demo polish (10 Jul 2026)**
 
-- Refined **`HomeScanDemo`** sample-scan layout and result presentation on `/` (`#try-scan`) after the Jul 9 profile and encyclopedia sprint.
+- Refined `**HomeScanDemo**` sample-scan layout and result presentation on `/` (`#try-scan`) after the Jul 9 profile and encyclopedia sprint.
 
 **Web Figma theme, Unity live-save, and mobile UI alignment (12 Jul 2026)**
 
@@ -731,10 +731,10 @@ Week 11 closes the highest-priority P1 gap from Weeks 9–10: authenticated user
 ### Work completed
 
 1. **Confidence scale contract** — History and admin APIs expose `confidence_score` as **0–100** (DB remains 0–1); web and iOS history UIs aligned.
-2. **`disease_info` upsert** — Startup seed refreshes all 10 Run 004 rows; admin can edit copy via `GET/PATCH /admin/diseases`.
+2. `**disease_info` upsert** — Startup seed refreshes all 10 Run 004 rows; admin can edit copy via `GET/PATCH /admin/diseases`.
 3. **Admin console** — Overview stats, user directory, and disease editor wired to backend; **privacy:** users show `scan_count` only (no per-user scan diagnoses or media paths).
 4. **Clinical disclaimers** — Screening banners on web history detail, home demo intro, and iOS result view.
-5. **API contract docs** — [`api-contract.md`](api-contract.md); auth login (`email` or `user_id`) and verify persistence matrix documented.
+5. **API contract docs** — `[api-contract.md](api-contract.md)`; auth login (`email` or `user_id`) and verify persistence matrix documented.
 6. **Home demo** — Trimmed to three sample cards (psoriasis, acne, fungal ringworm).
 
 ### Plans for next week
@@ -757,11 +757,13 @@ Week 11 closes the highest-priority P1 gap from Weeks 9–10: authenticated user
 4. Fix **Unity disclaimer** persistence on static and live AR capture.
 5. Align **web landing** with product needs — retain **Try Scan** on `/`; treat **implemented web UI as source of truth** for Figma.
 6. Harden **local secrets** and **scan abuse protection** (upload size + per-route rate limits) with contract CI coverage.
+7. Record the proposal deviation: **cancel U-Net segmentation** and treat **YOLO + Grad-CAM** as the localisation/explainability path.
 
 ### Activities completed
 
 **YOLO full retrain on HPC (14–15 Jul 2026)**
 
+- **Proposal change:** Planned **U-Net lesion segmentation was cancelled** and **replaced by YOLO** bounding-box localisation (with Grad-CAM retained for static-verify explainability). No U-Net model, mask dataset, or segmentation API was implemented; Live AR localisation is YOLO-only going forward.
 - Prepared single-class lesions dataset from partial upload (3,722 train + 1,100 test; 10% train holdout for val).
 - Trained YOLOv8n **40 epochs** (`runs/detect/full/weights/best.pt`).
 - **Lesions test eval** (conf 0.15): detection rate **88.7%**, mAP50 **0.87**, precision **0.93**, recall **0.81**.
@@ -775,8 +777,8 @@ Week 11 closes the highest-priority P1 gap from Weeks 9–10: authenticated user
 
 **Backend model lifecycle (15 Jul 2026)**
 
-- **`ModelLifecycleService`** — FastAPI lifespan-owned shared preload for classifier and YOLO.
-- **`GET /api/v1/health/ready`** — `classifier_ready`, `yolo_ready`, weight basenames only (path-safe).
+- `**ModelLifecycleService**` — FastAPI lifespan-owned shared preload for classifier and YOLO.
+- `**GET /api/v1/health/ready**` — `classifier_ready`, `yolo_ready`, weight basenames only (path-safe).
 - Classifier missing → HTTP 503; YOLO optional failure → degraded 200.
 
 **Unity capture disclaimer (15 Jul 2026)**
@@ -786,8 +788,8 @@ Week 11 closes the highest-priority P1 gap from Weeks 9–10: authenticated user
 
 **Web landing and documentation (15 Jul 2026)**
 
-- Restored **`HomeScanDemo`** (`#try-scan`) on `/` after Figma-only trim removed it; removed separate `/try` route.
-- Added **`docs/handoff.md`** (session handoff), **`docs/report.md`** (report Section 1: tech stack + progress for proposal comparison).
+- Restored `**HomeScanDemo**` (`#try-scan`) on `/` after Figma-only trim removed it; removed separate `/try` route.
+- Added `**docs/handoff.md**` (session handoff), `**docs/report.md**` (report Section 1: tech stack + progress for proposal comparison).
 - Updated logbook, TODO changelog, Figma handoff note: **web UI leads, Figma follows**.
 - Reorganized docs layout (`figma_instructions/`, `training-runs/training-instructions.md`) and aligned `.gitignore` for export indexes.
 
@@ -801,11 +803,11 @@ Week 11 closes the highest-priority P1 gap from Weeks 9–10: authenticated user
 - Removed committed JWT/MySQL password fallbacks. Root `.env.example` + Compose now require `SECRET_KEY`, `MYSQL_*`, and `DATABASE_URL` from an ignored `.env`. Bootstrap sysadmin password `123` retained by project-owner instruction for local workflow only.
 - **Upload cap** — streaming `BoundedUploadReader` + `ScanRequestProtectionMiddleware`; default **10 MiB** (`MAX_SCAN_UPLOAD_BYTES`); oversized requests return **413** before inference.
 - **Per-IP rolling limits** (default window **60 s**): static verify **10**, Live AR poll **60**, live-session save **10**. Exceeding returns **429** with `Retry-After`. Limiter is process-local (Redis recommended before multi-worker scale-out).
-- Contract tests cover 413/429 behaviour; Compose and both `.env.example` files document the knobs. [`api-contract.md`](api-contract.md) documents the matrix.
+- Contract tests cover 413/429 behaviour; Compose and both `.env.example` files document the knobs. `[api-contract.md](api-contract.md)` documents the matrix.
 
 **Cross-stack code review and documentation correction (16 Jul 2026)**
 
-- Reviewed backend security, auth, persistence, ML lifecycle, React web, SwiftUI, Unity live scanning, Docker, CI, and build structure. Full findings: [`cross-stack-review-2026-07-16.md`](cross-stack-review-2026-07-16.md).
+- Reviewed backend security, auth, persistence, ML lifecycle, React web, SwiftUI, Unity live scanning, Docker, CI, and build structure. Full findings: `[cross-stack-review-2026-07-16.md](cross-stack-review-2026-07-16.md)`.
 - Verification baseline: backend **26/26 tests passed**; Vite production build passed with a large-chunk warning; web lint failed because ESLint is missing; the current generic Swift-only build incorrectly pulled Unity and failed on `il2cpp.a`.
 - Highest-priority findings at review time: `/admin/users` exposes bcrypt hashes; validation logs may capture sensitive rejected input; `/scans/live-session` trusts client-asserted diagnoses; signed-in home-demo requests could persist sample scans. The demo-history issue was resolved later on 16 Jul 2026.
 - Corrected roadmap/report status: password reset delivery, consent separation, admin privacy, live-session integrity, decoded-image limits, Swift-only project generation, and full-stack CI are incomplete rather than complete.
@@ -856,7 +858,7 @@ Week 11 closes the highest-priority P1 gap from Weeks 9–10: authenticated user
 
 ### Progress reflection
 
-Week 13 delivers a **credible path to better Live AR boxes**, plus useful **production-shaped backend controls**: model readiness, required secrets, contract CI, and scan abuse protection. The cross-stack audit also establishes an important boundary: AR-DermX is an integrated screening prototype, not yet safe for external production use. Security, privacy, result integrity, build separation, and full-stack CI now take precedence over optional model work.
+Week 13 delivers a **credible path to better Live AR boxes**, plus useful **production-shaped backend controls**: model readiness, required secrets, contract CI, and scan abuse protection. Formally, **U-Net segmentation is out of scope** — localisation is **YOLO**, explainability on static scans remains **Grad-CAM**. The cross-stack audit also establishes an important boundary: AR-DermX is an integrated screening prototype, not yet safe for external production use. Security, privacy, result integrity, build separation, and full-stack CI now take precedence over optional model work.
 
 ### Plans for next week
 
@@ -877,8 +879,8 @@ Week 13 delivers a **credible path to better Live AR boxes**, plus useful **prod
 
 **Development freeze declared (17 Jul 2026)**
 
-- Owner decision: stop feature/application development at git commit **`d42700f`** on `main`.
-- Added canonical freeze notice [`development-freeze.md`](development-freeze.md) and linked from handoff, TODO, docs index, root README, report, and cross-stack review.
+- Owner decision: stop feature/application development at git commit `**d42700f**` on `main`.
+- Added canonical freeze notice `[development-freeze.md](development-freeze.md)` and linked from handoff, TODO, docs index, root README, report, and cross-stack review.
 - Allowed work during freeze: report/dissertation writing, non-behavioural documentation fixes, private supervisor demos.
 - Retained constraints: bootstrap sysadmin `123` for private/local only; `/scans/live-session` remains client-asserted prototype data unsuitable for trusted clinical records.
 - Open P0/P1/P2 remediations remain on the backlog but are deferred until an explicit unfreeze.
@@ -917,7 +919,7 @@ Week 14 closes active product development for the current dissertation cycle. Th
 
 - Reviewed `git log --since="7 days ago"` on `main`: no application commits after the **17 Jul freeze** (`d42700f` / docs commit `a696e04`).
 - Refreshed supervisor logbook cumulative status, TODO rolling progress, and docs index dates through **19 Jul 2026**.
-- Confirmed frozen baseline unchanged: backend **29/29** tests, web demo auth-boundary **2/2**, private/local constraints per [`development-freeze.md`](development-freeze.md).
+- Confirmed frozen baseline unchanged: backend **29/29** tests, web demo auth-boundary **2/2**, private/local constraints per `[development-freeze.md](development-freeze.md)`.
 
 ### Challenges encountered
 
@@ -939,22 +941,76 @@ Week 15 confirms the repository remains stable at the frozen dissertation baseli
 
 ---
 
-## Cumulative status (as of 19 Jul 2026)
+## Week 16 — 20 to 21 Jul 2026
 
-| Component | Status |
-|-----------|--------|
-| Development | **Frozen** at `d42700f` (17 Jul 2026); private/local only — [`development-freeze.md`](development-freeze.md) |
-| FastAPI backend + MySQL | Integrated prototype; auth/profile/admin/scan/Grad-CAM/live/media routes work. Hash exposure and log leakage fixed with 29/29 tests; live-session trust deferred |
-| EfficientNet-B0 ML | **Run 004 production** (~96.94% test); anatomical prior layer; Run 005 deferred |
-| YOLO detection | **train_tight** production default; **full** experimental weights under device trial; complete retrain postponed |
-| Explainability | Grad-CAM + disk persistence; history replay and export |
-| React web portal | **Try Scan on `/`** tokenless; `/scan`, admin/history/theme; web triage UI removed |
-| Unity AR project | Live AR + static capture work; in-flight verify/save race deferred |
-| Native iOS (SwiftUI) | Profile, encyclopedia, history/export work; release API config deferred |
-| CI / docs | Backend contract CI passes; freeze + audit docs current through **19 Jul** (weekly sync; no post-freeze code commits) |
+### Objectives for the week
 
-For the full task backlog, see [`TODO-list.md`](TODO-list.md). For session resume, see [`handoff.md`](handoff.md). For training experiment details, see [`training-runs/README.md`](training-runs/README.md).
+1. Improve static AR capture usability under the freeze via an **owner-authorized UX hotfix** (no hard lighting/distance locks).
+2. Keep docs, diagrams, and Figma aligned with the new capture reminder behaviour.
+3. Confirm lesions dataset completeness for YOLO work; keep **U-Net cancelled / YOLO localisation** recorded (proposal change first noted in Week 13).
+
+### Activities completed
+
+**Owner-authorized Unity capture UX hotfix (20 Jul 2026)**
+
+- Replaced static Capture hard-gates for lighting/distance with a non-blocking **Continue / Cancel** reminder popup (`CaptureConditionReminderPopup`).
+- Disabled the Unity Laplacian focus reject before JPEG handoff; backend web quality checks remain.
+- Restored Capture shutter icon when returning from Live AR **Stop & Save** (`ScanCaptureUiStyler`).
+- Recorded the hotfix exception in `[development-freeze.md](development-freeze.md)`. Commit: `ad63b36`.
+
+**Documentation, diagrams, and Figma sync (20 Jul 2026)**
+
+- Updated mobile integration / Live Scan docs, report capability status, and behavioural diagrams (activity, state, sequence, mobile class) for soft reminders.
+- Added Figma state frame **M13b AR / Static Capture — Reminder popup** beside frozen M13. Commit: `4bd07ac`.
+
+**YOLO dataset check and proposal documentation (21 Jul 2026)**
+
+- Re-unpacked local `backend/dataset/lesions.zip`; health check confirms the archive itself is **partial** (3,722 train images, 0 val images, test OK) — not a larger hidden complete set.
+- Decision: **stick with YOLO**; do not implement U-Net. Handoff and Week 13 logbook entries record **U-Net cancelled → YOLO localisation + Grad-CAM**.
+- Confirmed tuning on this partial set can yield modest Live AR gains (especially confidence threshold), not large leaps without more data.
+
+### Challenges encountered
+
+1. **Freeze vs usability** — Hard capture gates blocked demos; required an explicit owner exception rather than a silent feature change.
+2. **Lesions “complete” set unavailable** — Labels exceed images; `images/val` missing in zip; complete retrain remains postponed.
+3. **Capture chrome regression** — Live AR Stop & Save hid `CaptureIcon`; static mode needed explicit restore.
+
+### Solution / Actions taken
+
+1. **Authorized hotfix only** — Soft reminder popup + focus gate off; freeze otherwise remains in force.
+2. **Treat partial lesions as working dataset** for YOLO iteration; re-unpack for consistency; holdout-val for prepare/train.
+3. **Doc/design sync** — Diagrams + Figma M13b so report artefacts match the device UX.
+
+### Progress reflection
+
+Week 16 keeps the dissertation freeze intact while making static capture demo-friendly. Localisation strategy stays **YOLO (not U-Net)**; Grad-CAM remains the static explainability path. Dataset completeness is clarified so supervisors are not waiting on a missing “full” zip that was never present locally.
+
+### Plans for next week
+
+1. Continue Final Report / `report.md` writing and figure export.
+2. Private supervisor demos with capture reminder UX after Unity → iOS re-export if needed.
+3. Optional YOLO confidence / phone tuning only if the owner authorises further freeze exceptions
 
 ---
 
-*Last updated: 19 Jul 2026 — weekly sync; no application code changes since 17 Jul freeze*
+## Cumulative status (as of 21 Jul 2026)
+
+
+| Component               | Status                                                                                                                                                                              |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Development             | **Frozen** at `d42700f` (17 Jul 2026); private/local only — owner-authorized Unity capture UX hotfix `ad63b36` (20 Jul) — `[development-freeze.md](development-freeze.md)`          |
+| FastAPI backend + MySQL | Integrated prototype; auth/profile/admin/scan/Grad-CAM/live/media routes work. Hash exposure and log leakage fixed with 29/29 tests; live-session trust deferred                    |
+| EfficientNet-B0 ML      | **Run 004 production** (~96.94% test); anatomical prior layer; Run 005 deferred                                                                                                     |
+| Localisation            | **YOLO** (U-Net segmentation **cancelled**); **train_tight** production default; **full** experimental weights under device trial; complete lesions retrain postponed (zip partial) |
+| Explainability          | Grad-CAM + disk persistence; history replay and export                                                                                                                              |
+| React web portal        | **Try Scan on `/`** tokenless; `/scan`, admin/history/theme; web triage UI removed                                                                                                  |
+| Unity AR project        | Live AR + static capture; soft lighting/distance reminder popup; focus gate disabled; shutter icon restore                                                                          |
+| Native iOS (SwiftUI)    | Profile, encyclopedia, history/export work; release API config deferred                                                                                                             |
+| CI / docs               | Backend contract CI passes; freeze + capture UX docs/diagrams/Figma current through **21 Jul**                                                                                      |
+
+
+For the full task backlog, see `[TODO-list.md](TODO-list.md)`. For session resume, see `[handoff.md](handoff.md)`. For training experiment details, see `[training-runs/README.md](training-runs/README.md)`.
+
+---
+
+*Last updated: 21 Jul 2026 — Week 16 capture UX hotfix + YOLO/U-Net proposal docs*
