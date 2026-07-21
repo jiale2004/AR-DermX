@@ -948,6 +948,7 @@ Week 15 confirms the repository remains stable at the frozen dissertation baseli
 1. Improve static AR capture usability under the freeze via an **owner-authorized UX hotfix** (no hard lighting/distance locks).
 2. Keep docs, diagrams, and Figma aligned with the new capture reminder behaviour.
 3. Confirm lesions dataset completeness for YOLO work; keep **U-Net cancelled / YOLO localisation** recorded (proposal change first noted in Week 13).
+4. Align Final Report direction with supervisor feedback (structure, results emphasis, title).
 
 ### Activities completed
 
@@ -956,7 +957,7 @@ Week 15 confirms the repository remains stable at the frozen dissertation baseli
 - Replaced static Capture hard-gates for lighting/distance with a non-blocking **Continue / Cancel** reminder popup (`CaptureConditionReminderPopup`).
 - Disabled the Unity Laplacian focus reject before JPEG handoff; backend web quality checks remain.
 - Restored Capture shutter icon when returning from Live AR **Stop & Save** (`ScanCaptureUiStyler`).
-- Recorded the hotfix exception in `[development-freeze.md](development-freeze.md)`. Commit: `ad63b36`.
+- Recorded the hotfix exception in [`development-freeze.md`](development-freeze.md). Commit: `ad63b36`.
 
 **Documentation, diagrams, and Figma sync (20 Jul 2026)**
 
@@ -969,48 +970,61 @@ Week 15 confirms the repository remains stable at the frozen dissertation baseli
 - Decision: **stick with YOLO**; do not implement U-Net. Handoff and Week 13 logbook entries record **U-Net cancelled → YOLO localisation + Grad-CAM**.
 - Confirmed tuning on this partial set can yield modest Live AR gains (especially confidence threshold), not large leaps without more data.
 
+**Supervisor meeting — Final Report direction (21 Jul 2026)**
+
+- Reorganized the **Final Report** structure per supervisor guidance.
+- Agreed writing focus: prioritise **Results & Discussion** over further feature implementation.
+- Renamed project/report title from  
+  *AR-DermX: A Machine Learning-Driven Medical Diagnosis enhanced by 3D Augmented Reality*  
+  to  
+  **AR-DermX: An Augmented Reality-Based Skin Condition Screening System Using Machine Learning**  
+  (screening, not medical diagnosis; AR-first framing).
+
 ### Challenges encountered
 
 1. **Freeze vs usability** — Hard capture gates blocked demos; required an explicit owner exception rather than a silent feature change.
 2. **Lesions “complete” set unavailable** — Labels exceed images; `images/val` missing in zip; complete retrain remains postponed.
 3. **Capture chrome regression** — Live AR Stop & Save hid `CaptureIcon`; static mode needed explicit restore.
+4. **Report framing** — Former title overstated clinical diagnosis and underplayed AR; supervisor required screening-oriented wording and a results-led structure.
 
 ### Solution / Actions taken
 
 1. **Authorized hotfix only** — Soft reminder popup + focus gate off; freeze otherwise remains in force.
 2. **Treat partial lesions as working dataset** for YOLO iteration; re-unpack for consistency; holdout-val for prepare/train.
 3. **Doc/design sync** — Diagrams + Figma M13b so report artefacts match the device UX.
+4. **Report rewrite plan** — Adopt new title; reorganize Final Report chapters; concentrate effort on Results & Discussion against the frozen system baseline.
 
 ### Progress reflection
 
-Week 16 keeps the dissertation freeze intact while making static capture demo-friendly. Localisation strategy stays **YOLO (not U-Net)**; Grad-CAM remains the static explainability path. Dataset completeness is clarified so supervisors are not waiting on a missing “full” zip that was never present locally.
+Week 16 keeps the dissertation freeze intact while making static capture demo-friendly. Localisation strategy stays **YOLO (not U-Net)**; Grad-CAM remains the static explainability path. Supervisor feedback locks the dissertation narrative: **screening (not diagnosis)**, AR-based system title, and **results-first** report writing rather than new ML features.
 
 ### Plans for next week
 
-1. Continue Final Report / `report.md` writing and figure export.
-2. Private supervisor demos with capture reminder UX after Unity → iOS re-export if needed.
-3. Optional YOLO confidence / phone tuning only if the owner authorises further freeze exceptions
+1. Apply the reorganized Final Report structure and new title in `docs/report.md` / Final Report materials.
+2. Draft and expand **Results & Discussion** using frozen baseline evidence (Run 004, YOLO trial, capture UX, web/iOS).
+3. Private supervisor demos with capture reminder UX after Unity → iOS re-export if needed.
+4. No U-Net work; optional YOLO confidence / phone tuning only if the owner authorises further freeze exceptions.
+5. Do not share or publicly deploy the build.
 
 ---
 
 ## Cumulative status (as of 21 Jul 2026)
 
+| Component | Status |
+|-----------|--------|
+| Development | **Frozen** at `d42700f` (17 Jul 2026); private/local only — owner-authorized Unity capture UX hotfix `ad63b36` (20 Jul) — [`development-freeze.md`](development-freeze.md) |
+| FastAPI backend + MySQL | Integrated prototype; auth/profile/admin/scan/Grad-CAM/live/media routes work. Hash exposure and log leakage fixed with 29/29 tests; live-session trust deferred |
+| EfficientNet-B0 ML | **Run 004 production** (~96.94% test); anatomical prior layer; Run 005 deferred |
+| Localisation | **YOLO** (U-Net segmentation **cancelled**); **train_tight** production default; **full** experimental weights under device trial; complete lesions retrain postponed (zip partial) |
+| Explainability | Grad-CAM + disk persistence; history replay and export |
+| React web portal | **Try Scan on `/`** tokenless; `/scan`, admin/history/theme; web triage UI removed |
+| Unity AR project | Live AR + static capture; soft lighting/distance reminder popup; focus gate disabled; shutter icon restore |
+| Native iOS (SwiftUI) | Profile, encyclopedia, history/export work; release API config deferred |
+| Final Report | Structure reorganized; focus on **Results & Discussion**; title updated to screening/AR framing (supervisor meeting 21 Jul) |
+| CI / docs | Backend contract CI passes; freeze + capture UX docs/diagrams/Figma current through **21 Jul** |
 
-| Component               | Status                                                                                                                                                                              |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Development             | **Frozen** at `d42700f` (17 Jul 2026); private/local only — owner-authorized Unity capture UX hotfix `ad63b36` (20 Jul) — `[development-freeze.md](development-freeze.md)`          |
-| FastAPI backend + MySQL | Integrated prototype; auth/profile/admin/scan/Grad-CAM/live/media routes work. Hash exposure and log leakage fixed with 29/29 tests; live-session trust deferred                    |
-| EfficientNet-B0 ML      | **Run 004 production** (~96.94% test); anatomical prior layer; Run 005 deferred                                                                                                     |
-| Localisation            | **YOLO** (U-Net segmentation **cancelled**); **train_tight** production default; **full** experimental weights under device trial; complete lesions retrain postponed (zip partial) |
-| Explainability          | Grad-CAM + disk persistence; history replay and export                                                                                                                              |
-| React web portal        | **Try Scan on `/`** tokenless; `/scan`, admin/history/theme; web triage UI removed                                                                                                  |
-| Unity AR project        | Live AR + static capture; soft lighting/distance reminder popup; focus gate disabled; shutter icon restore                                                                          |
-| Native iOS (SwiftUI)    | Profile, encyclopedia, history/export work; release API config deferred                                                                                                             |
-| CI / docs               | Backend contract CI passes; freeze + capture UX docs/diagrams/Figma current through **21 Jul**                                                                                      |
-
-
-For the full task backlog, see `[TODO-list.md](TODO-list.md)`. For session resume, see `[handoff.md](handoff.md)`. For training experiment details, see `[training-runs/README.md](training-runs/README.md)`.
+For the full task backlog, see [`TODO-list.md`](TODO-list.md). For session resume, see [`handoff.md`](handoff.md). For training experiment details, see [`training-runs/README.md`](training-runs/README.md).
 
 ---
 
-*Last updated: 21 Jul 2026 — Week 16 capture UX hotfix + YOLO/U-Net proposal docs*
+*Last updated: 21 Jul 2026 — Week 16 supervisor meeting (report structure, Results & Discussion, title rename)*
