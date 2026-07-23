@@ -12,6 +12,7 @@ Related: [`handoff.md`](handoff.md) · [`TODO-list.md`](TODO-list.md) · [`cross
 - Documentation and dissertation/report writing may continue (typos, figures, proposal comparison) without changing application behaviour.
 - Bug-fix commits are allowed only if the owner authorises them for dissertation evidence or private demo stability.
 - Owner-authorized UX hotfix (20 Jul 2026): Unity static lighting/distance Capture hard-gates replaced with a Continue/Cancel reminder popup; Laplacian focus gate disabled. Re-export Unity to iOS before device check.
+- Report diagrams frozen (23 Jul 2026): `docs/diagrams/01`–`11` sources + PNG/SVG under `docs/diagrams/Exports/` — see [`diagrams/FROZEN.md`](diagrams/FROZEN.md).
 - The frozen build is **private / local only**. Do not share accounts, deploy publicly, or invite external users.
 
 ## Frozen baseline (what works)

@@ -1,29 +1,111 @@
-<mxfile host="app.diagrams.net" agent="AR-DermX" version="24.7.17">
+<mxfile host="app.diagrams.net" agent="AR-DermX">
   <diagram id="seq-static" name="Sequence Static Scan">
-    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" page="1" pageWidth="1600" pageHeight="900">
+    <mxGraphModel dx="1258" dy="864" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
       <root>
-        <mxCell id="0"/><mxCell id="1" parent="0"/>
-        <mxCell id="title" value="AR-DermX &amp;mdash; Sequence Diagram: Static AR Capture Scan" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontStyle=1;fontSize=14;" vertex="1" parent="1"><mxGeometry x="450" y="12" width="600" height="28" as="geometry"/></mxCell>
-        <mxCell id="p1" value="User" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f5f5f5;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="60" y="60" width="80" height="720" as="geometry"/></mxCell>
-        <mxCell id="p2" value="SwiftUI&#xa;ScanCoordinator" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#dae8fc;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="200" y="60" width="110" height="720" as="geometry"/></mxCell>
-        <mxCell id="p3" value="Unity&#xa;SkinCaptureController" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#fff2cc;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="380" y="60" width="130" height="720" as="geometry"/></mxCell>
-        <mxCell id="p4" value="APIClient" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#dae8fc;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="560" y="60" width="90" height="720" as="geometry"/></mxCell>
-        <mxCell id="p5" value="FastAPI&#xa;POST /scans/verify" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#d5e8d4;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="700" y="60" width="120" height="720" as="geometry"/></mxCell>
-        <mxCell id="p6" value="ScanVerification&#xa;Service" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#d5e8d4;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="880" y="60" width="120" height="720" as="geometry"/></mxCell>
-        <mxCell id="p7" value="MySQL" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#f5f5f5;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="1060" y="60" width="80" height="720" as="geometry"/></mxCell>
-        <mxCell id="m1" value="1: Tap Start AR Scan" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="100" y="140" as="sourcePoint"/><mxPoint x="255" y="140" as="targetPoint"/></mxGeometry></mxCell>
-        <mxCell id="m2" value="2: launch Unity + BeginScanScene" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="255" y="180" as="sourcePoint"/><mxPoint x="445" y="180" as="targetPoint"/></mxGeometry></mxCell>
-        <mxCell id="m3" value="3: AR guidance; soft lighting/distance reminder&#xa;(Continue/Cancel); capture JPEG" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="445" y="220" as="sourcePoint"/><mxPoint x="445" y="260" as="targetPoint"/></mxGeometry></mxCell>
-        <mxCell id="m4" value="4: NativeCaptureBridge.DeliverCapture(jpeg)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="445" y="300" as="sourcePoint"/><mxPoint x="255" y="300" as="targetPoint"/></mxGeometry></mxCell>
-        <mxCell id="m5" value="5: [opt] Show BodyPartSelectionView&#xa;(priors enabled only)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;dashed=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="255" y="350" as="sourcePoint"/><mxPoint x="100" y="350" as="targetPoint"/></mxGeometry></mxCell>
-        <mxCell id="m6" value="6: [opt] Select body zone" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;dashed=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="100" y="390" as="sourcePoint"/><mxPoint x="255" y="390" as="targetPoint"/></mxGeometry></mxCell>
-        <mxCell id="m7" value="7: POST multipart /scans/verify&#xa;image + JWT (+ optional body_part)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="255" y="440" as="sourcePoint"/><mxPoint x="605" y="440" as="targetPoint"/></mxGeometry></mxCell>
-        <mxCell id="m8" value="8: Forward to service" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="760" y="480" as="sourcePoint"/><mxPoint x="940" y="480" as="targetPoint"/></mxGeometry></mxCell>
-        <mxCell id="m9" value="9: preprocess 224x224, EfficientNet predict,&#xa;optional anatomical priors, Grad-CAM" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="940" y="530" as="sourcePoint"/><mxPoint x="940" y="570" as="targetPoint"/></mxGeometry></mxCell>
-        <mxCell id="m10" value="10: ScanVerifyResponse (top-3, gradcam base64)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="940" y="610" as="sourcePoint"/><mxPoint x="100" y="610" as="targetPoint"/></mxGeometry></mxCell>
-        <mxCell id="m11" value="11: persist_verified_scan (JWT, not live_poll)&#xa;+ Grad-CAM JPEG to visualization_records" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="760" y="650" as="sourcePoint"/><mxPoint x="1100" y="650" as="targetPoint"/></mxGeometry></mxCell>
-        <mxCell id="m12" value="12: Display ScanResultView" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="255" y="700" as="sourcePoint"/><mxPoint x="100" y="700" as="targetPoint"/></mxGeometry></mxCell>
-        <mxCell id="note" value="Default: body-part picker off (ScanFeatureFlags.isBodyPartSelectionEnabled=false). live_poll=false disables YOLO. body_part optional for persistence. Static lighting/distance are non-blocking reminders; Unity Laplacian focus gate disabled (20 Jul 2026)." style="text;html=1;strokeColor=#999999;fillColor=#ffffff;align=left;fontSize=10;" vertex="1" parent="1"><mxGeometry x="60" y="800" width="820" height="40" as="geometry"/></mxCell>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontStyle=1;fontSize=14;" value="AR-DermX &amp;mdash; Sequence Diagram: Static AR Capture Scan" vertex="1">
+          <mxGeometry height="28" width="600" x="450" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="p1" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f5f5f5;strokeColor=#333333;" value="User" vertex="1">
+          <mxGeometry height="760" width="80" x="60" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p2" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#dae8fc;strokeColor=#333333;" value="SwiftUI&#xa;ScanCoordinator" vertex="1">
+          <mxGeometry height="760" width="110" x="200" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p3" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#fff2cc;strokeColor=#333333;" value="Unity&#xa;SkinCaptureController" vertex="1">
+          <mxGeometry height="760" width="130" x="380" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p4" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#dae8fc;strokeColor=#333333;" value="APIClient" vertex="1">
+          <mxGeometry height="760" width="90" x="560" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p5" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#d5e8d4;strokeColor=#333333;" value="FastAPI&#xa;POST /scans/verify" vertex="1">
+          <mxGeometry height="760" width="120" x="700" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p6" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#d5e8d4;strokeColor=#333333;" value="ScanVerification&#xa;Service" vertex="1">
+          <mxGeometry height="760" width="120" x="880" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p7" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#f5f5f5;strokeColor=#333333;" value="MySQL" vertex="1">
+          <mxGeometry height="760" width="80" x="1060" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" value="1: Tap Start AR Scan">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="140" as="sourcePoint" />
+            <mxPoint x="255" y="140" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" value="2: launch Unity + BeginScanScene">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="255" y="180" as="sourcePoint" />
+            <mxPoint x="445" y="180" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" value="3: AR guidance; soft lighting/distance reminder&#xa;(Continue/Cancel); capture JPEG">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="445" y="220" as="sourcePoint" />
+            <mxPoint x="445" y="260" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m4" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#333333;" value="4: NativeCaptureBridge.DeliverCapture(jpeg)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="445" y="300" as="sourcePoint" />
+            <mxPoint x="255" y="300" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m5" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;dashed=1;" value="5: [opt] Show BodyPartSelectionView&#xa;(priors enabled only)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="255" y="350" as="sourcePoint" />
+            <mxPoint x="100" y="350" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m6" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;dashed=1;" value="6: [opt] Select body zone">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="390" as="sourcePoint" />
+            <mxPoint x="255" y="390" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m7" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" value="7: APIClient.upload multipart /scans/verify&#xa;image + JWT (+ optional body_part)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="255" y="440" as="sourcePoint" />
+            <mxPoint x="605" y="440" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m7b" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" value="8: HTTP POST /scans/verify">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="605" y="470" as="sourcePoint" />
+            <mxPoint x="760" y="470" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m8" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" value="9: Forward to ScanVerificationService">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760" y="510" as="sourcePoint" />
+            <mxPoint x="940" y="510" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m9" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" value="10: preprocess 224x224, EfficientNet predict,&#xa;optional anatomical priors, Grad-CAM">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="940" y="560" as="sourcePoint" />
+            <mxPoint x="940" y="590" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m11" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" value="11: persist_verified_scan (JWT, not live_poll)&#xa;+ Grad-CAM JPEG to visualization_records">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760" y="630" as="sourcePoint" />
+            <mxPoint x="1100" y="630" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m10" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#333333;" value="12: ScanVerifyResponse (top-3, gradcam base64)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="940" y="670" as="sourcePoint" />
+            <mxPoint x="100" y="670" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m12" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" value="13: Display ScanResultView">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="255" y="720" as="sourcePoint" />
+            <mxPoint x="100" y="720" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

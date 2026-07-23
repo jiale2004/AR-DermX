@@ -1,33 +1,96 @@
-<mxfile host="app.diagrams.net" agent="AR-DermX" version="24.7.17">
+<mxfile host="app.diagrams.net" agent="AR-DermX">
   <diagram id="class-mobile" name="Class Mobile">
-    <mxGraphModel dx="1400" dy="1000" grid="1" gridSize="10" page="1" pageWidth="1400" pageHeight="1000">
+    <mxGraphModel dx="1341" dy="921" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1000" math="0" shadow="0">
       <root>
-        <mxCell id="0"/><mxCell id="1" parent="0"/>
-        <mxCell id="title" value="AR-DermX &amp;mdash; Mobile Class Diagram (Swift Host + Unity AR)" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontStyle=1;fontSize=14;" vertex="1" parent="1"><mxGeometry x="300" y="16" width="700" height="30" as="geometry"/></mxCell>
-        <mxCell id="grp_swift" value="SwiftUI Host (NativeApp)" style="swimlane;startSize=22;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="40" y="60" width="620" height="420" as="geometry"/></mxCell>
-        <mxCell id="sc" value="&lt;b&gt;ScanCoordinator&lt;/b&gt;&lt;hr&gt;+ state: State&lt;br&gt;+ startScan()&lt;br&gt;+ startGalleryUpload()&lt;br&gt;+ submitBodyPart(BodyPart)&lt;hr&gt;&lt;i&gt;State: idle, launchingUnity,&lt;br&gt;capturing, selectingBodyPart,&lt;br&gt;uploading, result, batchResult, failure&lt;/i&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="grp_swift"><mxGeometry x="20" y="40" width="240" height="150" as="geometry"/></mxCell>
-        <mxCell id="api" value="&lt;b&gt;APIClient&lt;/b&gt;&lt;hr&gt;+ upload(path, fields, jwt): ScanVerifyResponse&lt;br&gt;+ request(method, path): T" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="grp_swift"><mxGeometry x="300" y="40" width="260" height="90" as="geometry"/></mxCell>
-        <mxCell id="ub_iface" value="&lt;b&gt;&lt;i&gt;UnityBridge&lt;/i&gt;&lt;/b&gt;&lt;hr&gt;+ captureSkinImage(): [UnityScanCapture]" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#333333;dashed=1;" vertex="1" parent="grp_swift"><mxGeometry x="20" y="220" width="220" height="70" as="geometry"/></mxCell>
-        <mxCell id="ub_impl" value="&lt;b&gt;UnityFrameworkBridge&lt;/b&gt;&lt;hr&gt;implements UnityBridge" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="grp_swift"><mxGeometry x="280" y="220" width="200" height="60" as="geometry"/></mxCell>
-        <mxCell id="uls" value="&lt;b&gt;UnityLiveVerifyService&lt;/b&gt;&lt;hr&gt;+ postVerifyRaw(jpeg, jwt): JSON&lt;br&gt;(native URLSession)" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="grp_swift"><mxGeometry x="20" y="320" width="260" height="80" as="geometry"/></mxCell>
-        <mxCell id="grp_unity" value="Unity AR Module (AR-DermX)" style="swimlane;startSize=22;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="700" y="60" width="640" height="420" as="geometry"/></mxCell>
-        <mxCell id="scc" value="&lt;b&gt;SkinCaptureController&lt;/b&gt;&lt;hr&gt;+ distance/lighting tips (soft)&lt;br&gt;+ torch toggle&lt;br&gt;+ static JPEG capture&lt;br&gt;(focus gate disabled)" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="grp_unity"><mxGeometry x="20" y="40" width="200" height="100" as="geometry"/></mxCell>
-        <mxCell id="crp" value="&lt;b&gt;CaptureConditionReminderPopup&lt;/b&gt;&lt;hr&gt;Continue / Cancel reminder&lt;br&gt;(suboptimal lighting/distance)" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="grp_unity"><mxGeometry x="470" y="40" width="150" height="100" as="geometry"/></mxCell>
-        <mxCell id="alm" value="&lt;b&gt;ARLiveScanManager&lt;/b&gt;&lt;hr&gt;+ StartLiveScan()&lt;br&gt;+ RequestStopAndSave()&lt;br&gt;poll interval: 2s" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="grp_unity"><mxGeometry x="260" y="40" width="200" height="90" as="geometry"/></mxCell>
-        <mxCell id="lnm" value="&lt;b&gt;LiveNetworkManager&lt;/b&gt;&lt;hr&gt;+ PostVerifyFrameCoroutine()&lt;br&gt;+ SaveLiveSession()&lt;br&gt;verify path: scans/verify-raw" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="grp_unity"><mxGeometry x="20" y="160" width="240" height="100" as="geometry"/></mxCell>
-        <mxCell id="nlv" value="&lt;b&gt;NativeLiveVerifyBridge&lt;/b&gt;&lt;hr&gt;P/Invoke to Swift URLSession" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="grp_unity"><mxGeometry x="300" y="160" width="220" height="70" as="geometry"/></mxCell>
-        <mxCell id="ldo" value="&lt;b&gt;LiveDetectionOverlay&lt;/b&gt;&lt;hr&gt;renders detections[] boxes" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="grp_unity"><mxGeometry x="20" y="300" width="200" height="70" as="geometry"/></mxCell>
-        <mxCell id="ncb" value="&lt;b&gt;NativeCaptureBridge&lt;/b&gt;&lt;hr&gt;DeliverCapture / DeliverCancel" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="grp_unity"><mxGeometry x="260" y="300" width="220" height="70" as="geometry"/></mxCell>
-        <mxCell id="m1" value="" style="endArrow=block;endFill=0;html=1;strokeColor=#333333;dashed=1;" edge="1" parent="1" source="ub_impl" target="ub_iface"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="m2" value="" style="endArrow=open;endFill=0;html=1;strokeColor=#333333;" edge="1" parent="1" source="sc" target="ub_iface"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="m3" value="" style="endArrow=open;endFill=0;html=1;strokeColor=#333333;" edge="1" parent="1" source="sc" target="api"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="m4" value="" style="endArrow=open;endFill=0;html=1;strokeColor=#333333;" edge="1" parent="1" source="alm" target="lnm"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="m5" value="" style="endArrow=open;endFill=0;html=1;strokeColor=#333333;" edge="1" parent="1" source="lnm" target="nlv"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="m6" value="P/Invoke" style="endArrow=open;endFill=0;html=1;strokeColor=#333333;fontSize=9;dashed=1;" edge="1" parent="1" source="nlv" target="uls"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="680" y="360"/><mxPoint x="680" y="400"/></Array></mxGeometry></mxCell>
-        <mxCell id="m7" value="" style="endArrow=open;endFill=0;html=1;strokeColor=#333333;" edge="1" parent="1" source="scc" target="ncb"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="900" y="400"/><mxPoint x="400" y="400"/></Array></mxGeometry></mxCell>
-        <mxCell id="m8" value="" style="endArrow=open;endFill=0;html=1;strokeColor=#333333;" edge="1" parent="1" source="lnm" target="ldo"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="m9" value="shows on Capture" style="endArrow=open;endFill=0;html=1;strokeColor=#333333;fontSize=9;" edge="1" parent="1" source="scc" target="crp"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="note" value="Live AR scan orchestration runs in Unity; ScanCoordinator handles static capture and gallery batch upload. Body-part picker gated by ScanFeatureFlags. Static capture lighting/distance are non-blocking reminders (Continue/Cancel); Laplacian focus gate disabled (20 Jul 2026)." style="text;html=1;strokeColor=#999999;fillColor=#ffffff;align=left;fontSize=10;" vertex="1" parent="1"><mxGeometry x="40" y="520" width="760" height="40" as="geometry"/></mxCell>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontStyle=1;fontSize=14;" value="AR-DermX &amp;mdash; Mobile Class Diagram (Swift Host + Unity AR)" vertex="1">
+          <mxGeometry height="30" width="700" x="300" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="grp_swift" parent="1" style="swimlane;startSize=22;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="SwiftUI Host (NativeApp)" vertex="1">
+          <mxGeometry height="450" width="620" x="40" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="sc" parent="grp_swift" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#333333;" value="&lt;b&gt;ScanCoordinator&lt;/b&gt;&lt;hr&gt;+ state: State&lt;br&gt;+ startScan()&lt;br&gt;+ startGalleryUpload()&lt;br&gt;+ submitBodyPart(BodyPart)&lt;hr&gt;&lt;i&gt;State: idle, launchingUnity,&lt;br&gt;capturing, selectingBodyPart,&lt;br&gt;uploading, result, batchResult, failure&lt;/i&gt;" vertex="1">
+          <mxGeometry height="150" width="240" x="20" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="api" parent="grp_swift" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#333333;" value="&lt;b&gt;APIClient&lt;/b&gt;&lt;hr&gt;+ upload(path, fields, jwt): ScanVerifyResponse&lt;br&gt;+ send(method, path, ...): T" vertex="1">
+          <mxGeometry height="90" width="260" x="300" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="ub_iface" parent="grp_swift" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#333333;dashed=1;" value="&lt;b&gt;&lt;i&gt;UnityBridge&lt;/i&gt;&lt;/b&gt;&lt;hr&gt;+ captureSkinImage(): [UnityScanCapture]" vertex="1">
+          <mxGeometry height="70" width="220" x="30" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="ub_impl" parent="grp_swift" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#333333;" value="&lt;b&gt;UnityFrameworkBridge&lt;/b&gt;&lt;hr&gt;implements UnityBridge" vertex="1">
+          <mxGeometry height="60" width="200" x="310" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="uls" parent="grp_swift" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#333333;" value="&lt;b&gt;UnityLiveVerifyService&lt;/b&gt;&lt;hr&gt;+ postVerify(...): JSON&lt;br&gt;+ postSessionSave(...): JSON&lt;br&gt;(native URLSession)" vertex="1">
+          <mxGeometry height="90" width="260" x="20" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="grp_unity" parent="1" style="swimlane;startSize=22;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;" value="Unity AR Module (AR-DermX)" vertex="1">
+          <mxGeometry height="450" width="640" x="700" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="scc" parent="grp_unity" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#333333;" value="&lt;b&gt;SkinCaptureController&lt;/b&gt;&lt;hr&gt;+ distance/lighting tips (soft)&lt;br&gt;+ torch toggle&lt;br&gt;+ static JPEG capture&lt;br&gt;(focus gate disabled)" vertex="1">
+          <mxGeometry height="100" width="200" x="20" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="crp" parent="grp_unity" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#333333;" value="&lt;b&gt;CaptureConditionReminderPopup&lt;/b&gt;&lt;hr&gt;Continue / Cancel reminder&lt;br&gt;(suboptimal lighting/distance)" vertex="1">
+          <mxGeometry height="100" width="160" x="470" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="alm" parent="grp_unity" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#333333;" value="&lt;b&gt;ARLiveScanManager&lt;/b&gt;&lt;hr&gt;+ StartLiveScan()&lt;br&gt;+ RequestStopAndSave()&lt;br&gt;poll interval: 2s" vertex="1">
+          <mxGeometry height="90" width="200" x="260" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="lnm" parent="grp_unity" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#333333;" value="&lt;b&gt;LiveNetworkManager&lt;/b&gt;&lt;hr&gt;+ PostVerifyFrameCoroutine()&lt;br&gt;+ SaveBestSessionResultCoroutine()&lt;br&gt;verify path: scans/verify-raw" vertex="1">
+          <mxGeometry height="110" width="260" x="260" y="155" as="geometry" />
+        </mxCell>
+        <mxCell id="nlv" parent="grp_unity" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#333333;" value="&lt;b&gt;NativeLiveVerifyBridge&lt;/b&gt;&lt;hr&gt;P/Invoke to Swift URLSession" vertex="1">
+          <mxGeometry height="70" width="220" x="300" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="ldo" parent="grp_unity" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#333333;" value="&lt;b&gt;LiveDetectionOverlay&lt;/b&gt;&lt;hr&gt;renders detections[] boxes" vertex="1">
+          <mxGeometry height="70" width="200" x="20" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="ncb" parent="grp_unity" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#333333;" value="&lt;b&gt;NativeCaptureBridge&lt;/b&gt;&lt;hr&gt;DeliverCapture / DeliverCancel" vertex="1">
+          <mxGeometry height="70" width="220" x="20" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="m7" edge="1" parent="grp_unity" source="scc" style="endArrow=open;endFill=0;html=1;strokeColor=#333333;edgeStyle=orthogonalEdgeStyle;" target="ncb" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="120" y="200" />
+              <mxPoint x="120" y="200" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m1" edge="1" parent="1" source="ub_impl" style="endArrow=block;endFill=0;html=1;strokeColor=#333333;dashed=1;" target="ub_iface" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m2" edge="1" parent="1" source="sc" style="endArrow=open;endFill=0;html=1;strokeColor=#333333;" target="ub_iface" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m3" edge="1" parent="1" source="sc" style="endArrow=open;endFill=0;html=1;strokeColor=#333333;" target="api" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m4" edge="1" parent="1" source="alm" style="endArrow=open;endFill=0;html=1;strokeColor=#333333;" target="lnm" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m5" edge="1" parent="1" source="lnm" style="endArrow=open;endFill=0;html=1;strokeColor=#333333;" target="nlv" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m6" edge="1" parent="1" source="nlv" style="endArrow=open;endFill=0;html=1;strokeColor=#333333;fontSize=9;dashed=1;edgeStyle=orthogonalEdgeStyle;" target="uls" value="P/Invoke">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1110" y="470.11" />
+              <mxPoint x="190.11" y="470.11" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m8" edge="1" parent="1" source="lnm" style="endArrow=open;endFill=0;html=1;strokeColor=#333333;" target="ldo" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m9" edge="1" parent="1" source="scc" style="endArrow=open;endFill=0;html=1;strokeColor=#333333;fontSize=9;edgeStyle=orthogonalEdgeStyle;" target="crp" value="shows on Capture">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="820" y="90" />
+              <mxPoint x="1255" y="90" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

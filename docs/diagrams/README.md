@@ -1,33 +1,63 @@
 # AR-DermX Diagrams (Final Report)
 
-Version-controlled diagram sources for the dissertation / final report. Open `.drawio` files in [diagrams.net](https://app.diagrams.net), the draw.io desktop app, or the VS Code draw.io extension.
+**Status: FROZEN (final report set) — 23 Jul 2026**
 
-## Export for Microsoft Word
+Editable sources: `01`–`11` `.drawio` files in this folder. Do not revise for the dissertation unless the owner lifts this freeze. Prefer the frozen PNG/SVG under [`Exports/`](Exports/).
 
-1. Open each `.drawio` file in draw.io.
-2. **File → Export as → PNG**:
-   - Border width: **10–20 px**
-   - Zoom: **200%** (prints clearly at ~16–17 cm page width)
-   - Transparent background: **off**
-3. Insert in Word: **Insert → Pictures**. Set width to **16–17 cm** (single column).
-4. Add caption: **References → Insert Caption** → Label: **Figure**.
-5. Cross-reference in text: **References → Cross-reference**.
+Open `.drawio` files in [diagrams.net](https://app.diagrams.net), the draw.io desktop app, or the VS Code draw.io extension.
+
+## Frozen exports
+
+| Diagram | PNG | SVG |
+|---------|-----|-----|
+| 01 Use case | [`Exports/01-use-case.png`](Exports/01-use-case.png) | [`Exports/01-use-case.svg`](Exports/01-use-case.svg) |
+| 02 Component | [`Exports/02-component.png`](Exports/02-component.png) | [`Exports/02-component.svg`](Exports/02-component.svg) |
+| 03 Deployment | [`Exports/03-deployment.png`](Exports/03-deployment.png) | [`Exports/03-deployment.svg`](Exports/03-deployment.svg) |
+| 04 ERD | [`Exports/04-erd.png`](Exports/04-erd.png) | [`Exports/04-erd.svg`](Exports/04-erd.svg) |
+| 05 Class (backend) | [`Exports/05-class-backend.png`](Exports/05-class-backend.png) | [`Exports/05-class-backend.svg`](Exports/05-class-backend.svg) |
+| 06 Class (mobile) | [`Exports/06-class-mobile.png`](Exports/06-class-mobile.png) | [`Exports/06-class-mobile.svg`](Exports/06-class-mobile.svg) |
+| 07 Sequence (static) | [`Exports/07-sequence-static-scan.png`](Exports/07-sequence-static-scan.png) | [`Exports/07-sequence-static-scan.svg`](Exports/07-sequence-static-scan.svg) |
+| 08 Sequence (live AR) | [`Exports/08-sequence-live-ar.png`](Exports/08-sequence-live-ar.png) | [`Exports/08-sequence-live-ar.svg`](Exports/08-sequence-live-ar.svg) |
+| 09 Activity | [`Exports/09-activity-scan-journey.png`](Exports/09-activity-scan-journey.png) | [`Exports/09-activity-scan-journey.svg`](Exports/09-activity-scan-journey.svg) |
+| 10 State machines | [`Exports/10-state-scan-coordinator.png`](Exports/10-state-scan-coordinator.png) | [`Exports/10-state-scan-coordinator.svg`](Exports/10-state-scan-coordinator.svg) |
+| 11 ML pipeline | [`Exports/11-ml-pipeline.png`](Exports/11-ml-pipeline.png) | [`Exports/11-ml-pipeline.svg`](Exports/11-ml-pipeline.svg) |
+
+Export settings used: PNG border **20 px**, scale **2×**; SVG border **20 px**. `sample-erd.drawio` is superseded and was not exported.
+
+Re-export (owner-authorized only):
+
+```bash
+DRAWIO="/Applications/draw.io.app/Contents/MacOS/draw.io"
+OUT=docs/diagrams/Exports
+for f in docs/diagrams/0{1..9}-*.drawio docs/diagrams/1{0,1}-*.drawio; do
+  base=$(basename "$f" .drawio)
+  "$DRAWIO" --export --format png --output "$OUT/${base}.png" --border 20 --scale 2 "$f"
+  "$DRAWIO" --export --format svg --output "$OUT/${base}.svg" --border 20 "$f"
+done
+```
+
+## Insert into Microsoft Word
+
+1. Prefer files from [`Exports/`](Exports/) (already at report resolution).
+2. Insert: **Insert → Pictures**. Set width to **16–17 cm** (single column).
+3. Add caption: **References → Insert Caption** → Label: **Figure**.
+4. Cross-reference in text: **References → Cross-reference**.
 
 Suggested chapter placement (adjust when structure is final):
 
 | Figure | File | Suggested caption |
 |--------|------|-------------------|
-| — | `01-use-case.drawio` | Use case diagram of AR-DermX showing end-user screening flows and sysadmin console operations. |
-| — | `02-component.drawio` | Component diagram of AR-DermX showing presentation, API, service, ML, and data layers. |
-| — | `03-deployment.drawio` | Deployment diagram of local development, Docker Compose, physical iOS device, and HPC training topology. |
-| — | `04-erd.drawio` | Entity-relationship diagram of the MySQL persistence layer. Image and heatmap binaries are stored as file paths. |
-| — | `05-class-backend.drawio` | Class diagram of the backend scan verification and persistence services. |
-| — | `06-class-mobile.drawio` | Class diagram of the Swift host and Unity AR modules for static and live scan paths. |
-| — | `07-sequence-static-scan.drawio` | Sequence diagram of static AR capture: Unity capture, optional body-part selection, verify with Grad-CAM and authenticated persistence. |
-| — | `08-sequence-live-ar.drawio` | Sequence diagram of Live AR Scan: 2 s polling via native URLSession, YOLO box + EfficientNet crop classify, and live-session save. |
-| — | `09-activity-scan-journey.drawio` | Activity diagram of the end-to-end user screening journey across static, live, and gallery paths. |
-| — | `10-state-scan-coordinator.drawio` | State machine diagrams for ScanCoordinator (Swift) and ARLiveScanManager (Unity). |
-| — | `11-ml-pipeline.drawio` | ML pipeline from DermNet preprocessing through Run 004 inference, Grad-CAM, and YOLO pseudo-label training. |
+| — | `01-use-case` | Use case diagram of AR-DermX showing end-user screening flows and sysadmin console operations. |
+| — | `02-component` | Component diagram of AR-DermX showing presentation, API, service, ML, and data layers. |
+| — | `03-deployment` | Deployment diagram of local development, Docker Compose, and physical iOS device over private LAN. |
+| — | `04-erd` | Entity-relationship diagram of the MySQL persistence layer. Image and heatmap binaries are stored as file paths. |
+| — | `05-class-backend` | Class diagram of the backend scan verification and persistence services. |
+| — | `06-class-mobile` | Class diagram of the Swift host and Unity AR modules for static and live scan paths. |
+| — | `07-sequence-static-scan` | Sequence diagram of static AR capture: Unity capture, optional body-part selection, verify with Grad-CAM and authenticated persistence. |
+| — | `08-sequence-live-ar` | Sequence diagram of Live AR Scan: 2 s polling via native URLSession, YOLO box + EfficientNet crop classify, and live-session save. |
+| — | `09-activity-scan-journey` | Activity diagram of the end-to-end user screening journey across static, live, and gallery paths. |
+| — | `10-state-scan-coordinator` | State machine diagrams for ScanCoordinator (Swift) and ARLiveScanManager (Unity). |
+| — | `11-ml-pipeline` | ML pipeline from DermNet preprocessing through Run 004 inference, Grad-CAM, and YOLO pseudo-label training. |
 
 Replace figure numbers (`Figure X.X`) when the report chapter is known.
 
@@ -56,7 +86,7 @@ Replace figure numbers (`Figure X.X`) when the report chapter is known.
 | File | Type | Source of truth |
 |------|------|-----------------|
 | [`02-component.drawio`](02-component.drawio) | Component | Monorepo layout |
-| [`03-deployment.drawio`](03-deployment.drawio) | Deployment | [`docker-compose.yml`](../../docker-compose.yml), device QA docs |
+| [`03-deployment.drawio`](03-deployment.drawio) | Deployment | [`docker-compose.yml`](../../docker-compose.yml), device QA docs (HPC omitted from frozen figure) |
 | [`11-ml-pipeline.drawio`](11-ml-pipeline.drawio) | ML pipeline | [`docs/training-runs/`](../../docs/training-runs/), training scripts |
 
 ### Sample (superseded)
@@ -69,7 +99,7 @@ Replace figure numbers (`Figure X.X`) when the report chapter is known.
 
 - UML 2.x notation; neutral grey entity fill (`#f5f5f5`), dark strokes (`#333333`).
 - Layer colours: presentation blue, services green, ML yellow (component diagram only).
-- Diagrams reflect **implemented** behaviour as of Jul 2026; planned items (U-Net segmentation, Run 005 production merge) are noted in diagram footnotes where relevant.
+- Diagrams reflect **implemented** behaviour as of Jul 2026; planned items (U-Net segmentation cancelled → YOLO, Run 005) are noted in diagram footnotes where relevant.
 
 ## Accuracy notes
 

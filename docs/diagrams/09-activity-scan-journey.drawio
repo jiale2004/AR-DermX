@@ -1,54 +1,170 @@
-<mxfile host="app.diagrams.net" agent="AR-DermX" version="24.7.17">
+<mxfile host="app.diagrams.net" agent="AR-DermX">
   <diagram id="activity" name="Activity Scan Journey">
-    <mxGraphModel dx="1200" dy="900" grid="1" gridSize="10" page="1" pageWidth="1200" pageHeight="900">
+    <mxGraphModel dx="1059" dy="727" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="1100" math="0" shadow="0">
       <root>
-        <mxCell id="0"/><mxCell id="1" parent="0"/>
-        <mxCell id="title" value="AR-DermX &amp;mdash; Activity Diagram: End-to-End Screening Journey" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontStyle=1;fontSize=14;" vertex="1" parent="1"><mxGeometry x="250" y="16" width="650" height="28" as="geometry"/></mxCell>
-        <mxCell id="start" value="" style="ellipse;fillColor=#333333;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="574" y="60" width="30" height="30" as="geometry"/></mxCell>
-        <mxCell id="a1" value="Open app / web portal" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="500" y="110" width="180" height="50" as="geometry"/></mxCell>
-        <mxCell id="d1" value="Authenticated?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="520" y="190" width="140" height="80" as="geometry"/></mxCell>
-        <mxCell id="a2" value="Register or sign in&#xa;(JWT issued)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="300" y="200" width="160" height="60" as="geometry"/></mxCell>
-        <mxCell id="a3" value="Choose screening path" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="500" y="300" width="180" height="50" as="geometry"/></mxCell>
-        <mxCell id="d2" value="Scan mode?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="530" y="380" width="120" height="80" as="geometry"/></mxCell>
-        <mxCell id="a4" value="Static AR capture&#xa;soft lighting/distance reminder&#xa;(Continue/Cancel) + JPEG" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="80" y="495" width="180" height="70" as="geometry"/></mxCell>
-        <mxCell id="a5" value="Live AR scan&#xa;2s verify polling + YOLO" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="340" y="500" width="200" height="60" as="geometry"/></mxCell>
-        <mxCell id="a6" value="Gallery batch upload&#xa;up to 100 images" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="620" y="500" width="180" height="60" as="geometry"/></mxCell>
-        <mxCell id="a7" value="Body-part zone&#xa;(if priors enabled)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;dashed=1;" vertex="1" parent="1"><mxGeometry x="80" y="600" width="180" height="50" as="geometry"/></mxCell>
-        <mxCell id="a8" value="POST /scans/verify&#xa;optional priors + Grad-CAM" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="80" y="680" width="180" height="60" as="geometry"/></mxCell>
-        <mxCell id="a9" value="Stop and Save&#xa;POST /scans/live-session" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="340" y="600" width="200" height="60" as="geometry"/></mxCell>
-        <mxCell id="a10" value="Concurrent uploads&#xa;(max 3 parallel)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="620" y="600" width="180" height="60" as="geometry"/></mxCell>
-        <mxCell id="d3" value="Low confidence?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="500" y="760" width="140" height="80" as="geometry"/></mxCell>
-        <mxCell id="a11" value="Show professional&#xa;review warning" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1"><mxGeometry x="300" y="770" width="160" height="60" as="geometry"/></mxCell>
-        <mxCell id="a12" value="Display result + explainability&#xa;(Grad-CAM static; live: Full image + In box)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="480" y="870" width="240" height="60" as="geometry"/></mxCell>
-        <mxCell id="end" value="" style="ellipse;fillColor=#ffffff;strokeColor=#333333;strokeWidth=3;" vertex="1" parent="1"><mxGeometry x="574" y="960" width="30" height="30" as="geometry"/></mxCell>
-        <mxCell id="e0" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="start" target="a1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e1" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="a1" target="d1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e2" value="no" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="d1" target="a2"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e3" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="a2" target="d1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="380" y="180"/><mxPoint x="590" y="180"/></Array></mxGeometry></mxCell>
-        <mxCell id="e4" value="yes" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="d1" target="a3"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e5" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="a3" target="d2"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e6" value="static" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="d2" target="a4"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e7" value="live" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="d2" target="a5"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e8" value="gallery" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="d2" target="a6"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e9a" value="default" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="a4" target="a8"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="40" y="530"/><mxPoint x="40" y="710"/></Array></mxGeometry></mxCell>
-        <mxCell id="e9" value="priors on" style="endArrow=block;html=1;strokeColor=#333333;dashed=1;" edge="1" parent="1" source="a4" target="a7"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e10" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="a7" target="a8"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e11" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="a6" target="a10"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e11b" value="priors on" style="endArrow=block;html=1;strokeColor=#333333;dashed=1;" edge="1" parent="1" source="a6" target="a7"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="710" y="580"/><mxPoint x="170" y="580"/></Array></mxGeometry></mxCell>
-        <mxCell id="e12" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="a5" target="a9"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e13" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="a8" target="d3"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="170" y="800"/><mxPoint x="570" y="800"/></Array></mxGeometry></mxCell>
-        <mxCell id="e14" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="a9" target="d3"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e15" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="a10" target="d3"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="710" y="700"/><mxPoint x="710" y="800"/><mxPoint x="570" y="800"/></Array></mxGeometry></mxCell>
-        <mxCell id="e16" value="yes" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="d3" target="a11"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e17" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="a11" target="a12"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="380" y="900"/><mxPoint x="600" y="900"/></Array></mxGeometry></mxCell>
-        <mxCell id="e18" value="no" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="d3" target="a12"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e19" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="a12" target="end"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="a13" value="Try Scan demo&#xa;(web, no login)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="820" y="200" width="160" height="60" as="geometry"/></mxCell>
-        <mxCell id="a14" value="POST /scans/verify&#xa;raw model + Grad-CAM" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="820" y="300" width="160" height="60" as="geometry"/></mxCell>
-        <mxCell id="e2b" value="web visitor" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="d1" target="a13"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e2c" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="a13" target="a14"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e2d" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="a14" target="d3"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="900" y="800"/><mxPoint x="570" y="800"/></Array></mxGeometry></mxCell>
-        <mxCell id="note" value="Body-part priors disabled by default on iOS/web. Web Try Scan skips auth and persistence. Static capture lighting/distance are non-blocking reminders (Continue/Cancel); Unity Laplacian focus gate disabled (20 Jul 2026)." style="text;html=1;strokeColor=#999999;fillColor=#ffffff;align=left;fontSize=10;" vertex="1" parent="1"><mxGeometry x="80" y="1020" width="700" height="40" as="geometry"/></mxCell>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontStyle=1;fontSize=14;" value="AR-DermX &amp;mdash; Activity Diagram: End-to-End Screening Journey" vertex="1">
+          <mxGeometry height="28" width="650" x="250" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="start" parent="1" style="ellipse;fillColor=#333333;strokeColor=#333333;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="574" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;" value="Open app / web portal" vertex="1">
+          <mxGeometry height="50" width="180" x="500" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="d1" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;" value="Authenticated?" vertex="1">
+          <mxGeometry height="80" width="140" x="520" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;" value="Register or sign in&#xa;(JWT issued)" vertex="1">
+          <mxGeometry height="60" width="160" x="300" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;" value="Choose screening path" vertex="1">
+          <mxGeometry height="50" width="180" x="500" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="d2" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;" value="Scan mode?" vertex="1">
+          <mxGeometry height="80" width="120" x="530" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="a4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#333333;" value="Static AR capture&#xa;soft lighting/distance reminder&#xa;(Continue/Cancel) + JPEG" vertex="1">
+          <mxGeometry height="70" width="180" x="80" y="495" as="geometry" />
+        </mxCell>
+        <mxCell id="a5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#333333;" value="Live AR scan&#xa;2s verify polling + YOLO" vertex="1">
+          <mxGeometry height="60" width="200" x="340" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="a6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#333333;" value="Gallery batch upload&#xa;up to 100 images" vertex="1">
+          <mxGeometry height="60" width="180" x="620" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="a7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;dashed=1;" value="Body-part zone&#xa;(if priors enabled)" vertex="1">
+          <mxGeometry height="50" width="180" x="80" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="a8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#333333;" value="POST /scans/verify&#xa;optional priors + Grad-CAM" vertex="1">
+          <mxGeometry height="60" width="180" x="80" y="680" as="geometry" />
+        </mxCell>
+        <mxCell id="a9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#333333;" value="Stop and Save&#xa;POST /scans/live-session" vertex="1">
+          <mxGeometry height="60" width="200" x="340" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="a10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#333333;" value="POST /scans/verify&#xa;concurrent (max 3 parallel)" vertex="1">
+          <mxGeometry height="60" width="180" x="620" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="d3" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;" value="Low confidence?" vertex="1">
+          <mxGeometry height="80" width="140" x="500" y="760" as="geometry" />
+        </mxCell>
+        <mxCell id="a11" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Show professional&#xa;review warning" vertex="1">
+          <mxGeometry height="60" width="160" x="210" y="870" as="geometry" />
+        </mxCell>
+        <mxCell id="a12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#333333;" value="Display result + explainability&#xa;(Grad-CAM static; live: Full image + In box)" vertex="1">
+          <mxGeometry height="60" width="240" x="450" y="870" as="geometry" />
+        </mxCell>
+        <mxCell id="end" parent="1" style="ellipse;fillColor=#ffffff;strokeColor=#333333;strokeWidth=3;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="555" y="970" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" edge="1" parent="1" source="start" style="endArrow=block;html=1;strokeColor=#333333;" target="a1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="a1" style="endArrow=block;html=1;strokeColor=#333333;" target="d1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="d1" style="endArrow=block;html=1;strokeColor=#333333;" target="a2" value="no">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="a2" style="endArrow=block;html=1;strokeColor=#333333;" target="d1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="380" y="180" />
+              <mxPoint x="590" y="180" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="d1" style="endArrow=block;html=1;strokeColor=#333333;" target="a3" value="yes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="a3" style="endArrow=block;html=1;strokeColor=#333333;" target="d2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="d2" style="endArrow=block;html=1;strokeColor=#333333;" target="a4" value="static">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="d2" style="endArrow=block;html=1;strokeColor=#333333;" target="a5" value="live">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="d2" style="endArrow=block;html=1;strokeColor=#333333;" target="a6" value="gallery">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9a" edge="1" parent="1" source="a4" style="endArrow=block;html=1;strokeColor=#333333;" target="a8" value="default">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="40" y="530" />
+              <mxPoint x="40" y="710" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="a4" style="endArrow=block;html=1;strokeColor=#333333;dashed=1;" target="a7" value="priors on">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="a7" style="endArrow=block;html=1;strokeColor=#333333;" target="a8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="a6" style="endArrow=block;html=1;strokeColor=#333333;" target="a10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11b" edge="1" parent="1" source="a6" style="endArrow=block;html=1;strokeColor=#333333;dashed=1;" target="a7" value="priors on">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="710" y="580" />
+              <mxPoint x="170" y="580" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="a5" style="endArrow=block;html=1;strokeColor=#333333;" target="a9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="a8" style="endArrow=block;html=1;strokeColor=#333333;edgeStyle=orthogonalEdgeStyle;" target="d3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="170.05" y="799.95" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e14" edge="1" parent="1" source="a9" style="endArrow=block;html=1;strokeColor=#333333;" target="d3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" edge="1" parent="1" source="a10" style="endArrow=block;html=1;strokeColor=#333333;edgeStyle=orthogonalEdgeStyle;" target="d3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16" edge="1" parent="1" source="d3" style="endArrow=block;html=1;strokeColor=#333333;" target="a11" value="yes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e17" edge="1" parent="1" source="a11" style="endArrow=block;html=1;strokeColor=#333333;" target="a12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e18" edge="1" parent="1" source="d3" style="endArrow=block;html=1;strokeColor=#333333;" target="a12" value="no">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e19" edge="1" parent="1" source="a12" style="endArrow=block;html=1;strokeColor=#333333;" target="end">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a13" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#333333;" value="Try Scan demo&#xa;(web, no login)" vertex="1">
+          <mxGeometry height="60" width="160" x="820" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="a14" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#333333;" value="POST /scans/verify&#xa;raw model + Grad-CAM" vertex="1">
+          <mxGeometry height="60" width="160" x="820" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="e2b" edge="1" parent="1" source="d1" style="endArrow=block;html=1;strokeColor=#333333;" target="a13" value="web visitor">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2c" edge="1" parent="1" source="a13" style="endArrow=block;html=1;strokeColor=#333333;" target="a14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2d" edge="1" parent="1" source="a14" style="endArrow=block;html=1;strokeColor=#333333;edgeStyle=orthogonalEdgeStyle;" target="d3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="910.05" y="799.95" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="note" parent="1" style="text;html=1;strokeColor=#999999;fillColor=#ffffff;align=left;fontSize=10;" value="Body-part priors disabled by default on iOS/web. Web Try Scan skips auth and persistence. Static capture lighting/distance are non-blocking reminders (Continue/Cancel)&amp;nbsp;" vertex="1">
+          <mxGeometry height="40" width="980" x="80" y="1020" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

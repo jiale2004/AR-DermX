@@ -1,31 +1,117 @@
-<mxfile host="app.diagrams.net" agent="AR-DermX" version="24.7.17">
+<mxfile host="app.diagrams.net" agent="AR-DermX">
   <diagram id="seq-live" name="Sequence Live AR">
-    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" page="1" pageWidth="1600" pageHeight="900">
+    <mxGraphModel dx="1258" dy="864" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
       <root>
-        <mxCell id="0"/><mxCell id="1" parent="0"/>
-        <mxCell id="title" value="AR-DermX &amp;mdash; Sequence Diagram: Live AR Scan (2 s polling)" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontStyle=1;fontSize=14;" vertex="1" parent="1"><mxGeometry x="420" y="12" width="650" height="28" as="geometry"/></mxCell>
-        <mxCell id="p1" value="User" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#f5f5f5;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="40" y="60" width="70" height="760" as="geometry"/></mxCell>
-        <mxCell id="p2" value="SwiftUI&#xa;(JWT handoff)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#dae8fc;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="150" y="60" width="100" height="760" as="geometry"/></mxCell>
-        <mxCell id="p3" value="ARLiveScan&#xa;Manager" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#fff2cc;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="300" y="60" width="110" height="760" as="geometry"/></mxCell>
-        <mxCell id="p4" value="LiveNetwork&#xa;Manager" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#fff2cc;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="460" y="60" width="110" height="760" as="geometry"/></mxCell>
-        <mxCell id="p5" value="UnityLiveVerify&#xa;Service (Swift)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#dae8fc;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="620" y="60" width="120" height="760" as="geometry"/></mxCell>
-        <mxCell id="p6" value="FastAPI&#xa;/verify-raw" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#d5e8d4;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="800" y="60" width="100" height="760" as="geometry"/></mxCell>
-        <mxCell id="p7" value="ScanVerification&#xa;+ YoloDetection" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#d5e8d4;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="960" y="60" width="120" height="760" as="geometry"/></mxCell>
-        <mxCell id="p8" value="LiveDetection&#xa;Overlay" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#fff2cc;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="1140" y="60" width="100" height="760" as="geometry"/></mxCell>
-        <mxCell id="m1" value="1: ConfigureLiveScanNetwork(JWT, API URL)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="200" y="130" as="sourcePoint"/><mxPoint x="355" y="130" as="targetPoint"/></mxGeometry></mxCell>
-        <mxCell id="m2" value="2: Select AR Live Scan mode" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="75" y="170" as="sourcePoint"/><mxPoint x="355" y="170" as="targetPoint"/></mxGeometry></mxCell>
-        <mxCell id="m3" value="3: StartLiveScan()" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="355" y="210" as="sourcePoint"/><mxPoint x="515" y="210" as="targetPoint"/></mxGeometry></mxCell>
-        <mxCell id="loop" value="loop every 2 seconds" style="shape=umlFrame;whiteSpace=wrap;html=1;width=120;height=30;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="280" y="250" width="900" height="320" as="geometry"/></mxCell>
-        <mxCell id="m4" value="4: Encode AR frame to JPEG 224x224" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="355" y="290" as="sourcePoint"/><mxPoint x="515" y="290" as="targetPoint"/></mxGeometry></mxCell>
-        <mxCell id="m5" value="5: POST /scans/verify-raw&#xa;X-Live-Scan-Poll: 1" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="515" y="330" as="sourcePoint"/><mxPoint x="680" y="330" as="targetPoint"/></mxGeometry></mxCell>
-        <mxCell id="m6" value="6: URLSession HTTP POST" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="680" y="370" as="sourcePoint"/><mxPoint x="850" y="370" as="targetPoint"/></mxGeometry></mxCell>
-        <mxCell id="m7" value="7: live_poll: full-frame softmax + YOLO box&#xa;+ EfficientNet on each crop (no Grad-CAM)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="850" y="410" as="sourcePoint"/><mxPoint x="1020" y="410" as="targetPoint"/></mxGeometry></mxCell>
-        <mxCell id="m8" value="8: JSON (raw label, detections[] crop labels)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1020" y="450" as="sourcePoint"/><mxPoint x="515" y="450" as="targetPoint"/></mxGeometry></mxCell>
-        <mxCell id="m9" value="9: Full image status + In box overlay" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="515" y="490" as="sourcePoint"/><mxPoint x="1190" y="490" as="targetPoint"/></mxGeometry></mxCell>
-        <mxCell id="m10" value="10: Tap Stop and Save" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="75" y="600" as="sourcePoint"/><mxPoint x="515" y="600" as="targetPoint"/></mxGeometry></mxCell>
-        <mxCell id="m11" value="11: POST /scans/live-session (best frame)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="515" y="640" as="sourcePoint"/><mxPoint x="850" y="640" as="targetPoint"/></mxGeometry></mxCell>
-        <mxCell id="m12" value="12: persist_live_session_result (scan_mode=live_ar)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="850" y="680" as="sourcePoint"/><mxPoint x="850" y="710" as="targetPoint"/></mxGeometry></mxCell>
-        <mxCell id="note" value="No body_part on live path. Native URLSession used on iOS device; Editor falls back to UnityWebRequest." style="text;html=1;strokeColor=#999999;fillColor=#ffffff;align=left;fontSize=10;" vertex="1" parent="1"><mxGeometry x="40" y="840" width="700" height="30" as="geometry"/></mxCell>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontStyle=1;fontSize=14;" value="AR-DermX &amp;mdash; Sequence Diagram: Live AR Scan (2 s polling)" vertex="1">
+          <mxGeometry height="28" width="650" x="420" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="p1" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#f5f5f5;strokeColor=#333333;" value="User" vertex="1">
+          <mxGeometry height="760" width="70" x="40" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p2" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#dae8fc;strokeColor=#333333;" value="SwiftUI&#xa;(JWT handoff)" vertex="1">
+          <mxGeometry height="760" width="100" x="150" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p3" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#fff2cc;strokeColor=#333333;" value="ARLiveScan&#xa;Manager" vertex="1">
+          <mxGeometry height="760" width="110" x="300" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p4" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#fff2cc;strokeColor=#333333;" value="LiveNetwork&#xa;Manager" vertex="1">
+          <mxGeometry height="760" width="110" x="460" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p5" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#dae8fc;strokeColor=#333333;" value="UnityLiveVerify&#xa;Service (Swift)" vertex="1">
+          <mxGeometry height="760" width="120" x="620" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p6" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#d5e8d4;strokeColor=#333333;" value="FastAPI&#xa;/verify-raw" vertex="1">
+          <mxGeometry height="760" width="100" x="800" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p7" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#d5e8d4;strokeColor=#333333;" value="ScanVerification&#xa;+ YoloDetection" vertex="1">
+          <mxGeometry height="760" width="120" x="960" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p8" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;fillColor=#fff2cc;strokeColor=#333333;" value="LiveDetection&#xa;Overlay" vertex="1">
+          <mxGeometry height="760" width="100" x="1140" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" value="1: ConfigureLiveScanNetwork(JWT, API URL)&#xa;via SwiftBridgeHost → LiveNetworkManager">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="200" y="130" as="sourcePoint" />
+            <mxPoint x="515" y="130" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" value="2: Select AR Live Scan mode">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="75" y="170" as="sourcePoint" />
+            <mxPoint x="355" y="170" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" value="3: StartLiveScan()">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="355" y="210" as="sourcePoint" />
+            <mxPoint x="515" y="210" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="loop" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;width=120;height=30;fillColor=#ffffff;strokeColor=#333333;" value="loop every 2 seconds" vertex="1">
+          <mxGeometry height="320" width="900" x="280" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="m4" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" value="4: Encode AR frame to JPEG 224x224">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="355" y="290" as="sourcePoint" />
+            <mxPoint x="515" y="290" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m5" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" value="5: POST /scans/verify-raw&#xa;X-Live-Scan-Poll: 1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="515" y="330" as="sourcePoint" />
+            <mxPoint x="680" y="330" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m6" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" value="6: URLSession HTTP POST">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="680" y="370" as="sourcePoint" />
+            <mxPoint x="850" y="370" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m7" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" value="7: live_poll: full-frame softmax + YOLO box&#xa;+ EfficientNet on each crop (no Grad-CAM)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="850" y="410" as="sourcePoint" />
+            <mxPoint x="1020" y="410" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m8" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#333333;" value="8: JSON (raw label, detections[] crop labels)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1020" y="450" as="sourcePoint" />
+            <mxPoint x="515" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m9" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" value="9: Full image status + In box overlay">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="515" y="490" as="sourcePoint" />
+            <mxPoint x="1190" y="490" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m10" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" value="10: Tap Stop and Save">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="75" y="600" as="sourcePoint" />
+            <mxPoint x="355" y="600" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m10b" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" value="11: RequestStopAndSave()">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="355" y="635" as="sourcePoint" />
+            <mxPoint x="515" y="635" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m11" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" value="12: POST /scans/live-session (best frame)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="515" y="675" as="sourcePoint" />
+            <mxPoint x="850" y="675" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m12" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#333333;" value="13: persist_live_session_result (scan_mode=live_ar)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="850" y="720" as="sourcePoint" />
+            <mxPoint x="850" y="750" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
