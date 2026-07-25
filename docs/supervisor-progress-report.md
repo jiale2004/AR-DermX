@@ -1,6 +1,6 @@
 # AR-DermX Supervisor Progress Report
 
-Weekly logbook for supervisors and stakeholders. Reporting period: **22 Apr – 21 Jul 2026** (Weeks 1–16). Week 1 includes all foundation work completed before 4 May 2026.
+Weekly logbook for supervisors and stakeholders. Reporting period: **22 Apr – 26 Jul 2026** (Weeks 1–17). Week 1 includes all foundation work completed before 4 May 2026.
 
 Related documents: `[TODO-list.md](TODO-list.md)` · `[README.md](README.md)`
 
@@ -1008,23 +1008,81 @@ Week 16 keeps the dissertation freeze intact while making static capture demo-fr
 
 ---
 
-## Cumulative status (as of 21 Jul 2026)
+## Week 17 — 22 to 26 Jul 2026
+
+### Objectives for the week
+
+1. Freeze and export the **Final Report diagram set** (draw.io sources + PNG/SVG) aligned with the frozen codebase.
+2. Compile **Run 000–004 evaluation evidence** for Results & Discussion, including legacy merged-split baselines.
+3. Fix a silent **inference graph mismatch** so deployed scan verify matches Run 004 training metrics.
+4. Continue Final Report writing under the development freeze without new product features.
+
+### Activities completed
+
+**Training evaluation archive (21–22 Jul 2026)**
+
+- Added per-run JSON reports under `backend/logs/` (`eval_test_report_run000.json` through `run004.json`); renamed the generic Run 002 artifact to `eval_test_report_run002.json`.
+- Authored `backend/scripts/evaluate_legacy_merged_runs.py` — rebuilds the capped merged 10-class split (6,500/class, seed 1337) for Run 000/001 weights without touching the Run 004 triage `final_split`.
+- Logged local re-evaluation output in `eval_legacy_merged_runs.log` and `eval_run004.log`; updated training-run markdown to reference renamed evaluation PDFs.
+
+**Final Report diagram freeze and exports (23 Jul 2026)**
+
+- Aligned all eleven `.drawio` sources (`01`–`11`) with the frozen implementation: capture reminder popup on static AR, web triage removal, YOLO localisation (U-Net cancelled), deployment topology without HPC.
+- Published report-ready **PNG (2×, 20 px border)** and **SVG** under `docs/diagrams/Exports/`; added [`diagrams/FROZEN.md`](diagrams/FROZEN.md) and refreshed [`diagrams/README.md`](diagrams/README.md) with Word insertion captions.
+- Normalized use-case export filenames (`01-use-case.png` / `.svg`); linked diagram freeze in [`development-freeze.md`](development-freeze.md).
+
+**Owner-authorized ML inference fix (25 Jul 2026)**
+
+- Fixed `SkinInferenceService` to build EfficientNet-B0 with `weights="imagenet"` (ImageNet stem Rescaling layer), matching `training_scripts.model_builder.ModelBuilder`.
+- Previous `weights=None` construction loaded Run 004 checkpoints but altered the forward graph, silently dropping test accuracy from **~96.94% to ~93.36%**.
+- Added nested-layer count warning (expected ≥ 238) and refused a `weights=None` fallback when ImageNet init fails. Commit: `76d5367`.
+
+**Weekly documentation sync (26 Jul 2026)**
+
+- Refreshed supervisor logbook Week 17, cumulative status, TODO rolling progress, and docs index through **26 Jul 2026**.
+
+### Challenges encountered
+
+1. **Non-comparable run splits** — Run 004 triage `final_split` cannot evaluate Run 000/001 merged weights; required a separate rebuild script and clear labelling in report tables.
+2. **Silent inference regression** — Weights loaded successfully while the stem graph differed from training; API responses looked valid but no longer matched published Run 004 metrics.
+3. **Freeze vs correctness** — The inference fix changes backend behaviour; treated as an owner-authorized dissertation-evidence correction, not a new feature.
+
+### Solution / Actions taken
+
+1. **Legacy evaluator script** — Isolated merged-split rebuild under `dataset/merged_run_eval/` with documented CLI flags.
+2. **Stem parity enforcement** — Match training's ImageNet stem; log layer counts; fail closed rather than fall back to a mismatched graph.
+3. **Diagram freeze** — Single canonical export set for Word; deployment figure omits HPC and shows runtime topology only (Mac, Compose, iPhone LAN).
+
+### Progress reflection
+
+Week 17 completes the **report figure pipeline** and strengthens **Results & Discussion** evidence with reproducible Run 000–004 evaluation artifacts. The inference stem fix restores parity between deployed scan verify and the Run 004 training baseline — critical for honest dissertation metrics. Product development remains frozen; active work is Final Report writing and documentation hygiene.
+
+### Plans for next week
+
+1. Continue **Results & Discussion** drafting using frozen diagrams and evaluation JSON/PDF evidence.
+2. Insert exported figures from `docs/diagrams/Exports/` into the Final Report Word draft.
+3. Repeat weekly logbook sync on schedule; no application commits unless the owner authorises further freeze exceptions.
+4. Do not share or publicly deploy the build.
+
+---
+
+## Cumulative status (as of 26 Jul 2026)
 
 | Component | Status |
 |-----------|--------|
-| Development | **Frozen** at `d42700f` (17 Jul 2026); private/local only — owner-authorized Unity capture UX hotfix `ad63b36` (20 Jul) — [`development-freeze.md`](development-freeze.md) |
+| Development | **Frozen** at `d42700f` (17 Jul 2026); private/local only — owner-authorized hotfixes: Unity capture UX `ad63b36` (20 Jul), inference stem `76d5367` (25 Jul) — [`development-freeze.md`](development-freeze.md) |
 | FastAPI backend + MySQL | Integrated prototype; auth/profile/admin/scan/Grad-CAM/live/media routes work. Hash exposure and log leakage fixed with 29/29 tests; live-session trust deferred |
-| EfficientNet-B0 ML | **Run 004 production** (~96.94% test); anatomical prior layer; Run 005 deferred |
+| EfficientNet-B0 ML | **Run 004 production** (~96.94% test when ImageNet stem matches training); anatomical prior layer; Run 005 deferred |
 | Localisation | **YOLO** (U-Net segmentation **cancelled**); **train_tight** production default; **full** experimental weights under device trial; complete lesions retrain postponed (zip partial) |
 | Explainability | Grad-CAM + disk persistence; history replay and export |
 | React web portal | **Try Scan on `/`** tokenless; `/scan`, admin/history/theme; web triage UI removed |
 | Unity AR project | Live AR + static capture; soft lighting/distance reminder popup; focus gate disabled; shutter icon restore |
 | Native iOS (SwiftUI) | Profile, encyclopedia, history/export work; release API config deferred |
-| Final Report | Structure reorganized; focus on **Results & Discussion**; title updated to screening/AR framing (supervisor meeting 21 Jul) |
-| CI / docs | Backend contract CI passes; freeze + capture UX docs/diagrams/Figma current through **21 Jul** |
+| Final Report | Structure reorganized; **diagram set frozen** with PNG/SVG exports (23 Jul); focus on **Results & Discussion**; screening/AR title (supervisor meeting 21 Jul) |
+| CI / docs | Backend contract CI passes; Run 000–004 eval JSON archived; freeze + diagrams + logbook current through **26 Jul** |
 
 For the full task backlog, see [`TODO-list.md`](TODO-list.md). For session resume, see [`handoff.md`](handoff.md). For training experiment details, see [`training-runs/README.md`](training-runs/README.md).
 
 ---
 
-*Last updated: 21 Jul 2026 — Week 16 supervisor meeting (report structure, Results & Discussion, title rename)*
+*Last updated: 26 Jul 2026 — Week 17 weekly sync (diagram freeze, Run 000–004 eval archive, inference stem fix)*

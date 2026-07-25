@@ -2,11 +2,35 @@
 
 This TODO list treats AR-DermX as a full application, not only an ML experiment. It is based on the current repository state: FastAPI + MySQL backend, React/Vite web portal, Unity AR Foundation iOS project, EfficientNet-B0 classifier pipeline, Docker Compose, Postman docs, and project rules.
 
-**Development freeze (17 Jul 2026):** Feature and application development is frozen at commit `d42700f`. Open checklist items below remain valid backlog but are **deferred until unfreeze**. Canonical freeze notice: [`development-freeze.md`](development-freeze.md). Owner-authorized UX hotfix (20 Jul 2026): static AR lighting/distance hard-gate replaced with reminder popup; Laplacian focus gate disabled.
+**Development freeze (17 Jul 2026):** Feature and application development is frozen at commit `d42700f`. Open checklist items below remain valid backlog but are **deferred until unfreeze**. Canonical freeze notice: [`development-freeze.md`](development-freeze.md). Owner-authorized hotfixes during freeze: static AR reminder popup (20 Jul); inference EfficientNet stem alignment (25 Jul).
 
 ## Recent implementation progress
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
+
+### Weekly logbook sync — Week 17 (26 Jul 2026)
+
+- **Repository state** — `main` at **`76d5367`**; post-freeze work limited to report artifacts and owner-authorized fixes (capture UX, inference stem).
+- **Week 17 highlights** — Final Report diagram freeze + PNG/SVG exports (23 Jul); Run 000–004 eval JSON archive + legacy merged evaluator (21 Jul); inference stem fix restores Run 004 metric parity (25 Jul).
+- **Active workstream** — Final Report / Results & Discussion writing; no new product features under freeze.
+
+### Inference EfficientNet stem alignment (25 Jul 2026)
+
+- **Owner-authorized during freeze** — `SkinInferenceService` now builds EfficientNet-B0 with `weights="imagenet"` to match the training graph (ImageNet stem Rescaling layer).
+- **Bug impact** — Prior `weights=None` construction loaded Run 004 weights but silently dropped test accuracy (~96.94% → ~93.36%).
+- **Safety** — Refuses `weights=None` fallback; logs nested layer count warning when stem may be incomplete.
+
+### Final Report diagram freeze and exports (23 Jul 2026)
+
+- **Frozen set** — `docs/diagrams/01`–`11` `.drawio` sources aligned with frozen codebase; see [`diagrams/FROZEN.md`](diagrams/FROZEN.md).
+- **Exports** — PNG (2×) and SVG under `docs/diagrams/Exports/` for Word insertion; deployment figure omits HPC.
+- **Documentation** — [`diagrams/README.md`](diagrams/README.md) updated with caption table and re-export commands.
+
+### Run 000–004 evaluation archive (21 Jul 2026)
+
+- **Per-run JSON** — `backend/logs/eval_test_report_run000.json` through `run004.json`; Run 002 artifact renamed from generic `eval_test_report.json`.
+- **Legacy evaluator** — `backend/scripts/evaluate_legacy_merged_runs.py` rebuilds capped merged split for Run 000/001 without using Run 004 triage `final_split`.
+- **Training docs** — Run markdown files updated to reference renamed evaluation PDFs.
 
 ### Static capture lighting/distance reminder UX (20 Jul 2026)
 

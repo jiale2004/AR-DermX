@@ -288,6 +288,7 @@ Training workflow details are in `docs/training-runs/training-instructions.md`.
 - Keep routers, schemas, models, core helpers, and services separated.
 - Do not store uploaded image binaries in MySQL. Store paths to files or object storage.
 - Keep classification on EfficientNet-B0 and resize inference inputs to 224x224.
+- **Inference stem parity:** `SkinInferenceService` must build EfficientNet-B0 with `weights="imagenet"` (ImageNet stem Rescaling layer) to match `ModelBuilder` training graph. Using `weights=None` loads Run 004 checkpoints but silently degrades accuracy (~96.94% → ~93.36% test). Ensure `~/.keras/models/` ImageNet cache is available or fix network before startup.
 - Grad-CAM targets EfficientNet-B0 `top_activation` via pre-softmax logits (`GRADCAM_LAYER_NAME` in `classifier_constants.py`). See `docs/anatomical-prior-filtering.md`.
 - Anatomical priors are applied in `anatomical_priors.py`; tune `_ZONE_PRIOR_OVERRIDES` from production logs.
 - Replace default secrets and default sysadmin credentials before shared or production deployment.
