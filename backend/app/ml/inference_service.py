@@ -26,10 +26,13 @@ class SkinInferenceService:
     """
     Service object responsible for model lifecycle and forward passes.
 
-    Builds EfficientNet-B0 with the same head layout as ``training_scripts``
-    and loads ``best_weights_b0.weights.h5``. Architecture hyperparameters
-    (dropout widths, dense units, L2) are read from ``optuna_best_hparams.json``
-    beside the weights file when present; otherwise training defaults are used.
+    Builds EfficientNet-B0 with the same backbone stem and head layout as
+    ``training_scripts.model_builder.ModelBuilder`` (ImageNet stem, including
+    the extra Rescaling layer Keras attaches when ``weights="imagenet"``), then
+    loads the run weights from the training manifest / settings. Architecture
+    hyperparameters (dropout widths, dense units, L2) are read from
+    ``active_training_hparams.json`` or ``optuna_best_hparams.json`` beside the
+    weights file when present; otherwise training defaults are used.
     """
 
     _ACTIVE_HPARAM_JSON_NAME = "active_training_hparams.json"
@@ -80,11 +83,27 @@ class SkinInferenceService:
             return
 
         hparams = self._architecture_hyperparameters(os.path.dirname(path))
-        base_model = EfficientNetB0(
-            weights=None,
-            include_top=False,
-            input_shape=IMG_SHAPE,
-        )
+        # Must match ModelBuilder: Keras EfficientNetB0(weights="imagenet") includes
+        # an extra stem Rescaling layer that weights=None omits. Building with
+        # weights=None loads run checkpoints but changes the forward graph and
+        # silently drops test accuracy (Run004: 96.94% -> 93.36%).
+        try:
+            base_model = EfficientNetB0(
+                weights="imagenet",
+                include_top=False,
+                input_shape=IMG_SHAPE,
+            )
+        except ValueError as exc:
+            logger.error(
+                "EfficientNet ImageNet stem failed to initialize (%s). "
+                "Refusing weights=None fallback because it mismatches the "
+                "training graph. Fix ~/.keras/models/ ImageNet cache or network, "
+                "then reload.",
+                exc,
+            )
+            self._model = None
+            self._weights_path = None
+            return
 
         base_model.trainable = False
         inputs = layers.Input(shape=IMG_SHAPE)
@@ -110,9 +129,22 @@ class SkinInferenceService:
             self._weights_path = None
             return
 
+        nested_count = len(base_model.layers)
+        if nested_count < 238:
+            logger.warning(
+                "EfficientNet backbone has %s nested layers (expected >= 238 for "
+                "the ImageNet stem used in training). Predictions may not match "
+                "training/report metrics.",
+                nested_count,
+            )
+
         self._model = model
         self._weights_path = path
-        logger.info("Loaded skin classifier weights from %s", path)
+        logger.info(
+            "Loaded skin classifier weights from %s (EfficientNet nested layers=%s)",
+            path,
+            nested_count,
+        )
 
     def predict(self, preprocessed_batch: Any) -> List[Tuple[str, float]]:
         """

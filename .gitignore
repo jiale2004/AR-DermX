@@ -150,3 +150,5 @@ mobile-ios/UnityProject/Assets/Resources/PerformanceTestRunInfo *.json.meta
 mobile-ios/UnityProject/Assets/Resources/PerformanceTestRunSettings *.json
 mobile-ios/UnityProject/Assets/Resources/PerformanceTestRunSettings *.json.meta
 mobile-ios/UnityProject/Assets/XR/Temp *.meta
+backend/scripts/generate_chapter4_figures.py
+backend/scripts/build_chapter4_revision.py
