@@ -157,3 +157,4 @@ backend/scripts/build_chapter4_uat_revision.py
 backend/scripts/build_chapter4_sections_4_0_4_8.py
 backend/logs/uat_analysis_*.json
 docs/superpowers/plans/2026-07-25-chapter4-run-comparison-revision.md
+/outputs
