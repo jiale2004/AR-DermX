@@ -96,7 +96,7 @@ backend/scripts/**/__pycache__/
 runs/detect/pilot/
 runs/detect/full/
 runs/detect/train/
-runs/detect/runs/
+runs/detect/*
 runs/**/eval/
 runs/**/eval_ardermx_test/
 *.pt
