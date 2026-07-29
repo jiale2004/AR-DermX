@@ -25,8 +25,8 @@ RECOMMENDED_MIN_TRIALS = 100
 
 # Single value => fixed batch (no categorical suggest). Avoids Optuna "dynamic value space"
 # errors when resuming a study that was created with a different batch_size choice list.
-# Run 005 (local RTX 5060 Ti): fixed batch 32 to avoid OOM with MixUp.
-OPTUNA_BATCH_SIZE_CHOICES: tuple[int, ...] = (32,)
+# Run 005 (Lumiere gpu-16c-r6000b-1g, 96 GB): fixed batch 64.
+OPTUNA_BATCH_SIZE_CHOICES: tuple[int, ...] = (64,)
 
 
 def _resolve_batch_size(trial: optuna.Trial) -> int:
@@ -119,11 +119,12 @@ def objective(trial: optuna.Trial, *, seed: int = TRAINING_SEED) -> float:
 def save_best_as_full_training(study: optuna.Study) -> TrainingHyperparams:
     base = TrainingHyperparams.defaults()
     p = study.best_trial.params
+    # Full train schedule matches Run 004/005 plan (15+25), not the short Optuna budget.
     final_hp = TrainingHyperparams(
         best_lr=p["best_lr"],
         fine_tune_lr=p["fine_tune_lr"],
-        phase2_epochs=base.phase2_epochs,
-        phase3_epochs=base.phase3_epochs,
+        phase2_epochs=15,
+        phase3_epochs=25,
         unfreeze_top_n=p["unfreeze_top_n"],
         dropout_after_gap=p["dropout_after_gap"],
         dropout_before_softmax=p["dropout_before_softmax"],
@@ -137,7 +138,7 @@ def save_best_as_full_training(study: optuna.Study) -> TrainingHyperparams:
         focal_loss_enabled=p.get("focal_loss_enabled", base.focal_loss_enabled),
         focal_gamma=p.get("focal_gamma", base.focal_gamma),
         focal_alpha=p.get("focal_alpha", base.focal_alpha),
-        validation_metric_frequency=base.validation_metric_frequency,
+        validation_metric_frequency=0,
         weak_class_weight_multiplier=p.get(
             "weak_class_weight_multiplier",
             base.weak_class_weight_multiplier,
@@ -147,6 +148,14 @@ def save_best_as_full_training(study: optuna.Study) -> TrainingHyperparams:
         warmup_epochs=int(p.get("warmup_epochs", base.warmup_epochs)),
         rotation_range=float(p.get("rotation_range", base.rotation_range)),
         vertical_flip=bool(p.get("vertical_flip", base.vertical_flip)),
+        weak_class_names=(
+            "02_Atopic_Dermatitis_Photos",
+            "04_Fu_Ringworm",
+            "05_Ba_Cellulitis",
+            "07_Psoriasis_Pictures_Lichen_Planus_And_Related_Diseases",
+            "08_Scabies_Lyme_Disease_And_Other_Infestations_And_Bites",
+            "10_Melanoma_Skin_Cancer_Nevi_And_Moles",
+        ),
     )
     final_hp.save_json(OPTUNA_BEST_HPARAMS_PATH)
     logger.info("Saved best hyperparameters (full schedule) to %s", OPTUNA_BEST_HPARAMS_PATH)
