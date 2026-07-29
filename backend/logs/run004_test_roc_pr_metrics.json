@@ -1,0 +1,96 @@
+{
+  "num_samples": 7618,
+  "num_classes": 10,
+  "macro_roc_auc_curve": 0.9981143879946854,
+  "macro_roc_auc_ovr": 0.998489289499868,
+  "micro_roc_auc": 0.9992038468932604,
+  "macro_average_precision": 0.9897143319892552,
+  "micro_average_precision": 0.9940265568127226,
+  "per_class": [
+    {
+      "class_index": 0,
+      "class_label": "Healthy",
+      "support": 777,
+      "prevalence": 0.10199527435022315,
+      "roc_auc": 0.9999998118694217,
+      "average_precision": 0.9999983457567005
+    },
+    {
+      "class_index": 1,
+      "class_label": "Atopic",
+      "support": 765,
+      "prevalence": 0.10042005775794172,
+      "roc_auc": 0.9987662480722626,
+      "average_precision": 0.9896195052081352
+    },
+    {
+      "class_index": 2,
+      "class_label": "Acne",
+      "support": 685,
+      "prevalence": 0.08991861380939879,
+      "roc_auc": 0.998269147555171,
+      "average_precision": 0.9844848603087692
+    },
+    {
+      "class_index": 3,
+      "class_label": "Ringworm",
+      "support": 814,
+      "prevalence": 0.10685219217642426,
+      "roc_auc": 1.0,
+      "average_precision": 1.0
+    },
+    {
+      "class_index": 4,
+      "class_label": "Cellulitis",
+      "support": 809,
+      "prevalence": 0.10619585192964033,
+      "roc_auc": 1.0,
+      "average_precision": 0.9999999999999999
+    },
+    {
+      "class_index": 5,
+      "class_label": "Herpes",
+      "support": 776,
+      "prevalence": 0.10186400630086637,
+      "roc_auc": 0.9989275608205234,
+      "average_precision": 0.9932917890557439
+    },
+    {
+      "class_index": 6,
+      "class_label": "Psoriasis",
+      "support": 651,
+      "prevalence": 0.08545550013126806,
+      "roc_auc": 0.9903949207995473,
+      "average_precision": 0.9418419141443288
+    },
+    {
+      "class_index": 7,
+      "class_label": "Scabies",
+      "support": 773,
+      "prevalence": 0.10147020215279601,
+      "roc_auc": 0.9988429812981402,
+      "average_precision": 0.990783809830936
+    },
+    {
+      "class_index": 8,
+      "class_label": "Urticaria",
+      "support": 800,
+      "prevalence": 0.10501443948542925,
+      "roc_auc": 0.9999387650337342,
+      "average_precision": 0.9994916408898052
+    },
+    {
+      "class_index": 9,
+      "class_label": "Melanoma",
+      "support": 768,
+      "prevalence": 0.10081386190601208,
+      "roc_auc": 0.9997534595498784,
+      "average_precision": 0.9976314546981311
+    }
+  ],
+  "evaluation_split": "test",
+  "test_directory": "/Users/jiale/Developer/AR-DermX/backend/dataset/final_split/test",
+  "weights_path": "/Users/jiale/Developer/AR-DermX/backend/models/run004.weights.h5",
+  "figure_path": "/Users/jiale/Developer/AR-DermX/docs/Final_Report/figures/chapter4_revised/run004_test_roc_pr.png",
+  "method": "one-vs-rest"
+}
