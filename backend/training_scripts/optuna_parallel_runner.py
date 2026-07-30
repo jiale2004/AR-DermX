@@ -78,21 +78,26 @@ class ParallelOptunaWorker:
 
         visible = os.environ.get("CUDA_VISIBLE_DEVICES", "")
         logger.info(
-            "Worker %s starting: n_trials=%s CUDA_VISIBLE_DEVICES=%s",
+            "Worker %s starting: n_trials=%s CUDA_VISIBLE_DEVICES=%s storage=%s",
             self._worker_id,
             self._n_trials,
             visible,
+            self._storage,
         )
         if self._n_trials <= 0:
             logger.info("Worker %s has zero trials; exiting.", self._worker_id)
             return 0
-        ok = run_hyperparameter_search(
-            self._n_trials,
-            storage=self._storage,
-            study_name=self._study_name,
-            seed=self._seed,
-            save_best=False,
-        )
+        try:
+            ok = run_hyperparameter_search(
+                self._n_trials,
+                storage=self._storage,
+                study_name=self._study_name,
+                seed=self._seed,
+                save_best=False,
+            )
+        except Exception:
+            logger.exception("Worker %s crashed.", self._worker_id)
+            return 1
         return 0 if ok else 1
 
 
@@ -106,6 +111,9 @@ class ParallelOptunaLauncher:
         MODELS_DIR.mkdir(parents=True, exist_ok=True)
         self._config.log_dir.mkdir(parents=True, exist_ok=True)
 
+        storage = self._resolve_storage_url(self._config.storage)
+        self._bootstrap_study(storage)
+
         allocations = self._config.trials_per_worker()
         logger.info(
             "Launching %s GPU workers for %s total trials (%s); study=%s storage=%s",
@@ -113,7 +121,7 @@ class ParallelOptunaLauncher:
             self._config.n_trials,
             allocations,
             self._config.study_name,
-            self._config.storage,
+            storage,
         )
 
         processes: list[subprocess.Popen[str]] = []
@@ -136,7 +144,7 @@ class ParallelOptunaLauncher:
                     "--n-trials",
                     str(n_trials),
                     "--storage",
-                    self._config.storage,
+                    storage,
                     "--study-name",
                     self._config.study_name,
                     "--seed",
@@ -162,13 +170,41 @@ class ParallelOptunaLauncher:
             exit_codes = self._wait(processes)
         finally:
             for handle in log_handles:
+                handle.flush()
                 handle.close()
 
         if any(code != 0 for code in exit_codes):
             logger.error("One or more workers failed: exit_codes=%s", exit_codes)
+            logger.error(
+                "Inspect worker logs under %s (tail optuna_worker_gpu*.log)",
+                self._config.log_dir,
+            )
             return 1
 
-        return self._finalize()
+        return self._finalize(storage)
+
+    @staticmethod
+    def _resolve_storage_url(storage: str) -> str:
+        if not storage.startswith("sqlite:///"):
+            return storage
+        raw_path = storage.removeprefix("sqlite:///")
+        if raw_path == ":memory:" or raw_path.startswith("//"):
+            return storage
+        path = Path(raw_path)
+        abs_path = path.resolve() if path.is_absolute() else (_SCRIPT_DIR / path).resolve()
+        abs_path.parent.mkdir(parents=True, exist_ok=True)
+        return f"sqlite:///{abs_path}"
+
+    def _bootstrap_study(self, storage: str) -> None:
+        """Create the shared study once before workers attach (avoids create races)."""
+        from tune_optuna import load_study
+
+        load_study(
+            storage=storage,
+            study_name=self._config.study_name,
+            seed=self._config.seed,
+        )
+        logger.info("Bootstrapped shared Optuna study %s", self._config.study_name)
 
     def _wait(self, processes: list[subprocess.Popen[str]]) -> list[int]:
         codes: list[int] = [-1] * len(processes)
@@ -193,11 +229,11 @@ class ParallelOptunaLauncher:
             )
         return codes
 
-    def _finalize(self) -> int:
+    def _finalize(self, storage: str) -> int:
         from tune_optuna import finalize_best_hparams, load_study
 
         study = load_study(
-            storage=self._config.storage,
+            storage=storage,
             study_name=self._config.study_name,
             seed=self._config.seed,
         )

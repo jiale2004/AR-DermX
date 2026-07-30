@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import gc
 import logging
+from pathlib import Path
 
 import optuna
 import tensorflow as tf
@@ -33,12 +34,19 @@ _SQLITE_CONNECT_TIMEOUT_S = 120
 
 def build_optuna_storage(storage: str) -> str | optuna.storages.RDBStorage:
     """Use a timeout-backed RDBStorage for SQLite so parallel workers can share one DB."""
-    if storage.startswith("sqlite:"):
-        return optuna.storages.RDBStorage(
-            url=storage,
-            engine_kwargs={"connect_args": {"timeout": _SQLITE_CONNECT_TIMEOUT_S}},
-        )
-    return storage
+    if not storage.startswith("sqlite:"):
+        return storage
+    # Prefer absolute paths — relative sqlite:///../... is unreliable across workers.
+    if storage.startswith("sqlite:///") and not storage.startswith("sqlite:////"):
+        raw_path = storage.removeprefix("sqlite:///")
+        if raw_path != ":memory:" and not raw_path.startswith("//"):
+            abs_path = Path(raw_path).expanduser().resolve()
+            abs_path.parent.mkdir(parents=True, exist_ok=True)
+            storage = f"sqlite:///{abs_path}"
+    return optuna.storages.RDBStorage(
+        url=storage,
+        engine_kwargs={"connect_args": {"timeout": _SQLITE_CONNECT_TIMEOUT_S}},
+    )
 
 
 def _resolve_batch_size(trial: optuna.Trial) -> int:
