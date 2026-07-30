@@ -25,8 +25,20 @@ RECOMMENDED_MIN_TRIALS = 100
 
 # Single value => fixed batch (no categorical suggest). Avoids Optuna "dynamic value space"
 # errors when resuming a study that was created with a different batch_size choice list.
-# Run 005 (Lumiere gpu-16c-r6000b-1g, 96 GB): fixed batch 64.
+# Run 005 on Lumiere gpu-24c-l40s-4g (48 GB L40S): fixed batch 64 for parallel Optuna.
 OPTUNA_BATCH_SIZE_CHOICES: tuple[int, ...] = (64,)
+
+_SQLITE_CONNECT_TIMEOUT_S = 120
+
+
+def build_optuna_storage(storage: str) -> str | optuna.storages.RDBStorage:
+    """Use a timeout-backed RDBStorage for SQLite so parallel workers can share one DB."""
+    if storage.startswith("sqlite:"):
+        return optuna.storages.RDBStorage(
+            url=storage,
+            engine_kwargs={"connect_args": {"timeout": _SQLITE_CONNECT_TIMEOUT_S}},
+        )
+    return storage
 
 
 def _resolve_batch_size(trial: optuna.Trial) -> int:
@@ -168,8 +180,9 @@ def run_hyperparameter_search(
     storage: str | None = None,
     study_name: str = "ar_dermx_classifier",
     seed: int = TRAINING_SEED,
+    save_best: bool = True,
 ) -> bool:
-    """Run Optuna study; returns True if best hparams were saved to OPTUNA_BEST_HPARAMS_PATH."""
+    """Run Optuna study; returns True if best hparams were saved (or save_best is False)."""
     if n_trials <= 0:
         return True
 
@@ -189,7 +202,7 @@ def run_hyperparameter_search(
     if storage:
         study = optuna.create_study(
             study_name=study_name,
-            storage=storage,
+            storage=build_optuna_storage(storage),
             direction="maximize",
             load_if_exists=True,
             sampler=sampler,
@@ -197,13 +210,30 @@ def run_hyperparameter_search(
     else:
         study = optuna.create_study(direction="maximize", sampler=sampler)
 
-    logger.info("Starting Optuna study (%s trials, seed=%s)...", n_trials, seed)
+    logger.info(
+        "Starting Optuna study (%s trials, seed=%s, save_best=%s)...",
+        n_trials,
+        seed,
+        save_best,
+    )
     study.optimize(
         lambda trial: objective(trial, seed=seed),
         n_trials=n_trials,
         show_progress_bar=True,
     )
 
+    if not save_best:
+        logger.info(
+            "Worker finished %s trial(s); skipping best-hparams save (launcher will finalize).",
+            n_trials,
+        )
+        return True
+
+    return finalize_best_hparams(study)
+
+
+def finalize_best_hparams(study: optuna.Study) -> bool:
+    """Persist full-schedule hparams from the shared study best trial."""
     best_val = study.best_value
     logger.info("Best trial: value=%s params=%s", best_val, study.best_trial.params)
 
@@ -220,3 +250,19 @@ def run_hyperparameter_search(
 
     save_best_as_full_training(study)
     return True
+
+
+def load_study(
+    *,
+    storage: str,
+    study_name: str,
+    seed: int = TRAINING_SEED,
+) -> optuna.Study:
+    """Load an existing shared study (for parallel-run finalization)."""
+    return optuna.create_study(
+        study_name=study_name,
+        storage=build_optuna_storage(storage),
+        direction="maximize",
+        load_if_exists=True,
+        sampler=optuna.samplers.TPESampler(seed=seed),
+    )

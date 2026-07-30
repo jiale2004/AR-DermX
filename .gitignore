@@ -159,6 +159,7 @@ backend/logs/uat_analysis_*.json
 # Run 005 experimental outputs (keep out of Final Report until owner promotes)
 backend/logs/eval_*run005*
 backend/logs/run005_*
+backend/logs/optuna_parallel_run005/
 docs/superpowers/plans/2026-07-25-chapter4-run-comparison-revision.md
 /outputs
 /docs/superpowers
