@@ -14,6 +14,7 @@ Related: [`handoff.md`](handoff.md) · [`TODO-list.md`](TODO-list.md) · [`cross
 - Owner-authorized UX hotfix (20 Jul 2026): Unity static lighting/distance Capture hard-gates replaced with a Continue/Cancel reminder popup; Laplacian focus gate disabled. Re-export Unity to iOS before device check.
 - Report diagrams frozen (23 Jul 2026): `docs/diagrams/01`–`11` sources + PNG/SVG under `docs/diagrams/Exports/` — see [`diagrams/FROZEN.md`](diagrams/FROZEN.md).
 - Owner-authorized inference fix (25 Jul 2026): `SkinInferenceService` builds EfficientNet-B0 with ImageNet stem (`weights="imagenet"`) to match training; restores Run 004 metric parity (`76d5367`).
+- Owner-authorized Run 005 HPC tooling (30 Jul 2026): `optuna_parallel_runner.py` + `tune_optuna.py` worker mode for 4-GPU parallel Optuna — **training scripts only**; production inference remains Run 004 until deploy criteria pass (`f63ad27`, `30b7353`).
 - The frozen build is **private / local only**. Do not share accounts, deploy publicly, or invite external users.
 
 ## Frozen baseline (what works)
@@ -54,4 +55,4 @@ Related: [`handoff.md`](handoff.md) · [`TODO-list.md`](TODO-list.md) · [`cross
 2. Re-open the prioritized backlog from [`cross-stack-review-2026-07-16.md`](cross-stack-review-2026-07-16.md).
 3. Prefer starting from freeze commit `d42700f` (or a later freeze tag if one is created).
 
-*Last updated: 26 Jul 2026 (inference stem fix + Week 17 logbook sync)*
+*Last updated: 2 Aug 2026 (Run 005 parallel Optuna tooling + Week 18 logbook sync)*

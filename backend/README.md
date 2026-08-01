@@ -283,6 +283,8 @@ source backend/wsl-gpu/conda-activate.d-cuda_tf.sh
 
 Training workflow details are in `docs/training-runs/training-instructions.md`.
 
+**Run 005 parallel Optuna (4-GPU Lumiere):** from `backend/training_scripts`, use `optuna_parallel_runner.py` to split trials across GPUs on `gpu-24c-l40s-4g` nodes (shared SQLite study). See module docstring and [`docs/training-runs/run-005-optuna-class07-focus.md`](../docs/training-runs/run-005-optuna-class07-focus.md). Worker logs and Optuna DB remain gitignored until results are promoted.
+
 ## Important Development Notes
 
 - Keep routers, schemas, models, core helpers, and services separated.

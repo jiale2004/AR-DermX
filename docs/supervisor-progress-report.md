@@ -1,6 +1,6 @@
 # AR-DermX Supervisor Progress Report
 
-Weekly logbook for supervisors and stakeholders. Reporting period: **22 Apr – 26 Jul 2026** (Weeks 1–17). Week 1 includes all foundation work completed before 4 May 2026.
+Weekly logbook for supervisors and stakeholders. Reporting period: **22 Apr – 2 Aug 2026** (Weeks 1–18). Week 1 includes all foundation work completed before 4 May 2026.
 
 Related documents: `[TODO-list.md](TODO-list.md)` · `[README.md](README.md)`
 
@@ -1066,23 +1066,80 @@ Week 17 completes the **report figure pipeline** and strengthens **Results & Dis
 
 ---
 
-## Cumulative status (as of 26 Jul 2026)
+## Week 18 — 27 Jul to 2 Aug 2026
+
+### Objectives for the week
+
+1. Add **HPC training infrastructure** for optional **Run 005** (focused Optuna on class 07 recall) without changing production inference.
+2. Continue **Final Report / Results & Discussion** writing against the frozen application baseline.
+3. Keep repository hygiene for dissertation artifacts (gitignore, README accuracy, evaluation evidence).
+
+### Activities completed
+
+**Run 005 parallel Optuna launcher (30 Jul 2026)**
+
+- Added `backend/training_scripts/optuna_parallel_runner.py` — spawns one worker per GPU on Lumiere **4× L40S** nodes (`gpu-24c-l40s-4g`), each with isolated `CUDA_VISIBLE_DEVICES`, sharing one SQLite Optuna study (`run005_class07_focus`).
+- Extended `tune_optuna.py` for worker-mode execution and post-study `optuna_best_hparams.json` export.
+- Commits: `f63ad27` (launcher), `30b7353` (startup hardening).
+
+**Parallel Optuna startup hardening (30 Jul 2026)**
+
+- Normalised Optuna SQLite storage to **absolute paths** so multi-process workers resolve the same DB file.
+- **Bootstrap the shared study** in the launcher before worker subprocesses start, avoiding race failures on first trial.
+- Surface worker crash exit codes in launcher logs for HPC debugging.
+
+**Evaluation and report evidence (28–29 Jul 2026)**
+
+- Archived Run 004 test-set **ROC/PR metrics** as `backend/logs/run004_test_roc_pr_metrics.json` (macro ROC-AUC ~0.998, per-class curves) for Results & Discussion tables.
+- Expanded `.gitignore` for local UAT tooling, Chapter 4 report generators, parallel Optuna worker logs, and other dissertation-only paths (commits `8136511` through `f70518b`).
+
+**Documentation accuracy (1 Aug 2026)**
+
+- Root `README.md`: clarified post-freeze commit scope; aligned disease labels with `classifier_constants.py`; corrected Live AR endpoint to `POST /scans/verify-raw` via native URLSession; converted doc links to markdown form.
+- Removed obsolete `docs/diagrams/sample-erd.drawio` (canonical ERD remains `04-erd.drawio` in the frozen diagram set).
+
+### Challenges encountered
+
+1. **Run 005 credits gap** — Run 005 was previously marked canceled (15 Jul) for lack of HPC credits; parallel launcher reduces wall-clock when credits return but does not remove credit cost.
+2. **Multi-GPU Optuna SQLite races** — First parallel launch failed when workers created competing study handles; required launcher-side bootstrap and absolute DB paths.
+3. **Freeze vs training tooling** — New scripts change the HPC workflow only; API inference and deployed weights remain Run 004.
+
+### Solution / Actions taken
+
+1. **Parallel worker launcher** — Documented CLI in `optuna_parallel_runner.py` module docstring; workers split 20 trials across 4 GPUs.
+2. **Deterministic study init** — Launcher creates/loads the study once, then forks workers with pre-assigned trial counts.
+3. **Scope boundary** — Treat Run 005 tooling as owner-authorized **training infrastructure** during freeze; no production weight swap until Run 005 meets deploy criteria in `run-005-optuna-class07-focus.md`.
+
+### Progress reflection
+
+Week 18 prepares optional class-07 refinement on HPC while the dissertation-facing application stays frozen at Run 004. Parallel Optuna should cut Run 005 search time on 4-GPU nodes when credits are available. Active workstreams remain Final Report writing (Results & Discussion, ROC/PR evidence) and scheduled documentation hygiene — not new product features.
+
+### Plans for next week
+
+1. Continue **Results & Discussion** drafting; insert frozen diagram exports and Run 000–004 / ROC–PR JSON evidence.
+2. Execute **Run 005** on Lumiere when credits allow (`optuna_parallel_runner.py` + full train); keep Run 004 as production unless deploy criteria pass.
+3. Repeat weekly logbook sync on schedule; no application commits unless the owner authorises further freeze exceptions.
+4. Do not share or publicly deploy the build.
+
+---
+
+## Cumulative status (as of 2 Aug 2026)
 
 | Component | Status |
 |-----------|--------|
-| Development | **Frozen** at `d42700f` (17 Jul 2026); private/local only — owner-authorized hotfixes: Unity capture UX `ad63b36` (20 Jul), inference stem `76d5367` (25 Jul) — [`development-freeze.md`](development-freeze.md) |
+| Development | **Frozen** at `d42700f` (17 Jul 2026); private/local only — owner-authorized hotfixes: Unity capture UX `ad63b36` (20 Jul), inference stem `76d5367` (25 Jul); Run 005 HPC tooling `f63ad27`/`30b7353` (30 Jul, training-only) — [`development-freeze.md`](development-freeze.md) |
 | FastAPI backend + MySQL | Integrated prototype; auth/profile/admin/scan/Grad-CAM/live/media routes work. Hash exposure and log leakage fixed with 29/29 tests; live-session trust deferred |
-| EfficientNet-B0 ML | **Run 004 production** (~96.94% test when ImageNet stem matches training); anatomical prior layer; Run 005 deferred |
+| EfficientNet-B0 ML | **Run 004 production** (~96.94% test when ImageNet stem matches training); anatomical prior layer; **Run 005** parallel Optuna launcher ready — execution pending HPC credits |
 | Localisation | **YOLO** (U-Net segmentation **cancelled**); **train_tight** production default; **full** experimental weights under device trial; complete lesions retrain postponed (zip partial) |
 | Explainability | Grad-CAM + disk persistence; history replay and export |
 | React web portal | **Try Scan on `/`** tokenless; `/scan`, admin/history/theme; web triage UI removed |
 | Unity AR project | Live AR + static capture; soft lighting/distance reminder popup; focus gate disabled; shutter icon restore |
 | Native iOS (SwiftUI) | Profile, encyclopedia, history/export work; release API config deferred |
 | Final Report | Structure reorganized; **diagram set frozen** with PNG/SVG exports (23 Jul); focus on **Results & Discussion**; screening/AR title (supervisor meeting 21 Jul) |
-| CI / docs | Backend contract CI passes; Run 000–004 eval JSON archived; freeze + diagrams + logbook current through **26 Jul** |
+| CI / docs | Backend contract CI passes; Run 000–004 eval JSON + Run 004 ROC/PR metrics archived; freeze + diagrams + logbook current through **2 Aug** |
 
 For the full task backlog, see [`TODO-list.md`](TODO-list.md). For session resume, see [`handoff.md`](handoff.md). For training experiment details, see [`training-runs/README.md`](training-runs/README.md).
 
 ---
 
-*Last updated: 26 Jul 2026 — Week 17 weekly sync (diagram freeze, Run 000–004 eval archive, inference stem fix)*
+*Last updated: 2 Aug 2026 — Week 18 weekly sync (Run 005 parallel Optuna tooling, ROC/PR metrics archive, README accuracy)*

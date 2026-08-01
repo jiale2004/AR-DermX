@@ -1,6 +1,6 @@
 # AR-DermX — Session Handoff
 
-**As of:** 26 Jul 2026  
+**As of:** 2 Aug 2026  
 **Development status:** **FROZEN** (private/local only) — see [`development-freeze.md`](development-freeze.md)  
 **Audience:** Next developer, supervisor, or future you resuming after report writing / HPC / device QA.
 
@@ -14,7 +14,7 @@ AR-DermX is a **working full-stack screening prototype**: FastAPI + MySQL backen
 
 **Proposal change (localisation):** Planned **U-Net lesion segmentation was cancelled** and **replaced by YOLO** bounding-box localisation (plus Grad-CAM for explainability on static verify). No U-Net model, mask dataset, or segmentation API exists in the repo; do not resume U-Net unless the freeze is lifted and scope is reopened explicitly.
 
-**Development freeze (17 Jul 2026):** Feature/application work stops at commit **`d42700f`**. Further effort is dissertation/report writing and private supervisor demos. Owner-authorized post-freeze fixes: Unity capture reminder UX (`ad63b36`, 20 Jul); inference EfficientNet stem alignment (`76d5367`, 25 Jul). Do not share or publicly deploy this build.
+**Development freeze (17 Jul 2026):** Feature/application work stops at commit **`d42700f`**. Further effort is dissertation/report writing and private supervisor demos. Owner-authorized post-freeze fixes: Unity capture reminder UX (`ad63b36`, 20 Jul); inference EfficientNet stem alignment (`76d5367`, 25 Jul); Run 005 parallel Optuna HPC tooling (`f63ad27`/`30b7353`, 30 Jul — training-only, Run 004 still deployed). Do not share or publicly deploy this build.
 
 **Latest sprint before freeze (14–16 Jul 2026):**
 

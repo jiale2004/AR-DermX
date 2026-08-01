@@ -8,6 +8,32 @@ This TODO list treats AR-DermX as a full application, not only an ML experiment.
 
 Rolling changelog for planners and supervisors. Maintain the longer supervisor narrative separately in [`supervisor-progress-report.md`](supervisor-progress-report.md).
 
+### Weekly logbook sync — Week 18 (2 Aug 2026)
+
+- **Repository state** — `main` at **`f70518b`**; post-freeze work limited to HPC training tooling, report evidence, gitignore hygiene, and documentation accuracy.
+- **Week 18 highlights** — Run 005 4-GPU parallel Optuna launcher + startup hardening (30 Jul); Run 004 ROC/PR metrics JSON archived (29 Jul); root README accuracy + obsolete sample ERD removed (1 Aug).
+- **Active workstream** — Final Report / Results & Discussion writing; Run 005 HPC execution pending credits; no new product features under freeze.
+
+### Run 005 parallel Optuna launcher (30 Jul 2026)
+
+- **Owner-authorized during freeze (training-only)** — `optuna_parallel_runner.py` splits 20 Optuna trials across 4 GPUs on Lumiere L40S nodes; shared SQLite study `run005_class07_focus`.
+- **Startup hardening** — Absolute SQLite paths; launcher bootstraps study before worker spawn; worker crash exit codes logged.
+- **Production unchanged** — API still deploys Run 004 weights until Run 005 meets deploy criteria in [`run-005-optuna-class07-focus.md`](training-runs/run-005-optuna-class07-focus.md).
+
+### Run 004 ROC/PR metrics archive (29 Jul 2026)
+
+- **Test-set curves** — `backend/logs/run004_test_roc_pr_metrics.json`: macro ROC-AUC ~0.998, macro AP ~0.990, per-class ROC/AP for Results & Discussion tables.
+
+### Repository gitignore hygiene (28 Jul – 1 Aug 2026)
+
+- **Local-only paths** — UAT tooling, Chapter 4 report generators, parallel Optuna worker logs, and other dissertation artifacts excluded from Git.
+
+### Root README accuracy (1 Aug 2026)
+
+- **Freeze scope** — Later `main` commits limited to docs, tooling, and owner-authorized fixes.
+- **Live AR endpoint** — Corrected to `POST /scans/verify-raw` via native iOS URLSession.
+- **Labels** — Aligned with `SKIN_CLASS_LABELS` in `classifier_constants.py`; removed obsolete `sample-erd.drawio`.
+
 ### Weekly logbook sync — Week 17 (26 Jul 2026)
 
 - **Repository state** — `main` at **`76d5367`**; post-freeze work limited to report artifacts and owner-authorized fixes (capture UX, inference stem).

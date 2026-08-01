@@ -4,7 +4,7 @@
 |-------|--------|
 | **Run ID** | 005 |
 | **Date planned** | 2026-06-06 |
-| **Status** | Canceled | July 15 (Reason: Lack of HPC credits)
+| **Status** | Tooling ready — HPC execution pending credits (parallel launcher added 30 Jul 2026) |
 | **Baseline** | [Run 004](./run-004-seeded-optuna-all-images.md) — val **96.77%** / test **~96.94%** |
 | **Host** | Lumiere `gpu-24c-l4-4g` (192 GB RAM) — **required** |
 | **Git commit** | Fill with `git rev-parse --short HEAD` on Lumiere |
@@ -77,7 +77,22 @@ Add **`07` to explicit weak-class list** in trial hparams (already in default se
 
 ## Commands (Lumiere)
 
-**Prerequisite:** `git pull`, `gpu-24c-l4-4g`, `final_split` with 10 classes unchanged.
+**Prerequisite:** `git pull`, `gpu-24c-l4-4g` (single GPU) or **`gpu-24c-l40s-4g`** (4× L40S for parallel launcher), `final_split` with 10 classes unchanged.
+
+### Parallel Optuna (4 GPUs — recommended on L40S nodes)
+
+From `backend/training_scripts` after activating the HPC venv:
+
+```bash
+python optuna_parallel_runner.py \
+  --n-trials 20 \
+  --n-gpus 4 \
+  --storage sqlite:///../models/optuna_run005.db \
+  --study-name run005_class07_focus \
+  --seed 1337
+```
+
+Then run a full train with the exported best hparams (Phase B below) or use `start_process.py` with `--optuna-trials 0` and merged hparams.
 
 ### Optuna + full train (single pipeline invocation)
 
