@@ -19,11 +19,11 @@ The application combines a FastAPI backend, MySQL persistence, an EfficientNet-B
 
 AR-DermX is not a clinical diagnosis system. Its outputs should be presented as screening information and should encourage users to seek qualified medical advice when appropriate.
 
-**Development status (17 Jul 2026):** Feature and application development is **frozen** at commit `d42700f` for private/local use and dissertation writing. See [`docs/development-freeze.md`](docs/development-freeze.md).
+**Development status (17 Jul 2026):** Feature and application development is **frozen** at commit `d42700f` for private/local use and dissertation writing. Later commits on `main` are limited to documentation, tooling, and owner-authorized fixes (see [`docs/development-freeze.md`](docs/development-freeze.md)).
 
 ## Diagnostic Scope
 
-Run 004 uses **10 triage classes** (one DermNet raw folder per class). User-facing labels include Healthy, Atopic Dermatitis, Acne and Rosacea, Fungal Ringworm, Bacterial Cellulitis, Herpes/HPV/STDs, Psoriasis/Lichen group, Scabies/Lyme/infestations, Urticaria (Hives), and Melanoma/skin cancer/nevi/moles. These cover the original product areas:
+Run 004 uses **10 triage classes** (one DermNet raw folder per class). User-facing labels match `SKIN_CLASS_LABELS` in `classifier_constants.py`: Healthy; Atopic Dermatitis; Acne and Rosacea; Fungal Ringworm; Bacterial Cellulitis; Herpes, HPV, and Other STDs; Psoriasis, Lichen Planus, and Related Diseases; Scabies, Lyme Disease, and Other Infestations and Bites; Urticaria (Hives); Melanoma, Skin Cancer, Nevi, and Moles. These cover the original product areas:
 
 - Acne
 - Eczema / Atopic Dermatitis
@@ -40,7 +40,7 @@ Training and evaluation details: `docs/training-runs/run-004-seeded-optuna-all-i
 - `backend`: FastAPI API, JWT authentication, SQLAlchemy/MySQL models, scan verification, EfficientNet-B0 inference, and ML training scripts.
 - `frontend-web`: React/Vite web portal for public marketing pages, **Figma clinical theme** (`#4274D9` / `#0A2947`), JWT sign-in and registration (email or username), password reset, **terms/privacy consent**, **user profile** (display name, age, sex, phone, city), scan history with **media replay and export**, **searchable** disease encyclopedia (`/disease-info`), **home sample scan demo** (`#try-scan`, always anonymous/non-persistent), protected **`/scan`** upload (consent gate, quality check, raw model + Grad-CAM), shared footer with screening disclaimer, LAN-friendly API host resolution and CORS options for mobile testing, and the sysadmin dashboard (including a user directory backed by `/api/v1/admin/users`). The retired `/triage` route, badges, clinical-advice panels, and patient queue are not part of the web product. Implementation detail: [`frontend-web/README.md`](frontend-web/README.md), design tokens: [`frontend-web/DESIGN.md`](frontend-web/DESIGN.md).
 - `mobile-ios/NativeApp`: Native Swift / SwiftUI host app. Owns lifecycle, authentication (JWT), **consent gate**, dashboard, **profile settings**, scan history with **media replay and PDF export**, **searchable** disease info, settings, and REST networking. Unity AR embeds as a library for capture and **Live AR verify polling**; anatomical prior picker disabled by default via `ScanFeatureFlags`. See [`docs/mobile-ios-unity-integration.md`](docs/mobile-ios-unity-integration.md).
-- `mobile-ios/UnityProject`: Unity AR Foundation project. Mode menu (**Live AR Scan** vs **AR Capturing**), shared guidance UI, static JPEG handoff to Swift; live path calls `/scans/verify` from Unity using JWT passed from Swift. See [`mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md`](mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md).
+- `mobile-ios/UnityProject`: Unity AR Foundation project. Mode menu (**Live AR Scan** vs **AR Capturing**), shared guidance UI, static JPEG handoff to Swift; live path polls `POST /scans/verify-raw` from Unity (via native iOS URLSession) using JWT passed from Swift. See [`mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md`](mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md).
 - `docs`: product, setup, testing, Docker, training, and roadmap documentation.
 - `assets`: sample scan assets used for local validation.
 - `postman`: API request collections for manual and smoke testing.
@@ -60,13 +60,12 @@ Training and evaluation details: `docs/training-runs/run-004-seeded-optuna-all-i
 
 Start here for project planning and implementation context:
 
-- **Development freeze (17 Jul 2026):** `docs/development-freeze.md` — feature work frozen at `d42700f`; private/local only
-- Application TODO and roadmap: `docs/TODO-list.md` (includes a short **recent implementation progress** log; open items deferred until unfreeze)
-- Cross-stack code review and production-hardening findings: `docs/cross-stack-review-2026-07-16.md`
-- **Anatomical prior filtering + Grad-CAM:** `docs/anatomical-prior-filtering.md`
-- **Live AR Scan (Unity):** `mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md`
-- Supervisor progress report: `docs/supervisor-progress-report.md`
-- Full documentation index: `docs/README.md`
-- Backend setup and local API work: `backend/README.md`
-- Docker local stack: `docs/docker-instruction.md`
-- API and scan verification testing: `docs/testing-instruction.md`
+- **Development freeze (17 Jul 2026):** [`docs/development-freeze.md`](docs/development-freeze.md) — feature work frozen at `d42700f`; private/local only; later commits are docs, tooling, or owner-authorized fixes
+- Application TODO and roadmap: [`docs/TODO-list.md`](docs/TODO-list.md) (includes a short **recent implementation progress** log; open items deferred until unfreeze)
+- Cross-stack code review and production-hardening findings: [`docs/cross-stack-review-2026-07-16.md`](docs/cross-stack-review-2026-07-16.md)
+- **Anatomical prior filtering + Grad-CAM:** [`docs/anatomical-prior-filtering.md`](docs/anatomical-prior-filtering.md)
+- **Live AR Scan (Unity):** [`mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md`](mobile-ios/UnityProject/Assets/AR-DermX/LIVE_SCAN.md)
+- Full documentation index: [`docs/README.md`](docs/README.md)
+- Backend setup and local API work: [`backend/README.md`](backend/README.md)
+- Docker local stack: [`docs/docker-instruction.md`](docs/docker-instruction.md)
+- API and scan verification testing: [`docs/testing-instruction.md`](docs/testing-instruction.md)
