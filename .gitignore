@@ -163,5 +163,6 @@ backend/logs/optuna_parallel_run005/
 docs/superpowers/plans/2026-07-25-chapter4-run-comparison-revision.md
 /outputs
 /docs/superpowers
+docs/presentation/
 /.codex_tmp
 backend/scripts/generate_run004_test_roc_pr.py
