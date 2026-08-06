@@ -36,7 +36,7 @@ Live AR reuses **`ScanGuidanceUI`** from `SkinScanScene` (not a separate minimal
 | Capture condition reminder | N/A (Stop & Save) | Popup on Capture when lighting/distance suboptimal; Continue allowed |
 | Focus (Laplacian) gate | N/A for live poll frames | Disabled (class retained for optional re-enable) |
 | Torch | Yes | Yes |
-| YOLO detection boxes | Yes (YOLO box + classifier label on crop) | No |
+| YOLO detection boxes | Yes (YOLO box + classifier label on crop); last box held across up to 3 empty polls (~6 s) | No |
 | Cancel | Yes (returns to mode menu) | Yes (returns to Swift) |
 | Gallery | **Hidden** | Yes (photo library → Swift) |
 | Centre button | **Stop & Save** (red) | Capture (shutter) |

@@ -40,6 +40,10 @@ namespace ARDermX.UnityBridge
         private GameObject m_galleryButtonRoot;
         private GameObject m_disclaimerPanelRoot;
         private ARLiveScanManager m_liveScanManager;
+        /// <summary>Keep last YOLO box across this many consecutive empty polls (~2 s each).</summary>
+        private const int LiveDetectionStickyEmptyPolls = 3;
+        private LiveDetectionItem m_stickyDetection;
+        private int m_stickyEmptyPollCount;
 
         private void Awake()
         {
@@ -179,6 +183,7 @@ namespace ARDermX.UnityBridge
             ConfigureUiForMode(ScanGuidanceUiMode.LiveScan);
             ScanTargetingFrame.Instance?.SetInstructionOverlayVisible(false);
             ScanTargetingFrame.Instance?.SetFrameChromeVisible(false);
+            ClearStickyDetection();
             EnsureLiveDetectionOverlay()?.Clear();
             SetCaptureEnabled(true);
             SetLiveScanStatus("Scanning...");
@@ -200,6 +205,7 @@ namespace ARDermX.UnityBridge
             m_torchController?.SetEnabled(false);
             ScanTargetingFrame.Instance?.SetInstructionOverlayVisible(false);
             ScanTargetingFrame.Instance?.SetFrameChromeVisible(true);
+            ClearStickyDetection();
             EnsureLiveDetectionOverlay()?.Clear();
             SetCaptureEnabled(false);
             ConfigureUiForMode(ScanGuidanceUiMode.Inactive);
@@ -222,6 +228,7 @@ namespace ARDermX.UnityBridge
         {
             if (result == null)
             {
+                ClearStickyDetection();
                 EnsureLiveDetectionOverlay()?.Clear();
                 SetLiveScanStatus("Scanning...");
                 return;
@@ -231,15 +238,30 @@ namespace ARDermX.UnityBridge
             var displayDetection = PrepareDetectionForDisplay(result);
             if (displayDetection != null)
             {
+                m_stickyDetection = displayDetection;
+                m_stickyEmptyPollCount = 0;
                 overlay?.ShowDetections(new[] { displayDetection });
+            }
+            else if (m_stickyDetection != null
+                     && m_stickyEmptyPollCount < LiveDetectionStickyEmptyPolls)
+            {
+                m_stickyEmptyPollCount++;
+                overlay?.ShowDetections(new[] { m_stickyDetection });
             }
             else
             {
+                ClearStickyDetection();
                 overlay?.Clear();
             }
 
             SetLiveScanStatus(
                 $"Scanning... → Full image: {result.PredictedClass} {result.ConfidencePercent:F0}%");
+        }
+
+        private void ClearStickyDetection()
+        {
+            m_stickyDetection = null;
+            m_stickyEmptyPollCount = 0;
         }
 
         private LiveDetectionOverlay EnsureLiveDetectionOverlay()
